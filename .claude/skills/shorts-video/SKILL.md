@@ -12,7 +12,7 @@ Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` 
 1. **Brief.** Topic, style (ask once if missing: list `styles/` filenames), length (default 30–45s), voiceover file or none. Check `notes.md` first and apply it.
 2. **Script** → write `out/<slug>/script.md` using the format below. Show it to the user and wait for an OK before building (cheap to change now, costly later).
 3. **Build** → make `out/<slug>/scenes.js` modelled on `example/scenes.js` (exports `duration`, `vo`, `shots`, `setup`, `update`). Only this file per video; the engine is shared. Style rules come from the style file. Models go in `out/<slug>/` as compressed GLB.
-4. **Render** → in this skill folder: `npm i` once, then `node scripts/render.mjs out/<slug> [voice.mp3]` → `out/<slug>/short.mp4` (1080×1920, 30fps, whoosh SFX auto-added on swoosh/whip). Live preview: add `--preview`, open http://localhost:5173. Voiceover word stamps: save as `out/<slug>/words.json` `[{word,start,end}]`.
+4. **Render** → in this skill folder: `npm i` once (local machines also need `npm i playwright && npx playwright install chromium`; cloud sessions already have Playwright), then `node scripts/render.mjs out/<slug> [voice.mp3]` → `out/<slug>/short.mp4` (1080×1920, 30fps, whoosh SFX auto-added on swoosh/whip). Live preview: add `--preview`, open http://localhost:5173. Voiceover word stamps: save as `out/<slug>/words.json` `[{word,start,end}]`.
 5. **Fixes** → edit only the scene or caption that changed; re-render.
 
 ## Hard rules
