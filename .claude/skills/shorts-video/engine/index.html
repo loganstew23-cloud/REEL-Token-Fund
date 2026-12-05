@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;transform-origin:0 0}
+canvas{display:block}
+#cap{position:absolute;left:0;right:0;top:62%;text-align:center;font:900 92px/1.1 Montserrat,Poppins,"Arial Black",sans-serif;
+ color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-transform:uppercase;padding:0 40px}
+#cap span{display:inline-block;margin:0 .18em;transition:none}
+#cap span.on{color:#FFE600;transform:scale(1.15);text-shadow:0 0 24px #FFE600,0 0 48px #FFB800}
+</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body><div id="stage"><div id="cap"></div></div>
+<script type="module" src="/engine/main.js"></script></body></html>

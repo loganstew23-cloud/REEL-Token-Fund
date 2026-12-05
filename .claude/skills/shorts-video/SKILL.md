@@ -1,0 +1,51 @@
+---
+name: shorts-video
+description: Make vertical YouTube Shorts (9:16, ≤60s) as three.js animations with a hook-first opening, word-glow captions, camera swooshes, SEO keywords and a written script. Use when the user asks for a short, reel, TikTok or animated video, or picks a style (Low-Poly PS1, Rubber Hose, Lego, Retro 90s Cartoon, Stick Man, Pixar-like).
+argument-hint: "<topic> [style] [length]"
+---
+
+# Shorts Video
+
+Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always). Do not read other style files.
+
+## Workflow
+1. **Brief.** Topic, style (ask once if missing: list `styles/` filenames), length (default 30–45s), voiceover file or none. Check `notes.md` first and apply it.
+2. **Script** → write `out/<slug>/script.md` using the format below. Show it to the user and wait for an OK before building (cheap to change now, costly later).
+3. **Build** → make `out/<slug>/scenes.js` modelled on `example/scenes.js` (exports `duration`, `vo`, `shots`, `setup`, `update`). Only this file per video; the engine is shared. Style rules come from the style file. Models go in `out/<slug>/` as compressed GLB.
+4. **Render** → in this skill folder: `npm i` once (local machines also need `npm i playwright && npx playwright install chromium`; cloud sessions already have Playwright), then `node scripts/render.mjs out/<slug> [voice.mp3]` → `out/<slug>/short.mp4` (1080×1920, 30fps, whoosh SFX auto-added on swoosh/whip). Live preview: add `--preview`, open http://localhost:5173. Voiceover word stamps: save as `out/<slug>/words.json` `[{word,start,end}]`.
+5. **Fixes** → edit only the scene or caption that changed; re-render.
+
+## Hard rules
+- **Scene 1 (0–2s) = the subject, alone.** The thing/person/animal the video is about, big, centered, slow push-in. No narrator or side character yet. Story starts at scene 2.
+- **One idea per scene, 2–4s each.** Cut on the beat of the words.
+- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, lower-middle third (y≈62%). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
+- **Camera moves only with a reason** (see table). Default = static or slow push. Max one big move per 4s.
+- Characters: real people and existing characters appear as stylized parody/fan-art in the chosen style. Never show them saying or endorsing things as if real; no fake news. Tell the user monetized videos with copyrighted characters may get claimed.
+
+| Move | Use when | `shots[].move` |
+|---|---|---|
+| Swoosh swing | scene/location change | `swoosh`, 0.4–0.7s: arcs around target + blur + whoosh |
+| Push-in | emphasis, reveal, hook | `push` |
+| Whip pan | "meanwhile", contrast | `whip`, 0.25s |
+| Dolly zoom | shock/realisation | `dolly` |
+| Orbit | show off an object | `orbit` (`amount`: degrees) |
+| Shake | impact, joke punch | `shake` (`amount`) |
+| Low angle / top-down | power / overview | `static` + angled `from` |
+
+## script.md format
+```
+# <Title, ≤60 chars, keyword first>
+Hook (0–2s): <subject shot> | VO: "<hook line, curiosity gap>"
+## Scenes
+1. [0-2s] <shot> | cam: <move/static> | VO: "..."
+2. ...
+Ending: loop line that flows back into scene 1, or a question for comments.
+## Upload
+Title: ... | Description (2 lines, keywords natural) | Tags: 10–15 | Hashtags: #shorts + 3 topic tags
+Keywords: <5 search terms people type now>
+```
+
+## notes.md
+User's standing ideas, fixes, characters and new styles. When the user gives a lasting preference, append one line there. To add a style: new file in `styles/` using the same 5 headings.
+
+Three.js rules: three r187 ES modules, addons from `three/addons/…js`, `Timer` not `Clock`, `colorSpace = SRGBColorSpace` on colour textures, dispose on removal. Unsure of an API → threejsresources MCP if connected.
