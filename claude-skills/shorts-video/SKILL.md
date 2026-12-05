@@ -1,6 +1,7 @@
 ---
 name: shorts-video
 description: Make vertical YouTube Shorts (9:16, ≤60s) as three.js animations with a hook-first opening, word-glow captions, camera swooshes, SEO keywords and a written script. Use when the user asks for a short, reel, TikTok or animated video, or picks a style (Low-Poly PS1, Rubber Hose, Lego, Retro 90s Cartoon, Stick Man, Pixar-like).
+argument-hint: "<topic> [style] [length]"
 ---
 
 # Shorts Video
