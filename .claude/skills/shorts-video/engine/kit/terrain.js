@@ -2,6 +2,7 @@
 // slope-aware terrain with detail texture, rocky perch, grass, 3D near pines + billboard forest,
 // rippling lake, wind sway, and a storm system (low clouds, slanted rain, branching lightning).
 import { Sky } from 'three/addons/objects/Sky.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, y) {
@@ -59,7 +60,9 @@ export function buildWorld(T, scene, renderer) {
     u.turbidity.value = turb; u.rayleigh.value = ray; u.mieCoefficient.value = mie; u.mieDirectionalG.value = 0.8; u.sunPosition.value.copy(sun); sc.add(sk);
     return { turb, ray, mie, sun, env: pm.fromScene(sc, 0, 1, 5000).texture };
   };
-  W.presets = { sunrise: preset(10, 215, 3.5, 3, 0.005), day: preset(38, 200, 3, 1.2, 0.004) };
+  W.presets = { sunrise: preset(14, 215, 2.2, 2.4, 0.005), day: preset(40, 200, 1.8, 1.6, 0.003) };
+  const grad = (stops) => texOf(T, canvas(4, 1024, (g) => { const gr = g.createLinearGradient(0, 0, 0, 1024); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 4, 1024); }));
+  W.bg = { sunrise: grad([[0, '#1f5fbf'], [0.35, '#4f8fe0'], [0.52, '#9cc3f0'], [0.6, '#ffd6a8'], [0.66, '#ffb98a'], [1, '#ffb98a']]), day: grad([[0, '#1a62d6'], [0.4, '#4f97ee'], [0.6, '#bfe0ff'], [1, '#e6f3ff']]) };
   W.stormBg = texOf(T, canvas(4, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#16171f'); gr.addColorStop(0.55, '#2c2f3a'); gr.addColorStop(1, '#4a4f5c'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); }));
   W.stormEnv = pm.fromScene((() => { const s = new T.Scene(); s.background = new T.Color('#3a3e4a'); return s; })(), 0).texture;
 
@@ -131,6 +134,24 @@ export function buildWorld(T, scene, renderer) {
     grass.setColorAt(ng++, cc.set('#4f7d25').lerp(C('#a8b860'), hash(i, 14) * 0.7).multiplyScalar(0.8 + hash(i, 15) * 0.3));
   }
   grass.count = ng; grass.receiveShadow = true; W.world.add(grass);
+
+  // ---- wildflowers (colour accents)
+  const petals = mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new T.SphereGeometry(0.03, 10, 6); g.scale(1, 0.18, 0.55); g.translate(0.032, 0, 0); g.rotateY(k * Math.PI * 2 / 5); g.rotateX(-0.25); return g; }));
+  petals.translate(0, 0.24, 0);
+  const center = new T.SphereGeometry(0.016, 10, 8); center.scale(1, 0.6, 1); center.translate(0, 0.245, 0);
+  const stem = new T.CylinderGeometry(0.004, 0.005, 0.24, 5); stem.translate(0, 0.12, 0);
+  const NFL = 600, flowers = new T.InstancedMesh(petals, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, side: T.DoubleSide }), NFL);
+  const centers = new T.InstancedMesh(center, new T.MeshStandardMaterial({ color: '#ffc61a', roughness: 0.7 }), NFL);
+  const stems = new T.InstancedMesh(stem, new T.MeshStandardMaterial({ color: '#3f7a24', roughness: 0.8 }), NFL);
+  const fcols = ['#ffd23f', '#b06cff', '#ffffff', '#ff6b9a', '#ff8c2a', '#5aa9ff']; let nfl = 0;
+  for (let i = 0; i < 3000 && nfl < NFL; i++) {
+    const r = 1.2 + Math.sqrt(hash(i, 51)) * 3.2, a = hash(i, 52) * 6.28, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7;
+    if (Math.abs(z) < 0.6 && Math.abs(x) < 4.3) continue; if (fbm(x * 0.8, z * 0.8, 2) < 0.48) continue;
+    const s2 = 0.8 + hash(i, 53) * 0.7; m4.compose(v.set(x, 0, z), q.setFromEuler(e.set((hash(i, 56) - 0.5) * 0.3, hash(i, 54) * 6, (hash(i, 57) - 0.5) * 0.3)), sc.set(s2, s2 * (0.75 + hash(i, 55) * 0.5), s2));
+    flowers.setMatrixAt(nfl, m4); centers.setMatrixAt(nfl, m4); stems.setMatrixAt(nfl, m4);
+    flowers.setColorAt(nfl++, cc.set(fcols[Math.floor(hash(Math.floor(x * 1.3), Math.floor(z * 1.3)) * fcols.length)])); // colour patches
+  }
+  [flowers, centers, stems].forEach((f) => { f.count = nfl; f.castShadow = true; W.world.add(f); });
 
   // ---- perch rocks
   const rockGeo = new T.IcosahedronGeometry(0.25, 3);
@@ -211,7 +232,7 @@ export function updateWorld(W, T, scene, t, cam, mode) {
   const storm = mode === 'storm';
   W.u.uTime.value = t; W.u.uWind.value = storm ? 0.18 : 0.025;
   W.waterNormal.offset.set(t * 0.01, t * 0.006);
-  W.sky.visible = !storm; W.rain.visible = storm; W.storm.forEach((c) => (c.visible = storm));
+  W.sky.visible = false; W.rain.visible = storm; W.storm.forEach((c) => (c.visible = storm));
   W.clouds.forEach((c, i) => { c.visible = !storm; c.position.x = c.userData.x0 + t * (0.6 + (i % 5) * 0.2); });
   if (storm) {
     scene.background = W.stormBg; scene.environment = W.stormEnv;
@@ -226,6 +247,6 @@ export function updateWorld(W, T, scene, t, cam, mode) {
   } else {
     const p = W.presets[mode], u = W.sky.material.uniforms;
     u.turbidity.value = p.turb; u.rayleigh.value = p.ray; u.mieCoefficient.value = p.mie; u.sunPosition.value.copy(p.sun);
-    scene.background = null; scene.environment = p.env; W.bolts.forEach((b) => (b.visible = false)); W.flashLight.intensity = 0; W.flash = 0;
+    scene.background = W.bg[mode]; scene.environment = p.env; W.bolts.forEach((b) => (b.visible = false)); W.flashLight.intensity = 0; W.flash = 0;
   }
 }
