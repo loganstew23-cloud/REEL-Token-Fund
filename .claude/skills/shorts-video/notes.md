@@ -6,3 +6,4 @@
 - All props and backgrounds are 3D, highly detailed, and placed in sensible, realistic positions.
 - Subtitles sit low on screen (y≈76%), above the YouTube Shorts UI.
 - After every video: save the achieved quality level (graphics, animation, design techniques + settings) to levels.md and reusable code to engine/kit/. Never start below the latest level; learn from every past video.
+- Get it right the first time: before showing anything, self-review every frame like a critical viewer (realism, lighting/haze, colour, detail, framing, motion) and fix what the user would likely flag. Don't make the user request fixes.
