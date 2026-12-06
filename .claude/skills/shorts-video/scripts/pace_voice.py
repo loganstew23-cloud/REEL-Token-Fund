@@ -34,7 +34,7 @@ cuts = [0.0] + [(speech[i][1] + speech[i + 1][0]) / 2 for i in range(len(speech)
 parts, words, segs, t = [], [], [], 0.0
 for i, ((s, e), (gap, txt)) in enumerate(zip(speech, lines)):
     a, b = cuts[i], cuts[i + 1]; off = t - a
-    parts.append(f'[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,apad=pad_dur={gap}[p{i}]')
+    parts.append(f'[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st={max(0, b - a - 0.08):.3f}:d=0.08,apad=pad_dur={gap}[p{i}]')  # soft edges: no clicks or hard drop-outs at cuts
     ws = txt.split(); wt = [max(2, len(w.strip('.,?!'))) for w in ws]; tot = sum(wt); c = s
     for w, k in zip(ws, wt):
         d = (e - s) * k / tot; word = w.strip('.,?!').replace('...', '')
