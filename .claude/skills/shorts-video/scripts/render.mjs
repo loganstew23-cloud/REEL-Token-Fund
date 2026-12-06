@@ -28,7 +28,7 @@ else {
   const { duration, fps, sfx } = await page.evaluate('window.short');
   const out = path.join(proj, 'short.mp4'), silent = path.join(proj, '.video.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-maxrate', '10M', '-bufsize', '20M', '-profile:v', 'high', '-level', '4.1', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round(duration * fps);
   for (let i = 0; i < n; i++) {
     await page.evaluate((t) => window.renderFrame(t), i / fps);
@@ -37,7 +37,8 @@ else {
     if (i % fps === 0) process.stdout.write(`\r${Math.round(100 * i / n)}%`);
   }
   ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await browser.close(); server.close();
-  // audio: voice + a pink-noise whoosh at each swoosh/whip
+  // audio: voice + a pink-noise whoosh at each swoosh/whip. Output is phone-safe: <=10 Mbps High@4.1, 48 kHz AAC, index up front
+  // (a 22 Mbps file with the index at the end made phone players drop audio at ~8 s)
   const inputs = ['-i', silent], filters = [], labels = [];
   if (voice) { inputs.push('-i', voice); labels.push('[1:a]'); }
   sfx.forEach((t, k) => {
@@ -47,7 +48,7 @@ else {
     labels.push(`[w${k}]`);
   });
   const fc = labels.length ? [...filters, `${labels.join('')}amix=inputs=${labels.length}:normalize=0,apad[a]`].join(';') : null;
-  const a = fc ? ['-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-shortest'] : ['-c', 'copy'];
-  await new Promise((r) => spawn('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...a, '-c:v', 'copy', out], { stdio: 'inherit' }).on('close', r));
+  const a = fc ? ['-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest'] : ['-c', 'copy'];
+  await new Promise((r) => spawn('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...a, '-c:v', 'copy', '-movflags', '+faststart', out], { stdio: 'inherit' }).on('close', r));
   fs.rmSync(silent); console.log(`\nDone: ${out}`);
 }
