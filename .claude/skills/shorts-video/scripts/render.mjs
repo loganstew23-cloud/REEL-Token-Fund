@@ -37,8 +37,7 @@ else {
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', file], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = a; i < b; i++) {
-      await page.evaluate((t) => window.renderFrame(t), i / fps);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+      const buf = Buffer.from((await page.evaluate((t) => window.grabFrame(t), i / fps)).split(',')[1], 'base64');
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if (++done % fps === 0) process.stdout.write(`\r${Math.round(100 * done / n)}%`);
     }

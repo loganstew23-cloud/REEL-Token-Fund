@@ -14,8 +14,10 @@ function vnoise(x, y) {
 export function fbm(x, y, o = 5) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 const ridge = (x, y) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 6; i++) { s += a * (1 - Math.abs(vnoise(x * f, y * f) * 2 - 1)) ** 2; f *= 2.1; a *= 0.5; } return s; };
 export function heightAt(x, z) {
-  const d = Math.hypot(x, z + 10), mount = Math.min(1, Math.max(0, (d - 22) / 70));
-  return -7 + ridge(x * 0.018 + 3, z * 0.018) * 60 * mount * mount + fbm(x * 0.08, z * 0.08) * 3 + fbm(x * 0.5, z * 0.5, 3) * 0.4;
+  const d = Math.hypot(x, z + 10), mount = Math.min(1, Math.max(0, (d - 26) / 90));
+  const wx = x + (fbm(x * 0.008, z * 0.008, 3) - 0.5) * 60, wz = z + (fbm(x * 0.008 + 7, z * 0.008, 3) - 0.5) * 60; // domain warp
+  let r = 0, a = 0.5, f = 0.011; for (let i = 0; i < 6; i++) { r += a * (1 - Math.abs(vnoise(wx * f, wz * f) * 2 - 1)) ** 2.2; f *= 2.05; a *= 0.42; }
+  return -7 + Math.pow(r, 1.5) * 105 * Math.pow(mount, 1.4) + fbm(x * 0.06, z * 0.06, 4) * 2.4 + fbm(x * 0.4, z * 0.4, 3) * 0.35;
 }
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 const texOf = (T, c, srgb = true, rep = 1) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
@@ -71,19 +73,21 @@ export function buildWorld(T, scene, renderer) {
   const bump = texOf(T, noiseCanvas(256, 16, 3, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 90);
 
   // ---- terrain with slope-aware colouring
-  const geo = new T.PlaneGeometry(320, 320, 300, 300).rotateX(-Math.PI / 2);
+  const geo = new T.PlaneGeometry(420, 420, 320, 320).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
   geo.computeVertexNormals();
   const nrm = geo.attributes.normal, col = new Float32Array(pos.count * 3), cc = new T.Color(), C = (h) => new T.Color(h);
-  const grassA = C('#4d6b2a'), grassB = C('#6f8a3a'), dirt = C('#6b5a44'), rockA = C('#6e665e'), rockB = C('#4f4a45'), snow = C('#f3f6fa'), forest = C('#2e4a24');
+  const tmpRock = new T.Color(), grassA = C('#4d6b2a'), grassB = C('#6f8a3a'), dirt = C('#6b5a44'), rockA = C('#6e665e'), rockB = C('#4f4a45'), snow = C('#f3f6fa'), forest = C('#2e4a24');
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), up = nrm.getY(i), n = fbm(x * 0.15, z * 0.15, 4), n2 = fbm(x * 0.6 + 9, z * 0.6, 3);
+    const ss = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
     cc.copy(grassA).lerp(grassB, n);
-    if (y > -5 && y < 8 && n2 > 0.45) cc.lerp(forest, 0.6);
-    if (up < 0.82) cc.copy(dirt).lerp(rockA, n2);
-    if (up < 0.68) cc.copy(rockA).lerp(rockB, n);
-    if (y > 22 + n * 10 && up > 0.55) cc.copy(snow).lerp(rockA, Math.max(0, 0.75 - up) * 1.5);
+    if (y > -5 && y < 10) cc.lerp(forest, ss(0.42, 0.55, n2) * 0.65);
+    cc.lerp(dirt, ss(0.86, 0.74, up) * 0.8);                                  // soft slope blend
+    cc.lerp(tmpRock.copy(rockA).lerp(rockB, n), ss(0.78, 0.6, up));           // cliffs to rock
+    cc.lerp(tmpRock.copy(rockA).lerp(rockB, n2), ss(12, 22, y) * 0.85);       // above treeline
+    cc.lerp(snow, ss(28 + n * 10, 36 + n * 10, y) * ss(0.45, 0.7, up));      // snow settles on flatter high ground
     if (y < -6.4) cc.lerp(dirt, 0.5);
     col.set([cc.r, cc.g, cc.b], i * 3);
   }
@@ -136,9 +140,9 @@ export function buildWorld(T, scene, renderer) {
   grass.count = ng; grass.receiveShadow = true; W.world.add(grass);
 
   // ---- wildflowers (colour accents)
-  const petals = mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new T.SphereGeometry(0.03, 10, 6); g.scale(1, 0.18, 0.55); g.translate(0.032, 0, 0); g.rotateY(k * Math.PI * 2 / 5); g.rotateX(-0.25); return g; }));
+  const petals = mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new T.SphereGeometry(0.03, 6, 3); g.scale(1, 0.18, 0.55); g.translate(0.032, 0, 0); g.rotateY(k * Math.PI * 2 / 5); g.rotateX(-0.25); return g; }));
   petals.translate(0, 0.24, 0);
-  const center = new T.SphereGeometry(0.016, 10, 8); center.scale(1, 0.6, 1); center.translate(0, 0.245, 0);
+  const center = new T.SphereGeometry(0.016, 6, 4); center.scale(1, 0.6, 1); center.translate(0, 0.245, 0);
   const stem = new T.CylinderGeometry(0.004, 0.005, 0.24, 5); stem.translate(0, 0.12, 0);
   const NFL = 600, flowers = new T.InstancedMesh(petals, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, side: T.DoubleSide }), NFL);
   const centers = new T.InstancedMesh(center, new T.MeshStandardMaterial({ color: '#ffc61a', roughness: 0.7 }), NFL);
@@ -151,7 +155,7 @@ export function buildWorld(T, scene, renderer) {
     flowers.setMatrixAt(nfl, m4); centers.setMatrixAt(nfl, m4); stems.setMatrixAt(nfl, m4);
     flowers.setColorAt(nfl++, cc.set(fcols[Math.floor(hash(Math.floor(x * 1.3), Math.floor(z * 1.3)) * fcols.length)])); // colour patches
   }
-  [flowers, centers, stems].forEach((f) => { f.count = nfl; f.castShadow = true; W.world.add(f); });
+  [flowers, centers, stems].forEach((f) => { f.count = nfl; f.castShadow = false; W.world.add(f); });
 
   // ---- perch rocks
   const rockGeo = new T.IcosahedronGeometry(0.25, 3);
@@ -185,7 +189,7 @@ export function buildWorld(T, scene, renderer) {
   const NF = 2200, forestM = new T.InstancedMesh(crossGeo, billM, NF); let nf = 0;
   for (let i = 0; nf < NF && i < 40000; i++) {
     const x = (hash(i, 21) - 0.5) * 260, z = 20 - hash(i, 22) * 200, y = heightAt(x, z);
-    if (Math.hypot(x, z * 1.4) < 32 || y > 14 + hash(i, 5) * 6 || y < -6.6 || fbm(x * 0.05, z * 0.05, 3) < 0.42) continue;
+    if (Math.hypot(x, z * 1.4) < 32 || y > 12 + hash(i, 5) * 5 || y < -6.6 || fbm(x * 0.05, z * 0.05, 3) < 0.42) continue;
     const s = 2.2 + hash(i, 23) * 2.6; forestM.setMatrixAt(nf, m4.compose(v.set(x, y - 0.2, z), q.setFromEuler(e.set(0, hash(i, 24) * 3, 0)), sc.set(s * 0.8, s, s * 0.8)));
     forestM.setColorAt(nf++, cc.set('#ffffff').multiplyScalar(0.65 + hash(i, 25) * 0.4));
   }

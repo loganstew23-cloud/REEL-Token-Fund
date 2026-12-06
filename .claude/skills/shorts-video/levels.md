@@ -16,3 +16,9 @@ Toon primitives (spheres/cones), flat colours, outline hull. User: "eagles look 
 - Flight: wrist joint (`hands`), fast downstroke / slow upstroke with folded hand, flap–glide bouts, banking with level head, world scrolls beneath + lifted 22 units for altitude shots; gusts = fbm turbulence + roll.
 - Look fixes learned: avoid dark exposure; keep forest away from camera; flight cameras near-horizontal to show sky and valley; character body colour mid-brown (#46291a), not near-black.
 - Subtitles at y≈76%.
+
+## Speed (render pipeline)
+- Capture with `window.grabFrame(t)` (WebGL canvas + captions drawn on 2D canvas → toDataURL): ~30ms vs ~600–900ms for page.screenshot.
+- Swiftshader is vertex-bound, not fill-bound (half res only −15%). Cut triangles first: tiny props low-poly (flower petal spheres 6×3), no castShadow on small instanced props, terrain ≤320² segs.
+- DoF: never stock BokehPass (it re-renders the whole scene for depth). Render once into MSAA target with DepthTexture, set `DEPTH_PACKING=0`, override `bokeh.render` to read `rb.depthTexture` (see out/gangster-eagle scenes.js setup).
+- Self-review: snapshot 6 frames in one browser via grabFrame, hstack; don't re-launch per check.
