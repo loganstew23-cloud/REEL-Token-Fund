@@ -14,7 +14,7 @@ const SX = 1000, OX = -1000;
 const LB = 60, LS = -60, LD = -260, LH = 100;
 const P = (x, y, z, lx, ly, lz = 0) => ({ pos: [x, y, z], look: [lx, ly, lz] });
 export const shots = [
-  { set: 'U', start: 0, end: 3.0, move: 'push', fov: 50, from: P(12.5, -1.6, 10.5, 3.6, -0.6, 1.4), to: P(10.6, -1.4, 8.2, 4.2, -0.7, 1.4) },
+  { set: 'U', start: 0, end: 3.0, move: 'push', fov: 58, from: P(14.5, -1.8, 10.5, 5.4, -0.9, 1.2), to: P(12.8, -1.6, 8.4, 5.6, -1.0, 1.3) },
   { set: 'U', start: 3.0, end: 3.6, move: 'swoosh', fov: 50, from: P(LB + 8, 3, 16, LB + 2, 0.5, 0), to: P(LB + 1.2, -0.6, 13, LB, 1.2, 0) },
   { set: 'U', start: 3.6, end: 7.6, move: 'push', fov: 50, from: P(LB + 1.2, -0.6, 13, LB, 1.2, 0), to: P(LB + 1.0, -0.2, 11.2, LB, 1.3, 0) },
   { set: 'U', start: 7.6, end: 7.9, move: 'whip', fov: 50, from: P(LB + 6, 0, 8, LB + 6, -0.8, 0), to: P(LB + 0.8, -0.5, 7.6, LB + 0.6, -0.9, 0) },
@@ -149,7 +149,7 @@ function updateU(t) {
   // 1. hook: sperm whale alone, jaw opening
   if (t < 3.0) { place(wS, 0, 0, 0, -0.2, 0); wS.update(t, { jaw: 0.75 * sm(0.6, 2.2, t), look: [0.3, -0.2], lid: 0.1 }); }
   // 2. blue whale glides behind the snorkeller
-  else if (t < 7.6) { place(wB, LB + 21 - (t - 3.6) * 6, -0.6, -7, Math.PI, 0); wB.update(t, { look: [-0.4, 0] });
+  else if (t < 7.6) { place(wB, LB + 21 - (t - 3.6) * 6, -3.4, -10, Math.PI, 0); wB.update(t, { look: [-0.4, 0] });
     man.U.g.visible = true; const relief = sm(6.5, 6.9, t); man.U.pose(swim(t, { x: LB + 0.9, y: 1.0, z: 2.5, face: t < 4.4 ? 'smile' : relief > 0.5 ? 'smile' : 'o', look: t < 6.5 ? [-0.8, -0.3] : [0.5, 0], yaw: t < 6.5 ? -0.3 : 0.5, thumb: t > 6.6, aR: t > 6.6 ? [2.0, 1.9] : undefined }), t); }
   // 3. blue whale head-on, throat ring
   else if (t < 10.5) { place(wB, LB, -1.3, -15, -Math.PI / 2, 0); wB.update(t, { jaw: 0.12, look: [0, 0], amp: 0.15 });
