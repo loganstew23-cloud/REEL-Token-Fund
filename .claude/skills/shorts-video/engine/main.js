@@ -16,6 +16,8 @@ const cap = document.getElementById('cap');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 500);
 const ctx = { THREE, scene, camera, renderer };
+// caption/HUD font (Montserrat 900) shipped with the engine
+try { const ff = new FontFace('Montserrat', await (await fetch('/engine/fonts/montserrat-900.woff2')).arrayBuffer(), { weight: '900' }); await ff.load(); document.fonts.add(ff); } catch (e) { console.warn('font', e); }
 await S.setup?.(ctx);
 const words = await buildWords(S);
 let lastKey = '';

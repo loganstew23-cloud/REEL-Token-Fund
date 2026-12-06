@@ -1,0 +1,211 @@
+{
+ "nodes": [
+  {
+   "id": "a8dab02af79bf3b4",
+   "type": "group",
+   "x": -40,
+   "y": -40,
+   "width": 1540,
+   "height": 920,
+   "label": "Storyboard"
+  },
+  {
+   "id": "982f75d1a2b58a08",
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 1460,
+   "height": 80,
+   "color": "4",
+   "text": "# What If You Fell Through the Earth? — Stick Man storyboard (~52s)"
+  },
+  {
+   "id": "97edd5700dbe80b9",
+   "type": "text",
+   "x": 0,
+   "y": 120,
+   "width": 320,
+   "height": 200,
+   "color": "1",
+   "text": "### 1. [0-3s]\n**Shot:** Rim, alone, push\n\n*VO:* \"What if you jumped into a hole straight through the Earth?\""
+  },
+  {
+   "id": "97bdbdccb5a36c57",
+   "type": "text",
+   "x": 380,
+   "y": 120,
+   "width": 320,
+   "height": 200,
+   "text": "### 2. [3-6s]\n**Shot:** Jump → Earth cut-away, swoosh\n\n*VO:* \"First, you'd fall. A lot.\""
+  },
+  {
+   "id": "b4927168824b4b95",
+   "type": "text",
+   "x": 760,
+   "y": 120,
+   "width": 320,
+   "height": 200,
+   "text": "### 3. [6-10s]\n**Shot:** Speed lines, gauge, shake\n\n*VO:* \"Gravity pulls you faster every second...\""
+  },
+  {
+   "id": "af8c64fa45febbd8",
+   "type": "text",
+   "x": 1140,
+   "y": 120,
+   "width": 320,
+   "height": 200,
+   "text": "### 4. [10-14s]\n**Shot:** Orange walls, crust/mantle\n\n*VO:* \"...through the crust, into the mantle...\""
+  },
+  {
+   "id": "b6023c967e776974",
+   "type": "text",
+   "x": 0,
+   "y": 380,
+   "width": 320,
+   "height": 200,
+   "text": "### 5. [14-18s]\n**Shot:** Heat suit thumbs-up, push\n\n*VO:* \"Let's pretend your suit can handle it.\""
+  },
+  {
+   "id": "085a788c0a5fba2b",
+   "type": "text",
+   "x": 380,
+   "y": 380,
+   "width": 320,
+   "height": 200,
+   "color": "6",
+   "text": "### 6. [18-23s]\n**Shot:** Core, gauge maxed, dolly\n\n*VO:* \"Over 28,000 km/h.\""
+  },
+  {
+   "id": "394ee7b07ab36254",
+   "type": "text",
+   "x": 760,
+   "y": 380,
+   "width": 320,
+   "height": 200,
+   "color": "6",
+   "text": "### 7. [23-27s]\n**Shot:** Weightless float, orbit\n\n*VO:* \"You'd feel weightless.\""
+  },
+  {
+   "id": "56a09d6504d4d0fb",
+   "type": "text",
+   "x": 1140,
+   "y": 380,
+   "width": 320,
+   "height": 200,
+   "text": "### 8. [27-32s]\n**Shot:** Rise far side, whip\n\n*VO:* \"...start slowing down...\""
+  },
+  {
+   "id": "3318f36696052a36",
+   "type": "text",
+   "x": 0,
+   "y": 640,
+   "width": 320,
+   "height": 200,
+   "text": "### 9. [32-37s]\n**Shot:** Pop out, beach-chair guy, shake\n\n*VO:* \"...other side. About 38 minutes.\""
+  },
+  {
+   "id": "e12771769a39b03c",
+   "type": "text",
+   "x": 380,
+   "y": 640,
+   "width": 320,
+   "height": 200,
+   "text": "### 10. [37-42s]\n**Shot:** Miss edge, slip, push\n\n*VO:* \"Miss the edge though...\""
+  },
+  {
+   "id": "2ebd82bc1d9d6e11",
+   "type": "text",
+   "x": 760,
+   "y": 640,
+   "width": 320,
+   "height": 200,
+   "text": "### 11. [42-48s]\n**Shot:** Top-down yo-yo dot\n\n*VO:* \"Back. And forth. Forever.\""
+  },
+  {
+   "id": "a383a5295f8cddce",
+   "type": "text",
+   "x": 1140,
+   "y": 640,
+   "width": 320,
+   "height": 200,
+   "color": "1",
+   "text": "### 12. [48-52s]\n**Shot:** Face peeks from first hole, push\n\n*VO:* \"So... what if you jumped in?\""
+  }
+ ],
+ "edges": [
+  {
+   "id": "621aa24471ed4be6",
+   "fromNode": "97edd5700dbe80b9",
+   "toNode": "97bdbdccb5a36c57",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "980a2067cdb5eeb8",
+   "fromNode": "97bdbdccb5a36c57",
+   "toNode": "b4927168824b4b95",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "2b07fe228ec62de9",
+   "fromNode": "b4927168824b4b95",
+   "toNode": "af8c64fa45febbd8",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "5798a1db611fd52d",
+   "fromNode": "af8c64fa45febbd8",
+   "toNode": "b6023c967e776974",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "eecf6d203981874a",
+   "fromNode": "b6023c967e776974",
+   "toNode": "085a788c0a5fba2b",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "743731dd4a046c9f",
+   "fromNode": "085a788c0a5fba2b",
+   "toNode": "394ee7b07ab36254",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "3d10e9d21c1ed8a3",
+   "fromNode": "394ee7b07ab36254",
+   "toNode": "56a09d6504d4d0fb",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "b737b51c42e76797",
+   "fromNode": "56a09d6504d4d0fb",
+   "toNode": "3318f36696052a36",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "d3b8d5090d3d2b46",
+   "fromNode": "3318f36696052a36",
+   "toNode": "e12771769a39b03c",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "686ea3418271db0b",
+   "fromNode": "e12771769a39b03c",
+   "toNode": "2ebd82bc1d9d6e11",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "5b1df1b95c2b0477",
+   "fromNode": "2ebd82bc1d9d6e11",
+   "toNode": "a383a5295f8cddce",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "9ae2e396690ef425",
+   "fromNode": "a383a5295f8cddce",
+   "toNode": "97edd5700dbe80b9",
+   "toEnd": "arrow",
+   "label": "loop",
+   "color": "1"
+  }
+ ]
+}

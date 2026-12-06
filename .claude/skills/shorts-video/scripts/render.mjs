@@ -8,7 +8,7 @@ if (!proj) { console.log('usage: node scripts/render.mjs <projectDir> [voice.mp3
 const req = createRequire(import.meta.url);
 const THREE_DIR = path.dirname(path.dirname(req.resolve('three')));
 const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj) };
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   const pre = Object.keys(roots).find((p) => u.startsWith(p));
