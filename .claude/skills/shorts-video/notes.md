@@ -17,3 +17,4 @@
 - Hook: subject on screen from frame 1 with big motion in the first seconds, and a NEW twist every video tied to the topic (growth is just one option; never reuse the last video's hook idea).
 - Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
 
+- Audio: never dead air. pace_voice fades every cut (40 ms in / 80 ms out); music_bed sidechain-ducks the bed under speech and lets it rise to ~18 dB below the voice in pauses; the beat drop is a dip (50%), not silence; the bed fades only in the last 0.35 s. Check with silencedetect (-50 dB, 0.2 s) = 0 hits before sending.
