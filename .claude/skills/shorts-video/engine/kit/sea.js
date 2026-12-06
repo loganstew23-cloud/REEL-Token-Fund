@@ -79,7 +79,7 @@ export function buildUnderwater(T, G, o = {}) {
   inst(tube, toon(T, '#ffffff', { side: T.DoubleSide }), tubes, 0.015);
   // kelp + sea grass (sway)
   const kelpG = (() => { const g = new T.PlaneGeometry(0.7, 12, 1, 24); g.translate(0, 6, 0); const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setX(i, a.getX(i) * (0.7 + 0.5 * Math.sin(y * 2.2) ** 2) + Math.sin(y * 0.7) * 0.25); a.setZ(i, Math.sin(y * 1.3) * 0.12); } g.computeVertexNormals(); return g; })();
-  const kelp = []; place(170, 51, (x, z, i) => { const s = 0.8 + rnd(i, 4) * 1.0; kelp.push([x, floorY(x, z) - 0.2, z, 0, rnd(i, 6) * 6, 0, s, s * (0.7 + rnd(i, 8) * 0.8), s, ['#5fae3a', '#4a9a2e', '#78c043', '#3e8a36'][i % 4]]); return true; });
+  const kelp = []; place(170, 51, (x, z, i) => { if (o.kelpClear && o.kelpClear(x, z)) return false; const s = 0.8 + rnd(i, 4) * 1.0; kelp.push([x, floorY(x, z) - 0.2, z, 0, rnd(i, 6) * 6, 0, s, s * (0.7 + rnd(i, 8) * 0.8), s, ['#5fae3a', '#4a9a2e', '#78c043', '#3e8a36'][i % 4]]); return true; });
   inst(kelpG, sway(toon(T, '#ffffff', { side: T.DoubleSide }), W.u, 0.0035), kelp, 0);
   const blade = new T.ConeGeometry(0.05, 1, 3).translate(0, 0.5, 0);
   const grass = []; place(2600, 61, (x, z, i) => { const s = 0.5 + rnd(i, 2) * 0.9; grass.push([x, floorY(x, z) - 0.05, z, (rnd(i, 3) - 0.5) * 0.5, rnd(i, 1) * 6, (rnd(i, 5) - 0.5) * 0.5, s, s, s, ['#3fae5a', '#5cc46a', '#2e9a4e'][i % 3]]); return true; });
