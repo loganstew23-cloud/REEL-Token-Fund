@@ -18,3 +18,4 @@
 - Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
 
 - Audio: never dead air. pace_voice fades every cut (40 ms in / 80 ms out); music_bed sidechain-ducks the bed under speech and lets it rise to ~18 dB below the voice in pauses; the beat drop is a dip (50%), not silence; the bed fades only in the last 0.35 s. Check with silencedetect (-50 dB, 0.2 s) = 0 hits before sending.
+- Delivery: render.mjs caps video at 10 Mbps (High@4.1), 48 kHz AAC, +faststart; 22 Mbps files made phone players drop audio at ~8 s.
