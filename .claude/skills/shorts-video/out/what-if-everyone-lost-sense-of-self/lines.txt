@@ -1,33 +1,33 @@
 0|What if tomorrow,
 0|everyone lost their sense of self...
-0.2|except you?
+0|except you?
 0|At 8 a.m. the whole city just...
-0.5|stops.
+0.3|stops.
 0|The brain network that builds your 'I' goes quiet.
 0|In
-0.1|everyone.
+0|everyone.
 0|They can still walk.
 0|Still talk.
 0|But ask their name...
-0.2|and they just repeat you.
+0|and they just repeat you.
 0|Toddlers learn to recognise themselves in a mirror.
-0.2|These people can't anymore.
-0.6|Then it gets worse.
+0.15|These people can't anymore.
+0.4|Then it gets worse.
 0|With no self of their own...
 0|they copy
 0|the only one left.
-0.4|Yours.
+0.25|Yours.
 0|Every step you take.
-0.1|Every turn of your head.
+0|Every turn of your head.
 0|No one to talk to.
 0|No one to help.
 0|Just
-0.1|eight billion copies of you.
+0|eight billion copies of you.
 0|And they never sleep when you're awake.
-0.2|They breathe when you breathe.
-0.3|But here's the scariest part.
-0.5|If you lost yours too...
-0.8|how would you even know?
+0|They breathe when you breathe.
+0|But here's the scariest part.
+0.35|If you lost yours too...
+0.5|how would you even know?
 0|Would you rather be the last one...
-0|or one of them?
-0.8|Comment below.
+0.1|or one of them?
+0.6|Comment below.
