@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quiet lo-fi music bed (Am-F-C-G, 92 bpm: EP chords, bass, kick/snare/hats, plucks) with a beat-drop gap and swells,
-then mixes it ~15 dB under a loudness-normalised voice.
+then mixes it under a loudness-normalised voice with sidechain ducking (~-30 dB under speech, rises to ~-20 dB in pauses so gaps never sound like drop-outs).
 usage: music_bed.py <outdir> <duration> [--drop a b] [--swell s e ...] [--voice voice.wav] [--mood ominous]
 --mood ominous: slow dark bed (Dm-Bb-Gm-A, 70 bpm): detuned pads, low drone, heartbeat kick, clock tick, sparse bell.
 Writes outdir/music.wav and, with --voice, outdir/mix.wav (pass mix.wav to render.mjs as the audio)."""
@@ -62,12 +62,12 @@ while mood != 'ominous' and tb < DUR:
     b += 1; tb += bar
 m = np.convolve(m, np.ones(10 if mood == 'ominous' else 6)/(10 if mood == 'ominous' else 6), 'same'); g = np.ones(N)
 def ramp(x, y, v0, v1): i, j = int(x*SR), int(y*SR); g[i:j] = np.linspace(v0, v1, max(0, j-i))
-if drop[0] >= 0: g[int(drop[0]*SR):int(drop[1]*SR)] = .15; ramp(drop[0]-.15, drop[0], 1, .15); ramp(drop[1], drop[1]+.1, .15, 1)
+if drop[0] >= 0: g[int(drop[0]*SR):int(drop[1]*SR)] = .5; ramp(drop[0]-.15, drop[0], 1, .5); ramp(drop[1], drop[1]+.1, .5, 1)  # dip, never dead air
 for s, e in swell: ramp(s, s+.6, 1, 1.8); g[int((s+.6)*SR):int((e-.6)*SR)] = 1.8; ramp(e-.6, e, 1.8, 1)
-ramp(0, .4, 0, 1); ramp(DUR-1.2, DUR, 1, 0); m *= g; m = m/np.abs(m).max()*.95
+ramp(0, .4, 0, 1); ramp(DUR-.35, DUR, 1, 0); m *= g; m = m/np.abs(m).max()*.95
 w = wave.open(f'{out}/music.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m*32767).astype(np.int16).tobytes()); w.close()
 if voice:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', voice, '-i', f'{out}/music.wav', '-filter_complex',
-        f'[0:a]loudnorm=I=-14:TP=-1.5,aresample=44100,apad,atrim=0:{DUR}[v];[1:a]volume=-29dB[m];[v][m]amix=inputs=2:normalize=0:duration=longest[a]',
+        f'[0:a]loudnorm=I=-14:TP=-1.5,aresample=44100,apad,atrim=0:{DUR},asplit[v][sc];[1:a]volume=-11dB,aresample=44100[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=200:makeup=1[m];[v][m]amix=inputs=2:normalize=0:duration=longest[a]',  # music ducks under speech, fills pauses (never dead air)
         '-map', '[a]', '-ac', '2', f'{out}/mix.wav'], check=True)
 print('ok')
