@@ -131,7 +131,7 @@ function spaceWorld(T, Gp, o = {}) {
   const rim = new T.DirectionalLight('#9fc0ff', 1.4); rim.position.set(-5, 4, -6); Gp.add(rim);
 }
 
-let ctx, sets = {}, meadow, skyBg, duskBg, spaceBg, holeS, holeG, holeM, man = {}, wrap = {}, ship, friend, tunnel = {}, hud;
+const TDE = 700; let tde; let ctx, sets = {}, meadow, skyBg, duskBg, spaceBg, holeS, holeG, holeM, man = {}, wrap = {}, ship, friend, tunnel = {}, hud;
 
 export async function setup(c) {
   ctx = c; const { scene, renderer } = c;
@@ -144,6 +144,9 @@ export async function setup(c) {
   spaceWorld(THREE, sets.S); spaceWorld(THREE, sets.G);
   holeS = makeHole(THREE, { r: 1, spin: 3 }); sets.S.add(holeS.g);
   holeG = makeHole(THREE, { r: 7, spin: 1.2, hot: 0.6 }); holeG.g.position.set(0, -2, -14); sets.G.add(holeG.g);
+  { const pg = new Float32Array(TDE * 3); tde = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pg, 3)), new THREE.PointsMaterial({ color: '#ffb066', size: 0.6, transparent: true, opacity: 0.8, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); sets.G.add(tde);
+    const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sx = sc.getContext('2d'); const sg = sx.createRadialGradient(64, 64, 0, 64, 64, 64); sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.25, 'rgba(255,220,150,0.95)'); sg.addColorStop(1, 'rgba(255,120,40,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
+    const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, fog: false })); star.position.set(Math.cos(0.6) * 47, 1.2, -14 + Math.sin(0.6) * 47 * 0.35); star.scale.setScalar(9); sets.G.add(star); }
   holeM = makeHole(THREE, { r: 1.6, spin: 2 }); holeM.g.position.set(0, 9, -14); holeM.g.rotation.x = 0.25; sets.M.add(holeM.g);
   // heroes (wrapped so the whole body can be stretched along its own length)
   for (const k of ['S', 'G', 'I', 'M']) { wrap[k] = new THREE.Group(); sets[k].add(wrap[k]); man[k] = makeStickMan(THREE); wrap[k].add(man[k].g); }
@@ -157,6 +160,8 @@ export async function setup(c) {
   const winRim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 10, 32), toon(THREE, '#9aa0ad')); winRim.position.set(0, 0.45, 0.47); ship.add(winRim);
   friend = makeStickMan(THREE, { scale: 0.42, scarf: false, glasses: true }); friend.g.position.set(0, 0.1, 0.2); ship.add(friend.g);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 20), new THREE.MeshBasicMaterial({ color: '#ffb12a' })); flame.rotation.x = Math.PI; flame.position.y = -1.55; ship.add(flame); ship.userData.flame = flame;
+  for (let i = 0; i < 10; i++) { const rv = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), toon(THREE, '#7a8090')); const a = i / 10 * 6.283; rv.position.set(Math.cos(a) * 0.41, 0.45 + Math.sin(a) * 0.41, 0.4); ship.add(rv); }
+  ship.userData.puffs = []; for (let i = 0; i < 6; i++) { const pf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8), toon(THREE, '#d8d0e8', { transparent: true })); ship.add(pf); ship.userData.puffs.push(pf); }
   buildInside(); buildHud();
 }
 
@@ -169,6 +174,10 @@ function buildInside() {
   for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffffff' : '#ffd36a', transparent: true, opacity: 0.8 })); const a = H(i, 1) * 6.283, r = 0.8 + H(i, 2) * 2.2; m.userData = { a, r, z: H(i, 3) * 60, s: 4 + H(i, 4) * 6 }; m.scale.z = 1.5 + H(i, 5) * 3; Gi.add(m); tunnel.streaks.push(m); }
   const gc = document.createElement('canvas'); gc.width = gc.height = 256; const x = gc.getContext('2d'); const rg = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.15, 'rgba(255,240,200,0.95)'); rg.addColorStop(0.4, 'rgba(255,140,80,0.4)'); rg.addColorStop(1, 'rgba(120,40,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, 256, 256);
+  tunnel.debris = []; const dg = new THREE.IcosahedronGeometry(0.18, 0);
+  for (let i = 0; i < 40; i++) { const d = new THREE.Mesh(dg, toon(THREE, ['#6d6470', '#ff7a3a', '#8a7aff'][i % 3], { flatShading: true })); outline(THREE, d, 0.12); d.scale.setScalar(0.5 + H(i, 50) * 1.2); d.userData = { a: H(i, 51) * 6.283, r: 1.2 + H(i, 52) * 1.8, z: H(i, 53) * 60, s: 3 + H(i, 54) * 4 }; Gi.add(d); tunnel.debris.push(d); }
+  const ip = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) { const a = H(i, 60) * 6.283, rr = 3.6 + H(i, 61) * 3; ip.set([Math.cos(a) * rr, Math.sin(a) * rr, -H(i, 62) * 64], i * 3); }
+  Gi.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ip, 3)), new THREE.PointsMaterial({ color: '#ffe6ff', size: 0.06 })));
   tunnel.point = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), depthWrite: false, fog: false, transparent: true })); tunnel.point.position.z = -62; tunnel.point.scale.setScalar(26); Gi.add(tunnel.point);
   Gi.add(new THREE.HemisphereLight('#ffd0f0', '#3a2a80', 1.3)); const k = new THREE.DirectionalLight('#ffe0b0', 2.4); k.position.set(0, 2, -6); Gi.add(k); Gi.add(k.target);
   const r = new THREE.DirectionalLight('#9a7bff', 1.4); r.position.set(3, 1, 4); Gi.add(r);
@@ -207,10 +216,12 @@ export function update(tn) {
   meadow.update(t);
   if (s === 'S') updateS(t); else if (s === 'G') updateG(t); else if (s === 'I') updateI(t); else updateM(t);
   for (const h of [holeS, holeG, holeM]) if (h.g.parent.visible) h.update(t, camera);
+  if (s === 'G') { const sp = tde.geometry.attributes.position.array; for (let i = 0; i < TDE; i++) { const ph = (i / TDE + t * 0.05) % 1, r = lerp(46, 10, ph) + (H(i, 70) - 0.5) * 3.5 * (1 - ph * 0.6), a = 0.6 + ph * 5.2 + (H(i, 71) - 0.5) * 0.12; sp[i * 3] = Math.cos(a) * r; sp[i * 3 + 1] = -2 + (1 - ph) * 2.2 + (H(i, 72) - 0.5) * 1.2 * (1 - ph) - Math.sin(a) * r * 0.16; sp[i * 3 + 2] = -14 + Math.sin(a) * r; } tde.geometry.attributes.position.needsUpdate = true; }
+  if (s === 'I') for (const d of tunnel.debris) { const u = d.userData; const z = ((u.z + (t - 30.3) * u.s) % 60) - 58; const k = sm(-58, 2, z); d.position.set(Math.cos(u.a + t * 0.5) * u.r * lerp(0.15, 1, k), Math.sin(u.a + t * 0.5) * u.r * lerp(0.15, 1, k), z); d.rotation.set(t * u.s * 0.2, t * 0.7, 0); }
   updateHud(t);
 }
 
-const drift = (t) => ({ aL: [1.7 + Math.sin(t * 1.3) * 0.25, 0.5], aR: [-1.7 + Math.sin(t * 1.1) * 0.25, -0.5], lL: [0.45 + Math.sin(t * 1.4) * 0.15, 0.4], lR: [-0.4 + Math.sin(t * 1.2 + 1) * 0.15, 0.3] });
+const drift = (t) => ({ lean: 0.08 * Math.sin(t * 0.6), aL: [1.25 + Math.sin(t * 0.9) * 0.18, 0.55 + Math.sin(t * 0.7) * 0.15], aR: [-0.95 + Math.sin(t * 0.8 + 1) * 0.18, -0.45 + Math.sin(t * 0.75) * 0.12], lL: [0.32 + Math.sin(t * 0.7) * 0.1, 0.55 + Math.sin(t * 0.9) * 0.1], lR: [0.02 + Math.sin(t * 0.65 + 2) * 0.1, 0.7 + Math.sin(t * 0.8 + 1) * 0.1] });
 function stretchTo(w, m, pos, ang, s) { // body long axis along ang (feet first), stretched by s
   w.position.set(...pos); w.rotation.set(0, 0, ang); m.g.scale.set(s ** -0.3, s, s ** -0.3);
 }
@@ -222,11 +233,12 @@ function updateS(t) {
   } else if (t < 10) { // feet pulled toward the hole: body rotates feet-first and stretches
     const k = sm(6.3, 9.8, t), s = 1 + 1.6 * sm(7.0, 9.8, t);
     stretchTo(w, m, [lerp(-3.2, -2.2, k), lerp(0.3, 0.7, k), 1.4], lerp(0, Math.PI / 2, sm(6.2, 7.2, t)), s);
-    m.pose({ ...mixPose({ ...drift(t) }, POSE.jump, sm(6.2, 7.4, t)), x: 0, y: 0, face: t < 8 ? 'o' : 'worry', look: [-0.6, 0.3], yaw: 0.3, f: 1, helmet: true, sweat: t > 8, wind: [-1, 0, 0], flutter: 1, sag: 0 }, t);
+    const fl = sm(6.6, 7.4, t); const pp = mixPose({ ...drift(t) }, POSE.jump, sm(6.2, 7.4, t)); pp.aL = [pp.aL[0] + Math.sin(t * 9) * 0.35 * fl, pp.aL[1] + Math.sin(t * 7) * 0.3 * fl]; pp.aR = [pp.aR[0] + Math.sin(t * 8 + 1) * 0.35 * fl, pp.aR[1]];
+    m.pose({ ...pp, x: 0, y: 0, face: t < 8 ? 'o' : 'worry', look: [-0.6, 0.3], yaw: 0.3, f: 1, helmet: true, sweat: t > 8, wind: [-1, 0, 0], flutter: 1, sag: 0 }, t);
   } else { // noodle spiral into the disk
     const k = sm(10, 13.2, t), r = lerp(3.2, 1.1, k), a = Math.PI - (t - 10) * 0.32 * (1 + k);
     const p = new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r).applyEuler(new THREE.Euler(0.16, 0, 0));
-    stretchTo(w, m, [p.x, p.y + 0.45, p.z], a + Math.PI * 0.75, lerp(2.6, 5, k)); w.scale.setScalar(lerp(1, 0.35, k));
+    stretchTo(w, m, [p.x, p.y + 0.45, p.z], a + Math.PI * 0.75 + Math.sin(t * 5) * 0.12, lerp(2.6, 5, k) * (1 + 0.05 * Math.sin(t * 7))); w.scale.setScalar(lerp(1, 0.35, k));
     m.pose({ ...POSE.jump, x: 0, y: 0, face: 'o', look: [0, 0.5], yaw: 0.2, f: 1, helmet: true, wind: [0, 1, 0], flutter: 1, sag: 0 }, t);
     m.g.visible = k < 0.97;
   }
@@ -235,6 +247,7 @@ function updateS(t) {
 function updateG(t) {
   const m = man.G, w = wrap.G; holeG.g.rotation.y = t * 0.02;
   ship.visible = t > 21.3 && t < 26.3; ship.userData.flame.scale.y = 0.8 + 0.3 * Math.sin(t * 40);
+  ship.userData.puffs.forEach((pf, i) => { const ph = (t * 0.8 + i / 6) % 1; pf.position.set(Math.sin(i * 2) * 0.15 * ph, -1.7 - ph * 1.6, 0); pf.scale.setScalar(0.5 + ph * 1.4); pf.material.opacity = 0.8 * (1 - ph); });
   friend.pose({ ...POSE.stand, aR: [2.6 + 0.3 * Math.sin(t * 10), 0.3], x: 0, y: -0.55, face: t > 23 ? 'o' : 'smile', look: [1, -0.1], yaw: 0.6, f: 1 }, t);
   m.g.visible = t > 17.3;
   // calm float toward the horizon; time-freeze from 23.2 seen by the friend
@@ -244,8 +257,8 @@ function updateG(t) {
   const x = -4.3 + (t > 26.3 ? 0 : 0), y = 1.1 + Math.sin(tt * 1.4) * 0.08;
   stretchTo(w, m, [x, y, 15.5 - Math.min(tt, 26) * 0.02], Math.sin(tt * 0.6) * 0.12, 1);
   let p = { ...drift(tt), x: 0, y: 0, face: 'smile', look: [-0.6, 0], yaw: 0.6, f: 1, helmet: true, wind: [0.3, 0.6, 0], flutter: 0.3 * (1 - freeze), sag: -0.05 };
-  if (t > 17.8 && t < 21.3) { p.aR = [2.7 + 0.35 * Math.sin(t * 11), 0.35]; p.face = 'smile'; p.look = [0.8, 0]; }
-  if (t > 26.3) { const sh = sm(28.3, 28.7, t) * (1 - sm(29.6, 30.1, t)); p = mixPose(p, { ...POSE.stand, lean: 0, aL: [1.0, 2.2], aR: [-1.0, -2.2], lL: [0.2, 0.3], lR: [-0.2, 0.3] }, sh); p.helmet = true; p.f = 1; p.yaw = 0.5; p.face = sh > 0.5 ? 'flat' : 'smile'; p.look = sh > 0.5 ? [0.3, 0.3] : [0.2, -0.6]; p.x = 0; p.y = 0;
+  if (t > 17.6 && t < 21.3) { const wv = sm(17.6, 18.2, t) * (1 - sm(20.6, 21.2, t)); p.aR = [lerp(p.aR[0], 2.7 + 0.35 * Math.sin(t * 9), wv), lerp(p.aR[1], 0.35, wv)]; p.look = [lerp(-0.6, 0.8, wv), 0]; }
+  if (t > 26.3) { const sh = sm(28.2, 28.8, t) * (1 - sm(29.5, 30.2, t)); p = mixPose(p, { ...POSE.stand, lean: 0, aL: [1.0, 2.2], aR: [-1.0, -2.2], lL: [0.2, 0.3], lR: [-0.2, 0.3] }, sh); p.helmet = true; p.f = 1; p.yaw = 0.5; p.face = sh > 0.5 ? 'flat' : 'smile'; p.look = sh > 0.5 ? [0.3, 0.3] : [0.2, -0.6]; p.x = 0; p.y = 0;
     if (sh < 0.3) p.aL = [1.4, 1.9]; }
   m.pose(p, tt);
   m.g.traverse((o) => { if (o.material?.isMeshToonMaterial) { o.material.emissive.set('#ff1a00'); o.material.emissiveIntensity = red * 0.9; } });
@@ -257,15 +270,18 @@ function updateI(t) {
   tunnel.point.scale.setScalar(24 + Math.sin(t * 6) * 1.5);
   const s2 = t > 35.2 ? 1 + 2.4 * sm(36.0, 39.5, t) : 1;
   stretchTo(w, m, [0, 0, -0.6 + (t > 35.2 ? -0.4 * sm(36, 39.5, t) : 0)], 0, s2);
-  w.rotation.set(Math.PI / 2, 0, Math.sin(t * 2) * 0.1);
-  m.pose({ ...POSE.pencil, aL: [2.6, 0.5], aR: [2.7, 0.4], x: 0, y: 0, face: t > 35.2 ? 'worry' : 'o', look: [0, 0.8], yaw: 0.6, f: 1, helmet: true, sweat: t > 36, wind: [0, -1, 0], flutter: 1.1, sag: 0 }, t);
+  w.rotation.set(Math.PI / 2 + Math.sin(t * 0.9) * 0.08, Math.sin(t * 0.7) * 0.08, t * 0.35);
+  m.pose({ ...POSE.pencil, aL: [2.5 + Math.sin(t * 1.3) * 0.2, 0.5 + Math.sin(t * 1.1) * 0.2], aR: [2.6 + Math.sin(t * 1.2 + 1) * 0.2, 0.4], lL: [0.1 + Math.sin(t * 1.1) * 0.1, 0.2], lR: [-0.08, 0.3 + Math.sin(t) * 0.1], x: 0, y: 0, face: t > 35.2 ? 'worry' : 'o', look: [0, 0.8], yaw: 0.6, f: 1, helmet: true, sweat: t > 36, wind: [0, -1, 0], flutter: 1.1, sag: 0 }, t);
 }
 function updateM(t) {
   const m = man.M, w = wrap.M; stretchTo(w, m, [0, 0, 0], 0, 1); m.g.scale.setScalar(1);
   holeM.g.visible = t > 50.2; holeM.g.scale.setScalar(sm(50.4, 52.4, t) * 1.0 + 0.001);
-  let p = { ...POSE.stand, x: 0, y: 0.9, f: 1, yaw: 0.5, face: 'smile', look: [0.4, 0], wind: [-1, 0.2, 0.1], flutter: 0.5 };
-  if (t < 46.2) { p.aR = [1.0, 1.9]; p.aL = [0.3, 0.3]; p.face = t < 43 ? 'o' : 'smile'; } // hand on chin, thinking
-  else if (t < 50.2) { const k = sm(46.4, 47.2, t); p = mixPose(p, { ...POSE.stand, aL: [0.5, 0.2], aR: [-0.5, 0.2], lean: -0.15, x: 0, y: 0.9 }, k); p.face = t < 48 ? 'smile' : 'flat'; p.look = t < 48 ? [0.2, 0] : [0.6, 0.6]; p.f = 1; p.yaw = 0.5; p.wind = [-1, 0.2, 0.1]; p.flutter = 0.5; }
-  else { p.face = 'o'; p.look = [0, 1]; p.yaw = 0.2; p.lean = -0.25; p.aL = [0.6, 0.3]; p.aR = [-0.4, 0.3]; p.sweat = t > 52; p.flutter = 1.2; p.wind = [0.4, 1, 0]; }
+  const br = Math.sin(t * 2.2) * 0.012;
+  const think = { ...POSE.stand, aR: [1.0, 1.9], aL: [0.3, 0.3], lean: 0.05 + Math.sin(t * 0.8) * 0.03, x: 0, y: 0.9 + br, yaw: 0.5 };
+  const relax = { ...POSE.stand, aL: [0.5, 0.2], aR: [-0.5, 0.2], lean: -0.15, x: 0, y: 0.9 + br * 1.6, yaw: 0.45 };
+  const scared = { ...POSE.stand, aL: [0.7, 0.5], aR: [-0.5, 0.5], lean: -0.28, lL: [0.18, 0.15], lR: [-0.14, 0.12], x: 0, y: 0.88, yaw: 0.2 };
+  let p = mixPose(mixPose(think, relax, sm(46.2, 47.0, t)), scared, sm(50.3, 51.0, t));
+  Object.assign(p, { f: 1, wind: [lerp(-1, 0.4, sm(50.3, 51.5, t)), lerp(0.2, 1, sm(50.3, 51.5, t)), 0.1], flutter: lerp(0.5, 1.3, sm(50.3, 51.5, t)),
+    face: t < 43 ? 'o' : t < 48 ? 'smile' : t < 50.3 ? 'flat' : 'o', look: t < 48 ? [0.3, 0] : t < 50.3 ? [0.6, 0.6] : [0, 1], sweat: t > 51.5 });
   m.pose(p, t);
 }
