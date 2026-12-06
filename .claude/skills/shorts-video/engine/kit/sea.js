@@ -2,6 +2,7 @@
 // parametric whales (sperm / blue / humpback presets), giant squid, snorkel mask + props for the stick man.
 import { toon, outline, skyGradient, sway } from './toon.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeSkyDome, makeRidges } from './nature.js';
 
 export const H = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -46,7 +47,7 @@ export function waterGradient(T) {
 export const floorY = (x, z) => -14 + fbm(x * 0.03 + 5, z * 0.03, 4) * 4 - 2 + Math.sin(x * 1.1 + fbm(x * 0.2, z * 0.2, 2) * 6) * 0.08;
 export function buildUnderwater(T, G, o = {}) {
   const W = { u: { uTime: { value: 0 } } };
-  const sun = new T.DirectionalLight('#fffbe8', 2.3); sun.position.set(10, 40, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0006;
+  const sun = new T.DirectionalLight('#fffbe8', 2.3); sun.position.set(10, 40, 14); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 4; sun.shadow.bias = -0.0006;
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); G.add(sun, sun.target); W.sun = sun;
   G.add(new T.HemisphereLight('#c4f6ff', '#0b3b6e', 1.6)); const rim = new T.DirectionalLight('#7fe8ff', 1.1); rim.position.set(-12, 6, -16); G.add(rim);
   // sea floor with caustics
@@ -329,9 +330,13 @@ export function buildStomach(T, G, o = {}) {
 
 // ---------------- ocean surface (above water) ----------------
 export function buildSurface(T, G, scene, o = {}) {
-  const O = {}; O.sky = skyGradient(T, '#47a6ff', '#a8dcff', '#fff4d6');
-  const sun = new T.DirectionalLight('#fff3dc', 2.4); sun.position.set(8, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); G.add(sun, sun.target);
+  const O = {}; O.sky = new T.Color('#cfe6ff');
+  O.dome = makeSkyDome(T, { sun: o.sun ?? [0.16, 0.2, -1], zenith: '#2f74e0', horizon: '#cfe6ff', cover: 0.42 }); G.add(O.dome);
+  const ridge = makeRidges(T, { r0: 330, r1: 720, h: 95, seed: 7, arc: [Math.PI * 1.08, Math.PI * 1.92], haze: '#c6dcf0', grass: '#4f7f3c' }); ridge.position.y = -1.5; G.add(ridge);
+  const far = new T.Mesh(new T.CircleGeometry(1300, 64).rotateX(-Math.PI / 2), toon(T, '#1b9be0')); far.position.y = -0.25; G.add(far);
+  const sun = new T.DirectionalLight('#fff3dc', 2.4); sun.position.set(8, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 4; Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); G.add(sun, sun.target);
   G.add(new T.HemisphereLight('#d9f1ff', '#1f6fa8', 1.3)); const rim = new T.DirectionalLight('#cfe6ff', 1.2); rim.position.set(-6, 5, -9); G.add(rim);
+  const fill = new T.DirectionalLight('#ffe9cf', 0.5); fill.position.set(-10, 3, 8); G.add(fill);
   const og = new T.PlaneGeometry(260, 260, 120, 120).rotateX(-Math.PI / 2); O.geo = og; O.base = Float32Array.from(og.attributes.position.array);
   O.ocean = new T.Mesh(og, toon(T, '#1fa6e8', { flatShading: true })); O.ocean.receiveShadow = true; G.add(O.ocean);
   const foam = new T.InstancedMesh(new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2), toon(T, '#ffffff'), 220); const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), s3 = new T.Vector3(); O.foamP = []; for (let i = 0; i < 220; i++) O.foamP.push([(H(i, 1) - 0.5) * 70, (H(i, 2) - 0.6) * 70, 0.2 + H(i, 3) * 0.5]); G.add(foam); O.foam = foam;
@@ -352,7 +357,10 @@ export function buildSurface(T, G, scene, o = {}) {
   // splash particles (call splash(t,t0,x,z,n))
   O.drops = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), toon(T, '#c9f3ff'), 260); outlineInst(T, O.drops, 0.15); O.drops.frustumCulled = false; G.add(O.drops); O.bursts = o.bursts ?? [];
   O.ring = new T.Mesh(new T.TorusGeometry(1, 0.07, 8, 48).rotateX(Math.PI / 2), toon(T, '#ffffff')); G.add(O.ring);
-  O.update = (t) => {
+  const gm = toon(T, '#ffffff'), gw = new T.BoxGeometry(0.9, 0.04, 0.22).translate(0.45, 0, 0); O.gulls = [0, 1, 2, 3, 4, 5].map((k) => { const b = new T.Group(); const bd = new T.Mesh(new T.CapsuleGeometry(0.09, 0.35, 4, 8).rotateZ(Math.PI / 2), gm); outline(T, bd, 0.02); b.add(bd);
+    const w = [-1, 1].map((sd) => { const m = new T.Mesh(gw, gm); outline(T, m, 0.015); m.rotation.y = sd > 0 ? -Math.PI / 2 : Math.PI / 2; const p = new T.Group(); p.add(m); b.add(p); return p; }); b.userData = { k, w }; G.add(b); return b; });
+  O.update = (t) => { O.dome.update(t);
+    O.gulls.forEach((b) => { const k = b.userData.k, a = t * 0.25 + k * 1.05; b.position.set(Math.cos(a) * (9 + k * 2) - 3, 9 + k * 1.3 + Math.sin(t + k) * 0.4, -14 + Math.sin(a) * (6 + k)); b.rotation.y = -a; const f = Math.sin(t * 7 + k * 2) * 0.55; b.userData.w[0].rotation.x = f; b.userData.w[1].rotation.x = -f; });
     const a = og.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, O.waveY(O.base[i * 3], O.base[i * 3 + 2], t)); a.needsUpdate = true; og.computeVertexNormals();
     for (let i = 0; i < 220; i++) { const [x, z, s] = O.foamP[i]; const xx = x + Math.sin(t * 0.3 + i) * 0.5; foam.setMatrixAt(i, m4.compose(v.set(xx, O.waveY(xx, z, t) + 0.03, z), q.identity(), s3.set(s, 1, s * 0.6))); } foam.instanceMatrix.needsUpdate = true;
     O.boat.position.y = O.waveY(-9, -16, t) - 0.25; O.boat.rotation.z = Math.sin(t * 1.2) * 0.05; O.buoys.forEach((b) => { b.position.y = O.waveY(b.position.x, b.position.z, t) + 0.1; b.rotation.z = Math.sin(t * 2 + b.userData.k) * 0.2; });
@@ -384,9 +392,9 @@ export function makeLobster(T) {
 
 // ---------------- inside a baleen whale's mouth (long axis x, throat at -x end) ----------------
 export function buildMouth(T, G) {
-  const M = {}; G.add(new T.HemisphereLight('#ffd6e0', '#5a1028', 1.0)); const key = new T.DirectionalLight('#c8f2ff', 1.8); key.position.set(6, 4, 8); G.add(key); const pl = new T.PointLight('#ff9fb4', 12, 0, 1.5); pl.position.set(-4, 1, 1.5); G.add(pl);
+  const M = {}; G.add(new T.HemisphereLight('#ffd6e0', '#5a1028', 1.0)); const key = new T.DirectionalLight('#c8f2ff', 1.8); key.position.set(6, 4, 8); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0005; key.shadow.radius = 3; Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 }); G.add(key, key.target); const pl = new T.PointLight('#ff9fb4', 12, 0, 1.5); pl.position.set(-4, 1, 1.5); G.add(pl);
   const cg = new T.SphereGeometry(1, 96, 48); { const p = cg.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color(), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = fbm(v.x * 4 + 3, v.y * 4 + v.z * 3, 3), rg = 0.5 + 0.5 * Math.sin(v.x * 26 + n * 3); const k = 1 + 0.05 * (n - 0.5) + 0.02 * rg; p.setXYZ(i, v.x * 7.5 * k, v.y * 2.7 * k + 0.6, v.z * 4.4 * k); c.set('#ff9db2').lerp(new T.Color('#d9456b'), rg * 0.45 + n * 0.3); col.set([c.r, c.g, c.b], i * 3); } cg.setAttribute('color', new T.BufferAttribute(col, 3)); cg.computeVertexNormals(); }
-  G.add(new T.Mesh(cg, toon(T, '#ffffff', { vertexColors: true, side: T.BackSide })));
+  { const cav = new T.Mesh(cg, toon(T, '#ffffff', { vertexColors: true, side: T.BackSide })); cav.receiveShadow = true; G.add(cav); }
   const tt = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#ee7591'; c.fillRect(0, 0, w, h); for (let k = 0; k < 500; k++) { c.fillStyle = H(k, 2) > 0.5 ? '#f68aa3' : '#d9587a'; c.beginPath(); c.arc(H(k, 3) * w, H(k, 4) * h, 2 + H(k, 5) * 4, 0, 7); c.fill(); } c.strokeStyle = '#c44468'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
   const tongue = new T.Mesh(new T.SphereGeometry(1, 64, 32), toon(T, '#ffffff', { map: tt })); tongue.scale.set(6.0, 1.3, 3.3); tongue.position.set(0.6, -2.05, 0); outline(T, tongue, 0.012); tongue.receiveShadow = true; G.add(tongue); M.tongue = tongue;
   // baleen plates hanging from the roof edges + hairy fringe
@@ -394,7 +402,7 @@ export function buildMouth(T, G) {
   const bp = new T.InstancedMesh(plate, toon(T, '#ffffff'), N * 2), bf = new T.InstancedMesh(fr, toon(T, '#d9c9a4'), N * 2); const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s3 = new T.Vector3(), c = new T.Color();
   let i = 0; for (const sd of [-1, 1]) for (let k = 0; k < N; k++, i++) { const x = -6.4 + k * 0.1, ex = Math.sqrt(Math.max(0, 1 - (x / 7.5) ** 2)); const z = sd * 3.3 * ex, top = 0.6 + 2.2 * ex; const len = (0.6 + 0.4 * ex) * (0.9 + H(k, sd + 3) * 0.2);
     q.setFromEuler(e.set(sd * 0.22, 0, 0)); bp.setMatrixAt(i, m4.compose(v.set(x, top, z), q, s3.set(1, len, 1))); bp.setColorAt(i, c.set(k % 3 ? '#3b3634' : '#4d4542')); bf.setMatrixAt(i, m4.compose(v.set(x, top - 2.3 * len * Math.cos(0.22), z - sd * 2.3 * len * Math.sin(0.22)), q, s3.set(1, 1 + H(k, 9), 1))); }
-  outlineInst(T, bp, 0.012); G.add(bp, bf);
+  outlineInst(T, bp, 0.012); bp.castShadow = true; bf.castShadow = true; G.add(bp, bf);
   // throat: small puckered opening at the back
   const tg = new T.TorusGeometry(0.38, 0.16, 16, 40); { const a = tg.attributes.position, vv = new T.Vector3(); for (let j = 0; j < a.count; j++) { vv.fromBufferAttribute(a, j); const ang = Math.atan2(vv.y, vv.x), k = 1 + 0.08 * Math.sin(ang * 12); a.setXYZ(j, vv.x * k, vv.y * k, vv.z * (1 + 0.5 * Math.sin(ang * 12))); } tg.computeVertexNormals(); }
   const th = new T.Group(); const ringM = new T.Mesh(tg, toon(T, '#d04a70')); outline(T, ringM, 0.012); const hole = new T.Mesh(new T.CircleGeometry(0.36, 32), new T.MeshBasicMaterial({ color: '#12000a' })); hole.position.z = -0.03; th.add(ringM, hole);
