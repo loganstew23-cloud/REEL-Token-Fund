@@ -175,14 +175,16 @@ export function makeEagle(T, mats, o = {}) {
       const n = new T.Vector3(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph));
       return { p: n.clone().multiplyScalar(0.2), n, down: new T.Vector3(0.6, -0.2, -1) };
     }, () => tmp.copy(dark0).multiplyScalar(0.8 + Math.random() * 0.4).getHex(), 0.55));
+    const hand = new T.Group(); hand.position.set(0.5, 0, 0); inner.add(hand); p.userData.hand = hand;
     for (let i = 0; i < 7; i++) {
-      const f = add(featherShape(T, 0.46 - Math.abs(i - 2) * 0.03, 0.12), i < 2 ? bodyM : primM, inner, [0.52 + i * 0.02, -0.03, 0.12 - i * 0.07]);
+      const f = add(featherShape(T, 0.46 - Math.abs(i - 2) * 0.03, 0.12), i < 2 ? bodyM : primM, hand, [0.02 + i * 0.02, -0.03, 0.12 - i * 0.07]);
       f.rotation.set(Math.PI / 2, 0, -(i - 2) * 0.16);
       add(new T.CylinderGeometry(0.004, 0.002, 0.42, 4), M('rachis', () => new T.MeshStandardMaterial({ color: '#d8cbb4' })), f, [0.21, 0, 0.02], [1, 1, 1], [0, 0, Math.PI / 2]);
     }
     for (let i = 0; i < 8; i++) { const f = add(featherShape(T, 0.28, 0.1), bodyM, inner, [0.08 + i * 0.06, -0.03, -0.1], [1, 1, 1], [Math.PI / 2, 0, -Math.PI / 2 + 0.25 - i * 0.03]); }
     return p;
   });
+  a.hands = a.wings.map((w) => w.userData.hand);
   a.setWings = (l, r = l) => { [l, -r].forEach((v, i) => { const w = a.wings[i], f = Math.min(1, Math.max(0, Math.abs(v) / 1.3)); w.rotation.z = v; w.rotation.y = (i ? 1 : -1) * 0.55 * f; w.scale.setScalar(1 - 0.25 * f); }); };
   // tail fan
   const tail = new T.Group(); tail.position.set(0, 0.36, -0.22); tail.rotation.x = -0.55; root.add(tail);
