@@ -38,7 +38,7 @@ for i, ((s, e), (gap, txt)) in enumerate(zip(speech, lines)):
     a, b = cuts[i], cuts[i + 1]
     if tight is not None: a, b = max(a, s - tight / 2), min(b, e + tight / 2)
     off = t - a
-    parts.append(f'[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,apad=pad_dur={gap}[p{i}]')
+    parts.append(f'[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st={max(0, b - a - 0.08):.3f}:d=0.08,apad=pad_dur={gap}[p{i}]')
     ws = txt.split(); wt = [max(2, len(w.strip('.,?!'))) for w in ws]; tot = sum(wt); c = s
     for w, k in zip(ws, wt):
         d = (e - s) * k / tot; word = w.strip('.,?!').replace('...', '')
