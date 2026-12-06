@@ -1,0 +1,192 @@
+{
+ "nodes": [
+  {
+   "id": "s0",
+   "type": "text",
+   "text": "[0-4s] Cloud alone \u2192 counter \u2192 sag \u2192 X-ray elephants | cam: slow push, punch-in on each thud | emotion: curiosity \u2192 shock | VO: \"That fluffy cloud weighs five hundred tons. That's a hundred elephants\u2026 floating over your head.\"",
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 260,
+   "color": "4"
+  },
+  {
+   "id": "s1",
+   "type": "text",
+   "text": "[4-7s] Pull down: the hero lies on the grass in a sunny park (realistic sky, mountains, trees), white stick men picnicking around. He looks up, smiling \u2192 his smile freezes | cam: tilt down + push | emotion: curiosity | VO: \"So what if it all fell\u2026 at once?\"",
+   "x": 420,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s2",
+   "type": "text",
+   "text": "[7-12s] Macro blueprint: trillions of tiny droplets drifting, warm-air arrows pushing up; panel \"DROPLET 0.02 mm \u00b7 FALLS 1 cm/s\" | cam: orbit | emotion: curiosity | VO: \"It floats because the water is split into trillions of droplets so tiny, a gentle breeze holds them up.\"",
+   "x": 840,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s3",
+   "type": "text",
+   "text": "[12-17s] The droplets rush together into one wobbling 10 m ball of water hanging 2 km up; panel \"500 m\u00b3 \u00b7 10 m WIDE \u00b7 2 km UP\"; hero's face drops (worry) | cam: push | emotion: shock | VO: \"Now squeeze them all into one drop. A ball of water ten meters wide.\"",
+   "x": 1260,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s4",
+   "type": "text",
+   "text": "[17-21s] It falls: speed counter climbs, wind lines, hero scrambles up, white men freeze and look up | cam: whip down \u2192 low angle | emotion: shock/dread | VO: \"It drops. Faster\u2026 and faster\u2026\"",
+   "x": 0,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s5",
+   "type": "text",
+   "text": "[21-26s] Mid-air, the ball wobbles, flattens like a parachute and shreds into a giant spray | cam: orbit | emotion: curiosity | VO: \"But big drops can't survive a fall. The air rips it apart.\"",
+   "x": 420,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s6",
+   "type": "text",
+   "text": "[26-32s] Freeze. Light pitter-patter on the hero's head. He opens one eye, holds out a hand: drizzle. Panel \"500 TONS \u00f7 1 km\u00b2 = 0.5 mm OF RAIN\" | cam: push to face | emotion: relief/laugh | VO: \"Spread over the whole cloud\u2026 it's half a millimeter of rain. A drizzle.\"",
+   "x": 840,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s7",
+   "type": "text",
+   "text": "[32-35s] Sting: sky darkens, thunder, a towering anvil storm cloud fills the frame | cam: dolly out, low angle | emotion: shock | VO: \"Unless\u2026 it's a storm cloud.\"",
+   "x": 1260,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s8",
+   "type": "text",
+   "text": "[35-40s] Panel \"1,000,000 TONS\" with elephant counter blurring; lightning inside the cloud | cam: slow push up the cloud | emotion: shock | VO: \"Those hold around a million tons.\"",
+   "x": 0,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s9",
+   "type": "text",
+   "text": "[40-47s] Downburst: a column of rain and air slams down, shock ring races across the park, trees bend flat, picnic blankets fly, panel \"WINDS 100+ mph\"; hero grabs a lamp post, scarf ripping sideways | cam: shake + orbit | emotion: shock/pain | VO: \"When one collapses, it's called a downburst: air slamming down at over a hundred miles an hour.\"",
+   "x": 420,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s10",
+   "type": "text",
+   "text": "[47-51s] Calm again, sunny; hero, soaked, looks up at a new fluffy cloud drifting over him, nervous gulp | cam: push | emotion: dread \u2192 curiosity | VO: \"So next time a cloud drifts over you\u2026\"",
+   "x": 840,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s11",
+   "type": "text",
+   "text": "Ending (51-54s): cut back to the lone cloud of scene 1 (loop) | VO: \"\u2026remember: it's holding a hundred elephants.\"",
+   "x": 1260,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "fromNode": "s0",
+   "fromSide": "right",
+   "toNode": "s1",
+   "toSide": "left"
+  },
+  {
+   "id": "e2",
+   "fromNode": "s1",
+   "fromSide": "right",
+   "toNode": "s2",
+   "toSide": "left"
+  },
+  {
+   "id": "e3",
+   "fromNode": "s2",
+   "fromSide": "right",
+   "toNode": "s3",
+   "toSide": "left"
+  },
+  {
+   "id": "e4",
+   "fromNode": "s3",
+   "fromSide": "right",
+   "toNode": "s4",
+   "toSide": "left"
+  },
+  {
+   "id": "e5",
+   "fromNode": "s4",
+   "fromSide": "right",
+   "toNode": "s5",
+   "toSide": "left"
+  },
+  {
+   "id": "e6",
+   "fromNode": "s5",
+   "fromSide": "right",
+   "toNode": "s6",
+   "toSide": "left"
+  },
+  {
+   "id": "e7",
+   "fromNode": "s6",
+   "fromSide": "right",
+   "toNode": "s7",
+   "toSide": "left"
+  },
+  {
+   "id": "e8",
+   "fromNode": "s7",
+   "fromSide": "right",
+   "toNode": "s8",
+   "toSide": "left"
+  },
+  {
+   "id": "e9",
+   "fromNode": "s8",
+   "fromSide": "right",
+   "toNode": "s9",
+   "toSide": "left"
+  },
+  {
+   "id": "e10",
+   "fromNode": "s9",
+   "fromSide": "right",
+   "toNode": "s10",
+   "toSide": "left"
+  },
+  {
+   "id": "e11",
+   "fromNode": "s10",
+   "fromSide": "right",
+   "toNode": "s11",
+   "toSide": "left"
+  }
+ ]
+}
