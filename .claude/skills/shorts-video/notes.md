@@ -17,3 +17,4 @@
 - Hook: subject on screen from frame 1 with big motion in the first seconds, and a NEW twist every video tied to the topic (growth is just one option; never reuse the last video's hook idea).
 - Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
 
+- Cast colours: only the hero is a black stick man with his prop (red scarf); every other person is a plain white stick man (black outline, dot eyes, no hats/props).
