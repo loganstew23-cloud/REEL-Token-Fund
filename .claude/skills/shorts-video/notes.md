@@ -4,3 +4,4 @@
 - Background music: always quiet (well under the voice), slightly interesting (simple groove + chords), can swell briefly at key moments.
 - Quality bar: high-detail land textures and terrain, high-detail characters with real anatomy-like shapes (no blobs), smooth natural movement, believable physics. Preview a character close-up before full render.
 - All props and backgrounds are 3D, highly detailed, and placed in sensible, realistic positions.
+- Subtitles sit low on screen (y≈76%), above the YouTube Shorts UI.

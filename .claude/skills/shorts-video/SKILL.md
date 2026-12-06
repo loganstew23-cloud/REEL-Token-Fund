@@ -24,7 +24,7 @@ Output: **Priority** (1–3 things to do today) · **5 video ideas** (title, hoo
 ## Hard rules
 - **Scene 1 (0–2s) = the subject, alone.** The thing/person/animal the video is about, big, centered, slow push-in. No narrator or side character yet. Story starts at scene 2.
 - **One idea per scene, 2–4s each.** Cut on the beat of the words.
-- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, lower-middle third (y≈62%). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
+- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, low on screen (top at y≈76%, above the Shorts UI). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
 - **Camera moves only with a reason** (see table). Default = static or slow push. Max one big move per 4s.
 - Characters: real people and existing characters appear as stylized parody/fan-art in the chosen style. Never show them saying or endorsing things as if real; no fake news. Tell the user monetized videos with copyrighted characters may get claimed.
 
