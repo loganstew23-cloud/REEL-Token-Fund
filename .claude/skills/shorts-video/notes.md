@@ -19,3 +19,4 @@
 
 - Audio: never dead air. pace_voice fades every cut (40 ms in / 80 ms out); music_bed sidechain-ducks the bed under speech and lets it rise to ~18 dB below the voice in pauses; the beat drop is a dip (50%), not silence; the bed fades only in the last 0.35 s. Check with silencedetect (-50 dB, 0.2 s) = 0 hits before sending.
 - Delivery: render.mjs caps video at 10 Mbps (High@4.1), 48 kHz AAC, +faststart; 22 Mbps files made phone players drop audio at ~8 s.
+- Emotion (every video): trigger the viewer's emotions, above all in the hook: curiosity, pain, desire or shock. Pick the target emotion per beat in script.md; set graphics, animation (camera, pacing, faces) and music/SFX to match it so viewers don't scroll away.
