@@ -2,7 +2,6 @@
 // slope-aware terrain with detail texture, rocky perch, grass, 3D near pines + billboard forest,
 // rippling lake, wind sway, and a storm system (low clouds, slanted rain, branching lightning).
 import { Sky } from 'three/addons/objects/Sky.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, y) {
@@ -14,14 +13,12 @@ function vnoise(x, y) {
 export function fbm(x, y, o = 5) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 const ridge = (x, y) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 6; i++) { s += a * (1 - Math.abs(vnoise(x * f, y * f) * 2 - 1)) ** 2; f *= 2.1; a *= 0.5; } return s; };
 export function heightAt(x, z) {
-  const d = Math.hypot(x, z + 10), mount = Math.min(1, Math.max(0, (d - 26) / 90));
-  const wx = x + (fbm(x * 0.008, z * 0.008, 3) - 0.5) * 60, wz = z + (fbm(x * 0.008 + 7, z * 0.008, 3) - 0.5) * 60; // domain warp
-  let r = 0, a = 0.5, f = 0.011; for (let i = 0; i < 6; i++) { r += a * (1 - Math.abs(vnoise(wx * f, wz * f) * 2 - 1)) ** 2.2; f *= 2.05; a *= 0.42; }
-  return -7 + Math.pow(r, 1.5) * 105 * Math.pow(mount, 1.4) + fbm(x * 0.06, z * 0.06, 4) * 2.4 + fbm(x * 0.4, z * 0.4, 3) * 0.35;
+  const d = Math.hypot(x, z + 10), mount = Math.min(1, Math.max(0, (d - 22) / 70));
+  return -7 + ridge(x * 0.018 + 3, z * 0.018) * 60 * mount * mount + fbm(x * 0.08, z * 0.08) * 3 + fbm(x * 0.5, z * 0.5, 3) * 0.4;
 }
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-const texOf = (T, c, srgb = true, rep = 1) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
-function noiseCanvas(size, scale, oct, fn) {
+export const texOf = (T, c, srgb = true, rep = 1) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
+export function noiseCanvas(size, scale, oct, fn) {
   return canvas(size, size, (g) => {
     const img = g.createImageData(size, size);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -49,7 +46,8 @@ function addSway(mat, uniforms, k = 1) {
   };
 }
 
-export function buildWorld(T, scene, renderer) {
+// opts.hole: radius of a hole dug in the centre of the perch top (open shaft, grass kept clear)
+export function buildWorld(T, scene, renderer, opts = {}) {
   const W = { world: new T.Group(), u: { uTime: { value: 0 }, uWind: { value: 0.02 } } };
   scene.add(W.world);
   const pm = new T.PMREMGenerator(renderer);
@@ -62,9 +60,7 @@ export function buildWorld(T, scene, renderer) {
     u.turbidity.value = turb; u.rayleigh.value = ray; u.mieCoefficient.value = mie; u.mieDirectionalG.value = 0.8; u.sunPosition.value.copy(sun); sc.add(sk);
     return { turb, ray, mie, sun, env: pm.fromScene(sc, 0, 1, 5000).texture };
   };
-  W.presets = { sunrise: preset(14, 215, 2.2, 2.4, 0.005), day: preset(40, 200, 1.8, 1.6, 0.003) };
-  const grad = (stops) => texOf(T, canvas(4, 1024, (g) => { const gr = g.createLinearGradient(0, 0, 0, 1024); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 4, 1024); }));
-  W.bg = { sunrise: grad([[0, '#1f5fbf'], [0.35, '#4f8fe0'], [0.52, '#9cc3f0'], [0.6, '#ffd6a8'], [0.66, '#ffb98a'], [1, '#ffb98a']]), day: grad([[0, '#1a62d6'], [0.4, '#4f97ee'], [0.6, '#bfe0ff'], [1, '#e6f3ff']]) };
+  W.presets = { sunrise: preset(10, 215, 3.5, 3, 0.005), day: preset(38, 200, 3, 1.2, 0.004) };
   W.stormBg = texOf(T, canvas(4, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#16171f'); gr.addColorStop(0.55, '#2c2f3a'); gr.addColorStop(1, '#4a4f5c'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); }));
   W.stormEnv = pm.fromScene((() => { const s = new T.Scene(); s.background = new T.Color('#3a3e4a'); return s; })(), 0).texture;
 
@@ -73,25 +69,24 @@ export function buildWorld(T, scene, renderer) {
   const bump = texOf(T, noiseCanvas(256, 16, 3, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 90);
 
   // ---- terrain with slope-aware colouring
-  const geo = new T.PlaneGeometry(420, 420, 320, 320).rotateX(-Math.PI / 2);
+  const geo = new T.PlaneGeometry(320, 320, 300, 300).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
   geo.computeVertexNormals();
   const nrm = geo.attributes.normal, col = new Float32Array(pos.count * 3), cc = new T.Color(), C = (h) => new T.Color(h);
-  const tmpRock = new T.Color(), grassA = C('#4d6b2a'), grassB = C('#6f8a3a'), dirt = C('#6b5a44'), rockA = C('#6e665e'), rockB = C('#4f4a45'), snow = C('#f3f6fa'), forest = C('#2e4a24');
+  const grassA = C('#4d6b2a'), grassB = C('#6f8a3a'), dirt = C('#6b5a44'), rockA = C('#6e665e'), rockB = C('#4f4a45'), snow = C('#f3f6fa'), forest = C('#2e4a24');
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), up = nrm.getY(i), n = fbm(x * 0.15, z * 0.15, 4), n2 = fbm(x * 0.6 + 9, z * 0.6, 3);
-    const ss = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
     cc.copy(grassA).lerp(grassB, n);
-    if (y > -5 && y < 10) cc.lerp(forest, ss(0.42, 0.55, n2) * 0.65);
-    cc.lerp(dirt, ss(0.86, 0.74, up) * 0.8);                                  // soft slope blend
-    cc.lerp(tmpRock.copy(rockA).lerp(rockB, n), ss(0.78, 0.6, up));           // cliffs to rock
-    cc.lerp(tmpRock.copy(rockA).lerp(rockB, n2), ss(12, 22, y) * 0.85);       // above treeline
-    cc.lerp(snow, ss(28 + n * 10, 36 + n * 10, y) * ss(0.45, 0.7, up));      // snow settles on flatter high ground
+    if (y > -5 && y < 8 && n2 > 0.45) cc.lerp(forest, 0.6);
+    if (up < 0.82) cc.copy(dirt).lerp(rockA, n2);
+    if (up < 0.68) cc.copy(rockA).lerp(rockB, n);
+    if (y > 22 + n * 10 && up > 0.55) cc.copy(snow).lerp(rockA, Math.max(0, 0.75 - up) * 1.5);
     if (y < -6.4) cc.lerp(dirt, 0.5);
     col.set([cc.r, cc.g, cc.b], i * 3);
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3));
+  W.detail = detail; W.bump = bump;
   W.land = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, map: detail, bumpMap: bump, bumpScale: 1.5, roughness: 0.95 }));
   W.land.receiveShadow = true; W.world.add(W.land);
 
@@ -102,7 +97,7 @@ export function buildWorld(T, scene, renderer) {
   W.water.position.set(-6, -3, -8); W.world.add(W.water);
 
   // ---- rocky perch
-  const cg = new T.CylinderGeometry(4.6, 6.8, 12, 96, 60, false);
+  const cg = new T.CylinderGeometry(4.6, 6.8, 12, 96, 60, !!opts.hole);
   const cp = cg.attributes.position, ccol = new Float32Array(cp.count * 3);
   const strataA = C('#8a7563'), strataB = C('#5d4e42'), moss = C('#4f6b2c');
   for (let i = 0; i < cp.count; i++) {
@@ -115,13 +110,18 @@ export function buildWorld(T, scene, renderer) {
     ccol.set([cc.r, cc.g, cc.b], i * 3);
   }
   cg.setAttribute('color', new T.BufferAttribute(ccol, 3)); cg.computeVertexNormals();
-  const rockBump = texOf(T, noiseCanvas(256, 12, 5, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 6);
-  const cliffMap = detail.clone(); cliffMap.repeat.set(8, 8);
+  W.rockBump = null; const rockBump = texOf(T, noiseCanvas(256, 12, 5, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 6);
+  const cliffMap = detail.clone(); cliffMap.repeat.set(8, 8); W.rockBump = rockBump;
   W.cliff = new T.Mesh(cg, new T.MeshStandardMaterial({ vertexColors: true, map: cliffMap, bumpMap: rockBump, bumpScale: 4, roughness: 0.92 }));
   W.cliff.position.y = -6; W.cliff.castShadow = W.cliff.receiveShadow = true; W.world.add(W.cliff);
   const topTex = texOf(T, noiseCanvas(256, 6, 4, (n) => { const g = 90 + n * 80; return [g * 0.62, g, g * 0.38, 255]; }), true, 7);
-  const top = new T.Mesh(new T.CircleGeometry(4.6, 96).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: topTex, bumpMap: bump, bumpScale: 1, roughness: 1 }));
-  top.scale.z = 0.7; top.position.y = 0.01; top.receiveShadow = true; W.world.add(top);
+  let topGeo;
+  if (opts.hole) { // ellipse top with a round hole; uvs scaled like the 9.2-wide circle
+    const sh = new T.Shape(); sh.absellipse(0, 0, 4.6, 4.6 * 0.7, 0, Math.PI * 2, false); const hp = new T.Path(); hp.absarc(0, 0, opts.hole, 0, Math.PI * 2, true); sh.holes.push(hp);
+    topGeo = new T.ShapeGeometry(sh, 64).rotateX(-Math.PI / 2); const uv = topGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 9.2 + 0.5, uv.getY(i) / 9.2 + 0.5);
+  } else topGeo = new T.CircleGeometry(4.6, 96).rotateX(-Math.PI / 2);
+  const top = new T.Mesh(topGeo, new T.MeshStandardMaterial({ map: topTex, bumpMap: bump, bumpScale: 1, roughness: 1 }));
+  if (!opts.hole) top.scale.z = 0.7; top.position.y = 0.01; top.receiveShadow = true; W.world.add(top);
 
   // ---- grass (instanced, wind sway)
   const blade = new T.PlaneGeometry(0.03, 0.22, 1, 4); { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 0.11; p.setY(i, y); p.setX(i, p.getX(i) * (1 - y / 0.22)); p.setZ(i, y * y * 0.8); } blade.computeVertexNormals(); }
@@ -131,31 +131,13 @@ export function buildWorld(T, scene, renderer) {
   let ng = 0;
   for (let i = 0; i < NG; i++) {
     const r = Math.sqrt(hash(i, 7)) * 4.5, a = hash(i, 8) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7;
-    if (Math.abs(z) < 0.45 && Math.abs(x) < 4.3 && hash(i, 4) < 0.75) continue; // keep feet visible on the eagle line
+    if (opts.hole ? Math.hypot(x, z) < opts.hole + 0.12 : (Math.abs(z) < 0.45 && Math.abs(x) < 4.3 && hash(i, 4) < 0.75)) continue; // keep the hole / eagle line clear
     e.set((hash(i, 9) - 0.5) * 0.4, hash(i, 10) * 6.28, (hash(i, 11) - 0.5) * 0.4); q.setFromEuler(e);
     const s = 0.6 + hash(i, 12) * 1.0; sc.set(s, s * (0.6 + hash(i, 13) * 0.9), s);
     grass.setMatrixAt(ng, m4.compose(v.set(x, 0, z), q, sc));
     grass.setColorAt(ng++, cc.set('#4f7d25').lerp(C('#a8b860'), hash(i, 14) * 0.7).multiplyScalar(0.8 + hash(i, 15) * 0.3));
   }
   grass.count = ng; grass.receiveShadow = true; W.world.add(grass);
-
-  // ---- wildflowers (colour accents)
-  const petals = mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new T.SphereGeometry(0.03, 6, 3); g.scale(1, 0.18, 0.55); g.translate(0.032, 0, 0); g.rotateY(k * Math.PI * 2 / 5); g.rotateX(-0.25); return g; }));
-  petals.translate(0, 0.24, 0);
-  const center = new T.SphereGeometry(0.016, 6, 4); center.scale(1, 0.6, 1); center.translate(0, 0.245, 0);
-  const stem = new T.CylinderGeometry(0.004, 0.005, 0.24, 5); stem.translate(0, 0.12, 0);
-  const NFL = 600, flowers = new T.InstancedMesh(petals, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, side: T.DoubleSide }), NFL);
-  const centers = new T.InstancedMesh(center, new T.MeshStandardMaterial({ color: '#ffc61a', roughness: 0.7 }), NFL);
-  const stems = new T.InstancedMesh(stem, new T.MeshStandardMaterial({ color: '#3f7a24', roughness: 0.8 }), NFL);
-  const fcols = ['#ffd23f', '#b06cff', '#ffffff', '#ff6b9a', '#ff8c2a', '#5aa9ff']; let nfl = 0;
-  for (let i = 0; i < 3000 && nfl < NFL; i++) {
-    const r = 1.2 + Math.sqrt(hash(i, 51)) * 3.2, a = hash(i, 52) * 6.28, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7;
-    if (Math.abs(z) < 0.6 && Math.abs(x) < 4.3) continue; if (fbm(x * 0.8, z * 0.8, 2) < 0.48) continue;
-    const s2 = 0.8 + hash(i, 53) * 0.7; m4.compose(v.set(x, 0, z), q.setFromEuler(e.set((hash(i, 56) - 0.5) * 0.3, hash(i, 54) * 6, (hash(i, 57) - 0.5) * 0.3)), sc.set(s2, s2 * (0.75 + hash(i, 55) * 0.5), s2));
-    flowers.setMatrixAt(nfl, m4); centers.setMatrixAt(nfl, m4); stems.setMatrixAt(nfl, m4);
-    flowers.setColorAt(nfl++, cc.set(fcols[Math.floor(hash(Math.floor(x * 1.3), Math.floor(z * 1.3)) * fcols.length)])); // colour patches
-  }
-  [flowers, centers, stems].forEach((f) => { f.count = nfl; f.castShadow = false; W.world.add(f); });
 
   // ---- perch rocks
   const rockGeo = new T.IcosahedronGeometry(0.25, 3);
@@ -189,7 +171,7 @@ export function buildWorld(T, scene, renderer) {
   const NF = 2200, forestM = new T.InstancedMesh(crossGeo, billM, NF); let nf = 0;
   for (let i = 0; nf < NF && i < 40000; i++) {
     const x = (hash(i, 21) - 0.5) * 260, z = 20 - hash(i, 22) * 200, y = heightAt(x, z);
-    if (Math.hypot(x, z * 1.4) < 32 || y > 12 + hash(i, 5) * 5 || y < -6.6 || fbm(x * 0.05, z * 0.05, 3) < 0.42) continue;
+    if (Math.hypot(x, z * 1.4) < 32 || y > 14 + hash(i, 5) * 6 || y < -6.6 || fbm(x * 0.05, z * 0.05, 3) < 0.42) continue;
     const s = 2.2 + hash(i, 23) * 2.6; forestM.setMatrixAt(nf, m4.compose(v.set(x, y - 0.2, z), q.setFromEuler(e.set(0, hash(i, 24) * 3, 0)), sc.set(s * 0.8, s, s * 0.8)));
     forestM.setColorAt(nf++, cc.set('#ffffff').multiplyScalar(0.65 + hash(i, 25) * 0.4));
   }
@@ -236,7 +218,7 @@ export function updateWorld(W, T, scene, t, cam, mode) {
   const storm = mode === 'storm';
   W.u.uTime.value = t; W.u.uWind.value = storm ? 0.18 : 0.025;
   W.waterNormal.offset.set(t * 0.01, t * 0.006);
-  W.sky.visible = false; W.rain.visible = storm; W.storm.forEach((c) => (c.visible = storm));
+  W.sky.visible = !storm; W.rain.visible = storm; W.storm.forEach((c) => (c.visible = storm));
   W.clouds.forEach((c, i) => { c.visible = !storm; c.position.x = c.userData.x0 + t * (0.6 + (i % 5) * 0.2); });
   if (storm) {
     scene.background = W.stormBg; scene.environment = W.stormEnv;
@@ -251,6 +233,6 @@ export function updateWorld(W, T, scene, t, cam, mode) {
   } else {
     const p = W.presets[mode], u = W.sky.material.uniforms;
     u.turbidity.value = p.turb; u.rayleigh.value = p.ray; u.mieCoefficient.value = p.mie; u.sunPosition.value.copy(p.sun);
-    scene.background = W.bg[mode]; scene.environment = p.env; W.bolts.forEach((b) => (b.visible = false)); W.flashLight.intensity = 0; W.flash = 0;
+    scene.background = null; scene.environment = p.env; W.bolts.forEach((b) => (b.visible = false)); W.flashLight.intensity = 0; W.flash = 0;
   }
 }

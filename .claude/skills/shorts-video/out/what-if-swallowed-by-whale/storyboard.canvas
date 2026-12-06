@@ -1,0 +1,181 @@
+{
+ "nodes": [
+  {
+   "id": "s1",
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 260,
+   "height": 140,
+   "text": "**1 \u00b7 0-2s HOOK**\nSperm whale alone, jaw opens\ncam: push",
+   "color": "5"
+  },
+  {
+   "id": "s2",
+   "type": "text",
+   "x": 300,
+   "y": 0,
+   "width": 260,
+   "height": 140,
+   "text": "**2 \u00b7 2-6s**\nBlue whale passes, throat too small\ncam: swoosh"
+  },
+  {
+   "id": "s3",
+   "type": "text",
+   "x": 600,
+   "y": 0,
+   "width": 260,
+   "height": 140,
+   "text": "**3 \u00b7 6-9s**\nSperm whale gulps squid\ncam: whip"
+  },
+  {
+   "id": "s4",
+   "type": "text",
+   "x": 900,
+   "y": 0,
+   "width": 260,
+   "height": 140,
+   "text": "**4 \u00b7 9-11s**\nGULP, slide down throat\ncam: shake",
+   "color": "1"
+  },
+  {
+   "id": "s5",
+   "type": "text",
+   "x": 0,
+   "y": 200,
+   "width": 260,
+   "height": 140,
+   "text": "**5 \u00b7 11-15s**\nDark stomach, 37\u00b0C / 0% AIR\ncam: push"
+  },
+  {
+   "id": "s6",
+   "type": "text",
+   "x": 300,
+   "y": 200,
+   "width": 260,
+   "height": 140,
+   "text": "**6 \u00b7 15-19s**\nChamber 1 squeezes, 1 OF 4\ncam: shake"
+  },
+  {
+   "id": "s7",
+   "type": "text",
+   "x": 600,
+   "y": 200,
+   "width": 260,
+   "height": 140,
+   "text": "**7 \u00b7 19-22s**\nAcid pool chamber\ncam: static",
+   "color": "1"
+  },
+  {
+   "id": "s8",
+   "type": "text",
+   "x": 900,
+   "y": 200,
+   "width": 260,
+   "height": 140,
+   "text": "**8 \u00b7 22-27s**\nDive, depth 0\u21922,000 M\ncam: swoosh follow"
+  },
+  {
+   "id": "s9",
+   "type": "text",
+   "x": 0,
+   "y": 400,
+   "width": 260,
+   "height": 140,
+   "text": "**9 \u00b7 27-31s**\nOxygen bar drains\ncam: push"
+  },
+  {
+   "id": "s10",
+   "type": "text",
+   "x": 300,
+   "y": 400,
+   "width": 260,
+   "height": 140,
+   "text": "**10 \u00b7 31-36s**\nHumpback scoops diver\ncam: whip",
+   "color": "3"
+  },
+  {
+   "id": "s11",
+   "type": "text",
+   "x": 600,
+   "y": 400,
+   "width": 260,
+   "height": 140,
+   "text": "**11 \u00b7 36-41s**\nSpat out, 30 SEC, thumbs up\ncam: shake\u2192static",
+   "color": "3"
+  },
+  {
+   "id": "s12",
+   "type": "text",
+   "x": 900,
+   "y": 400,
+   "width": 260,
+   "height": 140,
+   "text": "**12 \u00b7 41-49s END**\nWhale grossed out \u2192 loop\ncam: push",
+   "color": "4"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "fromNode": "s1",
+   "toNode": "s2"
+  },
+  {
+   "id": "e2",
+   "fromNode": "s2",
+   "toNode": "s3"
+  },
+  {
+   "id": "e3",
+   "fromNode": "s3",
+   "toNode": "s4"
+  },
+  {
+   "id": "e4",
+   "fromNode": "s4",
+   "toNode": "s5"
+  },
+  {
+   "id": "e5",
+   "fromNode": "s5",
+   "toNode": "s6"
+  },
+  {
+   "id": "e6",
+   "fromNode": "s6",
+   "toNode": "s7"
+  },
+  {
+   "id": "e7",
+   "fromNode": "s7",
+   "toNode": "s8"
+  },
+  {
+   "id": "e8",
+   "fromNode": "s8",
+   "toNode": "s9"
+  },
+  {
+   "id": "e9",
+   "fromNode": "s9",
+   "toNode": "s10"
+  },
+  {
+   "id": "e10",
+   "fromNode": "s10",
+   "toNode": "s11"
+  },
+  {
+   "id": "e11",
+   "fromNode": "s11",
+   "toNode": "s12"
+  },
+  {
+   "id": "loop",
+   "fromNode": "s12",
+   "toNode": "s1",
+   "label": "loop"
+  }
+ ]
+}

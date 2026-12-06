@@ -13,10 +13,15 @@ export function captionAt(words, t) {
   const i = words.findIndex((w) => t >= w.start && t < w.end + 0.15);
   if (i < 0) return null;
   const g0 = groupStart(words, i);
-  const group = []; for (let j = g0; j < words.length && group.length < 3; j++) { group.push(words[j]); if (/[.,!?]$/.test(words[j].word)) break; }
+  const group = []; for (let j = g0; j < words.length && group.length < 3; j++) { if (group.length && brk(words, j, group)) break; group.push(words[j]); }
   return { group, active: i - g0, key: `${g0}:${i}` };
 }
+// Break before word j: after punctuation (or a {brk:true} word), after a pause > 0.3s, or when the line would pass 15 letters.
+function brk(words, j, group) {
+  const prev = words[j - 1];
+  return prev.brk || /[.,!?]$/.test(prev.word) || words[j].start - prev.end > 0.3 || group.reduce((n, w) => n + w.word.length + 1, 0) + words[j].word.length > 15;
+}
 function groupStart(words, i) { // deterministic grouping from the start of the list
-  let s = 0; for (let j = 0; j <= i; j++) { if (j - s === 3 || (j > 0 && /[.,!?]$/.test(words[j - 1].word))) s = j; }
+  let s = 0; for (let j = 1; j <= i; j++) { if (j - s === 3 || brk(words, j, words.slice(s, j))) s = j; }
   return s;
 }

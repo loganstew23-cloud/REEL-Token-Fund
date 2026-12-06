@@ -1,4 +1,4 @@
-// node scripts/render.mjs <projectDir> [voice.mp3] [--preview] [--jobs=3]
+// node scripts/render.mjs <projectDir> [voice.mp3] [--preview]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -8,7 +8,7 @@ if (!proj) { console.log('usage: node scripts/render.mjs <projectDir> [voice.mp3
 const req = createRequire(import.meta.url);
 const THREE_DIR = path.dirname(path.dirname(req.resolve('three')));
 const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj) };
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   const pre = Object.keys(roots).find((p) => u.startsWith(p));
@@ -20,35 +20,23 @@ const server = http.createServer((q, r) => {
 if (preview) { console.log('Preview: http://localhost:5173'); }
 else {
   const { chromium } = req('playwright');
-  const jobs = Number((args.find((a) => a.startsWith('--jobs=')) ?? '--jobs=3').split('=')[1]); // parallel pages (use cores)
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const open = async () => {
-    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-    page.on('console', (m) => m.type() === 'error' && console.error('[page]', m.text()));
-    page.on('pageerror', (e) => console.error('[page]', e.message));
-    await page.goto('http://localhost:5173/'); await page.waitForFunction('window.ready', null, { timeout: 120000 }); return page;
-  };
-  const first = await open();
-  const { duration, fps, sfx } = await first.evaluate('window.short');
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  page.on('console', (m) => m.type() === 'error' && console.error('[page]', m.text()));
+  page.on('pageerror', (e) => console.error('[page]', e.message));
+  await page.goto('http://localhost:5173/'); await page.waitForFunction('window.ready', null, { timeout: 60000 });
+  const { duration, fps, sfx } = await page.evaluate('window.short');
   const out = path.join(proj, 'short.mp4'), silent = path.join(proj, '.video.mp4');
-  const n = Math.round(duration * fps), per = Math.ceil(n / jobs); let done = 0;
-  const part = async (j, page) => {
-    const file = path.join(proj, `.part${j}.mp4`), a = j * per, b = Math.min(n, a + per);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', file], { stdio: ['pipe', 'inherit', 'inherit'] });
-    for (let i = a; i < b; i++) {
-      const buf = Buffer.from((await page.evaluate((t) => window.grabFrame(t), i / fps)).split(',')[1], 'base64');
-      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-      if (++done % fps === 0) process.stdout.write(`\r${Math.round(100 * done / n)}%`);
-    }
-    ff.stdin.end(); await new Promise((r) => ff.on('close', r)); return file;
-  };
-  const pages = [first, ...(await Promise.all([...Array(jobs - 1)].map(open)))];
-  const files = await Promise.all(pages.map((pg, j) => part(j, pg)));
-  const list = path.join(proj, '.parts.txt'); fs.writeFileSync(list, files.map((f) => `file '${path.resolve(f)}'`).join('\n'));
-  await new Promise((r) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent], { stdio: 'inherit' }).on('close', r));
-  files.forEach((f) => fs.rmSync(f)); fs.rmSync(list);
-  await browser.close(); server.close();
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const n = Math.round(duration * fps);
+  for (let i = 0; i < n; i++) {
+    await page.evaluate((t) => window.renderFrame(t), i / fps);
+    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+    if (i % fps === 0) process.stdout.write(`\r${Math.round(100 * i / n)}%`);
+  }
+  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await browser.close(); server.close();
   // audio: voice + a pink-noise whoosh at each swoosh/whip
   const inputs = ['-i', silent], filters = [], labels = [];
   if (voice) { inputs.push('-i', voice); labels.push('[1:a]'); }

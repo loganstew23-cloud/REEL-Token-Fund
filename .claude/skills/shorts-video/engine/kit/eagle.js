@@ -262,91 +262,15 @@ export function makeEagle(T, mats, o = {}) {
   a.pick = add(new T.CylinderGeometry(0.007, 0.007, 0.3, 6), M('wood', () => new T.MeshStandardMaterial({ color: '#e7c98f' })), a.head, [0.09, -0.11, 0.38], [1, 1, 1], [0.2, 0, 1.25]);
   a.monocle = add(new T.TorusGeometry(0.068, 0.009, 8, 24), goldM, a.head, [0.12, 0.02, 0.29], [1, 1, 1], [0, 0.35, 0]);
   a.brows = [];
-  // colourful boombox: candy body + teal stripe, chrome speaker rings, cassette deck, knobs, rainbow EQ
   a.boombox = new T.Group(); a.boombox.position.set(0.72, 0.6, 0.15); root.add(a.boombox);
-  {
-    const BB = a.boombox, chrome = M('chrome', () => new T.MeshStandardMaterial({ color: '#e8e8ef', metalness: 1, roughness: 0.12 }));
-    const candy = M('candy', () => new T.MeshPhysicalMaterial({ color: '#ff2a55', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.3 }));
-    const teal = M('teal', () => new T.MeshPhysicalMaterial({ color: '#19d3c5', roughness: 0.25, clearcoat: 1 }));
-    const cone = M('cone', () => new T.MeshStandardMaterial({ color: '#1a1a22', roughness: 0.6 }));
-    const box = new T.Mesh(new T.BoxGeometry(0.64, 0.36, 0.2, 4, 4, 2), candy); { const p = box.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setY(i, y * (1 - 0.06 * (x / 0.32) ** 2)); } box.geometry.computeVertexNormals(); }
-    box.castShadow = true; BB.add(box);
-    add(new T.BoxGeometry(0.645, 0.05, 0.205), teal, BB, [0, -0.11, 0]);
-    for (const s of [-1, 1]) {
-      add(new T.CylinderGeometry(0.115, 0.115, 0.02, 32), cone, BB, [s * 0.18, -0.01, 0.1], [1, 1, 1], [Math.PI / 2, 0, 0]);
-      add(new T.SphereGeometry(0.05, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), chrome, BB, [s * 0.18, -0.01, 0.105], [1, 1, 0.5], [Math.PI / 2, 0, 0]);
-      add(new T.TorusGeometry(0.118, 0.014, 10, 32), chrome, BB, [s * 0.18, -0.01, 0.112]);
-      add(new T.TorusGeometry(0.075, 0.006, 8, 28), M('ringC' + s, () => new T.MeshStandardMaterial({ color: s < 0 ? '#ffd23f' : '#7d3cff', emissive: s < 0 ? '#ffb000' : '#7d3cff', emissiveIntensity: 0.6 })), BB, [s * 0.18, -0.01, 0.114]);
-    }
-    add(new T.BoxGeometry(0.15, 0.09, 0.012), M('deck', () => new T.MeshPhysicalMaterial({ color: '#111', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85 })), BB, [0, 0.03, 0.104]);
-    for (const s of [-1, 1]) add(new T.CylinderGeometry(0.016, 0.016, 0.01, 12), M('reel', () => new T.MeshStandardMaterial({ color: '#f2f2f2' })), BB, [s * 0.035, 0.03, 0.108], [1, 1, 1], [Math.PI / 2, 0, 0]);
-    for (let k = 0; k < 4; k++) add(new T.CylinderGeometry(0.014, 0.014, 0.02, 12), chrome, BB, [-0.24 + k * 0.035, 0.15, 0.06]);
-    a.eq = [];
-    const rainbow = ['#ff3b3b', '#ff9f1c', '#ffe600', '#4cd137', '#00d2ff', '#7d3cff', '#ff4fd8'];
-    for (let k = 0; k < 7; k++) a.eq.push(add(new T.BoxGeometry(0.012, 0.05, 0.006), M('eq' + k, () => new T.MeshStandardMaterial({ color: rainbow[k], emissive: rainbow[k], emissiveIntensity: 1.4 })), BB, [-0.04 + k * 0.014, 0.1, 0.103]));
-    a.eq.forEach((b) => b.geometry.translate(0, 0.025, 0));
-    add(new T.TorusGeometry(0.22, 0.02, 10, 28, Math.PI), chrome, BB, [0, 0.18, 0]);
+  const bbM = M('bb', () => new T.MeshPhysicalMaterial({ color: '#e0245e', roughness: 0.3, clearcoat: 1 }));
+  add(new T.BoxGeometry(0.62, 0.34, 0.2, 2, 2, 2), bbM, a.boombox);
+  for (const s of [-1, 1]) {
+    add(new T.CylinderGeometry(0.11, 0.11, 0.03, 24), blackM, a.boombox, [s * 0.17, -0.01, 0.1], [1, 1, 1], [Math.PI / 2, 0, 0]);
+    add(new T.TorusGeometry(0.11, 0.015, 8, 24), M('chrome', () => new T.MeshStandardMaterial({ color: '#ddd', metalness: 1, roughness: 0.15 })), a.boombox, [s * 0.17, -0.01, 0.115]);
   }
+  add(new T.TorusGeometry(0.22, 0.02, 8, 20, Math.PI), mats.chrome, a.boombox, [0, 0.17, 0]);
   for (const k of ['shades', 'chain', 'cap', 'pick', 'monocle', 'boombox']) a[k].visible = false;
-  g.userData = a; return g;
-}
-
-// Realistic American white pelican: feathered body, S-curved neck, long bill + orange gular pouch, black primaries, webbed feet.
-export function makePelican(T, mats) {
-  const M = (k, f) => mats[k] ??= f();
-  const featherM = M('featherM', () => new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.75, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new T.Color('#fff2dd'), side: T.DoubleSide }));
-  const whiteM = M('pelWhite', () => new T.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.9 }));
-  const billM = M('pelBill', () => new T.MeshPhysicalMaterial({ color: '#f7a23a', roughness: 0.35, clearcoat: 0.6 }));
-  const pouchM = M('pelPouch', () => new T.MeshPhysicalMaterial({ color: '#ff8a3d', roughness: 0.3, clearcoat: 0.8, sheen: 0.5, sheenColor: new T.Color('#ffc080'), transparent: true, opacity: 0.92 }));
-  const footM = M('pelFoot', () => new T.MeshStandardMaterial({ color: '#ff8a1e', roughness: 0.6 }));
-  const blackF = M('pelBlack', () => new T.MeshStandardMaterial({ color: '#1b1b1e', roughness: 0.7, side: T.DoubleSide }));
-  const add = (geo, mat, parent, p = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]) => { const m = new T.Mesh(geo, mat); m.position.set(...p); m.scale.set(...s); m.rotation.set(...r); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
-  const g = new T.Group(), a = {}; const tmp = new T.Color();
-  // body (horizontal lathe), feather coat
-  const prof = [[0, -0.55], [0.14, -0.5], [0.27, -0.32], [0.32, -0.05], [0.3, 0.2], [0.2, 0.42], [0, 0.5]].map(([x, y]) => new T.Vector2(x, y));
-  const body = add(new T.LatheGeometry(prof, 32), whiteM, g, [0, 0.62, 0], [1, 1, 0.95], [Math.PI / 2 - 0.25, 0, 0]);
-  const rAt = (y) => { for (let k = 1; k < prof.length; k++) if (y <= prof[k].y) { const p0 = prof[k - 1], p1 = prof[k], t = (y - p0.y) / (p1.y - p0.y); return p0.x + (p1.x - p0.x) * t; } return 0; };
-  body.add(featherCoat(T, featherM, 700, (i) => {
-    const row = Math.floor(i / 28), col = i % 28, y = 0.46 - row * 0.04, r = rAt(y); if (r < 0.05 || row > 25) return null;
-    const ang = (col + (row % 2) * 0.5) / 28 * Math.PI * 2, dr = rAt(y - 0.01) - r;
-    return { p: new T.Vector3(r * Math.sin(ang), y, r * Math.cos(ang)), n: new T.Vector3(Math.sin(ang), 0.2, Math.cos(ang)), down: new T.Vector3(dr * Math.sin(ang), -0.01, dr * Math.cos(ang)).normalize() };
-  }, () => tmp.set('#f6f3ec').multiplyScalar(0.9 + Math.random() * 0.1).getHex(), 1.0));
-  // S-curved neck
-  const neckCurve = new T.CatmullRomCurve3([new T.Vector3(0, 0.85, 0.32), new T.Vector3(0, 1.05, 0.38), new T.Vector3(0, 1.18, 0.28), new T.Vector3(0, 1.3, 0.3)]);
-  add(new T.TubeGeometry(neckCurve, 24, 0.085, 16), whiteM, g);
-  a.head = new T.Group(); a.head.position.set(0, 1.36, 0.32); g.add(a.head);
-  add(new T.SphereGeometry(0.12, 24, 16), whiteM, a.head, [0, 0, 0], [0.9, 1, 1.15]);
-  add(new T.SphereGeometry(0.05, 12, 8), M('crest', () => new T.MeshStandardMaterial({ color: '#f6e7b0' })), a.head, [0, 0.1, -0.06], [1, 0.6, 1.4]);
-  for (const s of [-1, 1]) {
-    add(new T.TorusGeometry(0.026, 0.008, 8, 20), M('eyering', () => new T.MeshStandardMaterial({ color: '#ffb347' })), a.head, [s * 0.095, 0.03, 0.04], [1, 1, 1], [0, s * 1.3, 0]);
-    add(new T.SphereGeometry(0.02, 12, 10), M('pelEye', () => new T.MeshPhysicalMaterial({ color: '#2a1a0a', clearcoat: 1, roughness: 0.1 })), a.head, [s * 0.1, 0.03, 0.04]);
-  }
-  // long bill: upper mandible + hooked nail, pouch beneath
-  const billCurve = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0.08), new T.Vector3(0, -0.02, 0.35), new T.Vector3(0, -0.05, 0.62), new T.Vector3(0, -0.09, 0.66)]);
-  const bill = add(new T.TubeGeometry(billCurve, 30, 0.035, 10), billM, a.head, [0, -0.02, 0], [1.25, 0.6, 1]);
-  add(new T.SphereGeometry(0.03, 12, 10), M('nail', () => new T.MeshStandardMaterial({ color: '#d9641a' })), a.head, [0, -0.1, 0.66], [1, 0.8, 1.2]);
-  a.pouch = add(new T.SphereGeometry(0.12, 24, 16), pouchM, a.head, [0, -0.11, 0.36], [0.55, 0.55, 2.3]);
-  // wings with black primaries
-  a.wings = [-1, 1].map((s) => {
-    const p = new T.Group(); p.position.set(s * 0.26, 0.78, 0.05); g.add(p);
-    const inner = new T.Group(); inner.scale.x = s; p.add(inner);
-    add(new T.SphereGeometry(0.22, 20, 14), whiteM, inner, [0.35, 0, 0], [1.8, 0.22, 1]);
-    for (let i = 0; i < 6; i++) add(featherShape(T, 0.42, 0.1), blackF, inner, [0.68 + i * 0.03, 0, 0.12 - i * 0.07], [1, 1, 1], [Math.PI / 2, 0, -(i - 2) * 0.14]);
-    return p;
-  });
-  // tail + legs + webbed feet
-  for (let i = 0; i < 5; i++) add(featherShape(T, 0.22, 0.08), whiteM, g, [(i - 2) * 0.04, 0.6, -0.45], [1, 1, 1], [Math.PI / 2, Math.PI / 2 + (i - 2) * 0.15, 0]);
-  for (const s of [-1, 1]) {
-    add(new T.CylinderGeometry(0.03, 0.035, 0.3, 10), footM, g, [s * 0.13, 0.17, 0.05]);
-    const web = new T.Shape(); web.moveTo(0, 0); web.lineTo(-0.07, 0.14); web.quadraticCurveTo(0, 0.1, 0.07, 0.14); web.lineTo(0, 0);
-    add(new T.ExtrudeGeometry(web, { depth: 0.01, bevelEnabled: false }), footM, g, [s * 0.13, 0.02, 0.05], [1, 1, 1], [-Math.PI / 2, 0, 0]);
-  }
-  // delivery box dangling from the bill tip on a string
-  a.box = new T.Group(); a.box.position.set(0, -0.12, 0.62); a.head.add(a.box);
-  add(new T.CylinderGeometry(0.004, 0.004, 0.2, 4), M('string', () => new T.MeshStandardMaterial({ color: '#d8c49a' })), a.box, [0, -0.1, 0]);
-  const crate = add(new T.BoxGeometry(0.3, 0.2, 0.22), M('crate', () => new T.MeshStandardMaterial({ color: '#c98f55', roughness: 0.85 })), a.box, [0, -0.3, 0]);
-  add(new T.BoxGeometry(0.305, 0.03, 0.225), M('tape', () => new T.MeshStandardMaterial({ color: '#2ec4b6' })), crate);
-  add(new T.BoxGeometry(0.03, 0.205, 0.225), M('tape', () => null), crate);
   g.userData = a; return g;
 }
 
