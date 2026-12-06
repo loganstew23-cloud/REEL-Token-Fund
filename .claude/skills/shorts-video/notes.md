@@ -1,0 +1,12 @@
+# Standing notes (user preferences — append one line each)
+- First scene always shows the main subject only, as the hook.
+- User records voiceover straight, no pacing. Claude adds pauses, beat-drop gaps and loop trail-off in the edit (split/stretch audio with ffmpeg at word stamps).
+- Background music: always quiet (well under the voice), slightly interesting (simple groove + chords), can swell briefly at key moments.
+- Quality bar: high-detail land textures and terrain, high-detail characters with real anatomy-like shapes (no blobs), smooth natural movement, believable physics. Preview a character close-up before full render.
+- All props and backgrounds are 3D, highly detailed, and placed in sensible, realistic positions.
+- Subtitles sit low on screen (y≈76%), above the YouTube Shorts UI.
+- After every video: save the achieved quality level (graphics, animation, design techniques + settings) to levels.md and reusable code to engine/kit/. Never start below the latest level; learn from every past video.
+- Get it right the first time: before showing anything, self-review every frame like a critical viewer (realism, lighting/haze, colour, detail, framing, motion) and fix what the user would likely flag. Don't make the user request fixes.
+- Every video session: keep /caveman:caveman (reply style), /gia-chief-of-staff:ops-check (trends/inbox) and /obsidian:json-canvas (storyboard.canvas per video) active and use them alongside the workflow.
+- Look = 80% animated cartoon / 20% 3D: real 3D models + camera, but toon (cel) shading with 2–3 tone steps, bold black outlines, bright flat saturated colours, simple soft shadows. Never flat 2D paper, never photoreal/PBR-heavy.
+- Stick man anatomy: exactly 1 torso, 2 arms, 2 legs (smooth tubes, rounded joints), no extra/stray bones; preview a close-up before any wider shot.
