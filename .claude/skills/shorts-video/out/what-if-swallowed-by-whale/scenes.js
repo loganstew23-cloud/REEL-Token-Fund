@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeStickMan, POSE, mixPose } from '/engine/kit/stickman.js';
 import { toon, outline } from '/engine/kit/toon.js';
-import { buildUnderwater, waterGradient, makeWhale, SPERM, BLUE, HUMPBACK, makeSquid, buildStomach, buildSurface, buildMouth, addMask, makeLobster, sm, H } from '/engine/kit/sea.js';
+import { buildUnderwater, waterGradient, makeWhale, SPERM, BLUE, HUMPBACK, makeSquid, buildStomach, buildSurface, addMask, makeLobster, sm, H } from '/engine/kit/sea.js';
 
 export const duration = 57.1;
 export const vo = [];
@@ -10,18 +10,17 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const fade = (t, a, b, f = 0.25) => sm(a, a + f, t) * (1 - sm(b - f, b, t));
 
 // sets: U underwater (world origin), S stomach (x +1000), O ocean surface (x -1000)
-const SX = 1000, OX = -1000, MX = 2000;
+const SX = 1000, OX = -1000;
 const LB = 60, LS = -60, LD = -260, LH = 100;
 const P = (x, y, z, lx, ly, lz = 0) => ({ pos: [x, y, z], look: [lx, ly, lz] });
 export const shots = [
   { set: 'U', start: 0, end: 3.0, move: 'push', fov: 58, from: P(14.5, -1.8, 10.5, 5.4, -0.9, 1.2), to: P(12.8, -1.6, 8.4, 5.6, -1.0, 1.3) },
   { set: 'U', start: 3.0, end: 3.6, move: 'swoosh', fov: 50, from: P(LB + 8, 3, 16, LB + 2, 0.5, 0), to: P(LB + 1.2, -0.6, 13, LB, 1.2, 0) },
   { set: 'U', start: 3.6, end: 7.6, move: 'push', fov: 50, from: P(LB + 1.2, -0.6, 13, LB, 1.2, 0), to: P(LB + 1.0, -0.2, 11.2, LB, 1.3, 0) },
-  { set: 'M', start: 7.6, end: 7.9, move: 'whip', fov: 58, from: P(MX + 4, 0.8, 2.8, MX + 1.5, 0.2, 0), to: P(MX - 1.6, 0.6, 2.0, MX - 4.9, -0.3, 0) },
-  { set: 'M', start: 7.9, end: 10.5, move: 'push', fov: 58, from: P(MX - 1.6, 0.6, 2.0, MX - 4.9, -0.3, 0), to: P(MX - 2.6, 0.4, 1.9, MX - 5.4, -0.4, 0) },
+  { set: 'U', start: 7.6, end: 7.9, move: 'whip', fov: 50, from: P(LB + 6, 0, 8, LB + 6, -0.8, 0), to: P(LB + 0.8, -0.5, 7.6, LB + 0.6, -0.9, 0) },
+  { set: 'U', start: 7.9, end: 10.5, move: 'push', fov: 50, from: P(LB + 0.8, -0.5, 7.6, LB + 0.6, -0.9, 0), to: P(LB + 0.7, -0.6, 6.4, LB + 0.6, -1.0, 0) },
   { set: 'U', start: 10.5, end: 10.8, move: 'whip', fov: 55, from: P(LS + 3, -1.5, 12, LS + 3, -2.3, 0), to: P(LS + 9.5, -1.5, 12, LS + 7.5, -2.3, 0) },
-  { set: 'U', start: 10.8, end: 12.95, move: 'push', fov: 55, from: P(LS + 10.4, -2.5, 13, LS + 8.3, -3.3, 0), to: P(LS + 10.0, -2.6, 11.6, LS + 8.1, -3.3, 0) },
-  { set: 'U', start: 12.95, end: 14.0, move: 'shake', amount: 0.14, fov: 55, from: P(LS + 10.0, -2.6, 11.6, LS + 8.1, -3.3, 0) },
+  { set: 'U', start: 10.8, end: 14.0, move: 'push', fov: 55, from: P(LS + 9.5, -1.5, 12, LS + 7.5, -2.3, 0), to: P(LS + 9.2, -1.6, 10.6, LS + 7.6, -2.4, 0) },
   { set: 'U', start: 14.0, end: 15.5, move: 'push', fov: 50, from: P(LS + 13.5, -1.6, 7.5, LS + 9, -2.6, 0.4), to: P(LS + 12.5, -1.8, 6.2, LS + 9, -2.7, 0.4) },
   { set: 'U', start: 15.5, end: 16.55, move: 'shake', amount: 0.25, fov: 50, from: P(LS + 12.5, -1.8, 6.2, LS + 9, -2.7, 0.4) },
   { set: 'S', start: 16.55, end: 17.25, move: 'static', fov: 60, from: P(0, 0, 0, 0, 0, 0), track: 'slide' },
@@ -44,19 +43,17 @@ export const shots = [
 ];
 const shotAt = (t) => shots.find((s) => t >= s.start && t < s.end) ?? shots[shots.length - 1];
 
-let m0 = null, Mo, ringM, ctx, sets = {}, U, S, O, grad, wS, wB, wH, wH2, squid, man = {}, ring, hud, lob, lobO, torch, torchT, torchBody, fillS, hemiS, bruise;
+let m0 = null, ctx, sets = {}, U, S, O, grad, wS, wB, wH, wH2, squid, man = {}, ring, hud, lob, lobO, torch, torchT, torchBody, fillS, hemiS, bruise;
 
 export async function setup(c) {
   ctx = c; const { scene, renderer } = c;
   renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.fog = new THREE.Fog('#2fb0f0', 8, 60);
-  for (const k of ['U', 'S', 'O', 'M']) { sets[k] = new THREE.Group(); scene.add(sets[k]); }
-  sets.S.position.x = SX; sets.O.position.x = OX; sets.M.position.x = MX;
+  for (const k of ['U', 'S', 'O']) { sets[k] = new THREE.Group(); scene.add(sets[k]); }
+  sets.S.position.x = SX; sets.O.position.x = OX;
   grad = waterGradient(THREE);
   U = buildUnderwater(THREE, sets.U, { spots: [[0, 0], [LB, 0], [LS, 0], [LH, 0]], radius: 30 });
   S = buildStomach(THREE, sets.S);
-  Mo = buildMouth(THREE, sets.M);
-  ringM = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.06, 10, 48), new THREE.MeshBasicMaterial({ color: '#ff2e3f', depthTest: false, fog: false })); ringM.renderOrder = 50; ringM.position.set(-6.75, -0.45, 0); ringM.rotation.y = Math.PI / 2; sets.M.add(ringM);
   O = buildSurface(THREE, sets.O, scene, { bursts: [{ t0: 44.95, x: 1.6, z: -3, n: 110, speed: 3.5, up: 7, seed: 3, ring: true }, { t0: 47.75, x: 3.6, z: 1.5, n: 60, speed: 2.2, up: 5, seed: 9, ring: true }, { t0: 48.2, x: 0.5, z: -3, n: 70, speed: 3, up: 5, seed: 17 }] });
   hemiS = sets.S.children.find((o) => o.isHemisphereLight);
   // whales + squid
@@ -69,7 +66,6 @@ export async function setup(c) {
   // stick men
   man.U = makeStickMan(THREE); addMask(THREE, man.U); sets.U.add(man.U.g);
   man.S = makeStickMan(THREE); addMask(THREE, man.S); sets.S.add(man.S.g);
-  man.M = makeStickMan(THREE); addMask(THREE, man.M); sets.M.add(man.M.g);
   man.D = makeStickMan(THREE, { scarf: false }); addMask(THREE, man.D, { frame: '#3b82ff', snorkel: '#ffd23f' }); sets.U.add(man.D.g);
   man.O = makeStickMan(THREE, { scarf: false }); addMask(THREE, man.O, { frame: '#3b82ff', snorkel: '#ffd23f' }); sets.O.add(man.O.g);
   lob = makeLobster(THREE); man.D.g.add(lob); lobO = makeLobster(THREE); man.O.g.add(lobO);
@@ -130,7 +126,6 @@ export function update(t) {
   if (sh.track) trackCam(sh, t);
   if (s === 'U') updateU(t);
   else if (s === 'S') updateS(t);
-  else if (s === 'M') updateM(t);
   else updateO(t);
   updateHud(t);
 }
@@ -147,7 +142,7 @@ function updateU(t) {
   const depth = t >= 31.3 && t < 36.4 ? 0.15 + 0.8 * sm(31.3, 35.8, t) : t >= 10.5 && t < 16.6 ? 0.3 : t >= 40.6 && t < 44.8 ? 0 : 0.08;
   const mid = grad.set(depth); scene.background = grad.tex; scene.fog.color.copy(mid); scene.fog.near = 6; scene.fog.far = lerp(62, 34, depth);
   U.school = t < 3 ? [2, 3.5, -7] : t < 10.5 ? [LB - 2, 4, -3] : t < 49.6 ? [LH - 6, 9, -6] : t < 52.8 ? [LH - 14, 6, -8] : [-3, 4, -7];
-  U.bubSrc = (t >= 12.95 && t < 13.9) || (t >= 15.8 && t < 16.55) ? [[LS + 5.6, -3.4, 0.6], [LS + 6.2, -3.2, -0.4]] : t >= 31.3 && t < 36.4 ? [[diveCenter(t).x, diveCenter(t).y - 6, 0]] : [[-6, -14, -6], [8, -14, -10], [LB - 6, -14, -8], [LS + 8, -14, -6], [LH + 4, -14, -8]];
+  U.bubSrc = t >= 31.3 && t < 36.4 ? [[diveCenter(t).x, diveCenter(t).y - 6, 0]] : [[-6, -14, -6], [8, -14, -10], [LB - 6, -14, -8], [LS + 8, -14, -6], [LH + 4, -14, -8]];
   U.update(t, camera);
   for (const W of [wS, wB, wH]) W.g.visible = false;
   squid.g.visible = false; ring.visible = false; man.U.g.visible = false; man.D.g.visible = false;
@@ -156,27 +151,17 @@ function updateU(t) {
   // 2. blue whale glides behind the snorkeller
   else if (t < 7.6) { place(wB, LB + 21 - (t - 3.6) * 6, -3.4, -10, Math.PI, 0); wB.update(t, { look: [-0.4, 0] });
     man.U.g.visible = true; const relief = sm(6.5, 6.9, t); man.U.pose(swim(t, { x: LB + 0.9, y: 1.0, z: 2.5, face: t < 4.4 ? 'smile' : relief > 0.5 ? 'smile' : 'o', look: t < 6.5 ? [-0.8, -0.3] : [0.5, 0], yaw: t < 6.5 ? -0.3 : 0.5, thumb: t > 6.6, aR: t > 6.6 ? [2.0, 1.9] : undefined }), t); }
-  // 4. sperm whale hunts a giant squid: approach, squid jets away, jaw snaps open, suction, snap shut, gulp bulge
-  else if (t < 14.0) { const app = sm(10.5, 11.9, t), op = sm(11.75, 12.05, t), cl = sm(12.95, 13.08, t);
-    place(wS, LS - 2.5 + app * 2.5, -2 + Math.sin(t * 1.5) * 0.08, 0, 0, 0.1 * op * (1 - cl));
-    const bulge = t > 13.1 ? { u: lerp(0.3, 0.62, sm(13.1, 13.9, t)), k: 0.13 * (1 - sm(13.75, 14.0, t)) } : null;
-    wS.update(t, { jaw: 1.05 * op * (1 - cl), look: t < 12.9 ? [0.9, -0.2] : [0.3, 0.1], lid: t > 13.15 ? 0.5 : 0.05, brow: t < 12.9 ? -0.2 : 0.1, amp: 0.2, bulge });
-    wS.g.updateMatrixWorld(true); const entry = sets.U.worldToLocal(wS.g.localToWorld(new THREE.Vector3(6.3, -1.9, 0))), deep = sets.U.worldToLocal(wS.g.localToWorld(new THREE.Vector3(3.6, -1.55, 0)));
-    const flee = sm(11.25, 12.0, t), suck = sm(12.0, 12.7, t), inn = sm(12.7, 12.98, t);
-    const home = new THREE.Vector3(LS + 10.0 + flee * 0.8, -2.6 + Math.sin(t * 3) * 0.08, 0.3); const pos = home.lerp(entry, suck * suck).lerp(deep, inn);
-    squid.g.visible = t < 12.98; squid.g.position.copy(pos); squid.g.rotation.set(0, Math.PI, Math.sin(t * 2) * 0.1 * (1 - suck) + suck * 0.25);
-    squid.g.scale.set(1 + suck * 0.25, 1 - suck * 0.2, 1 - suck * 0.2).multiplyScalar(1 - inn * 0.85); squid.update(t * (1 + flee * 0.8), { curl: lerp(0.35, -0.25, flee), stretch: suck * 0.6 }); }
-  // 5-6. "you'd fit" → suction → gulp
-  else { const op = sm(14.0, 14.45, t), cl = sm(15.72, 15.85, t); place(wS, LS, -2 + Math.sin(t * 1.5) * 0.08, 0, 0, 0.08 * op * (1 - cl));
-    const bulge = t > 15.88 ? { u: lerp(0.3, 0.6, sm(15.88, 16.5, t)), k: 0.15 } : null;
-    wS.update(t, { jaw: 1.05 * op * (1 - cl), look: t < 15.4 ? [0.8, -0.4] : [0.2, -0.6], lid: t > 15.9 ? 0.5 : 0.05, amp: 0.12, bulge });
-    wS.g.updateMatrixWorld(true); const entry = sets.U.worldToLocal(wS.g.localToWorld(new THREE.Vector3(6.4, -2.0, 0.3))), deep = sets.U.worldToLocal(wS.g.localToWorld(new THREE.Vector3(3.8, -1.6, 0)));
-    const suck = sm(15.42, 15.66, t), inn = sm(15.66, 15.8, t); const pos = new THREE.Vector3(LS + 10.2, -2.5, 0.6).lerp(entry, suck * suck).lerp(deep, inn);
-    man.U.g.visible = t < 15.8;
-    const nerv = { face: t < 14.7 ? 'smile' : 'worry', look: t < 14.9 ? [0.4, 0] : [-0.8, -0.3], yaw: t < 14.9 ? 0.6 : -0.4, sweat: t > 14.9 };
-    let pz = swim(t, { x: pos.x, y: pos.y, z: pos.z, f: 1, ...nerv });
-    if (suck > 0) pz = { ...pz, rot: -1.45 * suck, face: 'o', look: [0.6, 0.4], aL: [2.9 + Math.sin(t * 30) * 0.2, 0.1], aR: [2.75 + Math.sin(t * 26) * 0.2, 0.1], lL: [0.05, 0], lR: [-0.05, 0], wind: [-1, 0, 0], flutter: 1.6, sag: 0 };
-    man.U.pose(pz, t); }
+  // 3. blue whale head-on, throat ring
+  else if (t < 10.5) { place(wB, LB, -1.3, -15, -Math.PI / 2, 0); wB.update(t, { jaw: 0.12, look: [0, 0], amp: 0.15 });
+    ring.visible = t > 8.0; ring.position.set(LB, -1.75, 0.6); ring.scale.setScalar(1 + 0.08 * Math.sin(t * 8));
+    man.U.g.visible = true; man.U.pose(swim(t, { x: LB + 1.5, y: -0.9, z: 1.4, f: -1, yaw: -0.2, face: 'flat', look: [-0.6, -0.2], aL: [1.4, 0.2], aR: [1.6, 0.1], lL: [0.3, 0.4], lR: [-0.2, 0.3] }), t); }
+  // 4. sperm whale gulps a giant squid
+  else if (t < 14.0) { place(wS, LS, -2, 0, 0, 0); const jaw = 0.95 * sm(11.4, 12.2, t) * (1 - sm(13.2, 13.6, t)); wS.update(t, { jaw, look: [0.6, -0.3], lid: 0.1, amp: 0.18 });
+    squid.g.visible = t < 13.35; const k = sm(12.4, 13.3, t); squid.g.position.set(lerp(LS + 10.6, LS + 6.2, k), lerp(-2.6, -3.7, k), lerp(0.2, 0, k)); squid.g.rotation.set(0, Math.PI, Math.sin(t * 2) * 0.1 - k * 0.4); squid.g.scale.setScalar(lerp(1, 0.35, k)); squid.update(t, { curl: 0.3 + k }); }
+  // 5-6. "you'd fit" → gulp
+  else { place(wS, LS, -2, 0, 0, 0); const jaw = 1.0 * sm(14.0, 14.5, t) * (1 - sm(15.72, 15.9, t)); wS.update(t, { jaw, look: [0.7, -0.4], lid: 0.05, amp: 0.12 });
+    const k = sm(15.5, 15.78, t); man.U.g.visible = t < 15.8;
+    man.U.pose(swim(t, { x: lerp(LS + 10.2, LS + 6.8, k), y: lerp(-2.6, -3.5, k), z: 0.6, f: 1, yaw: 0.6, face: t < 15.0 ? 'smile' : 'o', look: t < 15.0 ? [0.4, 0] : [-0.6, -0.3], aL: k > 0 ? [2.9, 0.2] : undefined, aR: k > 0 ? [2.8, 0.1] : undefined }), t); }
   // dive
   if (t >= 31.3 && t < 36.4) { const c = diveCenter(t); wS.g.visible = true; wS.g.position.copy(c); wS.g.rotation.set(0, 0.3, -1.2); wS.update(t, { amp: 0.35, freq: 3, look: [0.3, -0.5] }); }
   // humpback rises under the lobster diver
@@ -191,13 +176,6 @@ function updateU(t) {
 }
 function place(W, x, y, z, yaw, roll) { W.g.visible = true; W.g.position.set(x, y, z); W.g.rotation.set(0, yaw, roll); }
 
-function updateM(t) {
-  const { scene } = ctx; scene.background = new THREE.Color('#3a0c1c'); scene.fog.color.set('#4a1426'); scene.fog.near = 7; scene.fog.far = 30; Mo.update(t);
-  const go = sm(7.75, 8.75, t), stuck = t > 8.75; const tgt = new THREE.Vector3(-5.95, -0.45, 0), st = new THREE.Vector3(-2.6, 0.5, 0.7); const pos = st.lerp(tgt, go);
-  let p = swim(t, { x: pos.x + (stuck ? Math.sin(t * 13) * 0.04 : 0), y: pos.y, z: pos.z, rot: lerp(0.3, Math.PI / 2, sm(7.75, 8.3, t)), f: 1, yaw: 0.6, face: stuck ? 'o' : 'smile', look: [-0.9, 0] });
-  if (stuck) p = { ...p, aL: [2.55 + Math.sin(t * 9) * 0.15, 0.5], aR: [2.35 + Math.sin(t * 9 + 1) * 0.15, 0.6], lL: [0.35 + Math.sin(t * 17) * 0.55, 0.4 + Math.sin(t * 17) * 0.3], lR: [-0.2 - Math.sin(t * 17) * 0.55, 0.4 - Math.sin(t * 17) * 0.3], sweat: true, wind: [1, 0.3, 0], flutter: 0.8 };
-  man.M.pose(p, t); ringM.visible = t > 8.9; ringM.scale.setScalar(1 + 0.08 * Math.sin(t * 8));
-}
 function updateS(t) {
   const { scene } = ctx;
   const acid = t >= 27.3 && t < 31.3; S.poolL.visible = acid;
@@ -241,7 +219,7 @@ function updateO(t) {
   wH2.update(t, { jaw: 0.6 * sm(46.25, 46.55, t) * (1 - sm(47.3, 47.7, t)), amp: 0.15, look: [0.5, 0.6], lid: t > 46.5 ? 0.45 : 0.1, tongue: sm(46.6, 46.9, t) * (1 - sm(47.4, 47.7, t)) });
   const m = man.O; let p;
   if (t < 46.55) m.g.visible = false;
-  else if (t < 47.8) { m.g.visible = true; const k = (t - 46.55) / 1.25; if (!m0) { wH2.g.updateMatrixWorld(true); m0 = sets.O.worldToLocal(wH2.jaw.localToWorld(new THREE.Vector3(1.4, 0.9, 0))); O.bursts.push({ t0: 46.55, x: m0.x, y: m0.y, z: m0.z, n: 70, speed: 1.6, up: 6, seed: 23 }); } const x = lerp(m0.x, 3.6, k), z = lerp(m0.z, 1.5, k), y = lerp(m0.y, -0.3, k) + 4.2 * Math.sin(Math.PI * k);
+  else if (t < 47.8) { m.g.visible = true; const k = (t - 46.55) / 1.25; if (!m0) { wH2.g.updateMatrixWorld(true); m0 = sets.O.worldToLocal(wH2.jaw.localToWorld(new THREE.Vector3(2.4, 0.4, 0))); } const x = lerp(m0.x, 3.6, k), z = lerp(m0.z, 1.5, k), y = lerp(m0.y, -0.3, k) + 3.2 * Math.sin(Math.PI * k);
     p = { ...POSE.jump, x, y, z, rot: -k * 6.0, f: 1, face: 'o', look: [0, 0.6], aL: [2.9 + Math.sin(t * 20) * 0.4, 0.4], aR: [2.6 + Math.sin(t * 18) * 0.4, 0.4], lL: [0.5 + Math.sin(t * 22) * 0.4, 0.5], lR: [-0.4, 0.4], yaw: 0.3 }; }
   else { m.g.visible = true; const wy = O.waveY(3.6, 1.5, t); p = { ...swim(t, {}), x: 3.6, y: wy - 0.55, z: 1.5, rot: 0, face: t < 48.35 ? 'flat' : 'smile', look: [0.3, 0.1], yaw: 0.5, thumb: t > 48.35, aR: t > 48.35 ? [2.4, 1.5] : [1.2, 0.5], aL: [-1.4, -0.4] }; }
   if (p) m.pose(p, t);

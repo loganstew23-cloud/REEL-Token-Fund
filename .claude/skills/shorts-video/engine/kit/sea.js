@@ -127,11 +127,11 @@ export function makeWhale(T, s) {
   const g = new T.Group(), L = s.L, NU = 150, NV = 52;
   const prof = (u) => { const tb = s.table; let i = 0; while (i < tb.length - 2 && u > tb[i + 1][0]) i++; const a = tb[i], b = tb[i + 1]; const k = sm(0, 1, (u - a[0]) / (b[0] - a[0]));
     const r = a.map((x, j) => x + (b[j] - x) * k); let e = 1; if (u < s.nose) e = Math.sqrt(Math.max(0, 1 - (1 - u / s.nose) ** 2)); if (u > 0.975) e *= Math.sqrt(Math.max(0, 1 - ((u - 0.975) / 0.025) ** 2)); return { ry: r[1] * e, rz: r[2] * e, n: r[3], cy: r[4] }; };
-  const pos = new Float32Array((NU + 1) * (NV + 1) * 3), uv = new Float32Array((NU + 1) * (NV + 1) * 2), us = new Float32Array((NU + 1) * (NV + 1)), cys = new Float32Array((NU + 1) * (NV + 1)); const idx = [];
+  const pos = new Float32Array((NU + 1) * (NV + 1) * 3), uv = new Float32Array((NU + 1) * (NV + 1) * 2), us = new Float32Array((NU + 1) * (NV + 1)); const idx = [];
   const sp = (v, n) => Math.sign(v) * Math.abs(v) ** (2 / n);
   for (let i = 0; i <= NU; i++) { const u = i / NU, P = prof(u); const hump = s.hump ? s.hump(u) : 0;
     for (let j = 0; j <= NV; j++) { const th = j / NV * Math.PI * 2, sn = Math.sin(th), cs = Math.cos(th); const k = i * (NV + 1) + j;
-      pos.set([L * (0.5 - u), P.cy + P.ry * sp(sn, P.n) + hump * Math.max(0, sn) ** 3, P.rz * sp(cs, P.n)], k * 3); uv.set([u, 1 - j / NV], k * 2); us[k] = u; cys[k] = P.cy;
+      pos.set([L * (0.5 - u), P.cy + P.ry * sp(sn, P.n) + hump * Math.max(0, sn) ** 3, P.rz * sp(cs, P.n)], k * 3); uv.set([u, 1 - j / NV], k * 2); us[k] = u;
       if (i < NU && j < NV) { const a = k, b = k + NV + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } } }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const base = Float32Array.from(pos);
@@ -191,7 +191,7 @@ export function makeWhale(T, s) {
   // swim update
   W.update = (t, o = {}) => {
     const A = o.amp ?? 0.22 * L / 16, w = o.freq ?? 2.0, ph = o.phase ?? 0; const dy = (u) => A * Math.sin(w * t + ph - u * 4.2) * sm(0.28, 1, u) ** 1.4;
-    const a = geo.attributes.position, B = o.bulge; for (let k = 0; k < a.count; k++) { const sc = B ? 1 + B.k * Math.exp(-(((us[k] - B.u) / 0.05) ** 2)) : 1; a.setY(k, cys[k] + (base[k * 3 + 1] - cys[k]) * sc + dy(us[k])); a.setZ(k, base[k * 3 + 2] * sc); } a.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    const a = geo.attributes.position; for (let k = 0; k < a.count; k++) a.setY(k, base[k * 3 + 1] + dy(us[k])); a.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
     const Pt = prof(0.985); W.fluke.position.set(xOf(0.985), Pt.cy + dy(0.985), 0); W.fluke.rotation.z = -Math.atan2(dy(1) - dy(0.94), L * 0.06) * 1.6;
     if (W.dorsal) W.dorsal.position.y = prof(W.dorsalU).cy + prof(W.dorsalU).ry - 0.12 + dy(W.dorsalU);
     W.fins.forEach((f) => { f.rotation.x = f.userData.base.x + Math.sin(w * t + ph) * 0.12 * f.userData.sd; f.rotation.z = Math.sin(w * t * 0.5 + ph) * 0.1; });
@@ -237,7 +237,7 @@ export function makeSquid(T, o = {}) {
   const spots = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = red; c.fillRect(0, 0, w, h); c.fillStyle = '#b9322a'; for (let k = 0; k < 140; k++) { c.beginPath(); c.arc(H(k, 1) * w, H(k, 2) * h, 2 + H(k, 3) * 5, 0, 7); c.fill(); } });
   const mat = toon(T, '#ffffff', { map: spots });
   const prof = []; for (let i = 0; i <= 20; i++) { const k = i / 20; prof.push(new T.Vector2(0.42 * Math.sin(Math.PI * Math.min(1, k * 1.25)) ** 0.7 * (1 - 0.6 * k) + 0.001, -k * 2.6)); }
-  prof.reverse(); const mantle = shadowed(new T.Mesh(new T.LatheGeometry(prof, 24).rotateZ(-Math.PI / 2), mat)); outline(T, mantle, 0.03); g.add(mantle);
+  const mantle = shadowed(new T.Mesh(new T.LatheGeometry(prof, 24).rotateZ(-Math.PI / 2), mat)); outline(T, mantle, 0.03); g.add(mantle);
   const finG = new T.SphereGeometry(1, 16, 8); finG.scale(0.5, 0.03, 0.42); for (const sd of [-1, 1]) { const f = new T.Mesh(finG, mat); f.position.set(-2.25, 0, sd * 0.3); outline(T, f, 0.02); g.add(f); }
   const head = shadowed(new T.Mesh(new T.SphereGeometry(0.33, 20, 16), mat)); head.scale.set(1.2, 0.9, 1); head.position.x = 0.25; outline(T, head, 0.03); g.add(head);
   for (const sd of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(0.14, 16, 12), new T.MeshBasicMaterial({ color: '#ffffff' })); e.position.set(0.3, 0.06, sd * 0.27); outline(T, e, 0.02); g.add(e); const p = new T.Mesh(new T.SphereGeometry(0.075, 12, 8), new T.MeshBasicMaterial({ color: '#111' })); p.position.set(0.35, 0.06, sd * 0.37); g.add(p); }
@@ -246,7 +246,7 @@ export function makeSquid(T, o = {}) {
   return { g, arms, update(t, o2 = {}) { const curl = o2.curl ?? 0.5;
     for (const m of arms) { const { base, a, len, long } = m.userData; const p = m.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) { const x = base[i * 3], k = x / len, sway = Math.sin(t * 3 + a * 2 - k * 4) * 0.35 * k * k * len * (long ? 0.5 : 1);
-        const st = o2.stretch ?? 0, spread = Math.max(0.05, 1 + curl - st * 1.3); p.setXYZ(i, x * (1 - 0.1 * curl * k + st * 0.9), base[i * 3 + 1] + Math.sin(a) * k * len * 0.35 * spread + sway * (1 - st * 0.7), base[i * 3 + 2] + Math.cos(a) * k * len * 0.35 * spread + Math.cos(t * 2.4 + a) * 0.2 * k * k * len * (1 - st * 0.7)); }
+        p.setXYZ(i, x * (1 - 0.1 * curl * k), base[i * 3 + 1] + Math.sin(a) * k * len * 0.35 * (1 + curl) + sway, base[i * 3 + 2] + Math.cos(a) * k * len * 0.35 * (1 + curl) + Math.cos(t * 2.4 + a) * 0.2 * k * k * len); }
       p.needsUpdate = true; m.geometry.computeVertexNormals(); }
     mantle.scale.set(1, 1 + Math.sin(t * 4) * 0.04, 1 + Math.sin(t * 4) * 0.04); } };
 }
@@ -258,54 +258,23 @@ export function buildStomach(T, G, o = {}) {
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const lat = Math.asin(v.y), lon = Math.atan2(v.z, v.x); const fold = Math.sin(lon * 9 + Math.sin(lat * 5 + seed) * 2.2) * 0.5 + 0.5; const n = fbm(v.x * 3 + seed, v.y * 3 + v.z * 2, 3);
       const r = R * (1 + 0.1 * (n - 0.5) + 0.06 * fold); p.setXYZ(i, v.x * r * sx, v.y * r * sy, v.z * r * sz); c.set('#ff8fa8').lerp(new T.Color('#d23c63'), fold * 0.6 + n * 0.3); if (v.y < -0.75) c.lerp(new T.Color('#b8284e'), 0.4); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, toon(T, '#ffffff', { vertexColors: true, side: T.BackSide })); m.receiveShadow = true; return m; };
-  const surfOf = (R, sx, sy, sz, seed) => (d) => { const lat = Math.asin(Math.max(-1, Math.min(1, d.y))), lon = Math.atan2(d.z, d.x); const fold = Math.sin(lon * 9 + Math.sin(lat * 5 + seed) * 2.2) * 0.5 + 0.5; const n = fbm(d.x * 3 + seed, d.y * 3 + d.z * 2, 3); const r = R * (1 + 0.1 * (n - 0.5) + 0.06 * fold); return new T.Vector3(d.x * r * sx, d.y * r * sy, d.z * r * sz); };
-  // wall detail: veins, thick folds, sphincter opening, ceiling drips, puddles, floating specks
-  const decorate = (surf, seed, o3 = {}) => { const D = new T.Group(); D.userData.drips = [];
-    const walk = (d0, steps, turn, scale = 0.985, kseed = 0) => { const pts = [], d = d0.clone().normalize(), hd = new T.Vector3(H(kseed, 1) - 0.5, H(kseed, 2) - 0.5, H(kseed, 3) - 0.5).cross(d).normalize();
-      for (let i = 0; i < steps; i++) { pts.push(surf(d).multiplyScalar(scale)); hd.add(new T.Vector3(H(i, kseed + 4) - 0.5, H(i, kseed + 5) - 0.5, H(i, kseed + 6) - 0.5).multiplyScalar(turn)); hd.addScaledVector(d, -hd.dot(d)).normalize(); d.addScaledVector(hd, 0.09).normalize(); } return pts; };
-    const rdir = (k, yMin = -0.55, yMax = 1) => { const y = yMin + H(k, seed + 11) * (yMax - yMin), a = H(k, seed + 12) * 6.283, r = Math.sqrt(1 - y * y); return new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r); };
-    const veinM = toon(T, '#8a1d43'), veinM2 = toon(T, '#6b1aa0'), foldM = toon(T, '#f2809c');
-    for (let k = 0; k < 16; k++) { const pts = walk(rdir(k), 18, 0.9, 0.99, k * 7 + seed); const tb = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.045 - (k % 3) * 0.008, 6), k % 4 ? veinM : veinM2); outline(T, tb, 0.012); D.add(tb);
-      for (let b = 0; b < 2; b++) { const st = pts[6 + b * 5]; const d = st.clone().normalize(); const bp = walk(d, 9, 1.4, 0.99, k * 13 + b + seed); const bt = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(bp), 30, 0.025, 5), veinM); D.add(bt); } }
-    for (let k = 0; k < 11; k++) { const pts = walk(rdir(k + 40, -0.3, 0.95), 26, 0.25, 1.0, k * 5 + 90 + seed); const tb = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 90, 0.17 + H(k, 3) * 0.08, 10), foldM); outline(T, tb, 0.02); tb.receiveShadow = true; D.add(tb); }
-    // sphincter (puckered ring) into the next chamber
-    const sphD = (o3.sphDir ?? new T.Vector3(-1, 0.1, -0.4)).normalize(); const sp = surf(sphD).multiplyScalar(0.97);
-    const tg = new T.TorusGeometry(0.95, 0.38, 18, 48); { const a = tg.attributes.position, vv = new T.Vector3(); for (let i = 0; i < a.count; i++) { vv.fromBufferAttribute(a, i); const ang = Math.atan2(vv.y, vv.x); const k = 1 + 0.07 * Math.sin(ang * 14); a.setXYZ(i, vv.x * k, vv.y * k, vv.z * (1 + 0.4 * Math.sin(ang * 14))); } tg.computeVertexNormals(); }
-    const sph = new T.Mesh(tg, toon(T, '#d84f74')); outline(T, sph, 0.02); const hole = new T.Mesh(new T.CircleGeometry(0.85, 40), new T.MeshBasicMaterial({ map: canvasTex(T, 128, 128, (c) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, '#000000'); g.addColorStop(0.7, '#2a0010'); g.addColorStop(1, '#6a0f2c'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }) })); hole.position.z = -0.05;
-    const sg = new T.Group(); sg.add(sph, hole); sg.position.copy(sp); sg.lookAt(0, sp.y, 0); D.add(sg); D.userData.sph = sg;
-    // drips from the ceiling
-    const dc = o3.drip ?? '#ffd3df'; const drips = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), toon(T, dc), 26); outlineInst(T, drips, 0.25); drips.frustumCulled = false; D.add(drips);
-    const src = []; for (let k = 0; k < 26; k++) { const d = rdir(k + 70, 0.5, 0.95); src.push(surf(d).multiplyScalar(0.96)); } D.userData.dripSrc = src; D.userData.dripM = drips; D.userData.floorY = o3.floorY ?? -3.3;
-    // puddles + specks
-    const pm = toon(T, o3.puddle ?? '#ffc79e', { emissive: o3.puddle ?? '#ffc79e', emissiveIntensity: 0.25 }); for (let k = 0; k < 7; k++) { const pd = new T.Mesh(new T.CircleGeometry(0.4 + H(k, seed) * 0.6, 24).rotateX(-Math.PI / 2), pm); const fp = surf(new T.Vector3((H(k, seed + 2) - 0.5) * 1.1, -1, (H(k, seed + 3) - 0.5) * 0.9).normalize()); pd.position.set(fp.x, fp.y + 0.04, fp.z); pd.scale.z = 0.6; if (!o3.noPuddles) (o3.floorParent ?? D).add(pd); }
-    const SPN = 260, spg = new T.BufferGeometry(), spp = new Float32Array(SPN * 3); for (let k = 0; k < SPN; k++) spp.set([(H(k, seed + 20) - 0.5) * 10, (H(k, seed + 21) - 0.5) * 6, (H(k, seed + 22) - 0.5) * 8], k * 3); spg.setAttribute('position', new T.BufferAttribute(spp, 3));
-    const specks = new T.Points(spg, new T.PointsMaterial({ color: o3.speck ?? '#ffd6e2', size: 0.05, transparent: true, opacity: 0.8 })); D.add(specks); D.userData.specks = specks;
-    D.userData.update = (t) => { const m4b = new T.Matrix4(), qq = new T.Quaternion(), vv = new T.Vector3(), ss = new T.Vector3(); src.forEach((p0, k) => { const per = 1.4 + H(k, 5) * 1.2, ph = ((t + H(k, 6) * per) % per) / per; const hang = 0.45; let y = p0.y, sc = 0.04 + 0.05 * Math.min(1, ph / hang);
-        if (ph > hang) { const f = (ph - hang) * per; y = p0.y - 4.9 * f * f; } if (y < D.userData.floorY) sc = 0.0001; drips.setMatrixAt(k, m4b.compose(vv.set(p0.x, y - sc, p0.z), qq.identity(), ss.set(sc * 0.8, sc * (ph > hang ? 1.6 : 1.2), sc * 0.8))); });
-      drips.instanceMatrix.needsUpdate = true; specks.rotation.y = t * 0.03; specks.position.y = Math.sin(t * 0.4) * 0.15; sg.scale.setScalar(1 + 0.06 * Math.sin(t * 2.3)); };
-    return D; };
   // chamber 1 (squeeze) at local origin, floor near y=-3.2
   S.c1 = flesh(5, 1.3, 0.75, 1.1, 1); G.add(S.c1); S.c1Base = Float32Array.from(S.c1.geometry.attributes.position.array);
   const glint = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: '#ffc9d6' }), 90); const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), s3 = new T.Vector3();
   { const cp = S.c1.geometry.attributes.position, cn = S.c1.geometry.attributes.normal, nv = new T.Vector3(); for (let i = 0; i < 90; i++) { const vi = Math.floor(H(i, 1) * cp.count); v.fromBufferAttribute(cp, vi).multiplyScalar(0.985); nv.fromBufferAttribute(cn, vi); q.setFromUnitVectors(new T.Vector3(0, 0, 1), nv); glint.setMatrixAt(i, m4.compose(v, q, s3.set(0.05 + H(i, 3) * 0.06, 0.02 + H(i, 4) * 0.02, 0.01))); } }
   G.add(glint);
-  S.dec1 = decorate(surfOf(5, 1.3, 0.75, 1.1, 1), 1, { sphDir: new T.Vector3(-1, -0.15, -0.6), floorY: -3.35, floorParent: G }); G.add(S.dec1);
-  // half-digested squid on the floor
-  S.oldSquid = makeSquid(T, { color: '#f0a48c' }); S.oldSquid.g.scale.setScalar(0.62); S.oldSquid.g.position.set(2.3, -3.05, -0.9); S.oldSquid.g.rotation.set(0, -0.6, 0.12); S.oldSquid.update(0, { curl: -0.6 }); G.add(S.oldSquid.g);
   // slime strands
   const strandM = toon(T, '#ffc4d3'); for (let k = 0; k < 9; k++) { const x = (H(k, 1) - 0.5) * 8, z = (H(k, 2) - 0.5) * 6; const cv = new T.CatmullRomCurve3([new T.Vector3(x, 3.4, z), new T.Vector3(x + 0.2, 1.8 - H(k, 3), z + 0.1), new T.Vector3(x + 0.6, 3.1, z + 0.4)]); const tb = new T.Mesh(new T.TubeGeometry(cv, 20, 0.03 + H(k, 4) * 0.03, 6), strandM); outline(T, tb, 0.012); G.add(tb); }
   // squid beaks + fish bones scattered
   const bone = toon(T, '#f3ead7'); const beak = toon(T, '#3a2418');
   const fishBones = (x, z, r) => { const f = new T.Group(); const sp = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1.1, 6), bone); sp.rotation.z = Math.PI / 2; f.add(sp); for (let k = 0; k < 6; k++) { const rb = new T.Mesh(new T.TorusGeometry(0.16 - k * 0.015, 0.018, 6, 12, Math.PI), bone); rb.position.x = -0.35 + k * 0.13; rb.rotation.y = Math.PI / 2; f.add(rb); } const sk = new T.Mesh(new T.SphereGeometry(0.15, 12, 8), bone); sk.position.x = 0.62; sk.scale.set(1.3, 0.9, 0.7); f.add(sk); outline(T, sk, 0.015); f.position.set(x, -3.15, z); f.rotation.y = r; G.add(f); return f; };
-  fishBones(-2.6, -1.2, 0.4); fishBones(2.9, 1.4, 2.2); fishBones(-0.8, 2.0, 1.3); fishBones(4.2, -1.6, 0.9);
-  for (let k = 0; k < 18; k++) { const b = new T.Mesh(new T.ConeGeometry(0.12, 0.35, 8), beak); b.position.set((H(k, 5) - 0.5) * 7, -3.2, (H(k, 6) - 0.5) * 5); b.rotation.set(1.2, H(k, 7) * 6, 0.4); outline(T, b, 0.015); G.add(b); }
+  fishBones(-2.6, -1.2, 0.4); fishBones(2.9, 1.4, 2.2);
+  for (let k = 0; k < 7; k++) { const b = new T.Mesh(new T.ConeGeometry(0.12, 0.35, 8), beak); b.position.set((H(k, 5) - 0.5) * 7, -3.2, (H(k, 6) - 0.5) * 5); b.rotation.set(1.2, H(k, 7) * 6, 0.4); outline(T, b, 0.015); G.add(b); }
   // throat tunnel (for the slide), centred at local (-40, 0, 0), along x, sloping down
   const tg = new T.CylinderGeometry(1.6, 1.6, 40, 40, 80, true); { const p = tg.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i), z = p.getZ(i); const rg = 0.5 + 0.5 * Math.sin(y * 4.5); const k = 1 + 0.08 * rg + 0.05 * (fbm(x * 2, y * 0.5 + z, 2) - 0.5); p.setXYZ(i, x * k, y, z * k); c.set('#ff9fb4').lerp(new T.Color('#c9365d'), rg * 0.7); col.set([c.r, c.g, c.b], i * 3); } tg.setAttribute('color', new T.BufferAttribute(col, 3)); tg.computeVertexNormals(); }
   S.tunnel = new T.Mesh(tg, toon(T, '#ffffff', { vertexColors: true, side: T.BackSide })); S.tunnel.rotation.z = Math.PI / 2 + 0.35; S.tunnel.position.set(-40, 0, 0); G.add(S.tunnel);
   // chamber 2 (acid) at local (+30, 0, 0)
   S.c2 = flesh(5, 1.25, 0.8, 1.1, 7); S.c2.position.set(30, 0, 0); G.add(S.c2);
-  S.dec2 = decorate(surfOf(5, 1.25, 0.8, 1.1, 7), 7, { sphDir: new T.Vector3(0.9, 0.2, -0.5), drip: '#b8ff6a', floorY: -2.3, noPuddles: true, speck: '#e6ffc8' }); S.dec2.position.set(30, 0, 0); G.add(S.dec2);
-  S.acidSquid = makeSquid(T, { color: '#d9a07a' }); S.acidSquid.g.scale.setScalar(0.55); S.acidSquid.g.position.set(31.6, -2.45, -0.6); S.acidSquid.g.rotation.set(0.25, 2.2, -0.2); G.add(S.acidSquid.g);
   const pg = new T.CircleGeometry(4.8, 80, 0, Math.PI * 2); pg.rotateX(-Math.PI / 2); S.poolBase = Float32Array.from(pg.attributes.position.array); S.poolGeo = pg;
   S.pool = new T.Mesh(pg, toon(T, '#8cff3f', { emissive: '#3c9a12', emissiveIntensity: 0.6, flatShading: true })); S.pool.position.set(30, -2.3, 0); G.add(S.pool);
   const poolL = new T.PointLight('#8dff4a', 40, 0, 1.4); poolL.position.set(30, -1.2, 0); G.add(poolL); S.poolL = poolL;
@@ -316,7 +285,7 @@ export function buildStomach(T, G, o = {}) {
     else if (k === 'beak') { m = new T.Mesh(new T.ConeGeometry(0.18, 0.5, 8), beak); outline(T, m, 0.015); } else m = fishBones(0, 0, 0); m.position.set(x, -2.25, z); m.userData = { x, z, i }; G.add(m); S.junk.push(m); });
   S.update = (t, o2 = {}) => {
     const sq = o2.squeeze ?? 0; const p = S.c1.geometry.attributes.position; if (sq > 0.001 || S.lastSq > 0.001) { for (let i = 0; i < p.count; i++) { const x = S.c1Base[i * 3], y = S.c1Base[i * 3 + 1], z = S.c1Base[i * 3 + 2]; const k = 1 - sq * (0.42 + 0.08 * Math.sin(t * 9 + y * 2)) * (1 - Math.abs(y) / 4.5 * 0.5); p.setXYZ(i, x * k, y * (1 - sq * 0.15), z * k); } p.needsUpdate = true; S.c1.geometry.computeVertexNormals(); }
-    S.lastSq = sq; glint.scale.set(1 - sq * 0.42, 1 - sq * 0.15, 1 - sq * 0.42); S.dec1.userData.update(t); S.dec2.userData.update(t); S.acidSquid.update(t * 0.4, { curl: -0.4 }); S.acidSquid.g.position.y = -2.45 + Math.sin(t * 1.3) * 0.04;
+    S.lastSq = sq; glint.scale.set(1 - sq * 0.42, 1 - sq * 0.15, 1 - sq * 0.42);
     const a = S.poolGeo.attributes.position; for (let i = 0; i < a.count; i++) { const x = S.poolBase[i * 3], z = S.poolBase[i * 3 + 2]; const r = Math.hypot(x, z); a.setY(i, Math.sin(r * 3 - t * 3) * 0.05 * (1 - r / 5) + Math.sin(x * 2 + t * 2) * 0.03); } a.needsUpdate = true; S.poolGeo.computeVertexNormals();
     for (let i = 0; i < 50; i++) { const ph = (t * (0.6 + H(i, 1) * 0.8) + H(i, 2)) % 1; const r = H(i, 3) * 4, an = H(i, 4) * 6.283; const sc = ph < 0.85 ? 0.06 + ph * 0.2 : 0.001; S.bubbles.setMatrixAt(i, m4.compose(v.set(30 + Math.cos(an) * r, -2.25 + sc * 0.4, Math.sin(an) * r * 0.9), q.identity(), s3.set(sc, sc * 0.8, sc))); }
     S.bubbles.instanceMatrix.needsUpdate = true;
@@ -380,27 +349,4 @@ export function makeLobster(T) {
   for (let k = 0; k < 3; k++) { const s = new T.Mesh(new T.SphereGeometry(0.05 - k * 0.008, 10, 8), r); s.position.set(-0.13 - k * 0.06, 0, 0); s.scale.y = 0.7; g.add(s); }
   for (const sd of [-1, 1]) { const c = new T.Mesh(new T.SphereGeometry(0.05, 10, 8), r); c.scale.set(1.6, 0.8, 1); c.position.set(0.2, 0, sd * 0.08); outline(T, c, 0.01); g.add(c); const an = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.25, 4), r); an.position.set(0.2, 0.08, sd * 0.03); an.rotation.z = -0.9; g.add(an); }
   return g;
-}
-
-// ---------------- inside a baleen whale's mouth (long axis x, throat at -x end) ----------------
-export function buildMouth(T, G) {
-  const M = {}; G.add(new T.HemisphereLight('#ffd6e0', '#5a1028', 1.0)); const key = new T.DirectionalLight('#c8f2ff', 1.8); key.position.set(6, 4, 8); G.add(key); const pl = new T.PointLight('#ff9fb4', 12, 0, 1.5); pl.position.set(-4, 1, 1.5); G.add(pl);
-  const cg = new T.SphereGeometry(1, 96, 48); { const p = cg.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color(), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = fbm(v.x * 4 + 3, v.y * 4 + v.z * 3, 3), rg = 0.5 + 0.5 * Math.sin(v.x * 26 + n * 3); const k = 1 + 0.05 * (n - 0.5) + 0.02 * rg; p.setXYZ(i, v.x * 7.5 * k, v.y * 2.7 * k + 0.6, v.z * 4.4 * k); c.set('#ff9db2').lerp(new T.Color('#d9456b'), rg * 0.45 + n * 0.3); col.set([c.r, c.g, c.b], i * 3); } cg.setAttribute('color', new T.BufferAttribute(col, 3)); cg.computeVertexNormals(); }
-  G.add(new T.Mesh(cg, toon(T, '#ffffff', { vertexColors: true, side: T.BackSide })));
-  const tt = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#ee7591'; c.fillRect(0, 0, w, h); for (let k = 0; k < 500; k++) { c.fillStyle = H(k, 2) > 0.5 ? '#f68aa3' : '#d9587a'; c.beginPath(); c.arc(H(k, 3) * w, H(k, 4) * h, 2 + H(k, 5) * 4, 0, 7); c.fill(); } c.strokeStyle = '#c44468'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
-  const tongue = new T.Mesh(new T.SphereGeometry(1, 64, 32), toon(T, '#ffffff', { map: tt })); tongue.scale.set(6.0, 1.3, 3.3); tongue.position.set(0.6, -2.05, 0); outline(T, tongue, 0.012); tongue.receiveShadow = true; G.add(tongue); M.tongue = tongue;
-  // baleen plates hanging from the roof edges + hairy fringe
-  const N = 130, plate = new T.BoxGeometry(0.05, 2.3, 0.42).translate(0, -1.15, 0), fr = new T.ConeGeometry(0.1, 0.5, 5).translate(0, -0.25, 0);
-  const bp = new T.InstancedMesh(plate, toon(T, '#ffffff'), N * 2), bf = new T.InstancedMesh(fr, toon(T, '#d9c9a4'), N * 2); const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s3 = new T.Vector3(), c = new T.Color();
-  let i = 0; for (const sd of [-1, 1]) for (let k = 0; k < N; k++, i++) { const x = -6.4 + k * 0.1, ex = Math.sqrt(Math.max(0, 1 - (x / 7.5) ** 2)); const z = sd * 3.3 * ex, top = 0.6 + 2.2 * ex; const len = (0.6 + 0.4 * ex) * (0.9 + H(k, sd + 3) * 0.2);
-    q.setFromEuler(e.set(sd * 0.22, 0, 0)); bp.setMatrixAt(i, m4.compose(v.set(x, top, z), q, s3.set(1, len, 1))); bp.setColorAt(i, c.set(k % 3 ? '#3b3634' : '#4d4542')); bf.setMatrixAt(i, m4.compose(v.set(x, top - 2.3 * len * Math.cos(0.22), z - sd * 2.3 * len * Math.sin(0.22)), q, s3.set(1, 1 + H(k, 9), 1))); }
-  outlineInst(T, bp, 0.012); G.add(bp, bf);
-  // throat: small puckered opening at the back
-  const tg = new T.TorusGeometry(0.38, 0.16, 16, 40); { const a = tg.attributes.position, vv = new T.Vector3(); for (let j = 0; j < a.count; j++) { vv.fromBufferAttribute(a, j); const ang = Math.atan2(vv.y, vv.x), k = 1 + 0.08 * Math.sin(ang * 12); a.setXYZ(j, vv.x * k, vv.y * k, vv.z * (1 + 0.5 * Math.sin(ang * 12))); } tg.computeVertexNormals(); }
-  const th = new T.Group(); const ringM = new T.Mesh(tg, toon(T, '#d04a70')); outline(T, ringM, 0.012); const hole = new T.Mesh(new T.CircleGeometry(0.36, 32), new T.MeshBasicMaterial({ color: '#12000a' })); hole.position.z = -0.03; th.add(ringM, hole);
-  th.position.set(-6.85, -0.45, 0); th.rotation.y = Math.PI / 2; G.add(th); M.throat = th;
-  // krill drifting
-  const kr = new T.InstancedMesh(new T.CapsuleGeometry(0.03, 0.09, 3, 6), toon(T, '#ff8a5c'), 160); kr.frustumCulled = false; G.add(kr); M.krill = kr;
-  M.update = (t) => { for (let j = 0; j < 160; j++) { const x = -6 + H(j, 1) * 12 + Math.sin(t * 0.5 + j) * 0.3, y = -0.6 + H(j, 2) * 2.6 + Math.sin(t * 0.8 + j * 2) * 0.15, z = (H(j, 3) - 0.5) * 5; kr.setMatrixAt(j, m4.compose(v.set(x, y, z), q.setFromEuler(e.set(t + j, j, Math.sin(t * 3 + j))), s3.setScalar(1))); } kr.instanceMatrix.needsUpdate = true; th.scale.setScalar(1 + 0.05 * Math.sin(t * 3)); };
-  return M;
 }

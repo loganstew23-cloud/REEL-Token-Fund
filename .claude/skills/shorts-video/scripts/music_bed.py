@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Quiet lo-fi music bed (Am-F-C-G, 92 bpm: EP chords, bass, kick/snare/hats, plucks) with a beat-drop gap and swells,
 then mixes it ~15 dB under a loudness-normalised voice.
-usage: music_bed.py <outdir> <duration> [--drop a b] [--swell s e ...] [--voice voice.wav]
+usage: music_bed.py <outdir> <duration> [--drop a b] [--swell s e ...] [--voice voice.wav] [--mood ominous]
+--mood ominous: slow dark bed (Dm-Bb-Gm-A, 70 bpm): detuned pads, low drone, heartbeat kick, clock tick, sparse bell.
 Writes outdir/music.wav and, with --voice, outdir/mix.wav (pass mix.wav to render.mjs as the audio)."""
 import sys, wave, subprocess, numpy as np
 a = sys.argv[1:]; out, DUR = a[0], float(a[1])
@@ -11,13 +12,19 @@ def opt(n, k):
     while i < len(a) and not a[i].startswith('--'): v.append(a[i]); i += 1
     return v
 drop = [float(x) for x in opt('--drop', 2)] or [-1, -1]; sw = [float(x) for x in opt('--swell', 0)]; swell = list(zip(sw[0::2], sw[1::2])); voice = (opt('--voice', 1) or [None])[0]
-SR = 44100; N = int(SR * DUR); m = np.zeros(N); rng = np.random.default_rng(3); beat = 60 / 92; bar = 4 * beat
+mood = (opt('--mood', 1) or ['lofi'])[0]
+SR = 44100; N = int(SR * DUR); m = np.zeros(N); rng = np.random.default_rng(3); beat = 60 / (70 if mood == 'ominous' else 92); bar = 4 * beat
 def note(f, st, d, amp, kind='ep'):
     i0 = int(st * SR)
     if i0 >= N: return
     n = min(int(d * SR), N - i0); tt = np.arange(n) / SR
     if kind == 'ep': w = np.sin(2*np.pi*f*tt) + .35*np.sin(4*np.pi*f*tt)*np.exp(-tt*6) + .1*np.sin(6*np.pi*f*tt); env = np.exp(-tt*1.6)*(1-np.exp(-tt*200))
     elif kind == 'bass': w = np.tanh(1.5*np.sin(2*np.pi*f*tt)); env = np.exp(-tt*3)*(1-np.exp(-tt*300))
+    elif kind == 'pad':  # detuned saw-ish stack, slow attack/release, soft
+        w = sum(np.sin(2*np.pi*f*dt*tt + ph) + .3*np.sin(4*np.pi*f*dt*tt + ph) for dt, ph in ((1, 0), (1.004, 1.3), (.996, 2.1))) / 3
+        env = np.minimum(1, tt/1.2) * np.minimum(1, (n/SR - tt)/1.0) * (0.85 + .15*np.sin(2*np.pi*.25*tt))
+    elif kind == 'drone': w = np.sin(2*np.pi*f*tt) + .5*np.sin(2*np.pi*f*1.5*tt + .4) + .25*np.sin(2*np.pi*f*.5*tt); env = np.minimum(1, tt/2)*np.minimum(1, (n/SR - tt)/2)
+    elif kind == 'bell': w = np.sin(2*np.pi*f*tt) + .4*np.sin(2*np.pi*f*2.76*tt)*np.exp(-tt*3) + .2*np.sin(2*np.pi*f*5.4*tt)*np.exp(-tt*6); env = np.exp(-tt*1.4)*(1-np.exp(-tt*400))
     else: w = np.sign(np.sin(2*np.pi*f*tt))*.3 + np.sin(2*np.pi*f*tt); env = np.exp(-tt*9)
     m[i0:i0+n] += amp*w*env
 def hit(st, kind):
@@ -29,7 +36,21 @@ def hit(st, kind):
     else: x = np.diff(rng.standard_normal(n), prepend=0); m[i0:i0+n] += .1*x*np.exp(-tt*70)
 mf = lambda k: 440*2**((k-69)/12); chords = [[57,60,64],[53,57,60],[48,52,55],[55,59,62]]; bassn = [45,41,48,43]
 b, tb = 0, 0.0
-while tb < DUR:
+if mood == 'ominous':
+    chords = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]]; bassn = [38, 34, 31, 33]
+    note(mf(26), 0, DUR, .22, 'drone')
+    while tb < DUR:
+        c = b % 4
+        for k in chords[c]: note(mf(k), tb, bar + .9, .09, 'pad')
+        note(mf(bassn[c]), tb, bar, .16, 'drone')
+        for q in range(4):
+            st = tb + q*beat
+            if drop[0] <= st < drop[1]: continue
+            if q == 0 or q == 2: hit(st, 'k'); hit(st + beat*.32, 'k')   # heartbeat
+            hit(st, 'h'); hit(st + beat/2, 'h')                            # clock tick
+        if b % 2 == 1: note(mf(chords[c][2] + 24), tb + beat*1.5, 3, .05, 'bell'); note(mf(chords[c][0] + 24), tb + beat*3, 3, .035, 'bell')
+        b += 1; tb += bar
+while mood != 'ominous' and tb < DUR:
     c = b % 4
     for k in chords[c]: note(mf(k), tb, bar, .10)
     note(mf(bassn[c]), tb, beat*1.5, .28, 'bass'); note(mf(bassn[c]), tb+beat*2.5, beat, .22, 'bass')
@@ -39,7 +60,7 @@ while tb < DUR:
         hit(st, 'k' if q in (0, 2) else 's'); hit(st+beat/2, 'h'); hit(st, 'h')
     for q, k in enumerate([chords[c][2]+12, chords[c][1]+12, chords[c][0]+12, chords[c][1]+12]): note(mf(k), tb+q*beat+beat*.5, beat*.5, .05, 'pluck')
     b += 1; tb += bar
-m = np.convolve(m, np.ones(6)/6, 'same'); g = np.ones(N)
+m = np.convolve(m, np.ones(10 if mood == 'ominous' else 6)/(10 if mood == 'ominous' else 6), 'same'); g = np.ones(N)
 def ramp(x, y, v0, v1): i, j = int(x*SR), int(y*SR); g[i:j] = np.linspace(v0, v1, max(0, j-i))
 if drop[0] >= 0: g[int(drop[0]*SR):int(drop[1]*SR)] = .15; ramp(drop[0]-.15, drop[0], 1, .15); ramp(drop[1], drop[1]+.1, .15, 1)
 for s, e in swell: ramp(s, s+.6, 1, 1.8); g[int((s+.6)*SR):int((e-.6)*SR)] = 1.8; ramp(e-.6, e, 1.8, 1)
