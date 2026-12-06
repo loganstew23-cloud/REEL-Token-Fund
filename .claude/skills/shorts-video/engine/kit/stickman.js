@@ -38,7 +38,19 @@ export function makeStickMan(T, o = {}) {
   mouths.smile.rotation.z = Math.PI + Math.PI * 0.1; mouths.smile.position.set(0, -0.02, 0.2);
   mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.15, 0.19);
   mouths.o.position.set(0, -0.1, 0.205); mouths.flat.rotation.z = Math.PI / 2; mouths.flat.position.set(0, -0.1, 0.205);
+  // expressive extras (L9): scream (open mouth + tongue), grin (D mouth + teeth), disgust (wavy), blush, pupil size
+  const scream = new T.Group(); { const hole = new T.Mesh(sph, new T.MeshBasicMaterial({ color: '#1a0508' })); hole.scale.set(0.07, 0.085, 0.02); scream.add(hole);
+    const rim = new T.Mesh(new T.TorusGeometry(1, 0.17, 8, 28), white); rim.scale.set(0.07, 0.085, 0.07); scream.add(rim);
+    const tongue = new T.Mesh(sph, new T.MeshBasicMaterial({ color: '#ff5a6a' })); tongue.scale.set(0.045, 0.03, 0.02); tongue.position.set(0, -0.045, 0.005); scream.add(tongue); }
+  scream.position.set(0, -0.11, 0.2); mouths.scream = scream;
+  const grin = new T.Group(); { const sh = new T.Shape(); sh.moveTo(-0.08, 0); sh.lineTo(0.08, 0); sh.absarc(0, 0, 0.08, 0, -Math.PI, true); const gm2 = new T.Mesh(new T.ShapeGeometry(sh, 16), white); grin.add(gm2);
+    const tg = new T.Mesh(new T.CircleGeometry(0.035, 16, Math.PI, Math.PI), new T.MeshBasicMaterial({ color: '#ff5a6a' })); tg.position.set(0, -0.045, 0.002); grin.add(tg);
+    const ln = new T.Mesh(new T.PlaneGeometry(0.15, 0.008), new T.MeshBasicMaterial({ color: '#2a2a31' })); ln.position.set(0, -0.022, 0.003); grin.add(ln); }
+  grin.position.set(0, -0.06, 0.212); mouths.grin = grin;
+  { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new T.Vector3((u - 0.5) * 0.15, Math.sin(u * Math.PI * 3) * 0.014, 0)); } mouths.disgust = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, 0.012, 6), white); mouths.disgust.position.set(0, -0.11, 0.205); }
   Object.values(mouths).forEach((m) => head.add(m));
+  const blushM = new T.MeshBasicMaterial({ color: '#ff7a9a', transparent: true, opacity: 0.75 });
+  const blush = [-1, 1].map((s) => { const b = new T.Mesh(new T.CircleGeometry(0.035, 16), blushM); b.scale.y = 0.6; b.position.set(s * 0.14, -0.04, 0.195); b.rotation.y = s * 0.55; head.add(b); return b; });
   // sweat drops
   const dropM = toon(T, '#7fd0ff');
   const sweat = [-1, 1].map((s) => { const d = new T.Mesh(sph, dropM); d.scale.set(0.035, 0.05, 0.035); head.add(d); d.userData.s = s; return d; });
@@ -122,10 +134,19 @@ export function makeStickMan(T, o = {}) {
     const hc = TU(headC); head.position.set(hc[0], hc[1], hc[2]);
     head.rotation.set(0, p.yaw ?? f * 0.45, rot - lean * f + (p.tilt ?? 0));
     const lk = p.look ?? [0, 0];
-    eyes.forEach(({ pu, gl }) => { pu.position.set(lk[0] * 0.022, lk[1] * 0.026, 0.038); gl.position.set(0.012 + lk[0] * 0.02, 0.018 + lk[1] * 0.02, 0.056); });
     const face = p.face ?? 'smile';
+    // alive: auto-blink, tiny pupil darts, shocked pupils shrink, worried eyes tilt
+    const seed = (o.seed ?? 0) * 1.7, ph = (t + seed) % 3.4, bl = p.blink ?? (ph < 0.14 ? Math.sin(ph / 0.14 * Math.PI) : 0);
+    const dart = [Math.sin(Math.floor((t + seed) * 1.3) * 12.9) * 0.25, Math.sin(Math.floor((t + seed) * 1.3) * 7.3) * 0.15];
+    const pz = face === 'o' || face === 'scream' ? 0.62 : face === 'worry' ? 0.9 : 1.0;
+    eyes.forEach(({ e, pu, gl }, i) => { const lx = lk[0] + dart[0] * 0.4, ly = lk[1] + dart[1] * 0.4; pu.position.set(lx * 0.022, ly * 0.026, 0.038); pu.scale.set(0.032 * pz, 0.04 * pz, 0.02); gl.position.set(0.012 + lx * 0.02, 0.018 + ly * 0.02, 0.056);
+      e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1); e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; });
+    blush.forEach((b) => (b.visible = face === 'smile' || face === 'grin' || !!p.blush));
+    const wob = 1 + Math.sin(t * 17) * 0.07; if (face === 'scream') mouths.scream.scale.set(1 / wob, wob, 1); if (face === 'o') mouths.o.scale.set(wob, 1 / wob, 1);
+    if (face === 'disgust') mouths.disgust.position.x = Math.sin(t * 6) * 0.01;
     for (const [k, m] of Object.entries(mouths)) m.visible = k === face;
-    const browY = face === 'o' ? 0.175 : face === 'worry' ? 0.16 : 0.15, browR = face === 'worry' ? 0.25 : face === 'smile' ? -0.08 : 0;
+    const bounce = Math.max(0, Math.sin(t * 2.6 + seed)) ** 6 * 0.012;
+    const browY = (face === 'o' || face === 'scream' ? 0.18 : face === 'worry' ? 0.16 : face === 'disgust' ? 0.135 : 0.15) + bounce, browR = face === 'worry' || face === 'scream' ? 0.3 : face === 'disgust' ? -0.35 : face === 'smile' || face === 'grin' ? -0.08 : 0;
     brows.forEach((b, i) => { b.position.y = browY; b.rotation.z = Math.PI / 2 + (i ? -browR : browR); b.visible = !glasses || p.glassesUp; });
     sweat.forEach((d, i) => { d.visible = !!p.sweat; const ph = (t * 1.3 + i * 0.5) % 1; d.position.set(d.userData.s * 0.25, 0.12 - ph * 0.3, 0.1); d.scale.set(0.035 * (1 - ph * 0.3), 0.05 * (1 - ph * 0.3), 0.035); });
     helmet.visible = tank.visible = !!p.helmet;

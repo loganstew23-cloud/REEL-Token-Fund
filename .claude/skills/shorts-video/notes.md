@@ -11,3 +11,9 @@
 - Look = 80% animated cartoon / 20% 3D: real 3D models + camera, but toon (cel) shading with 2–3 tone steps, bold black outlines, bright flat saturated colours, simple soft shadows. Never flat 2D paper, never photoreal/PBR-heavy.
 - Stick man anatomy: exactly 1 torso, 2 arms, 2 legs (smooth tubes, rounded joints), no extra/stray bones; preview a close-up before any wider shot.
 - Fact-explainer shorts: add HUD cards (DOM overlay: gauges, timers, counters, sliding labels) kept above the captions; never let labels cross caption area or get cropped on push-ins.
+- Topics: pick uncommon "what if" ideas with a twist (user rejected "Earth stops spinning" as too common; loved "teaspoon of neutron star").
+- Brightness: bright and punchy, but never blown out — clamp highlights, subtle bloom only on true glows.
+- Stick man STANDARD = L9 (giant ant video): every new stick man video starts from `out/what-if-all-ants-one-giant-ant/scenes.js` + nature/ant/diagram/post kits; never below that level of detail in graphics, animation, character faces, backgrounds (realistic sky, sun, clouds, mountains, trees), props, buildings, lighting, stats and camera.
+- Hook must show the subject growing / transforming on screen in the first seconds.
+- Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
+

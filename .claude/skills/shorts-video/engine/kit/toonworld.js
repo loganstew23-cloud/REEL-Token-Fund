@@ -16,7 +16,7 @@ export function meadowHeight(x, z) {
 const pathX = (z) => 2.6 + Math.sin(z * 0.18) * 1.6; // winding dirt path behind the plateau
 
 export function buildMeadow(T, scene, o = {}) {
-  const W = { group: new T.Group(), u: { uTime: { value: 0 } }, flutter: [] };
+  const W = { group: new T.Group(), u: { uTime: { value: 0 } }, flutter: [], trees: [], bushes: [], mounts: [] };
   const G = W.group; scene.add(G);
   const hole = o.hole ?? 0;
   scene.background = skyGradient(T, '#2f8fff', '#8fd2ff', '#fff3d6');
@@ -56,7 +56,7 @@ export function buildMeadow(T, scene, o = {}) {
   const mount = (x, z, h, r, colr) => { const g = new T.Group(); const m = new T.Mesh(new T.ConeGeometry(r, h, 7, 3), toon(T, colr, { flatShading: true }));
     const mp = m.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { const yy = mp.getY(i); if (yy < h / 2 - 0.01 && yy > -h / 2 + 0.01) { mp.setX(i, mp.getX(i) * (0.9 + H(i, x) * 0.25)); mp.setZ(i, mp.getZ(i) * (0.9 + H(i, z) * 0.25)); } } m.geometry.computeVertexNormals();
     const cap = new T.Mesh(new T.ConeGeometry(r * 0.32, h * 0.32, 7, 1), toon(T, '#ffffff', { flatShading: true })); cap.position.y = h * 0.34 + 0.01;
-    outline(T, m, 0.25); g.add(m, cap); g.position.set(x, h / 2 - 1, z); G.add(g); };
+    outline(T, m, 0.25); g.add(m, cap); g.position.set(x, h / 2 - 1, z); G.add(g); W.mounts.push(g); };
   [[-40, -85, 26, 16, '#7d9bb5'], [-12, -95, 34, 20, '#6f8fae'], [18, -88, 28, 17, '#7d9bb5'], [45, -92, 31, 19, '#6f8fae'], [-65, -70, 22, 15, '#86a5bd'], [62, -66, 20, 14, '#86a5bd'],
    [-25, -60, 15, 11, '#6fa078'], [8, -58, 13, 10, '#76a77c'], [32, -55, 16, 12, '#6fa078']].forEach((a) => mount(...a));
 
@@ -89,13 +89,13 @@ export function buildMeadow(T, scene, o = {}) {
     const blobs = [[0, 1.55, 0, 0.62], [-0.45, 1.3, 0.1, 0.45], [0.45, 1.35, -0.05, 0.48], [0.1, 1.95, -0.1, 0.42], [-0.2, 1.4, -0.35, 0.4]];
     blobs.forEach(([bx, by, bz, r], k) => { const b = shadowed(new T.Mesh(new T.IcosahedronGeometry(r, 2), toon(T, new T.Color(hue).offsetHSL(0, 0, (H(k, x) - 0.5) * 0.08)))); b.position.set(bx, by, bz); outline(T, b, 0.03); t.add(b); });
     for (let k = 0; k < 4 && H(x, k) > 0.3; k++) { const ap = new T.Mesh(new T.SphereGeometry(0.06, 10, 8), toon(T, '#ff4b4b')); const a = H(k, z) * 6; ap.position.set(Math.cos(a) * 0.55, 1.2 + H(k, x) * 0.6, Math.sin(a) * 0.4 + 0.25); t.add(ap); }
-    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); return t; };
+    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); W.trees.push({ g: t, x, z, s, kind: 'oak' }); return t; };
   const pine = (x, z, s) => { const t = new T.Group(); const tr = shadowed(new T.Mesh(new T.CylinderGeometry(0.07, 0.12, 0.6, 8), toon(T, '#7a4c2a'))); tr.position.y = 0.3; t.add(tr);
     for (let k = 0; k < 4; k++) { const cn = shadowed(new T.Mesh(new T.ConeGeometry(0.75 - k * 0.15, 0.85, 9), toon(T, k % 2 ? '#2f8a4a' : '#277940', { flatShading: true }))); cn.position.y = 0.75 + k * 0.42; outline(T, cn, 0.03); t.add(cn); }
-    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); return t; };
+    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); W.trees.push({ g: t, x, z, s, kind: 'pine' }); return t; };
   const bush = (x, z, s) => { const t = new T.Group(); for (let k = 0; k < 4; k++) { const b = shadowed(new T.Mesh(new T.IcosahedronGeometry(0.28 + H(k, x) * 0.12, 1), toon(T, k % 2 ? '#4caf3a' : '#3d9a30'))); b.position.set((k - 1.5) * 0.25, 0.22 + H(k, z) * 0.08, (H(k, 9) - 0.5) * 0.2); outline(T, b, 0.025); t.add(b); }
     if (H(x, z) > 0.4) for (let k = 0; k < 5; k++) { const be = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), toon(T, '#ff3b6b')); be.position.set((H(k, 3) - 0.5) * 0.8, 0.25 + H(k, 4) * 0.2, 0.22); t.add(be); }
-    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); };
+    t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); W.bushes.push({ g: t, x, z, s }); };
   const rocks = (x, z, s) => { const t = new T.Group(); for (let k = 0; k < 3; k++) { const g = new T.DodecahedronGeometry(0.22 - k * 0.05, 0); const r = shadowed(new T.Mesh(g, toon(T, k ? '#b7b0a5' : '#a39c91', { flatShading: true }))); r.position.set(k * 0.22 - 0.2, 0.1 - k * 0.03, (H(k, x) - 0.5) * 0.25); r.rotation.set(H(k, 1) * 3, H(k, 2) * 3, 0); r.scale.y = 0.75; outline(T, r, 0.02); t.add(r);
     if (!k) { const moss = new T.Mesh(new T.SphereGeometry(0.13, 10, 6, 0, Math.PI * 2, 0, 1.2), toon(T, '#6fbf3f')); moss.position.set(-0.2, 0.2, 0); moss.scale.y = 0.4; t.add(moss); } }
     t.position.set(x, meadowHeight(x, z), z); t.scale.setScalar(s); G.add(t); };

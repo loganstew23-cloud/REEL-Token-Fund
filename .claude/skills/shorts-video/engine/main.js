@@ -26,7 +26,7 @@ function renderFrame(t) {
   const blur = shotCamera(camera, S.shots, t);
   renderer.domElement.style.filter = blur > 0.5 ? `blur(${blur.toFixed(1)}px)` : '';
   S.update?.(t, ctx);
-  renderer.render(scene, camera);
+  if (S.render) S.render(ctx, t); else renderer.render(scene, camera); // scenes may own the pipeline (post FX, transitions)
   const c = captionAt(words, t);
   const key = c ? c.key : '';
   if (key !== lastKey) {
