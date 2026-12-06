@@ -4,10 +4,10 @@ import * as THREE from 'three';
 const v = (a) => new THREE.Vector3(...a);
 const ease = {
   static: () => 0,
-  push: (k) => 1 - Math.pow(1 - k, 3),
+  push: (k) => 0.62 * (1 - Math.pow(1 - k, 3)) + 0.38 * k, // fast in, keeps gliding (never stalls)
   swoosh: (k) => k < .5 ? Math.pow(2, 20 * k - 10) / 2 : (2 - Math.pow(2, -20 * k + 10)) / 2,
   whip: (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
-  orbit: (k) => k * k * (3 - 2 * k), dolly: (k) => k * k * (3 - 2 * k), shake: () => 0,
+  orbit: (k) => 0.72 * k * k * (3 - 2 * k) + 0.28 * k, dolly: (k) => 0.72 * k * k * (3 - 2 * k) + 0.28 * k, shake: () => 0,
 };
 const BLUR = { swoosh: 18, whip: 26 };
 

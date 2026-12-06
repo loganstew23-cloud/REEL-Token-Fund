@@ -31,9 +31,19 @@ const M1 = [0.1, 4.15];                  // the man the hero grabs
 const SW = 0.15;
 const SUNDIR = new THREE.Vector3(0.26, 0.3, -0.92).normalize();                         // sidewalk height
 const gnd = (x) => (Math.abs(x) > 5 ? SW : 0);
-const T_ERASE = 2.0, T_STOP = 6.45, T_TURN = 20.9, T_COPY = 24.47, T_END = 43.35;
+const T_ERASE = 1.72, T_STOP = 6.45, T_TURN = 20.9, T_COPY = 24.47, T_END = 43.35;
 
 // hook camera: low push on the face (crowd hidden below frame), then a fast pull-back reveals the erase wave
+// hook keyframes: [t, pos, look, fov, ease-in-power]; 'F' = the face the camera crash-zooms into
+const HOOK = [[0, [0.55, 1.78, -1.7], [0.35, 1.68, -9], 40], [1.27, [0.6, 1.76, -0.3], [0.35, 1.7, -8], 38], [1.72, 'F', 1.25, 27], [1.98, 'F', 1.0, 25], [3.1, [0.9, 4.9, 4.7], [0, 0.6, -16], 54], [3.42, [1.25, 2.05, 10.4], [0, 1.85, 6], 42], [4.04, [0.32, 1.9, 7.25], [0, 1.88, 6], 30]];
+let hookFace = null; const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), HO = new THREE.PerspectiveCamera();
+function hookKey(i, t) { const k = HOOK[i]; if (k[1] !== 'F') return { pos: new THREE.Vector3(...k[1]), look: new THREE.Vector3(...k[2]), fov: k[3] };
+  if (!hookFace) { { const fr = people.filter((q) => q.z0 < 3 && q.z0 > -27 && q.dir > 0); const zm = Math.max(...fr.map((q) => q.z0)); hookFace = fr.filter((q) => q.z0 > zm - 0.6).sort((a, b) => Math.abs(a.x0 - 0.5) - Math.abs(b.x0 - 0.5))[0]; } } const f = personXform(hookFace, 1.9); const F = new THREE.Vector3(f.x, f.g + 1.8 * hookFace.s, f.z);
+  return { pos: F.clone().add(new THREE.Vector3(0.12, 0.04, k[2])), look: F, fov: k[3] }; }
+function hookCamQ(cam, t) { let i = 0; while (i < HOOK.length - 2 && t >= HOOK[i + 1][0]) i++; const a = hookKey(i, t), b = hookKey(i + 1, t); const u = Math.min(1, Math.max(0, (t - HOOK[i][0]) / (HOOK[i + 1][0] - HOOK[i][0])));
+  const e = i === 1 ? u * u * u : i === 3 ? 1 - (1 - u) ** 3 : i === 4 ? (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2) : i === 5 ? 0.35 * u + 0.65 * (1 - (1 - u) ** 4) : u * u * (3 - 2 * u);
+  HO.position.copy(a.pos); HO.lookAt(a.look); QA.copy(HO.quaternion); HO.position.copy(b.pos); HO.lookAt(b.look); QB.copy(HO.quaternion);
+  cam.position.lerpVectors(a.pos, b.pos, e); cam.quaternion.slerpQuaternions(QA, QB, e); cam.fov = lerp(a.fov, b.fov, e); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const hookCam = (t) => { const k = sm(1.9, 2.65, t), d = sm(2.65, 4.04, t);
   return P(lerp(0, 0.6 + 0.4 * d, k), lerp(lerp(1.28, 1.4, sm(0, 1.9, t)), 3.4 + 0.2 * d, k), lerp(lerp(8.9, 7.75, 1 - (1 - Math.min(1, t / 1.9)) ** 3), 15.5 + 1.0 * d, k),
     0, lerp(1.85, 1.3, k), lerp(6, -6, k)); };
@@ -52,7 +62,7 @@ export const shots = [
   { set: 'S', start: 34.69, end: 38.22, move: 'push', fov: 46, from: P(-2.5, 2.35, 16.8, -4.1, 1.05, 10.0), to: P(-2.8, 2.2, 16.0, -4.1, 1.0, 10.0) },
   { set: 'S', start: 38.22, end: 41.6, move: 'dolly', fov: 30, from: P(4.6, 2.05, 2.4, 8.6, 1.9, 0.6), to: P(6.0, 2.0, 1.9, 8.6, 1.9, 0.6) },
   { set: 'S', start: 41.6, end: T_END, move: 'push', fov: 56, from: P(8.3, 1.98, 0.62, HW[0], 1.92, HW[1]), to: P(8.15, 1.97, 0.7, HW[0], 1.94, HW[1]) },
-  { set: 'S', start: T_END, end: 48.0, move: 'push', fov: 34, from: P(1.0, 2.1, 10.8, 0, 1.7, 6), to: hookCam(0) },
+  { set: 'S', start: T_END, end: 48.0, move: 'push', fov: 40, from: P(1.0, 2.1, 10.8, 0, 1.7, 6), to: P(0.55, 1.78, 3.6, 0.35, 1.68, -6) },
 ];
 
 // ---------- helpers ----------
@@ -68,7 +78,7 @@ export async function setup(c) {
   for (const [k, x] of [['S', 0], ['B', B]]) { sets[k] = new THREE.Group(); sets[k].position.x = x; scene.add(sets[k]); }
   bpBg = skyGradient(THREE, '#030a1c', '#0a1d42', '#123a74');
   buildStreet(); buildSalon(); buildCast(); buildCrowd(); buildBrain(); buildDiagrams();
-  post = makePost(THREE, renderer, { bloom: 0.2, threshold: 0.9 });
+  post = makePost(THREE, renderer, { bloom: 0.2, threshold: 0.9, pr: 1.25 });
   fx.grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, sh: { value: new THREE.Color('#1c3340') }, hi: { value: new THREE.Color('#ffe2c0') }, amt: { value: 0.12 }, grain: { value: 0.035 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, amt, grain; uniform vec3 sh, hi; varying vec2 vUv;
@@ -406,7 +416,7 @@ function heroAt(t) {
 function heroPose(t) {
   const br = Math.sin(t * 2.2) * 0.012; let p = { ...POSE.stand, y: 0.9 + br, look: [0, 0], yaw: 0, face: 'smile', sweat: false, wind: [-1, 0.3, 0.2], flutter: 0.35 };
   if (t < 4.04 || t >= T_END) { const e = t >= T_END ? 0 : 1; p.face = t >= T_END ? (t < 46.2 ? 'smile' : t < 47.0 ? 'o' : 'smile') : t < T_ERASE ? 'smile' : t < 3.0 ? 'o' : 'worry';
-    p.look = [e * (t > 2.2 ? Math.sin(t * 5) * 0.6 : 0), 0.1]; p.yaw = e * (t > 2.3 ? Math.sin((t - 2.3) * 3.2) * 0.35 : 0); p.aR = [-0.12 + 0.1 * Math.sin(t * 1.5), 0.2]; if (t > 2.1 && t < 4.04) { p.aL = [0.9, 1.6]; p.aR = [0.8, 1.5]; p.lean = -0.08; } }
+    const st = 1 - sm(3.4, 3.55, t); p.look = [e * (t > 2.2 ? Math.sin(t * 5) * 0.6 * st : 0), 0.1]; p.yaw = e * (t > 2.3 ? Math.sin((t - 2.3) * 3.2) * 0.35 * st : 0); p.aR = [-0.12 + 0.1 * Math.sin(t * 1.5), 0.2]; if (t > 2.1 && t < 4.04) { p.aL = [0.9, 1.6]; p.aR = [0.8, 1.5]; p.lean = -0.08; } }
   else if (t < 12.05) { p.face = t < 6.45 ? 'worry' : 'o'; p.yaw = Math.sin((t - 4) * 1.6) * 0.7; p.look = [Math.sin((t - 4) * 1.6 + 0.6) * 0.8, 0]; p.sweat = t > 6.5; p.aL = [0.5, 1.2]; p.aR = [0.4, 1.1]; }
   else if (t < 16.49) { const sh = Math.sin(t * 15) * 0.1 * (t > 12.6 && t < 15.1 ? 1 : 0.2); p.lean = 0.12; p.aL = [1.28 + sh, 0.55]; p.aR = [1.35 - sh, 0.5]; p.face = t < 14.0 ? 'worry' : t < 15.1 ? 'scream' : 'o'; p.sweat = true; p.look = [0, 0.05]; }
   else if (t < 22.87) { p.face = 'worry'; p.sweat = true; p.yaw = Math.sin(t * 1.3) * 0.2; p.aL = [0.3, 1.0]; p.aR = [0.25, 0.9]; }
@@ -480,12 +490,12 @@ function crowdPose(k, t) {
   return p;
 }
 function updateCrowd(t) {
-  const shown = t >= 1.95; for (const C of crowd) for (const pt of C.parts) pt.im.visible = shown; far.body.visible = shown;
+  const shown = true; for (const C of crowd) for (const pt of C.parts) pt.im.visible = shown; far.body.visible = shown;
   const h = heroAt(t); heroPos.set(h.x, 0, h.z); const live = t >= T_ERASE && t < T_END;
   const mouthLive = t < T_END && t >= 12.05 && t < 16.49 ? (t > 15.25 && t < 16.3 ? 'scream' : 'none') : t >= T_COPY && t < 27.36 && heroMouth(t - 0.1) === 'o' ? 'o' : 'none';
   for (let k = 0; k < 3; k++) { const C = crowd[k]; const p = crowdPose(k, t); C.tpl.pose(p, t); C.tpl.g.updateMatrixWorld(true);
     const side = t >= T_TURN && t < T_END ? sm(T_TURN, T_TURN + 0.7, t) * (1 - sm(27.0, 27.45, t)) : 0; const xf = C.list.map((q) => { const f = personXform(q, t); EE.set(0, f.psi - Math.PI / 2 - side * Math.PI / 2, 0); QQ.setFromEuler(EE); return new THREE.Matrix4().compose(V1.set(f.x, f.g, f.z), QQ, SV.setScalar(q.s)); });
-    const er = C.list.map((q) => live && t > T_ERASE + q.d * 0.045);
+    const er = C.list.map((q) => live && t > T_ERASE + (q === hookFace ? 0.18 : Math.max(0, q.d - 3) * 0.03));
     for (const part of C.parts) { const vis = part.mouth ? true : effVisible(part.src, C.tpl.g); const im = part.im;
       for (let i = 0; i < C.list.length; i++) { let show = vis; if (part.mouth) show = er[i] ? part.mouth === mouthLive : part.mouth === 'smile'; else if (part.alive) show = vis && !er[i];
         if (show) { M5.multiplyMatrices(xf[i], part.src.matrixWorld); im.setMatrixAt(i, M5); } else im.setMatrixAt(i, ZERO); }
@@ -592,23 +602,28 @@ function updateS(t) {
 function showSet(s) { const { scene } = ctx; for (const [k, g] of Object.entries(sets)) g.visible = k === s; scene.background = s === 'B' ? bpBg : null; }
 const TD = 0.6;
 function trans(t) { let i = shots.findIndex((x) => t >= x.start && t < x.end); if (i < 0) i = shots.length - 1; const cur = shots[i], prev = shots[i - 1]; const on = !!prev && t - cur.start < TD; return { cur, prev, on, mix: on ? sm(0, TD, t - cur.start) : 1, i }; }
-const DRIFT = { S: 0.03, B: 0.04 };
-function drift(cam, set, t) { let a = DRIFT[set]; if (t > 41.6 && t < T_END) a = 0.004; cam.position.x += Math.sin(t * 0.63) * a; cam.position.y += Math.sin(t * 0.81 + 1.3) * a * 0.6; cam.position.z += Math.sin(t * 0.47 + 2.1) * a * 0.5; cam.updateMatrixWorld(); }
-function setCam(cam, set, t) { if (set === 'B') brainCam(cam, t); else if (t < 4.04) { const q = hookCam(t); cam.position.set(...q.pos); cam.fov = lerp(34, 50, sm(1.9, 2.65, t)); cam.updateProjectionMatrix(); cam.lookAt(...q.look); } drift(cam, set, t);
+const DRIFT = { S: 0.045, B: 0.05 };
+const nz = (t, s) => Math.sin(t * 0.53 + s) * 0.5 + Math.sin(t * 1.37 + s * 2.1) * 0.3 + Math.sin(t * 3.1 + s * 3.7) * 0.14 + Math.sin(t * 7.3 + s * 1.3) * 0.06;
+function drift(cam, set, t) { const [k1] = mood(t); let a = DRIFT[set] * (1 + 0.9 * k1 + (t < 4.04 ? 0.8 : 0)); if (t > 41.6 && t < T_END) a = 0.006;
+  cam.position.x += nz(t, 0) * a; cam.position.y += nz(t, 4) * a * 0.6; cam.position.z += nz(t, 9) * a * 0.5; cam.updateMatrixWorld();
+  const r = a * 0.35; cam.rotateY(nz(t, 13) * r * 0.25); cam.rotateX(nz(t, 17) * r * 0.2); cam.rotateZ(nz(t, 21) * r * 0.5 + (k1 * 0.025 * Math.sin(t * 0.4)));
+  const punch = [[1.9, 2.5], [3.56, 3.0], [21.15, 1.8], [24.47, 1.5], [28.75, 1.5], [38.22, 1.2], [42.55, 2.2]].reduce((s, [t0, m]) => s + (t > t0 && t < t0 + 0.5 ? m * Math.exp(-(t - t0) * 9) * Math.sin(Math.min(1, (t - t0) * 30) * Math.PI / 2) : 0), 0);
+  cam.fov = cam.fov * (1 + 0.012 * Math.sin(t * 0.37)) - punch; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+function setCam(cam, set, t) { if (set === 'B') brainCam(cam, t); else if (t < 4.04) hookCamQ(cam, t); drift(cam, set, t);
   if (t > 41.6 && t < T_END) { const a = 0.012 * sm(42.4, 42.6, t) * (1 - sm(43.0, 43.3, t)); cam.position.x += Math.sin(t * 83) * a; cam.position.y += Math.cos(t * 71) * a; cam.updateMatrixWorld(); } }
 export function update(t) {
   const tr = trans(t); const { camera } = ctx; setCam(camera, tr.cur.set, t);
   const act = new Set([tr.cur.set]); if (tr.on) act.add(tr.prev.set); if (act.has('S')) updateS(t); if (act.has('B')) updateB(t);
   showSet(tr.cur.set); updateDiagrams(t);
   // light flicker at "Then it gets worse"
-  const fl = t > 20.88 && t < 21.7 ? (Math.sin(t * 41) > 0.35 ? 0.85 : 0) * (1 - sm(21.3, 21.7, t)) : 0; fx.flash.style.opacity = fl; fx.white.style.opacity = sm(1.84, 1.95, t) * (1 - sm(1.95, 2.25, t)) * 0.9;
+  const fl = t > 20.88 && t < 21.7 ? (Math.sin(t * 41) > 0.35 ? 0.85 : 0) * (1 - sm(21.3, 21.7, t)) : 0; fx.flash.style.opacity = fl; fx.white.style.opacity = sm(1.86, 1.9, t) * (1 - sm(1.9, 2.12, t)) * 0.85;
 }
 const WP = new THREE.Vector3();
 function postFx(t, s, cam) {
   const o = { lens: [0, 0, 0, 0], lens2: [0, 0, 0, 0], shock: [0, 0, 0, 0], blur: 0, ca: 0, bloom: 0.11, threshold: 0.9, vig: 0.28, sat: 1.05 };
   const [k1, k2] = mood(t); o.sat = lerp(1.05, 0.72, Math.max(k1, 0)) + k2 * 0.15; o.vig = 0.28 + 0.2 * Math.max(k1, k2);
   if (s === 'S') {
-    if (t > 1.85 && t < 2.15) o.ca = 0.02 * (1 - sm(1.95, 2.15, t)); if (t > T_ERASE && t < 3.6) { hero.head.getWorldPosition(WP); const q = screenOf(THREE, cam, WP, 1); o.shock = [q.x, q.y, (t - T_ERASE) * 0.85, 0.03 * (1 - sm(T_ERASE, 3.6, t))]; o.ca = 0.008 * (1 - sm(T_ERASE, 3.0, t)); }
+    if (t > 1.88 && t < 3.6) { o.shock = [0.5, 0.52, (t - 1.88) * 0.9, 0.035 * (1 - sm(1.88, 3.6, t))]; o.ca = 0.022 * (1 - sm(1.88, 2.2, t)) + 0.006 * (1 - sm(2.2, 3.0, t)); } if (t > 3.1 && t < 3.42) { o.blur = 0.9 * Math.sin(Math.PI * (t - 3.1) / 0.32) ** 2; o.ca = Math.max(o.ca, 0.01); } if (t > 3.5 && t < 4.04) { o.vig = 0.5 + 0.15 * sm(3.5, 3.7, t); o.ca = Math.max(o.ca, 0.006 * Math.max(0, Math.sin((t - 3.56) * 14))); }
     if (t > T_STOP && t < T_STOP + 0.6) o.ca = 0.008 * (1 - sm(T_STOP, T_STOP + 0.6, t));
     if (t > T_COPY && t < T_COPY + 0.5) o.ca = 0.008 * (1 - sm(T_COPY, T_COPY + 0.5, t));
     if (k2 > 0) { o.bloom = 0.13; o.threshold = 0.9; }

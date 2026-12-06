@@ -41,10 +41,10 @@ const GRADE = {
 };
 
 export function makePost(T, renderer, o = {}) {
-  const size = renderer.getSize(new T.Vector2()); const W = size.x, H = size.y;
+  const size = renderer.getSize(new T.Vector2()); const pr = o.pr ?? 1; const W = Math.round(size.x * pr), H = Math.round(size.y * pr);
   const rt = () => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: o.samples ?? 4 });
   const rtA = rt(), rtB = rt();
-  const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(W, H);
+  const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(W, H); if (pr !== 1) { renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y); composer.setSize(W, H); }
   const comp = new ShaderPass(COMP); comp.uniforms.tA.value = rtA.texture; comp.uniforms.tB.value = rtB.texture; composer.addPass(comp);
   const bloom = new UnrealBloomPass(new T.Vector2(W / 2, H / 2), o.bloom ?? 0.5, o.radius ?? 0.45, o.threshold ?? 0.82); composer.addPass(bloom);
   const grade = new ShaderPass(GRADE); composer.addPass(grade); composer.addPass(new OutputPass());
