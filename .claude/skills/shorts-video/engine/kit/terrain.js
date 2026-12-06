@@ -17,8 +17,8 @@ export function heightAt(x, z) {
   return -7 + ridge(x * 0.018 + 3, z * 0.018) * 60 * mount * mount + fbm(x * 0.08, z * 0.08) * 3 + fbm(x * 0.5, z * 0.5, 3) * 0.4;
 }
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-const texOf = (T, c, srgb = true, rep = 1) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
-function noiseCanvas(size, scale, oct, fn) {
+export const texOf = (T, c, srgb = true, rep = 1) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
+export function noiseCanvas(size, scale, oct, fn) {
   return canvas(size, size, (g) => {
     const img = g.createImageData(size, size);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -46,7 +46,8 @@ function addSway(mat, uniforms, k = 1) {
   };
 }
 
-export function buildWorld(T, scene, renderer) {
+// opts.hole: radius of a hole dug in the centre of the perch top (open shaft, grass kept clear)
+export function buildWorld(T, scene, renderer, opts = {}) {
   const W = { world: new T.Group(), u: { uTime: { value: 0 }, uWind: { value: 0.02 } } };
   scene.add(W.world);
   const pm = new T.PMREMGenerator(renderer);
@@ -85,6 +86,7 @@ export function buildWorld(T, scene, renderer) {
     col.set([cc.r, cc.g, cc.b], i * 3);
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3));
+  W.detail = detail; W.bump = bump;
   W.land = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, map: detail, bumpMap: bump, bumpScale: 1.5, roughness: 0.95 }));
   W.land.receiveShadow = true; W.world.add(W.land);
 
@@ -95,7 +97,7 @@ export function buildWorld(T, scene, renderer) {
   W.water.position.set(-6, -3, -8); W.world.add(W.water);
 
   // ---- rocky perch
-  const cg = new T.CylinderGeometry(4.6, 6.8, 12, 96, 60, false);
+  const cg = new T.CylinderGeometry(4.6, 6.8, 12, 96, 60, !!opts.hole);
   const cp = cg.attributes.position, ccol = new Float32Array(cp.count * 3);
   const strataA = C('#8a7563'), strataB = C('#5d4e42'), moss = C('#4f6b2c');
   for (let i = 0; i < cp.count; i++) {
@@ -108,13 +110,18 @@ export function buildWorld(T, scene, renderer) {
     ccol.set([cc.r, cc.g, cc.b], i * 3);
   }
   cg.setAttribute('color', new T.BufferAttribute(ccol, 3)); cg.computeVertexNormals();
-  const rockBump = texOf(T, noiseCanvas(256, 12, 5, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 6);
-  const cliffMap = detail.clone(); cliffMap.repeat.set(8, 8);
+  W.rockBump = null; const rockBump = texOf(T, noiseCanvas(256, 12, 5, (n) => { const v = n * 255; return [v, v, v, 255]; }), false, 6);
+  const cliffMap = detail.clone(); cliffMap.repeat.set(8, 8); W.rockBump = rockBump;
   W.cliff = new T.Mesh(cg, new T.MeshStandardMaterial({ vertexColors: true, map: cliffMap, bumpMap: rockBump, bumpScale: 4, roughness: 0.92 }));
   W.cliff.position.y = -6; W.cliff.castShadow = W.cliff.receiveShadow = true; W.world.add(W.cliff);
   const topTex = texOf(T, noiseCanvas(256, 6, 4, (n) => { const g = 90 + n * 80; return [g * 0.62, g, g * 0.38, 255]; }), true, 7);
-  const top = new T.Mesh(new T.CircleGeometry(4.6, 96).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: topTex, bumpMap: bump, bumpScale: 1, roughness: 1 }));
-  top.scale.z = 0.7; top.position.y = 0.01; top.receiveShadow = true; W.world.add(top);
+  let topGeo;
+  if (opts.hole) { // ellipse top with a round hole; uvs scaled like the 9.2-wide circle
+    const sh = new T.Shape(); sh.absellipse(0, 0, 4.6, 4.6 * 0.7, 0, Math.PI * 2, false); const hp = new T.Path(); hp.absarc(0, 0, opts.hole, 0, Math.PI * 2, true); sh.holes.push(hp);
+    topGeo = new T.ShapeGeometry(sh, 64).rotateX(-Math.PI / 2); const uv = topGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 9.2 + 0.5, uv.getY(i) / 9.2 + 0.5);
+  } else topGeo = new T.CircleGeometry(4.6, 96).rotateX(-Math.PI / 2);
+  const top = new T.Mesh(topGeo, new T.MeshStandardMaterial({ map: topTex, bumpMap: bump, bumpScale: 1, roughness: 1 }));
+  if (!opts.hole) top.scale.z = 0.7; top.position.y = 0.01; top.receiveShadow = true; W.world.add(top);
 
   // ---- grass (instanced, wind sway)
   const blade = new T.PlaneGeometry(0.03, 0.22, 1, 4); { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 0.11; p.setY(i, y); p.setX(i, p.getX(i) * (1 - y / 0.22)); p.setZ(i, y * y * 0.8); } blade.computeVertexNormals(); }
@@ -124,7 +131,7 @@ export function buildWorld(T, scene, renderer) {
   let ng = 0;
   for (let i = 0; i < NG; i++) {
     const r = Math.sqrt(hash(i, 7)) * 4.5, a = hash(i, 8) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7;
-    if (Math.abs(z) < 0.45 && Math.abs(x) < 4.3 && hash(i, 4) < 0.75) continue; // keep feet visible on the eagle line
+    if (opts.hole ? Math.hypot(x, z) < opts.hole + 0.12 : (Math.abs(z) < 0.45 && Math.abs(x) < 4.3 && hash(i, 4) < 0.75)) continue; // keep the hole / eagle line clear
     e.set((hash(i, 9) - 0.5) * 0.4, hash(i, 10) * 6.28, (hash(i, 11) - 0.5) * 0.4); q.setFromEuler(e);
     const s = 0.6 + hash(i, 12) * 1.0; sc.set(s, s * (0.6 + hash(i, 13) * 0.9), s);
     grass.setMatrixAt(ng, m4.compose(v.set(x, 0, z), q, sc));

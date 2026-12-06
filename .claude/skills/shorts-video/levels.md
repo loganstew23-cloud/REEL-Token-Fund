@@ -16,3 +16,6 @@ Toon primitives (spheres/cones), flat colours, outline hull. User: "eagles look 
 - Flight: wrist joint (`hands`), fast downstroke / slow upstroke with folded hand, flap–glide bouts, banking with level head, world scrolls beneath + lifted 22 units for altitude shots; gusts = fbm turbulence + roll.
 - Look fixes learned: avoid dark exposure; keep forest away from camera; flight cameras near-horizontal to show sky and valley; character body colour mid-brown (#46291a), not near-black.
 - Subtitles at y≈76%.
+
+## L3b — What If: Fall Through Earth v1 (REJECTED)
+Flat 2D ink-on-paper canvas planes, capsule/plane stick limbs, orthographic-feel camera. User: "this is horrible… make both the stick man and all props and terrain 3D with the highest output of graphics and animation". Never use flat canvas-drawn sets or 2D stick figures again; Stick Man style must sit on L3 (3D terrain kit, PBR, shadows).

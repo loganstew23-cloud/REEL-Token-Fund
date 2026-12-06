@@ -1,0 +1,178 @@
+// 3D stick man (toon-shaded): black tube limbs with rounded joints, cartoon eyes, red cloth scarf,
+// optional heat-suit (glass helmet + tank), sunglasses, straw hat. Exactly 1 torso, 2 arms, 2 legs.
+// Pose = 2D joint angles (profile plane XY, facing f = ±1) with left/right limbs separated in depth.
+import { toon } from './toon.js';
+const CYL = (T) => new T.CylinderGeometry(1, 1, 1, 20, 1, true);
+const SPH = (T) => new T.SphereGeometry(1, 24, 16);
+
+export function makeStickMan(T, o = {}) {
+  const g = new T.Group(); g.scale.setScalar(o.scale ?? 1);
+  const lw = o.lw ?? 0.045;
+  const body = toon(T, '#1b1b1f');
+  const cyl = CYL(T), sph = SPH(T);
+  const bones = {}, joints = [];
+  const names = ['neck', 'torso', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'shL', 'thR', 'shR'];
+  for (const n of names) { const m = new T.Mesh(cyl, body); m.castShadow = true; bones[n] = m; g.add(m); }
+  const joint = (r) => { const m = new T.Mesh(sph, body); m.castShadow = true; m.scale.setScalar(r); g.add(m); joints.push(m); return m; };
+  const J = { pelvis: joint(lw * 1.25), chest: joint(lw * 1.25), elL: joint(lw), elR: joint(lw), haL: joint(lw * 1.45), haR: joint(lw * 1.45), knL: joint(lw), knR: joint(lw), anL: joint(lw), anR: joint(lw), shL: joint(lw), shR: joint(lw), hpL: joint(lw), hpR: joint(lw) };
+  const feet = [0, 1].map(() => { const m = new T.Mesh(sph, body); m.castShadow = true; g.add(m); return m; });
+  const thumb = new T.Mesh(cyl, body); g.add(thumb); const thumbTip = joint(lw * 0.9);
+  // head
+  const head = new T.Group(); head.rotation.order = 'ZYX'; g.add(head);
+  const skull = new T.Mesh(sph, body); skull.scale.setScalar(0.23); skull.castShadow = true; head.add(skull);
+  const white = new T.MeshBasicMaterial({ color: '#ffffff' });
+  const pupilM = new T.MeshBasicMaterial({ color: '#0b0b0b' });
+  const eyes = [-1, 1].map((s) => {
+    const e = new T.Group(); e.position.set(s * 0.085, 0.045, 0.185); head.add(e);
+    const ball = new T.Mesh(sph, white); ball.scale.set(0.068, 0.082, 0.045); e.add(ball);
+    const pu = new T.Mesh(sph, pupilM); pu.scale.set(0.032, 0.04, 0.02); pu.position.z = 0.038; e.add(pu);
+    const gl = new T.Mesh(sph, white); gl.scale.setScalar(0.011); gl.position.set(0.012, 0.018, 0.056); e.add(gl);
+    return { e, pu, gl };
+  });
+  const brows = [-1, 1].map((s) => { const b = new T.Mesh(new T.CapsuleGeometry(0.012, 0.07, 4, 8), white); b.rotation.z = Math.PI / 2; b.position.set(s * 0.085, 0.15, 0.17); head.add(b); return b; });
+  const mouthG = (arc) => new T.TorusGeometry(0.065, 0.014, 8, 28, arc);
+  const mouths = {
+    smile: new T.Mesh(mouthG(Math.PI * 0.8), white), worry: new T.Mesh(mouthG(Math.PI * 0.7), white),
+    o: new T.Mesh(new T.TorusGeometry(0.035, 0.014, 8, 20), white), flat: new T.Mesh(new T.CapsuleGeometry(0.013, 0.08, 4, 8), white),
+  };
+  mouths.smile.rotation.z = Math.PI + Math.PI * 0.1; mouths.smile.position.set(0, -0.02, 0.2);
+  mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.15, 0.19);
+  mouths.o.position.set(0, -0.1, 0.205); mouths.flat.rotation.z = Math.PI / 2; mouths.flat.position.set(0, -0.1, 0.205);
+  Object.values(mouths).forEach((m) => head.add(m));
+  // sweat drops
+  const dropM = toon(T, '#7fd0ff');
+  const sweat = [-1, 1].map((s) => { const d = new T.Mesh(sph, dropM); d.scale.set(0.035, 0.05, 0.035); head.add(d); d.userData.s = s; return d; });
+  // heat suit: glass helmet + collar + tank
+  const helmet = new T.Group(); head.add(helmet);
+  const glass = new T.Mesh(new T.SphereGeometry(0.36, 40, 28), new T.MeshBasicMaterial({ color: '#cfefff', transparent: true, opacity: 0.25, depthWrite: false }));
+  const steel = toon(T, '#c3ccd6');
+  const collar = new T.Mesh(new T.TorusGeometry(0.2, 0.05, 14, 40), steel); collar.rotation.x = Math.PI / 2; collar.position.y = -0.3;
+  const hrim = new T.Mesh(new T.TorusGeometry(0.36, 0.012, 8, 64), new T.MeshBasicMaterial({ color: '#111' })); const glint = new T.Mesh(new T.TorusGeometry(0.29, 0.018, 8, 24, 1.0), new T.MeshBasicMaterial({ color: '#ffffff' })); glint.position.z = 0.2; glint.rotation.z = 1.9;
+  helmet.add(glass, collar, hrim, glint);
+  const tank = new T.Group(); g.add(tank);
+  const tb = new T.Mesh(new T.CapsuleGeometry(0.1, 0.26, 6, 16), steel); tb.castShadow = true;
+  const led = new T.Mesh(sph, new T.MeshBasicMaterial({ color: '#ff3b3b' })); led.scale.setScalar(0.025); led.position.set(0, 0.12, 0.09);
+  tank.add(tb, led);
+  // accessories
+  let glasses = null, hat = null;
+  if (o.glasses) {
+    glasses = new T.Group(); head.add(glasses);
+    const lens = toon(T, '#16161a');
+    for (const s of [-1, 1]) { const l = new T.Mesh(sph, lens); l.scale.set(0.085, 0.065, 0.03); l.position.set(s * 0.09, 0.045, 0.215); glasses.add(l); }
+    const br = new T.Mesh(new T.CapsuleGeometry(0.01, 0.06, 4, 8), lens); br.rotation.z = Math.PI / 2; br.position.set(0, 0.06, 0.225); glasses.add(br);
+  }
+  if (o.hat) {
+    hat = new T.Group(); hat.position.y = 0.17; head.add(hat);
+    const straw = toon(T, '#f5cf6a');
+    const brim = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.02, 40), straw); brim.castShadow = true;
+    const crown = new T.Mesh(new T.CylinderGeometry(0.2, 0.23, 0.17, 32), straw); crown.position.y = 0.09; crown.castShadow = true;
+    const band = new T.Mesh(new T.CylinderGeometry(0.232, 0.232, 0.05, 32, 1, true), toon(T, '#e63946')); band.position.y = 0.035;
+    hat.add(brim, crown, band); hat.rotation.z = 0.12;
+  }
+  // scarf: cloth ribbon (two tails) with knot
+  let scarf = null;
+  if (o.scarf !== false) {
+    const cloth = toon(T, '#ff2e3f', { side: T.DoubleSide });
+    const N = 14, mk = () => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array((N + 1) * 2 * 3), 3)); const idx = []; for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx); const m = new T.Mesh(geo, cloth); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
+    const knot = new T.Mesh(new T.TorusGeometry(0.075, 0.04, 12, 28), cloth); knot.castShadow = true; g.add(knot);
+    scarf = { N, tails: [mk(), mk()], knot };
+  }
+
+  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf };
+  const v3 = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  function bone(m, a, b, r) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz);
+    m.visible = L > 1e-4; if (!m.visible) return;
+    m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(r, L, r);
+    m.quaternion.setFromUnitVectors(up, v3.set(dx / L, dy / L, dz / L));
+  }
+  // p: {x,y,z,rot,f,lean,aL,aR,lL,lR,face,look,wind,flutter,sag,sweat,thumb,helmet,glassesUp,tilt,yaw}
+  st.pose = (p, t = 0) => {
+    const f = p.f ?? 1, lean = p.lean ?? 0, rot = p.rot ?? 0, cr = Math.cos(rot), sr = Math.sin(rot);
+    const cl = Math.cos(-lean * f), sl = Math.sin(-lean * f);
+    const R = ([x, y, z]) => [x * cr - y * sr, x * sr + y * cr, z];
+    const RL = ([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z];
+    const TU = (q) => R(RL(q)), TL = (q) => R(q);
+    const dir = (a) => [f * Math.sin(a), -Math.cos(a)];
+    const step = (q, a, l) => { const d = dir(a); return [q[0] + d[0] * l, q[1] + d[1] * l, q[2]]; };
+    const pel = [0, 0, 0], chest = [0, 0.6, 0], headC = [0, 0.6 + 0.07 + 0.23, 0];
+    const arm = (a, z) => { const s = [0, 0.56, z]; const e = step(s, a[0], 0.31); const h = step(e, a[0] + (a[1] ?? 0), 0.3); return [s, e, h]; };
+    const leg = (a, z) => { const h = [0, 0, z]; const k = step(h, a[0], 0.42); const an = step(k, a[0] - (a[1] ?? 0), 0.42); return [h, k, an]; };
+    const [sL, eL, hL] = arm(p.aL ?? [0.18, 0.25], -0.09).map(TU), [sR, eR, hR] = arm(p.aR ?? [-0.12, 0.2], 0.09).map(TU);
+    const [pL, kL, aL] = leg(p.lL ?? [0.1, 0.06], -0.07).map(TL), [pR, kR, aR] = leg(p.lR ?? [-0.1, 0.06], 0.07).map(TL);
+    const c = TU(chest);
+    bone(bones.torso, pel, c, lw * 1.25); bone(bones.neck, c, TU([0, 0.74, 0]), lw);
+    bone(bones.uaL, sL, eL, lw); bone(bones.faL, eL, hL, lw); bone(bones.uaR, sR, eR, lw); bone(bones.faR, eR, hR, lw);
+    bone(bones.thL, pL, kL, lw); bone(bones.shL, kL, aL, lw); bone(bones.thR, pR, kR, lw); bone(bones.shR, kR, aR, lw);
+    const put = (m, q) => m.position.set(q[0], q[1], q[2]);
+    put(J.pelvis, pel); put(J.chest, c); put(J.elL, eL); put(J.elR, eR); put(J.haL, hL); put(J.haR, hR); put(J.knL, kL); put(J.knR, kR);
+    put(J.anL, aL); put(J.anR, aR); put(J.shL, sL); put(J.shR, sR); put(J.hpL, pL); put(J.hpR, pR);
+    // feet: small elongated ovals pointing forward along the shin's perpendicular
+    [[aL, kL], [aR, kR]].forEach(([an, kn], i) => { const m = feet[i]; let sx = an[0] - kn[0], sy = an[1] - kn[1]; const L = Math.hypot(sx, sy) || 1; sx /= L; sy /= L;
+      const px = f > 0 ? -sy : sy, py = f > 0 ? sx : -sx; const ang = Math.atan2(py, px);
+      m.position.set(an[0] + px * 0.055, an[1] + py * 0.055, an[2]); m.rotation.set(0, 0, ang); m.scale.set(0.095, lw * 1.15, lw * 1.35); });
+    // thumbs-up
+    thumb.visible = thumbTip.visible = !!p.thumb;
+    if (p.thumb) { const u = R(RL([0, 1, 0])); const tip = [hR[0] + u[0] * 0.1, hR[1] + u[1] * 0.1, hR[2] + 0.03]; bone(thumb, hR, tip, lw * 0.8); put(thumbTip, tip); }
+    st.hands = { L: hL, R: hR };
+    // head
+    const hc = TU(headC); head.position.set(hc[0], hc[1], hc[2]);
+    head.rotation.set(0, p.yaw ?? f * 0.45, rot - lean * f + (p.tilt ?? 0));
+    const lk = p.look ?? [0, 0];
+    eyes.forEach(({ pu, gl }) => { pu.position.set(lk[0] * 0.022, lk[1] * 0.026, 0.038); gl.position.set(0.012 + lk[0] * 0.02, 0.018 + lk[1] * 0.02, 0.056); });
+    const face = p.face ?? 'smile';
+    for (const [k, m] of Object.entries(mouths)) m.visible = k === face;
+    const browY = face === 'o' ? 0.175 : face === 'worry' ? 0.16 : 0.15, browR = face === 'worry' ? 0.25 : face === 'smile' ? -0.08 : 0;
+    brows.forEach((b, i) => { b.position.y = browY; b.rotation.z = Math.PI / 2 + (i ? -browR : browR); b.visible = !glasses || p.glassesUp; });
+    sweat.forEach((d, i) => { d.visible = !!p.sweat; const ph = (t * 1.3 + i * 0.5) % 1; d.position.set(d.userData.s * 0.25, 0.12 - ph * 0.3, 0.1); d.scale.set(0.035 * (1 - ph * 0.3), 0.05 * (1 - ph * 0.3), 0.035); });
+    helmet.visible = tank.visible = !!p.helmet;
+    if (p.helmet) { const tp = TU([-0.16 * f, 0.36, 0]); tank.position.set(tp[0], tp[1], tp[2]); tank.rotation.set(0, 0, rot - lean * f); }
+    if (glasses) glasses.position.y = p.glassesUp ? 0.13 : 0;
+    g.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0);
+    if (scarf) clothScarf(st, TU([0, 0.62, 0]), p, t);
+  };
+  return st;
+}
+
+function clothScarf(st, neck, p, t) {
+  const { N, tails, knot } = st.scarf;
+  const w = p.wind ?? [-1, 0.15, 0], fl = p.flutter ?? 1, sag = p.sag ?? 0.15;
+  const wl = Math.hypot(w[0], w[1], w[2] ?? 0) || 1; const wd = [w[0] / wl, w[1] / wl, (w[2] ?? 0) / wl];
+  const perp = [-wd[1], wd[0], 0];
+  knot.position.set(neck[0], neck[1], neck[2]); knot.rotation.set(Math.PI / 2, 0, 0);
+  tails.forEach((m, ti) => {
+    const seg = ti ? 0.055 : 0.07, phase = ti * 1.7, zoff = ti ? -0.05 : 0.05;
+    const pts = [[neck[0], neck[1], neck[2] + zoff]];
+    for (let i = 1; i <= N; i++) {
+      const k = i / N; const wave = (Math.sin(t * 13 + phase - i * 0.8) * 0.06 + Math.sin(t * 7.3 + phase - i * 0.45) * 0.035) * fl * k;
+      const d = [wd[0] + perp[0] * wave * 6, wd[1] + perp[1] * wave * 6 - sag * k, wd[2] + Math.sin(t * 9 + i * 0.6 + phase) * 0.25 * fl * k];
+      const dl = Math.hypot(...d); const q = pts[i - 1]; pts.push([q[0] + d[0] / dl * seg, q[1] + d[1] / dl * seg, q[2] + d[2] / dl * seg]);
+    }
+    const a = m.geometry.attributes.position;
+    for (let i = 0; i <= N; i++) {
+      const q = pts[i], hw = 0.05 * (1 - 0.2 * i / N); const tw = Math.sin(t * 6 + i * 0.5 + phase) * 0.6 * fl * (i / N);
+      // ribbon width faces the camera (perpendicular to the wind in XY), twisting with flutter
+      const ox = perp[0] * Math.cos(tw) * hw, oy = perp[1] * Math.cos(tw) * hw, oz = Math.sin(tw) * hw;
+      a.setXYZ(i * 2, q[0] - ox, q[1] - oy, q[2] - oz); a.setXYZ(i * 2 + 1, q[0] + ox, q[1] + oy, q[2] + oz);
+    }
+    a.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+  });
+}
+
+export const POSE = {
+  stand: { lean: 0, aL: [0.18, 0.25], aR: [-0.12, 0.2], lL: [0.1, 0.06], lR: [-0.1, 0.06] },
+  peek: { lean: 0.5, aL: [-0.55, 0.35], aR: [-0.3, 0.3], lL: [0.16, 0.1], lR: [-0.2, 0.15] },
+  crouch: { lean: 0.45, aL: [-0.9, 0.2], aR: [-1.1, 0.3], lL: [1.2, 2.0], lR: [1.0, 1.9] },
+  jump: { lean: 0.05, aL: [2.9, 0.1], aR: [2.75, 0.15], lL: [0.12, 0.25], lR: [-0.05, 0.1] },
+  pencil: { lean: 0, aL: [2.95, 0.05], aR: [3.05, 0.05], lL: [0.03, 0], lR: [-0.03, 0] },
+  float: { lean: 0, aL: [1.9, 0.5], aR: [-1.9, -0.5], lL: [0.55, 0.3], lR: [-0.55, -0.3] },
+  hang: { lean: 0, aL: [-2.18, 0], aR: [2.18, 0], lL: [0.12, 0.2], lR: [-0.08, 0.1] },
+  sit: { lean: -0.35, aL: [2.7, 2.3], aR: [1.0, 1.2], lL: [1.5, 1.45], lR: [1.35, 1.35] },
+};
+export function mixPose(a, b, k) {
+  const lerp = (x, y) => x + (y - x) * k;
+  const o = { ...a, ...(k > 0.5 ? b : {}) };
+  for (const key of ['lean', 'x', 'y', 'z', 'rot', 'tilt', 'yaw', 'flutter', 'sag']) if (key in a || key in b) o[key] = lerp(a[key] ?? 0, b[key] ?? 0);
+  for (const key of ['aL', 'aR', 'lL', 'lR', 'look', 'wind']) if (a[key] && b[key]) o[key] = a[key].map((v, i) => lerp(v, b[key][i] ?? 0));
+  return o;
+}

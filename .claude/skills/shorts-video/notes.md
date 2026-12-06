@@ -7,3 +7,6 @@
 - Subtitles sit low on screen (y≈76%), above the YouTube Shorts UI.
 - After every video: save the achieved quality level (graphics, animation, design techniques + settings) to levels.md and reusable code to engine/kit/. Never start below the latest level; learn from every past video.
 - Get it right the first time: before showing anything, self-review every frame like a critical viewer (realism, lighting/haze, colour, detail, framing, motion) and fix what the user would likely flag. Don't make the user request fixes.
+- Every video session: keep /caveman:caveman (reply style), /gia-chief-of-staff:ops-check (trends/inbox) and /obsidian:json-canvas (storyboard.canvas per video) active and use them alongside the workflow.
+- Look = 80% animated cartoon / 20% 3D: real 3D models + camera, but toon (cel) shading with 2–3 tone steps, bold black outlines, bright flat saturated colours, simple soft shadows. Never flat 2D paper, never photoreal/PBR-heavy.
+- Stick man anatomy: exactly 1 torso, 2 arms, 2 legs (smooth tubes, rounded joints), no extra/stray bones; preview a close-up before any wider shot.
