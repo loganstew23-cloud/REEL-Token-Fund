@@ -36,7 +36,7 @@ export function makeStickMan(T, o = {}) {
     o: new T.Mesh(new T.TorusGeometry(0.035, 0.014, 8, 20), white), flat: new T.Mesh(new T.CapsuleGeometry(0.013, 0.08, 4, 8), white),
   };
   mouths.smile.rotation.z = Math.PI + Math.PI * 0.1; mouths.smile.position.set(0, -0.02, 0.2);
-  mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.15, 0.19);
+  mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.13, 0.212);
   mouths.o.position.set(0, -0.1, 0.205); mouths.flat.rotation.z = Math.PI / 2; mouths.flat.position.set(0, -0.1, 0.205);
   // expressive extras (L9): scream (open mouth + tongue), grin (D mouth + teeth), disgust (wavy), blush, pupil size
   const scream = new T.Group(); { const hole = new T.Mesh(sph, new T.MeshBasicMaterial({ color: '#1a0508' })); hole.scale.set(0.07, 0.085, 0.02); scream.add(hole);
@@ -162,10 +162,10 @@ export function makeStickMan(T, o = {}) {
     const dart = [Math.sin(Math.floor((t + seed) * 1.3) * 12.9) * 0.25, Math.sin(Math.floor((t + seed) * 1.3) * 7.3) * 0.15];
     const pz = face === 'o' || face === 'scream' ? 0.62 : face === 'worry' ? 0.9 : 1.0;
     eyes.forEach(({ e, pu, gl }, i) => { const lx = lk[0] + dart[0] * 0.4, ly = lk[1] + dart[1] * 0.4; pu.position.set(lx * 0.022, ly * 0.026, 0.038); pu.scale.set(0.032 * pz, 0.04 * pz, 0.02); gl.position.set(0.012 + lx * 0.02, 0.018 + ly * 0.02, 0.056);
-      if (det) { e.scale.set(1, 1, 1); const open = p.lid ?? ({ smile: -0.85, grin: -0.5, worry: -0.7, o: -1.3, scream: -1.35, flat: -0.3, disgust: -0.15 }[face] ?? -0.8); lids[i].rotation.set(open + (0.55 - open) * bl, 0, 0); }
+      if (det) { e.scale.set(1, 1, 1); const open = p.lid ?? ({ smile: -0.85, grin: -0.5, worry: -1.15, o: -1.3, scream: -1.35, flat: -0.3, disgust: -0.15 }[face] ?? -0.8); lids[i].rotation.set(open + (0.55 - open) * bl, 0, 0); }
       else e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1);
       e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; if (e.userData.g2) e.userData.g2.position.set(-0.012 + lx * 0.02, -0.012 + ly * 0.02, 0.058); });
-    bags.forEach((b) => (b.visible = face === 'worry' || face === 'scream' || face === 'o'));
+    bags.forEach((b) => (b.visible = false)); // under-eye arcs read as closed eyes on the toon head
     blush.forEach((b) => (b.visible = face === 'smile' || face === 'grin' || !!p.blush));
     const wob = 1 + Math.sin(t * 17) * 0.07; if (face === 'scream') mouths.scream.scale.set(1 / wob, wob, 1); if (face === 'o') mouths.o.scale.set(wob, 1 / wob, 1);
     if (face === 'disgust') mouths.disgust.position.x = Math.sin(t * 6) * 0.01;

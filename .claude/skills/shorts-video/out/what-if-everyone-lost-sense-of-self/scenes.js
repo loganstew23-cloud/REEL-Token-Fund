@@ -42,7 +42,8 @@ export const shots = [
   { set: 'S', start: 4.04, end: 7.63, move: 'orbit', fov: 48, from: P(6.4, 2.5, 13.6, 0, 1.3, -1), to: P(2.4, 3.3, 15.4, 0, 1.3, -1) },
   { set: 'B', start: 7.63, end: 12.05, move: 'push', fov: 40, from: P(B - 2.5, 2.1, 6.6, B, 1.6, 0), to: P(B + 2, 2, 6.2, B, 1.6, 0) },
   { set: 'S', start: 12.05, end: 16.49, move: 'orbit', fov: 44, from: P(3.4, 2.0, 5.6, 0.05, 1.6, 4.55), to: P(3.2, 1.9, 3.6, 0.05, 1.6, 4.55) },
-  { set: 'S', start: 16.49, end: 20.88, move: 'orbit', fov: 46, from: P(4.3, 2.0, 5.4, 8.7, 1.8, -0.5), to: P(4.0, 1.95, 4.6, 8.7, 1.8, -0.2) },
+  { set: 'S', start: 16.49, end: 19.09, move: 'push', fov: 42, from: P(5.5, 1.2, 4.7, 8.3, 0.95, 1.8), to: P(5.85, 1.12, 4.0, 8.3, 0.95, 1.8) },
+  { set: 'S', start: 19.09, end: 20.88, move: 'orbit', fov: 44, from: P(4.7, 1.9, -2.7, 8.4, 1.55, 1.0), to: P(4.5, 1.85, -2.1, 8.4, 1.55, 1.1) },
   { set: 'S', start: 20.88, end: 22.87, move: 'push', fov: 46, from: P(1.7, 1.0, 9.2, 0.1, 1.85, -4), to: P(1.45, 1.1, 8.0, 0.1, 1.85, -4) },
   { set: 'S', start: 22.87, end: 27.36, move: 'push', fov: 46, from: P(1.4, 2.3, 11.5, -0.2, 1.7, 2), to: P(1.2, 2.1, 10.4, -0.2, 1.7, 2) },
   { set: 'S', start: 27.36, end: 30.12, move: 'push', fov: 50, from: P(-2.2, 3.6, 13.4, 0.5, 1.2, 3.5), to: P(-1.9, 3.3, 12.6, 0.5, 1.2, 3.5) },
@@ -57,7 +58,7 @@ export const shots = [
 function glowTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }
 const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SV = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 const C3 = (a) => new THREE.Color(a);
-let ctx, sets = {}, sky, sun, hemi, fill, bpBg, post, camB, D, dg = {}, fx = {}, st = {}, hero, heroW, m1, m1W, wom, womW, rw, rwW, rh, rhW, crowd = [], people = [], far = {}, br = {};
+let tod, todW, chimp; let ctx, sets = {}, sky, sun, hemi, fill, bpBg, post, camB, D, dg = {}, fx = {}, st = {}, hero, heroW, m1, m1W, wom, womW, rw, rwW, rh, rhW, crowd = [], people = [], far = {}, br = {};
 
 export async function setup(c) {
   ctx = c; const { scene, renderer, camera } = c; toonRamp(THREE, [0.34, 0.56, 0.8, 1.0]);
@@ -314,6 +315,24 @@ function buildSalon() {
   fx.glass = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), new THREE.MeshBasicMaterial({ map: glT, transparent: true, opacity: 0.35, depthWrite: false })); fx.glass.rotation.y = -Math.PI / 2; fx.glass.position.set(WX - 0.005, 0.45 + mh / 2, zc); fx.glass.renderOrder = 5; G.add(fx.glass);
   fx.mirror = G; fx.swap = { h: false, w: false };
 }
+// toon chimp for the mirror test: brown body, tan face mask + muzzle, big ears, brow ridge, long arms
+function makeChimp() {
+  const g = new THREE.Group(), fur = toon(THREE, '#3e2c22'), skin = toon(THREE, '#c9a07a'), dark = new THREE.MeshBasicMaterial({ color: '#140e0a' }), wh = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const S = (r, m, sx, sy, sz, x, y, z, par = g) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); par.add(o); return o; };
+  S(1, fur, 0.3, 0.38, 0.26, 0, 0.82, 0); S(1, skin, 0.17, 0.22, 0.1, 0, 0.8, 0.18);
+  const hd = new THREE.Group(); hd.position.set(0, 1.32, 0.04); g.add(hd); g.userData.head = hd;
+  S(0.2, fur, 1, 1, 1, 0, 0, 0, hd); S(0.15, skin, 1, 1.05, 0.6, 0, -0.02, 0.12, hd); S(0.1, skin, 1.25, 0.8, 0.85, 0, -0.1, 0.17, hd);
+  for (const s of [-1, 1]) { S(0.075, skin, 0.45, 1, 0.9, s * 0.2, 0.0, 0, hd); const e = S(0.032, dark, 1, 1, 0.6, s * 0.055, 0.02, 0.2, hd); S(0.009, wh, 1, 1, 1, s * 0.055 + 0.01, 0.033, 0.218, hd); S(0.008, dark, 1, 1, 1, s * 0.022, -0.09, 0.255, hd); }
+  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.13, 6, 10), fur); brow.rotation.z = Math.PI / 2; brow.position.set(0, 0.07, 0.15); hd.add(brow);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 20, Math.PI * 0.8), dark); mouth.rotation.z = Math.PI + Math.PI * 0.1; mouth.position.set(0, -0.11, 0.245); hd.add(mouth);
+  const limb = (x, y, L, r) => { const sh = new THREE.Group(); sh.position.set(x, y, 0); g.add(sh); const up = new THREE.Mesh(new THREE.CapsuleGeometry(r, L, 6, 10), fur); up.position.y = -L / 2; sh.add(up); const el = new THREE.Group(); el.position.y = -L; sh.add(el); const lo = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.9, L, 6, 10), fur); lo.position.y = -L / 2; el.add(lo); const hn = S(r * 1.5, skin, 1, 1.2, 0.8, 0, -L - r, 0, el); return { sh, el }; };
+  g.userData.aL = limb(-0.3, 1.08, 0.42, 0.06); g.userData.aR = limb(0.3, 1.08, 0.42, 0.06); g.userData.lL = limb(-0.13, 0.5, 0.22, 0.07); g.userData.lR = limb(0.13, 0.5, 0.22, 0.07);
+  [...g.children].forEach((o) => o.traverse((m) => { if (m.isMesh && m.material !== dark && m.material !== wh && !m.userData.ol) { m.castShadow = true; m.userData.ol = 1; } }));
+  const ms = []; g.traverse((m) => { if (m.isMesh && m.userData.ol) ms.push(m); }); ms.forEach((m) => outline(THREE, m, 0.03)); return g; }
+function poseChimp(t) { const u = chimp.userData, k = sm(17.55, 18.0, t), bob = Math.sin(t * 3) * 0.02;
+  chimp.position.y = SW + bob; u.lL.sh.rotation.x = 0.35; u.lL.el.rotation.x = -0.6; u.lR.sh.rotation.x = 0.35; u.lR.el.rotation.x = -0.6; chimp.children[0].position.y = 0.82;
+  u.aL.sh.rotation.set(0.25, 0, 0.18); u.aL.el.rotation.x = -0.3; u.aR.sh.rotation.set(-lerp(-0.2, 2.5, k), 0, lerp(-0.18, 0.35, k)); u.aR.el.rotation.x = -lerp(0.3, 2.0, k);
+  u.head.rotation.set(lerp(0, -0.12, k), 0, Math.sin(t * 1.7) * 0.12 + 0.15 * k); }
 // during the mirror pass only: show the blank-faced doubles instead of the real hero / woman
 function swapRefl(on) { if (fx.swap.h) { heroW.visible = !on; rhW.visible = on; } if (fx.swap.w) { womW.visible = !on; rwW.visible = on; } }
 
@@ -325,6 +344,9 @@ function buildCast() {
   m1 = makeStickMan(THREE, { scarf: false, seed: 3, detail: true, iris: '#2a2a30' }); m1W = wrap(m1); m1.brows = brows(m1); bland(m1);
   wom = makeStickMan(THREE, { scarf: false, seed: 5, detail: true, iris: '#2a2a30' }); womW = wrap(wom); wom.brows = brows(wom); bland(wom);
   rw = makeStickMan(THREE, { scarf: false, seed: 5, detail: true, iris: '#2a2a30' }); rwW = wrap(rw); rwW.visible = false; rw.brows = brows(rw); bland(rw);
+  tod = makeStickMan(THREE, { scarf: false, seed: 9, detail: true, iris: '#3a2a20' }); todW = wrap(tod); tod.brows = brows(tod); bland(tod); todW.scale.setScalar(0.58); tod.head.scale.setScalar(1.3);
+  { const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 10), new THREE.MeshBasicMaterial({ color: '#e0242a' })); dot.position.set(0, -0.025, 0.226); tod.head.add(dot); }
+  chimp = makeChimp(); chimp.position.set(7.62, SW, 1.5); chimp.rotation.y = Math.PI / 2; sets.S.add(chimp);
   rh = makeStickMan(THREE, { seed: 1, detail: true }); addRim(rh.head.children[0].material, 0.25); rhW = wrap(rh); rhW.visible = false; rh.brows = brows(rh);
 }
 const RIM = { value: new THREE.Color('#9fc8ff') };
@@ -527,6 +549,10 @@ function updateS(t) {
   // woman at the mirror + her reflection
   womW.visible = t >= 15 && t < 22; rwW.visible = false; fx.swap.w = womW.visible; if (womW.visible) { const reach = sm(18.0, 18.6, t); const q = { ...STILL, x: 0, y: 0.9, z: 0, f: 1, yaw: Math.PI / 2 + Math.sin(t * 0.8) * 0.12, blink: 0, face: 'flat', look: [0, 0], tilt: Math.sin(t * 1.1) * 0.22, aR: [lerp(-0.06, 1.45, reach), lerp(0.05, 0.35, reach)] };
     place(womW, WOM[0], SW, WOM[1], Math.PI / 2); wom.pose(q, t); blank(wom, true); place(rwW, WOM[0], SW, WOM[1], Math.PI / 2); rw.pose(q, t); blank(rw, true); }
+  // toddler + chimp pass the mirror test (they know themselves; the adults don't)
+  todW.visible = chimp.visible = t >= 16.3 && t < 22; if (todW.visible) { const tk = sm(17.25, 17.75, t); const q = { ...STILL, x: 0, y: 0.9, z: 0, f: 1, yaw: Math.PI / 2 + Math.sin(t * 1.3) * 0.1 * (1 - tk), blink: 0, face: t < 17.3 ? 'o' : 'grin', look: [0, 0.05], tilt: Math.sin(t * 2.2) * 0.08,
+      aR: [lerp(-0.08, 2.55, tk), lerp(0.12, 2.2, tk)], aL: [lerp(0.08, 0.9, tk), lerp(0.12, 0.6, tk)], lean: -0.03 + Math.sin(t * 4.5) * 0.015 };
+    place(todW, 7.55, SW, 2.45, Math.PI / 2); todW.position.y = SW + Math.abs(Math.sin(t * 4.5)) * 0.03 * tk; tod.pose(q, t); poseChimp(t); }
   // hero's reflection: blank face while his own still has one
   rhW.visible = false; heroW.visible = true; fx.swap.h = t >= 38.0 && t < T_END; if (fx.swap.h) { place(rhW, h.x, h.g, h.z, h.psi); rh.pose(p, t); blank(rh, true, 'flat'); }
   // coffee cup slips at "stops"
@@ -597,7 +623,7 @@ function updateDiagrams(t) {
   { const kk = fd(8.3, 10.85); const a = toPx(cam, W(br.nodes[0].m)), b = toPx(cam, W(br.nodes[1].m)); dg.whoL.draw(a, [880, a[1] + 260], kk, t); dg.who.place(880, a[1] + 260, kk, 'r'); dg.pastL.draw(b, [190, b[1] + 380], kk * fd(8.6, 10.85), t); dg.past.place(190, b[1] + 380, kk * fd(8.6, 10.85), 'l'); }
   dg.every.place(540, TOP - 40, fd(10.95, 12.05));
   { const k1 = fd(14.0, 15.2, 0.15), k2 = fd(15.27, 16.49, 0.15); const a = toPx(cam, W(hero.head)), b = toPx(cam, W(m1.head)); dg.q1L.draw([a[0], a[1] - 70], [a[0] + 40, a[1] - 330], k1, t); dg.q1.place(a[0] + 40, a[1] - 330, k1); dg.q2L.draw([b[0], b[1] - 70], [b[0] - 30, b[1] - 420], k2, t); dg.q2.place(b[0] - 30, b[1] - 420, k2 * (1 + 0.05 * Math.sin(t * 30))); }
-  k = fd(16.7, 20.88); dg.mir.place(540, TOP - 50, k); dg.tod.place(540, TOP + 190, fd(17.0, 20.88)); dg.chimp.place(540, TOP + 290, fd(17.5, 20.88)); dg.them.place(540, TOP + 400, fd(19.2, 20.88, 0.12));
+  k = fd(16.7, 20.88); dg.mir.place(540, TOP - 50, k); dg.tod.place(540, TOP + 190, fd(17.0, 19.09)); dg.chimp.place(540, TOP + 290, fd(17.5, 19.09)); dg.them.place(540, TOP + 190, fd(19.2, 20.88, 0.12));
   k = fd(21.0, 22.87, 0.1); dg.then.place(540 + (k > 0 ? Math.sin(t * 60) * 10 * (1 - sm(21.1, 21.8, t)) : 0), 560, k);
   dg.copy.place(540, TOP - 40, fd(24.55, 27.3, 0.12));
   k = fd(31.0, 34.69); dg.copies.place(540, TOP - 40, k); { const e = sm(32.5, 34.3, t); dg.copies.set(fmt(Math.round(8e9 * e * e))); dg.copies.bar(e); }
