@@ -42,8 +42,9 @@ export const shots = [
   { set: 'S', start: 4.04, end: 7.63, move: 'orbit', fov: 48, from: P(6.4, 2.5, 13.6, 0, 1.3, -1), to: P(2.4, 3.3, 15.4, 0, 1.3, -1) },
   { set: 'B', start: 7.63, end: 12.05, move: 'push', fov: 40, from: P(B - 2.5, 2.1, 6.6, B, 1.6, 0), to: P(B + 2, 2, 6.2, B, 1.6, 0) },
   { set: 'S', start: 12.05, end: 16.49, move: 'orbit', fov: 44, from: P(3.4, 2.0, 5.6, 0.05, 1.6, 4.55), to: P(3.2, 1.9, 3.6, 0.05, 1.6, 4.55) },
-  { set: 'S', start: 16.49, end: 19.09, move: 'push', fov: 42, from: P(6.0, 1.0, 5.3, 8.45, 0.85, 1.7), to: P(6.3, 0.98, 4.8, 8.45, 0.85, 1.7) },
-  { set: 'S', start: 19.09, end: 20.88, move: 'orbit', fov: 44, from: P(4.7, 1.9, -2.7, 8.4, 1.55, 1.0), to: P(4.5, 1.85, -2.1, 8.4, 1.55, 1.1) },
+  { set: 'S', start: 16.49, end: 17.76, move: 'push', fov: 40, from: P(6.55, 0.95, 3.05, 9.05, 0.5, 2.4), to: P(6.85, 0.9, 2.95, 9.05, 0.5, 2.4) },
+  { set: 'S', start: 17.76, end: 19.09, move: 'push', fov: 44, from: P(6.2, 1.75, -1.65, 9.15, 1.25, -0.3), to: P(6.45, 1.7, -1.55, 9.15, 1.25, -0.3) },
+  { set: 'S', start: 19.09, end: 20.88, move: 'orbit', fov: 46, from: P(4.3, 2.0, 5.4, 8.7, 1.8, -0.5), to: P(4.0, 1.95, 4.6, 8.7, 1.8, -0.2) },
   { set: 'S', start: 20.88, end: 22.87, move: 'push', fov: 46, from: P(1.7, 1.0, 9.2, 0.1, 1.85, -4), to: P(1.45, 1.1, 8.0, 0.1, 1.85, -4) },
   { set: 'S', start: 22.87, end: 27.36, move: 'push', fov: 46, from: P(1.4, 2.3, 11.5, -0.2, 1.7, 2), to: P(1.2, 2.1, 10.4, -0.2, 1.7, 2) },
   { set: 'S', start: 27.36, end: 30.12, move: 'push', fov: 50, from: P(-2.2, 3.6, 13.4, 0.5, 1.2, 3.5), to: P(-1.9, 3.3, 12.6, 0.5, 1.2, 3.5) },
@@ -315,24 +316,51 @@ function buildSalon() {
   fx.glass = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), new THREE.MeshBasicMaterial({ map: glT, transparent: true, opacity: 0.35, depthWrite: false })); fx.glass.rotation.y = -Math.PI / 2; fx.glass.position.set(WX - 0.005, 0.45 + mh / 2, zc); fx.glass.renderOrder = 5; G.add(fx.glass);
   fx.mirror = G; fx.swap = { h: false, w: false };
 }
-// toon chimp for the mirror test: brown body, tan face mask + muzzle, big ears, brow ridge, long arms
+// toddler outfit: diaper with tabs, bib with trim + duck, hair curl, rosy cheeks, red rouge-test dot on the nose
+function dressToddler(r) { const kids = r.g.children.filter((c) => c.isMesh && c.geometry.type === 'SphereGeometry'); const pel = kids[0], ch = kids[1]; const inv = (m) => 1 / m.scale.x;
+  const dia = new THREE.Group(); dia.scale.setScalar(inv(pel)); pel.add(dia); const dm = toon(THREE, '#f7f9fc'); const d = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), dm); d.scale.set(0.15, 0.12, 0.13); d.position.y = -0.04; d.castShadow = true; dia.add(d); outline(THREE, d, 0.05);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.012, 8, 32), toon(THREE, '#9fd3f0')); band.rotation.x = Math.PI / 2; band.position.y = 0.03; dia.add(band);
+  for (const s of [-1, 1]) { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.01), toon(THREE, '#ffd23f')); tab.position.set(s * 0.1, 0.0, 0.1); tab.rotation.y = s * 0.6; dia.add(tab); }
+  const bib = new THREE.Group(); bib.scale.setScalar(inv(ch)); ch.add(bib); const bs = new THREE.Shape(); bs.absarc(0, 0, 0.11, Math.PI * 0.05, Math.PI * 0.95, true); const bg = new THREE.ShapeGeometry(bs, 24); const bm = new THREE.Mesh(bg, toon(THREE, '#8fd0f2', { side: THREE.DoubleSide })); bm.position.set(0, -0.005, 0.07); bm.rotation.x = 0.12; bib.add(bm); outline(THREE, bm, 0.06);
+  const tr = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.008, 6, 32, Math.PI * 0.9), toon(THREE, '#ffffff')); tr.rotation.z = Math.PI * 1.05; tr.position.copy(bm.position); tr.position.z += 0.003; tr.rotation.x = 0.12; bib.add(tr);
+  const duck = new THREE.Mesh(new THREE.CircleGeometry(0.025, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); duck.position.set(0, -0.055, 0.08); bib.add(duck); const bk = new THREE.Mesh(new THREE.CircleGeometry(0.008, 8), new THREE.MeshBasicMaterial({ color: '#f08a24' })); bk.position.set(0.024, -0.052, 0.081); bib.add(bk);
+  const hm = toon(THREE, '#6a4428'); const curl = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 20, Math.PI * 1.5), hm); curl.position.set(0.01, 0.235, 0.03); curl.rotation.set(0.2, 0, 0.6); r.head.add(curl); outline(THREE, curl, 0.2);
+  for (const s of [-1, 1]) { const ck = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), new THREE.MeshBasicMaterial({ color: '#ff9aa8', transparent: true, opacity: 0.65 })); ck.position.set(s * 0.13, -0.06, 0.18); ck.rotation.y = s * 0.6; r.head.add(ck); }
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 10), new THREE.MeshBasicMaterial({ color: '#e0242a' })); dot.position.set(0, -0.03, 0.228); r.head.add(dot); }
+// toon chimp for the mirror test: hips pivot, leaning upper body, crouched legs, long arms, open-able mouth
 function makeChimp() {
-  const g = new THREE.Group(), fur = toon(THREE, '#3e2c22'), skin = toon(THREE, '#c9a07a'), dark = new THREE.MeshBasicMaterial({ color: '#140e0a' }), wh = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const S = (r, m, sx, sy, sz, x, y, z, par = g) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); par.add(o); return o; };
-  S(1, fur, 0.3, 0.38, 0.26, 0, 0.82, 0); S(1, skin, 0.17, 0.22, 0.1, 0, 0.8, 0.18);
-  const hd = new THREE.Group(); hd.position.set(0, 1.32, 0.04); g.add(hd); g.userData.head = hd;
-  S(0.2, fur, 1, 1, 1, 0, 0, 0, hd); S(0.15, skin, 1, 1.05, 0.6, 0, -0.02, 0.12, hd); S(0.1, skin, 1.25, 0.8, 0.85, 0, -0.1, 0.17, hd);
-  for (const s of [-1, 1]) { S(0.075, skin, 0.45, 1, 0.9, s * 0.2, 0.0, 0, hd); const e = S(0.032, dark, 1, 1, 0.6, s * 0.055, 0.02, 0.2, hd); S(0.009, wh, 1, 1, 1, s * 0.055 + 0.01, 0.033, 0.218, hd); S(0.008, dark, 1, 1, 1, s * 0.022, -0.09, 0.255, hd); }
-  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.13, 6, 10), fur); brow.rotation.z = Math.PI / 2; brow.position.set(0, 0.07, 0.15); hd.add(brow);
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 20, Math.PI * 0.8), dark); mouth.rotation.z = Math.PI + Math.PI * 0.1; mouth.position.set(0, -0.11, 0.245); hd.add(mouth);
-  const limb = (x, y, L, r) => { const sh = new THREE.Group(); sh.position.set(x, y, 0); g.add(sh); const up = new THREE.Mesh(new THREE.CapsuleGeometry(r, L, 6, 10), fur); up.position.y = -L / 2; sh.add(up); const el = new THREE.Group(); el.position.y = -L; sh.add(el); const lo = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.9, L, 6, 10), fur); lo.position.y = -L / 2; el.add(lo); const hn = S(r * 1.5, skin, 1, 1.2, 0.8, 0, -L - r, 0, el); return { sh, el }; };
-  g.userData.aL = limb(-0.3, 1.08, 0.42, 0.06); g.userData.aR = limb(0.3, 1.08, 0.42, 0.06); g.userData.lL = limb(-0.13, 0.5, 0.22, 0.07); g.userData.lR = limb(0.13, 0.5, 0.22, 0.07);
-  [...g.children].forEach((o) => o.traverse((m) => { if (m.isMesh && m.material !== dark && m.material !== wh && !m.userData.ol) { m.castShadow = true; m.userData.ol = 1; } }));
-  const ms = []; g.traverse((m) => { if (m.isMesh && m.userData.ol) ms.push(m); }); ms.forEach((m) => outline(THREE, m, 0.03)); return g; }
-function poseChimp(t) { const u = chimp.userData, k = sm(17.55, 18.0, t), bob = Math.sin(t * 3) * 0.02;
-  chimp.position.y = SW + bob; u.lL.sh.rotation.x = 0.35; u.lL.el.rotation.x = -0.6; u.lR.sh.rotation.x = 0.35; u.lR.el.rotation.x = -0.6; chimp.children[0].position.y = 0.82;
-  u.aL.sh.rotation.set(0.25, 0, 0.18); u.aL.el.rotation.x = -0.3; u.aR.sh.rotation.set(-lerp(-0.2, 2.5, k), 0, lerp(-0.18, 0.35, k)); u.aR.el.rotation.x = -lerp(0.3, 2.0, k);
-  u.head.rotation.set(lerp(0, -0.12, k), 0, Math.sin(t * 1.7) * 0.12 + 0.15 * k); }
+  const g = new THREE.Group(), fur = toon(THREE, '#3e2c22'), fur2 = toon(THREE, '#4a3428'), skin = toon(THREE, '#c9a07a'), dark = new THREE.MeshBasicMaterial({ color: '#140e0a' }), wh = new THREE.MeshBasicMaterial({ color: '#ffffff' }), mouthM = new THREE.MeshBasicMaterial({ color: '#4a1a1a' });
+  const OL = []; const S = (r, m, sx, sy, sz, x, y, z, par, ol = true) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); o.castShadow = true; par.add(o); if (ol) OL.push(o); return o; };
+  const hips = new THREE.Group(); hips.position.y = 0.5; g.add(hips); const up = new THREE.Group(); hips.add(up);
+  const torso = S(1, fur, 0.29, 0.36, 0.25, 0, 0.3, 0, up); S(1, skin, 0.16, 0.2, 0.09, 0, 0.26, 0.17, up); S(1, fur2, 0.3, 0.14, 0.24, 0, 0.58, -0.02, up); S(0.13, fur, 1.1, 0.8, 1, 0, 0.02, -0.02, hips);
+  const hd = new THREE.Group(); hd.position.set(0, 0.78, 0.06); up.add(hd);
+  S(0.2, fur, 1, 0.95, 1, 0, 0, -0.01, hd); S(0.15, skin, 1, 1.05, 0.6, 0, -0.02, 0.12, hd); const muz = S(0.1, skin, 1.25, 0.8, 0.85, 0, -0.1, 0.17, hd);
+  for (const s of [-1, 1]) { S(0.075, skin, 0.45, 1, 0.9, s * 0.205, 0.0, 0, hd); S(0.035, toon(THREE, '#a87a58'), 0.35, 0.7, 0.6, s * 0.21, 0.0, 0.015, hd, false);
+    S(0.03, toon(THREE, '#5a3a1e'), 1, 1, 0.55, s * 0.056, 0.022, 0.198, hd, false); S(0.016, dark, 1, 1, 0.5, s * 0.056, 0.022, 0.212, hd, false); S(0.007, wh, 1, 1, 1, s * 0.056 + 0.01, 0.034, 0.222, hd, false); S(0.009, dark, 1.3, 0.8, 1, s * 0.022, -0.085, 0.255, hd, false); }
+  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.15, 6, 10), fur); brow.rotation.z = Math.PI / 2; brow.position.set(0, 0.075, 0.15); hd.add(brow); OL.push(brow);
+  const tuft = S(0.06, fur, 1.4, 0.7, 1, 0, 0.19, -0.02, hd);
+  const mo = S(1, mouthM, 0.07, 0.012, 0.03, 0, -0.135, 0.235, hd, false); const teeth = S(1, wh, 0.05, 0.01, 0.02, 0, -0.123, 0.245, hd, false);
+  const limb = (par, x, y, L1, L2, r, end) => { const sh = new THREE.Group(); sh.position.set(x, y, 0); par.add(sh); const a = new THREE.Mesh(new THREE.CapsuleGeometry(r, L1, 6, 10), fur); a.position.y = -L1 / 2; a.castShadow = true; sh.add(a); OL.push(a);
+    const el = new THREE.Group(); el.position.y = -L1; sh.add(el); const b = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.88, L2, 6, 10), fur); b.position.y = -L2 / 2; b.castShadow = true; el.add(b); OL.push(b); const ex = end(el, -L2 - r); return { sh, el, ex }; };
+  const hand = (el, y) => { const h = new THREE.Group(); h.position.y = y; el.add(h); S(1, skin, 0.055, 0.075, 0.04, 0, -0.02, 0, h); return h; };
+  const foot = (el, y) => { const f = new THREE.Group(); f.position.y = y; el.add(f); S(1, skin, 0.06, 0.035, 0.11, 0, 0, 0.05, f); return f; };
+  const U = g.userData; Object.assign(U, { hips, up, hd, torso, mo, teeth, muz, tuft,
+    aL: limb(up, -0.31, 0.5, 0.4, 0.38, 0.062, hand), aR: limb(up, 0.31, 0.5, 0.4, 0.38, 0.062, hand), lL: limb(hips, -0.13, 0, 0.24, 0.24, 0.075, foot), lR: limb(hips, 0.13, 0, 0.24, 0.24, 0.075, foot) });
+  OL.forEach((m) => outline(THREE, m, 0.025)); return g; }
+function poseChimp(t) { const U = chimp.userData; const br = Math.sin(t * 2.6);
+  const lean = 0.3 + 0.18 * sm(17.8, 18.15, t) - 0.08 * sm(18.6, 18.8, t); const touch = sm(18.12, 18.5, t) * (1 - sm(19.6, 20.0, t)); const hop = sm(18.55, 18.65, t) * (1 - sm(19.05, 19.2, t)); const hopY = Math.abs(Math.sin((t - 18.55) * 11)) * 0.07 * hop;
+  const kneeBend = 0.95 + 0.25 * Math.max(0, Math.sin((t - 18.55) * 11 + Math.PI / 2)) * hop; // squash before each hop
+  for (const [L, s] of [[U.lL, -1], [U.lR, 1]]) { L.sh.rotation.set(-0.55 - 0.1 * hop, 0, s * 0.08); L.el.rotation.x = kneeBend; L.ex.rotation.x = -(kneeBend - 0.55); }
+  U.hips.position.y = 0.46 - 0.04 * (kneeBend - 0.95) + hopY; U.hips.rotation.z = Math.sin(t * 1.3) * 0.04; U.up.rotation.set(lean + 0.015 * br, 0, Math.sin(t * 1.3 + 0.5) * 0.05);
+  U.torso.scale.set(0.29 + 0.006 * br, 0.36 + 0.008 * br, 0.25 + 0.006 * br);
+  // left arm: hangs, knuckles low; pats chest while excited
+  const pat = hop * (0.5 + 0.5 * Math.sin(t * 16)); U.aL.sh.rotation.set(-0.25 - lean * 0.6 - 1.1 * pat, 0, -0.12); U.aL.el.rotation.x = -0.35 - 1.2 * pat; U.aL.ex.rotation.x = 0.4;
+  // right arm: rises to touch its own brow while watching the reflection
+  U.aR.sh.rotation.set(-0.25 - lean * 0.6 - 2.15 * touch, 0, 0.12 + 0.25 * touch); U.aR.el.rotation.x = -0.35 - 1.55 * touch; U.aR.ex.rotation.set(0.4 - 0.4 * touch, 0, 0);
+  // head: curious tilt + glance, mouth opens into a play face on recognition
+  const look = Math.sin(t * 0.9) * 0.25 * (1 - sm(17.8, 18.1, t));
+  U.hd.rotation.set(-lean * 0.75 - 0.05 + 0.08 * touch, look, 0.28 * sm(17.85, 18.2, t) * (1 - touch * 0.5) + 0.05 * Math.sin(t * 2)); const op = sm(18.2, 18.45, t) * (0.75 + 0.25 * Math.sin(t * 9));
+  U.mo.scale.y = 0.012 + 0.045 * op; U.mo.position.y = -0.135 - 0.02 * op; U.teeth.visible = op > 0.15; U.teeth.position.y = -0.12 - 0.002 * op; U.muz.scale.y = 0.8 + 0.12 * op; }
 // during the mirror pass only: show the blank-faced doubles instead of the real hero / woman
 function swapRefl(on) { if (fx.swap.h) { heroW.visible = !on; rhW.visible = on; } if (fx.swap.w) { womW.visible = !on; rwW.visible = on; } }
 
@@ -344,9 +372,8 @@ function buildCast() {
   m1 = makeStickMan(THREE, { scarf: false, seed: 3, detail: true, iris: '#2a2a30' }); m1W = wrap(m1); m1.brows = brows(m1); bland(m1);
   wom = makeStickMan(THREE, { scarf: false, seed: 5, detail: true, iris: '#2a2a30' }); womW = wrap(wom); wom.brows = brows(wom); bland(wom);
   rw = makeStickMan(THREE, { scarf: false, seed: 5, detail: true, iris: '#2a2a30' }); rwW = wrap(rw); rwW.visible = false; rw.brows = brows(rw); bland(rw);
-  tod = makeStickMan(THREE, { scarf: false, seed: 9, detail: true, iris: '#3a2a20' }); todW = wrap(tod); tod.brows = brows(tod); bland(tod); todW.scale.setScalar(0.58); tod.head.scale.setScalar(1.3);
-  { const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 10), new THREE.MeshBasicMaterial({ color: '#e0242a' })); dot.position.set(0, -0.025, 0.226); tod.head.add(dot); }
-  chimp = makeChimp(); chimp.position.set(7.62, SW, 1.5); chimp.rotation.y = Math.PI / 2; sets.S.add(chimp);
+  tod = makeStickMan(THREE, { scarf: false, seed: 9, detail: true, iris: '#4a3020', lw: 0.072 }); todW = wrap(tod); tod.brows = brows(tod); bland(tod); todW.scale.setScalar(0.4); tod.head.scale.setScalar(1.5); dressToddler(tod);
+  chimp = makeChimp(); chimp.position.set(7.75, SW, -0.6); chimp.rotation.y = Math.PI / 2; sets.S.add(chimp);
   rh = makeStickMan(THREE, { seed: 1, detail: true }); addRim(rh.head.children[0].material, 0.25); rhW = wrap(rh); rhW.visible = false; rh.brows = brows(rh);
 }
 const RIM = { value: new THREE.Color('#9fc8ff') };
@@ -550,9 +577,10 @@ function updateS(t) {
   womW.visible = t >= 15 && t < 22; rwW.visible = false; fx.swap.w = womW.visible; if (womW.visible) { const reach = sm(18.0, 18.6, t); const q = { ...STILL, x: 0, y: 0.9, z: 0, f: 1, yaw: Math.PI / 2 + Math.sin(t * 0.8) * 0.12, blink: 0, face: 'flat', look: [0, 0], tilt: Math.sin(t * 1.1) * 0.22, aR: [lerp(-0.06, 1.45, reach), lerp(0.05, 0.35, reach)] };
     place(womW, WOM[0], SW, WOM[1], Math.PI / 2); wom.pose(q, t); blank(wom, true); place(rwW, WOM[0], SW, WOM[1], Math.PI / 2); rw.pose(q, t); blank(rw, true); }
   // toddler + chimp pass the mirror test (they know themselves; the adults don't)
-  todW.visible = chimp.visible = t >= 16.3 && t < 22; if (todW.visible) { const tk = sm(17.25, 17.75, t); const q = { ...STILL, x: 0, y: 0.9, z: 0, f: 1, yaw: Math.PI / 2 + Math.sin(t * 1.3) * 0.1 * (1 - tk), blink: 0, face: t < 17.3 ? 'o' : 'grin', look: [0, 0.05], tilt: Math.sin(t * 2.2) * 0.08,
-      aR: [lerp(-0.08, 2.55, tk), lerp(0.12, 2.2, tk)], aL: [lerp(0.08, 0.9, tk), lerp(0.12, 0.6, tk)], lean: -0.03 + Math.sin(t * 4.5) * 0.015 };
-    place(todW, 7.55, SW, 2.45, Math.PI / 2); todW.position.y = SW + Math.abs(Math.sin(t * 4.5)) * 0.03 * tk; tod.pose(q, t); poseChimp(t); }
+  todW.visible = chimp.visible = t >= 16.3 && t < 22; if (todW.visible) { const pat = sm(16.55, 16.75, t) * (1 - sm(17.05, 17.25, t)), tk = sm(17.2, 17.6, t), joy = sm(17.6, 17.8, t), bo = joy * Math.max(0, Math.sin(t * 13)); const q = { ...STILL, x: 0, y: 0.86 - 0.05 * bo, z: 0, f: 1, yaw: Math.PI / 2 + Math.sin(t * 1.1) * 0.08 * (1 - tk), blink: 0,
+      face: t < 17.2 ? 'o' : 'grin', look: [0, 0.12], tilt: Math.sin(t * 2.4) * 0.09 * (1 - tk) + 0.12 * tk * (1 - joy * 0.5), lL: [0.1, 0.22 + 0.25 * bo], lR: [-0.06, 0.22 + 0.25 * bo],
+      aR: [lerp(lerp(0.5, 1.45, pat), 2.6, tk), lerp(lerp(0.4, 0.15, pat) + 0.08 * Math.sin(t * 14) * pat, 2.45, tk)], aL: [lerp(0.45, 0.35, tk) + 0.5 * joy * Math.max(0, Math.sin(t * 13)), lerp(0.4, 0.3, tk) + 0.6 * bo], lean: 0.04 + Math.sin(t * 3.1) * 0.02 };
+    place(todW, 7.85, SW, 2.45, Math.PI / 2); todW.position.y = SW; tod.pose(q, t); poseChimp(t); }
   // hero's reflection: blank face while his own still has one
   rhW.visible = false; heroW.visible = true; fx.swap.h = t >= 38.0 && t < T_END; if (fx.swap.h) { place(rhW, h.x, h.g, h.z, h.psi); rh.pose(p, t); blank(rh, true, 'flat'); }
   // coffee cup slips at "stops"
@@ -623,7 +651,7 @@ function updateDiagrams(t) {
   { const kk = fd(8.3, 10.85); const a = toPx(cam, W(br.nodes[0].m)), b = toPx(cam, W(br.nodes[1].m)); dg.whoL.draw(a, [880, a[1] + 260], kk, t); dg.who.place(880, a[1] + 260, kk, 'r'); dg.pastL.draw(b, [190, b[1] + 380], kk * fd(8.6, 10.85), t); dg.past.place(190, b[1] + 380, kk * fd(8.6, 10.85), 'l'); }
   dg.every.place(540, TOP - 40, fd(10.95, 12.05));
   { const k1 = fd(14.0, 15.2, 0.15), k2 = fd(15.27, 16.49, 0.15); const a = toPx(cam, W(hero.head)), b = toPx(cam, W(m1.head)); dg.q1L.draw([a[0], a[1] - 70], [a[0] + 40, a[1] - 330], k1, t); dg.q1.place(a[0] + 40, a[1] - 330, k1); dg.q2L.draw([b[0], b[1] - 70], [b[0] - 30, b[1] - 420], k2, t); dg.q2.place(b[0] - 30, b[1] - 420, k2 * (1 + 0.05 * Math.sin(t * 30))); }
-  k = fd(16.7, 20.88); dg.mir.place(540, TOP - 50, k); dg.tod.place(540, TOP + 190, fd(17.0, 19.09)); dg.chimp.place(540, TOP + 290, fd(17.5, 19.09)); dg.them.place(540, TOP + 190, fd(19.2, 20.88, 0.12));
+  k = fd(16.7, 20.88); dg.mir.place(540, TOP - 50, k); dg.tod.place(540, TOP + 190, fd(16.9, 17.76)); dg.chimp.place(540, TOP + 190, fd(17.95, 19.09)); dg.them.place(540, TOP + 190, fd(19.2, 20.88, 0.12));
   k = fd(21.0, 22.87, 0.1); dg.then.place(540 + (k > 0 ? Math.sin(t * 60) * 10 * (1 - sm(21.1, 21.8, t)) : 0), 560, k);
   dg.copy.place(540, TOP - 40, fd(24.55, 27.3, 0.12));
   k = fd(31.0, 34.69); dg.copies.place(540, TOP - 40, k); { const e = sm(32.5, 34.3, t); dg.copies.set(fmt(Math.round(8e9 * e * e))); dg.copies.bar(e); }
