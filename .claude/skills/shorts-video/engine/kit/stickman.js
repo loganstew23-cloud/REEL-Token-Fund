@@ -1,25 +1,25 @@
 // 3D stick man (toon-shaded): black tube limbs with rounded joints, cartoon eyes, red cloth scarf,
 // optional heat-suit (glass helmet + tank), sunglasses, straw hat. Exactly 1 torso, 2 arms, 2 legs.
 // Pose = 2D joint angles (profile plane XY, facing f = ±1) with left/right limbs separated in depth.
-import { toon } from './toon.js';
+import { toon, outline } from './toon.js';
 const CYL = (T) => new T.CylinderGeometry(1, 1, 1, 20, 1, true);
 const SPH = (T) => new T.SphereGeometry(1, 24, 16);
 
 export function makeStickMan(T, o = {}) {
   const g = new T.Group(); g.scale.setScalar(o.scale ?? 1);
   const lw = o.lw ?? 0.045;
-  const body = toon(T, '#1b1b1f');
+  const body = toon(T, '#2a2a31');
   const cyl = CYL(T), sph = SPH(T);
   const bones = {}, joints = [];
   const names = ['neck', 'torso', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'shL', 'thR', 'shR'];
-  for (const n of names) { const m = new T.Mesh(cyl, body); m.castShadow = true; bones[n] = m; g.add(m); }
-  const joint = (r) => { const m = new T.Mesh(sph, body); m.castShadow = true; m.scale.setScalar(r); g.add(m); joints.push(m); return m; };
+  for (const n of names) { const m = new T.Mesh(cyl, body); m.castShadow = true; bones[n] = m; g.add(m); outline(T, m, 0.3); }
+  const joint = (r) => { const m = new T.Mesh(sph, body); m.castShadow = true; m.scale.setScalar(r); g.add(m); outline(T, m, 0.012 / r); joints.push(m); return m; };
   const J = { pelvis: joint(lw * 1.25), chest: joint(lw * 1.25), elL: joint(lw), elR: joint(lw), haL: joint(lw * 1.45), haR: joint(lw * 1.45), knL: joint(lw), knR: joint(lw), anL: joint(lw), anR: joint(lw), shL: joint(lw), shR: joint(lw), hpL: joint(lw), hpR: joint(lw) };
-  const feet = [0, 1].map(() => { const m = new T.Mesh(sph, body); m.castShadow = true; g.add(m); return m; });
+  const feet = [0, 1].map(() => { const m = new T.Mesh(sph, body); m.castShadow = true; g.add(m); outline(T, m, 0.2); const sole = new T.Mesh(sph, toon(T, '#f2f2f2')); sole.scale.set(1.04, 0.45, 1.04); sole.position.y = -0.55; m.add(sole); return m; });
   const thumb = new T.Mesh(cyl, body); g.add(thumb); const thumbTip = joint(lw * 0.9);
   // head
   const head = new T.Group(); head.rotation.order = 'ZYX'; g.add(head);
-  const skull = new T.Mesh(sph, body); skull.scale.setScalar(0.23); skull.castShadow = true; head.add(skull);
+  const skull = new T.Mesh(sph, body); skull.scale.setScalar(0.23); skull.castShadow = true; head.add(skull); outline(T, skull, 0.06);
   const white = new T.MeshBasicMaterial({ color: '#ffffff' });
   const pupilM = new T.MeshBasicMaterial({ color: '#0b0b0b' });
   const eyes = [-1, 1].map((s) => {
@@ -72,8 +72,11 @@ export function makeStickMan(T, o = {}) {
   // scarf: cloth ribbon (two tails) with knot
   let scarf = null;
   if (o.scarf !== false) {
-    const cloth = toon(T, '#ff2e3f', { side: T.DoubleSide });
-    const N = 14, mk = () => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array((N + 1) * 2 * 3), 3)); const idx = []; for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx); const m = new T.Mesh(geo, cloth); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
+    const sc = document.createElement('canvas'); sc.width = 64; sc.height = 256; const sg = sc.getContext('2d'); sg.fillStyle = '#ff2e3f'; sg.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 6; i++) { sg.fillStyle = i % 2 ? '#ffffff' : '#b3121f'; sg.fillRect(0, 30 + i * 36, 64, 12); } for (let x = 0; x < 64; x += 8) { sg.fillStyle = '#b3121f'; sg.fillRect(x, 244, 4, 12); }
+    const stx = new T.CanvasTexture(sc); stx.colorSpace = T.SRGBColorSpace;
+    const cloth = toon(T, '#ffffff', { side: T.DoubleSide, map: stx });
+    const N = 14, mk = () => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array((N + 1) * 2 * 3), 3)); const uv = new Float32Array((N + 1) * 4); for (let i = 0; i <= N; i++) uv.set([0, 1 - i / N, 1, 1 - i / N], i * 4); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); const idx = []; for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx); const m = new T.Mesh(geo, cloth); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; };
     const knot = new T.Mesh(new T.TorusGeometry(0.075, 0.04, 12, 28), cloth); knot.castShadow = true; g.add(knot);
     scarf = { N, tails: [mk(), mk()], knot };
   }

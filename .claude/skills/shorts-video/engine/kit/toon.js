@@ -25,3 +25,21 @@ export function skyGradient(T, top = '#4aa8ff', mid = '#9fd8ff', bottom = '#fff1
   const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.6, mid); gr.addColorStop(1, bottom); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
+
+// Wind sway for toon foliage (instanced or not): bends vertices by height (local y).
+export function sway(mat, u, k = 1) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = u.uTime;
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float hh = max(position.y, 0.0);
+      #ifdef USE_INSTANCING
+        vec3 ip = instanceMatrix[3].xyz;
+      #else
+        vec3 ip = vec3(0.0);
+      #endif
+      float ph = ip.x * 0.9 + ip.z * 0.7;
+      transformed.x += (sin(uTime * 2.1 + ph) * 0.6 + sin(uTime * 4.3 + ph * 1.3) * 0.25) * ${k.toFixed(3)} * hh * hh;`);
+  };
+  mat.customProgramCacheKey = () => 'sway' + k;
+  return mat;
+}
