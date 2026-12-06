@@ -18,3 +18,4 @@
 - Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
 
 - Cast colours: only the hero is a black stick man with his prop (red scarf); every other person is a plain white stick man (black outline, dot eyes, no hats/props).
+- Emotion (every video): trigger the viewer's emotions, above all in the hook: curiosity, pain, desire or shock. Pick the target emotion per beat in script.md; set graphics, animation (camera, pacing, faces) and music/SFX to match it so viewers don't scroll away.
