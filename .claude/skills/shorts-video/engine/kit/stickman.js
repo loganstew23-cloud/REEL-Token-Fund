@@ -6,7 +6,7 @@ const CYL = (T) => new T.CylinderGeometry(1, 1, 1, 20, 1, true);
 const SPH = (T) => new T.SphereGeometry(1, 24, 16);
 
 export function makeStickMan(T, o = {}) {
-  const g = new T.Group(); g.scale.setScalar(o.scale ?? 1);
+  const g = new T.Group(); g.scale.setScalar(o.scale ?? 1); const st0 = {};
   const lw = o.lw ?? 0.045;
   const body = toon(T, '#2a2a31');
   const cyl = CYL(T), sph = SPH(T);
@@ -49,6 +49,28 @@ export function makeStickMan(T, o = {}) {
   grin.position.set(0, -0.06, 0.212); mouths.grin = grin;
   { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new T.Vector3((u - 0.5) * 0.15, Math.sin(u * Math.PI * 3) * 0.014, 0)); } mouths.disgust = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, 0.012, 6), white); mouths.disgust.position.set(0, -0.11, 0.205); }
   Object.values(mouths).forEach((m) => head.add(m));
+  const det = !!o.detail, lids = [], bags = [];
+  if (det) {
+    const ew = new T.MeshBasicMaterial({ color: o.eyeWhite ?? '#f3efe6' }), iris = new T.MeshBasicMaterial({ color: o.iris ?? '#6b4a2e' }), cap = new T.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    eyes.forEach(({ e, pu, gl }) => { const ball = e.children[0]; ball.material = ew; ball.scale.set(0.062, 0.072, 0.042); pu.material = iris;
+      const pp = new T.Mesh(sph, pupilM); pp.scale.set(0.5, 0.5, 0.6); pp.position.z = 0.55; pu.add(pp);
+      const g2 = new T.Mesh(sph, white); g2.scale.setScalar(0.006); g2.position.set(-0.012, -0.012, 0.058); e.add(g2); e.userData.g2 = g2;
+      const lid = new T.Mesh(cap, body); lid.scale.set(0.069, 0.079, 0.052); lid.castShadow = false; e.add(lid); outline(T, lid, 0.16); lids.push(lid); });
+    const bagM = new T.MeshBasicMaterial({ color: o.lineColor ?? '#ffffff', transparent: true, opacity: 0.55 });
+    [-1, 1].forEach((s) => { const b = new T.Mesh(new T.TorusGeometry(0.05, 0.0045, 6, 18, Math.PI * 0.55), bagM); b.position.set(s * 0.085, -0.035, 0.205); b.rotation.set(-0.15, s * 0.35, Math.PI + Math.PI * 0.225); head.add(b); bags.push(b); });
+    // curved, tapered brows (built along y so the pose code's rotation.z = PI/2 lays them flat)
+    const browGeo = (() => { const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12 - 0.5; pts.push(new T.Vector3(0.012 * (1 - 4 * u * u), u * 0.095, 0)); } const g = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.013, 8); const pa = g.attributes.position;
+      for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = 1 - 0.55 * Math.abs(y) / 0.05; const cx = 0.012 * (1 - 4 * (y / 0.095) ** 2); pa.setX(i, cx + (pa.getX(i) - cx) * k); pa.setZ(i, pa.getZ(i) * k); } g.computeVertexNormals(); return g; })();
+    head.children.forEach((c) => { if (c.geometry?.type === 'CapsuleGeometry' && c !== mouths.flat) c.geometry = browGeo; });
+    const nose = new T.Mesh(sph, body); nose.scale.set(0.026, 0.034, 0.03); nose.position.set(0, -0.035, 0.222); head.add(nose); outline(T, nose, 0.12); st0.nose = nose;
+    const tooth = new T.MeshBasicMaterial({ color: '#f6f3ea' });
+    const t1 = new T.Mesh(new T.BoxGeometry(0.1, 0.022, 0.01), tooth); t1.position.set(0, 0.055, 0.012); mouths.scream.add(t1);
+    const t2 = new T.Mesh(new T.BoxGeometry(0.075, 0.016, 0.01), tooth); t2.position.set(0, -0.06, 0.012); mouths.scream.add(t2);
+    const t3 = new T.Mesh(new T.BoxGeometry(0.13, 0.02, 0.006), tooth); t3.position.set(0, -0.011, 0.004); mouths.grin.add(t3);
+    // flat = slight frown arc; smile gets dimple corners
+    mouths.flat.geometry = new T.TorusGeometry(0.09, 0.012, 8, 24, Math.PI * 0.32); mouths.flat.rotation.set(0, 0, Math.PI * 0.34); mouths.flat.position.set(0, -0.19, 0.198);
+    for (const s of [-1, 1]) { const d = new T.Mesh(new T.CapsuleGeometry(0.008, 0.02, 3, 6), white); d.position.set(s * 0.066, -0.03, 0.005); d.rotation.z = s * 0.9; mouths.smile.add(d); }
+  }
   const blushM = new T.MeshBasicMaterial({ color: '#ff7a9a', transparent: true, opacity: 0.75 });
   const blush = [-1, 1].map((s) => { const b = new T.Mesh(new T.CircleGeometry(0.035, 16), blushM); b.scale.y = 0.6; b.position.set(s * 0.14, -0.04, 0.195); b.rotation.y = s * 0.55; head.add(b); return b; });
   // sweat drops
@@ -93,7 +115,7 @@ export function makeStickMan(T, o = {}) {
     scarf = { N, tails: [mk(), mk()], knot };
   }
 
-  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf };
+  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf, lids, bags, nose: st0.nose, brows };
   const v3 = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   function bone(m, a, b, r) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz);
@@ -140,7 +162,10 @@ export function makeStickMan(T, o = {}) {
     const dart = [Math.sin(Math.floor((t + seed) * 1.3) * 12.9) * 0.25, Math.sin(Math.floor((t + seed) * 1.3) * 7.3) * 0.15];
     const pz = face === 'o' || face === 'scream' ? 0.62 : face === 'worry' ? 0.9 : 1.0;
     eyes.forEach(({ e, pu, gl }, i) => { const lx = lk[0] + dart[0] * 0.4, ly = lk[1] + dart[1] * 0.4; pu.position.set(lx * 0.022, ly * 0.026, 0.038); pu.scale.set(0.032 * pz, 0.04 * pz, 0.02); gl.position.set(0.012 + lx * 0.02, 0.018 + ly * 0.02, 0.056);
-      e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1); e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; });
+      if (det) { e.scale.set(1, 1, 1); const open = p.lid ?? ({ smile: -0.85, grin: -0.5, worry: -0.7, o: -1.3, scream: -1.35, flat: -0.3, disgust: -0.15 }[face] ?? -0.8); lids[i].rotation.set(open + (0.55 - open) * bl, 0, 0); }
+      else e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1);
+      e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; if (e.userData.g2) e.userData.g2.position.set(-0.012 + lx * 0.02, -0.012 + ly * 0.02, 0.058); });
+    bags.forEach((b) => (b.visible = face === 'worry' || face === 'scream' || face === 'o'));
     blush.forEach((b) => (b.visible = face === 'smile' || face === 'grin' || !!p.blush));
     const wob = 1 + Math.sin(t * 17) * 0.07; if (face === 'scream') mouths.scream.scale.set(1 / wob, wob, 1); if (face === 'o') mouths.o.scale.set(wob, 1 / wob, 1);
     if (face === 'disgust') mouths.disgust.position.x = Math.sin(t * 6) * 0.01;
