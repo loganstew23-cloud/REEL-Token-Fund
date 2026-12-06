@@ -7,7 +7,7 @@
    "y": 0,
    "width": 260,
    "height": 140,
-   "text": "**1 \u00b7 0-2s HOOK**\nSperm whale alone, jaw opens\ncam: push",
+   "text": "**1 \u00b7 0-3s HOOK (L9 twist: POV swallow)**\nSperm whale charges the viewer in 3 lunges, jaw drops, snaps shut \u2192 blackout + SWALLOWED panel\ncam: hook track (push) \u00b7 counter: WHALE INCOMING m",
    "color": "5"
   },
   {
@@ -17,7 +17,7 @@
    "y": 0,
    "width": 260,
    "height": 140,
-   "text": "**2 \u00b7 2-6s**\nBlue whale passes, throat too small\ncam: swoosh"
+   "text": "**2 \u00b7 2-6s**\nBlue whale passes, throat too small\ncam: orbit/push + iris"
   },
   {
    "id": "s3",
@@ -26,7 +26,7 @@
    "y": 0,
    "width": 260,
    "height": 140,
-   "text": "**3 \u00b7 6-9s**\nSperm whale gulps squid\ncam: whip"
+   "text": "**3 \u00b7 6-9s**\nSperm whale gulps squid\ncam: orbit/push + iris"
   },
   {
    "id": "s4",
@@ -35,7 +35,7 @@
    "y": 0,
    "width": 260,
    "height": 140,
-   "text": "**4 \u00b7 9-11s**\nGULP, slide down throat\ncam: shake",
+   "text": "**4 \u00b7 9-11s**\nGULP, slide down throat\ncam: orbit/push + iris",
    "color": "1"
   },
   {
@@ -54,7 +54,7 @@
    "y": 200,
    "width": 260,
    "height": 140,
-   "text": "**6 \u00b7 15-19s**\nChamber 1 squeezes, 1 OF 4\ncam: shake"
+   "text": "**6 \u00b7 15-19s**\nChamber 1 squeezes, 1 OF 4\ncam: orbit/push + iris"
   },
   {
    "id": "s7",
@@ -63,7 +63,7 @@
    "y": 200,
    "width": 260,
    "height": 140,
-   "text": "**7 \u00b7 19-22s**\nAcid pool chamber\ncam: static",
+   "text": "**7 \u00b7 19-22s**\nAcid pool chamber\ncam: orbit/push + iris",
    "color": "1"
   },
   {
@@ -73,7 +73,7 @@
    "y": 200,
    "width": 260,
    "height": 140,
-   "text": "**8 \u00b7 22-27s**\nDive, depth 0\u21922,000 M\ncam: swoosh follow"
+   "text": "**8 \u00b7 22-27s**\nDive, depth 0\u21922,000 M\ncam: orbit/push + iris follow"
   },
   {
    "id": "s9",
@@ -91,7 +91,7 @@
    "y": 400,
    "width": 260,
    "height": 140,
-   "text": "**10 \u00b7 31-36s**\nHumpback scoops diver\ncam: whip",
+   "text": "**10 \u00b7 31-36s**\nHumpback scoops diver\ncam: orbit/push + iris",
    "color": "3"
   },
   {
@@ -101,7 +101,7 @@
    "y": 400,
    "width": 260,
    "height": 140,
-   "text": "**11 \u00b7 36-41s**\nSpat out, 30 SEC, thumbs up\ncam: shake\u2192static",
+   "text": "**11 \u00b7 36-41s**\nSpat out, 30 SEC, thumbs up\ncam: orbit/push + iris\u2192static",
    "color": "3"
   },
   {
@@ -113,6 +113,16 @@
    "height": 140,
    "text": "**12 \u00b7 41-49s END**\nWhale grossed out \u2192 loop\ncam: push",
    "color": "4"
+  },
+  {
+   "id": "l9",
+   "type": "text",
+   "x": 0,
+   "y": -220,
+   "width": 520,
+   "height": 160,
+   "color": "4",
+   "text": "**L9 upgrade**\nIris + whoosh every cut \u00b7 orbit/push + drift \u00b7 diagram panels \u00b7 new face every beat \u00b7 sky dome + ridges on surface \u00b7 bloom/grade/shock"
   }
  ],
  "edges": [
