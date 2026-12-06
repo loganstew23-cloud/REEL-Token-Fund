@@ -43,3 +43,24 @@ export function sway(mat, u, k = 1) {
   mat.customProgramCacheKey = () => 'sway' + k;
   return mat;
 }
+
+// Cut a round hole (world xz centre, radius) in any material via fragment discard.
+export function holeDiscard(mat, cx, cz, r) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, rd) => {
+    prev?.(sh, rd);
+    sh.vertexShader = 'varying vec3 vWpH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWpH = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vWpH;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if (length(vWpH.xz - vec2(${cx.toFixed(3)}, ${cz.toFixed(3)})) < ${r.toFixed(3)}) discard;`);
+  };
+  mat.customProgramCacheKey = () => `hole${cx},${cz},${r}`;
+  return mat;
+}
+// Text tag sprite (white rounded card, black border) for in-world labels.
+export function tagSprite(T, text, { color = '#111', h = 0.5 } = {}) {
+  const c = document.createElement('canvas'); const g = c.getContext('2d'); g.font = '900 72px Montserrat, Arial Black, sans-serif';
+  const w = Math.ceil(g.measureText(text).width) + 80; c.width = w; c.height = 120; const x = c.getContext('2d');
+  x.fillStyle = '#111'; x.beginPath(); x.roundRect(6, 10, w - 6, 108, 26); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 0, w - 8, 104, 24); x.fill();
+  x.strokeStyle = '#111'; x.lineWidth = 8; x.stroke(); x.fillStyle = color; x.font = '900 72px Montserrat, Arial Black, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, (w - 8) / 2, 56);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, fog: false })); s.scale.set(h * w / 120, h, 1); s.renderOrder = 100; return s;
+}

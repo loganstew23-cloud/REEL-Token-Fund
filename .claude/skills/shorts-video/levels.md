@@ -19,3 +19,9 @@ Toon primitives (spheres/cones), flat colours, outline hull. User: "eagles look 
 
 ## L3b — What If: Fall Through Earth v1 (REJECTED)
 Flat 2D ink-on-paper canvas planes, capsule/plane stick limbs, orthographic-feel camera. User: "this is horrible… make both the stick man and all props and terrain 3D with the highest output of graphics and animation". Never use flat canvas-drawn sets or 2D stick figures again; Stick Man style must sit on L3 (3D terrain kit, PBR, shadows).
+
+## L4 — Stick Man toon preset (APPROVED look test v2, current)
+- Style: 80% cartoon / 20% 3D (user rule). MeshToonMaterial with 3-step NearestFilter ramp, inverted-hull outlines (BackSide black, normal-pushed in vertex shader), NoToneMapping, gradient sky + Fog(28,120), warm key sun with PCFSoft shadow + cool back rim + hemi.
+- World (`toonworld.buildMeadow`): 240² vertex-coloured hills with patches, winding dirt path, 9k instanced 4-blade tufts + 900 flowers with shader sway, blob trees with apples, pines, berry bushes, mossy rock clusters, fence, 9 snowy mountains, outlined sphere-cluster clouds, butterflies; hole cut in ground via fragment discard + shaft, lip torus, clods, dirt pile, shovel, painted sign.
+- Character (`stickman.makeStickMan`): outlined cylinder bones + sphere joints, black head with white eyes/pupils/glints/brows/mouth sets, shoe soles, striped cloth scarf (UV'd ribbon, flutter sim), helmet/tank, glasses, hat.
+- User feedback: v1 (plain toon) "a little bland" → added the density above; v2 "great, make it the default".
