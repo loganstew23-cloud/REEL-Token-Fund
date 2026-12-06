@@ -19,3 +19,5 @@
 
 - Cast colours: only the hero is a black stick man with his prop (red scarf); every other person is a plain white stick man (black outline, dot eyes, no hats/props).
 - Emotion (every video): trigger the viewer's emotions, above all in the hook: curiosity, pain, desire or shock. Pick the target emotion per beat in script.md; set graphics, animation (camera, pacing, faces) and music/SFX to match it so viewers don't scroll away.
+- Camera (drone): quick camera movement with lots of action, flying from spot to spot, but super smooth, like a drone is directing the camera. Use `move: 'drone'` (engine/camera.js: spline path through `via` waypoints, constant speed, banking).
+- The camera never stops moving (no static frames, no parked ends of shots; keep a slow drift even during holds).
