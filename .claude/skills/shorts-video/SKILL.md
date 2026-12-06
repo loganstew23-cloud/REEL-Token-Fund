@@ -1,24 +1,31 @@
 ---
 name: shorts-video
 description: Make vertical YouTube Shorts (9:16, ≤60s) as three.js animations with a hook-first opening, word-glow captions, camera swooshes, SEO keywords and a written script. Use when the user asks for a short, reel, TikTok or animated video, or picks a style (Low-Poly PS1, Rubber Hose, Lego, Retro 90s Cartoon, Stick Man, Pixar-like).
-argument-hint: "<topic> [style] [length]"
+argument-hint: "<topic> [style] [length] | ops"
 ---
 
 # Shorts Video
 
-Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always). Do not read other style files.
+Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always) and `levels.md` (quality bar reached so far). Do not read other style files.
 
 ## Workflow
 1. **Brief.** Topic, style (ask once if missing: list `styles/` filenames), length (default 30–45s), voiceover file or none. Check `notes.md` first and apply it.
 2. **Script** → write `out/<slug>/script.md` using the format below. Show it to the user and wait for an OK before building (cheap to change now, costly later).
-3. **Build** → make `out/<slug>/scenes.js` modelled on `example/scenes.js` (exports `duration`, `vo`, `shots`, `setup`, `update`). Only this file per video; the engine is shared. Style rules come from the style file. Models go in `out/<slug>/` as compressed GLB.
+3. **Build** → make `out/<slug>/scenes.js` modelled on `example/scenes.js` (exports `duration`, `vo`, `shots`, `setup`, `update`). Only this file per video; the engine is shared. Style rules come from the style file. Reuse `engine/kit/` (import from `/engine/kit/…`): `terrain.js` (`buildWorld` + per-frame `updateWorld(mode)`: physical Sky with baked env, slope-coloured terrain, rocky perch, swaying grass, 3D near pines + billboard forest, rippling lake, storm rain/lightning/low clouds), `eagle.js` (pattern for detailed creatures: `featherCoat` 3D feathers, lofted `hookedBeak`, aviator shades, Cuban chain + pendant). Preview a close-up snapshot before the full render. Models go in `out/<slug>/` as compressed GLB.
 4. **Render** → in this skill folder: `npm i` once (local machines also need `npm i playwright && npx playwright install chromium`; cloud sessions already have Playwright), then `node scripts/render.mjs out/<slug> [voice.mp3]` → `out/<slug>/short.mp4` (1080×1920, 30fps, whoosh SFX auto-added on swoosh/whip). Live preview: add `--preview`, open http://localhost:5173. Voiceover word stamps: save as `out/<slug>/words.json` `[{word,start,end}]`.
 5. **Fixes** → edit only the scene or caption that changed; re-render.
+6. **Level up** (after the user approves) → move reusable code into `engine/kit/`, append a level to `levels.md` (what was achieved, how, what the user rejected). Read `levels.md` at step 3 and start at the latest level, never below.
+
+## Ops check (`/shorts-video ops`, "catch me up", "what should I post")
+Run in parallel, keep it to one screen:
+- Web search: what's trending now (memes, games, music, shows, animal/news stories) that fits the user's past videos in `out/` and `notes.md`.
+- If Gmail/Drive are connected (or `gia-chief-of-staff:ops-check` is installed, run it): sponsor, collab and brand emails; draft replies only, never send.
+Output: **Priority** (1–3 things to do today) · **5 video ideas** (title, hook shot, style, 3 keywords each) · **Inbox** (if connected) · **Follow-ups**. User picks an idea → normal workflow.
 
 ## Hard rules
 - **Scene 1 (0–2s) = the subject, alone.** The thing/person/animal the video is about, big, centered, slow push-in. No narrator or side character yet. Story starts at scene 2.
 - **One idea per scene, 2–4s each.** Cut on the beat of the words.
-- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, lower-middle third (y≈62%). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
+- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, low on screen (top at y≈76%, above the Shorts UI). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
 - **Camera moves only with a reason** (see table). Default = static or slow push. Max one big move per 4s.
 - Characters: real people and existing characters appear as stylized parody/fan-art in the chosen style. Never show them saying or endorsing things as if real; no fake news. Tell the user monetized videos with copyrighted characters may get claimed.
 
