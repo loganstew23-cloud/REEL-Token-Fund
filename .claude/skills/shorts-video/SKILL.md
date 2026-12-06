@@ -27,11 +27,12 @@ Output: **Priority** (1–3 things to do today) · **5 video ideas** (title, hoo
 - **Scene 1 (0–2s) = the subject, alone.** The thing/person/animal the video is about, big, centered, slow push-in. No narrator or side character yet. Story starts at scene 2.
 - **One idea per scene, 2–4s each.** Cut on the beat of the words.
 - **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, low on screen (top at y≈76%, above the Shorts UI). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
-- **Camera moves only with a reason** (see table). Default = static or slow push. Max one big move per 4s.
+- **Drone camera, never still.** Quick, action-packed moves that fly from spot to spot (sweeps, fly-throughs, reveals, pull-backs) but super smooth, like a drone pilot directing the shot: spline paths, constant speed, gentle banking, no jerks. The camera never stops moving, not even at the start or end of a shot. Default `move: 'drone'` with 1–3 `via` waypoints; use the table moves for accents.
 - Characters: real people and existing characters appear as stylized parody/fan-art in the chosen style. Never show them saying or endorsing things as if real; no fake news. Tell the user monetized videos with copyrighted characters may get claimed.
 
 | Move | Use when | `shots[].move` |
 |---|---|---|
+| Drone flight | default for every shot | `drone` (`via`: [{pos,look},…], `bank`: max roll, default 0.1) |
 | Swoosh swing | scene/location change | `swoosh`, 0.4–0.7s: arcs around target + blur + whoosh |
 | Push-in | emphasis, reveal, hook | `push` |
 | Whip pan | "meanwhile", contrast | `whip`, 0.25s |
