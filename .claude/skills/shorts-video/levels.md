@@ -41,3 +41,14 @@ Flat 2D ink-on-paper canvas planes, capsule/plane stick limbs, orthographic-feel
 - Lighting tricks: "pitch black" = all lights off so only MeshBasic eyes/mask show; flashlight SpotLight in the hand; turn off lights of other rooms in the same set (they leak through walls).
 - Fixes learned: parametric mesh winding must be (a, a+1, b) or the outline hull covers the body (black whales); view long animals 3/4 from the side, never head-on (reads as a box); keep splash rings thin and short-lived; steam/drops small; frame acid/ledge shots on the character, not the prop.
 - Weak spots left: humpback breach reads a bit seal-like; spat diver starts on the whale's head for a beat.
+
+## L7 — What If: Black Hole (toon preset, approved)
+- Space kit (`engine/kit/space.js`): `makeHole` (black sphere, toon accretion-disk shader with doppler side, filaments, dust lanes; camera-facing lensed ring + photon rings; jets; orbiting outlined rocks; infalling sparks) and `spaceWorld` (coloured stars, glint stars, milky-way band, nebulas, spiral galaxies, ringed planet). User: black hole must be mostly black with orange as a glow, not the main colour.
+- Stick man stretch: wrap group + non-uniform scale (s, s^-0.3); emissive red tint + time-freeze for redshift. Relaxed zero-g drift pose (bent knees, slow small motion), blended waves/shrugs.
+- `music_bed.py --mood ominous` (Dm-Bb-Gm-A pads, drone, heartbeat kick, clock tick, bell).
+
+## L8 — What If: Teaspoon of Neutron Star (current, best so far)
+- Post pipeline (`engine/kit/post.js`, scene `export function render`, main.js calls it): HalfFloat MSAA targets → composite (iris-wipe transition with zoom blur on every set change, gravitational lens + Einstein ring, shockwave ripple) → Unreal bloom → grade (vignette, saturation, chromatic aberration) → OutputPass. Clamp to 1.0, bloom threshold ~0.9, strength 0.15–0.3 (user: "bright but not that bright"). Call camera.updateMatrixWorld() before any projection in update/render.
+- Blueprint diagrams (`engine/kit/diagram.js`): glass panels with corner brackets, count-up values, leader lines with pulsing anchor rings, dimension lines with ticks, arrows, progress bars, dot grids; x-clamped to screen.
+- Shaders: neutron star plasma (3-step noise, polar hot caps, fresnel rim) + dipole field-line tubes with sparks; Earth lava crust (3D Worley cracks spreading from impact). Backyard set (house, picnic table, BBQ, birdbath, gnome), balance scale with stick crowd, blast with puffs/debris/dust ring.
+- Render ~23 min for 54 s in the cloud (swiftshader).

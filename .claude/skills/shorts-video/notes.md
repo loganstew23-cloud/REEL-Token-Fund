@@ -11,3 +11,5 @@
 - Look = 80% animated cartoon / 20% 3D: real 3D models + camera, but toon (cel) shading with 2–3 tone steps, bold black outlines, bright flat saturated colours, simple soft shadows. Never flat 2D paper, never photoreal/PBR-heavy.
 - Stick man anatomy: exactly 1 torso, 2 arms, 2 legs (smooth tubes, rounded joints), no extra/stray bones; preview a close-up before any wider shot.
 - Fact-explainer shorts: add HUD cards (DOM overlay: gauges, timers, counters, sliding labels) kept above the captions; never let labels cross caption area or get cropped on push-ins.
+- Topics: pick uncommon "what if" ideas with a twist (user rejected "Earth stops spinning" as too common; loved "teaspoon of neutron star").
+- Brightness: bright and punchy, but never blown out — clamp highlights, subtle bloom only on true glows.
