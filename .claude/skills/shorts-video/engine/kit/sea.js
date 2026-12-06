@@ -177,7 +177,7 @@ export function makeWhale(T, s) {
       piv.position.set(xOf(J.u1), P.cy - 0.12 * P.ry, 0); const sy = P.ry * 1.0, sz = P.rz * 1.05, NA = 40, NB = 24;
       const jp = new Float32Array((NA + 1) * (NB + 1) * 3), ju = new Float32Array((NA + 1) * (NB + 1) * 2), ji = [];
       for (let i = 0; i <= NA; i++) { const a = i / NA, Pu = prof(J.u1 - a * (J.u1 - J.u0) * 0.98); const r = a < 0.55 ? 1 : Math.sqrt(Math.max(0, 1 - ((a - 0.55) / 0.45) ** 2)); const ry = Math.max(Pu.ry, 0.2) * 1.02 + 0.06, rz = Math.max(Pu.rz, 0.2) * 1.05 + 0.06;
-        for (let j = 0; j <= NB; j++) { const ph = Math.PI + j / NB * Math.PI, k = i * (NB + 1) + j; jp.set([a * lj, Math.sin(ph) * ry * Math.min(1, r * 1.4) * 0.95, Math.cos(ph) * rz * Math.min(1, r * 1.15)], k * 3); ju.set([a, j / NB], k * 2); if (i < NA && j < NB) { const p0 = k, p1 = k + NB + 1; ji.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1); } } }
+        for (let j = 0; j <= NB; j++) { const ph = Math.PI + j / NB * Math.PI, k = i * (NB + 1) + j; jp.set([a * lj, Math.sin(ph) * ry * Math.min(1, r * 1.4) * 0.95, Math.cos(ph) * rz * Math.min(1, r * 1.15)], k * 3); ju.set([a, j / NB], k * 2); if (i < NA && j < NB) { const p0 = k, p1 = k + NB + 1; ji.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); } } }
       const jg = new T.BufferGeometry(); jg.setAttribute('position', new T.BufferAttribute(jp, 3)); jg.setAttribute('uv', new T.BufferAttribute(ju, 2)); jg.setIndex(ji); jg.computeVertexNormals();
       const pleat = canvasTex(T, 256, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, s.colors.top); gr.addColorStop(0.25, s.colors.belly); gr.addColorStop(0.75, s.colors.belly); gr.addColorStop(1, s.colors.top); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.strokeStyle = s.colors.pleat ?? 'rgba(0,0,0,0.25)'; c.lineWidth = 3; for (let y = h * 0.22; y < h * 0.8; y += 9) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } });
       const outer = shadowed(new T.Mesh(jg, toon(T, '#ffffff', { map: pleat, side: T.FrontSide }))); outline(T, outer, 0.03 * L / 16); piv.add(outer);
@@ -206,13 +206,13 @@ const paintBase = (c, w, h, top, belly, edge = 0.1) => { for (let r = 0; r < h; 
 function mixHex(a, b, k) { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (s) => Math.round(((pa >> s) & 255) * (1 - k) + ((pb >> s) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; }
 
 export const SPERM = {
-  L: 16, nose: 0.035, colors: { top: '#56627a', belly: '#8e9aae' },
+  L: 16, nose: 0.035, colors: { top: '#7389a8', belly: '#b4c3d6' },
   table: [[0, 1.55, 1.12, 3.6, 0], [0.27, 1.6, 1.22, 3.3, 0], [0.36, 1.42, 1.26, 2.4, -0.12], [0.5, 1.45, 1.3, 2.1, -0.12], [0.68, 0.95, 0.8, 2.0, 0], [0.85, 0.38, 0.28, 2.0, 0.1], [1, 0.14, 0.08, 2.0, 0.15]],
   hump: (u) => 0.32 * Math.exp(-(((u - 0.62) / 0.03) ** 2)) + [0.69, 0.74, 0.79, 0.84].reduce((s, k) => s + 0.1 * Math.exp(-(((u - k) / 0.012) ** 2)), 0),
-  eye: { u: 0.335, y: -0.45, r: 0.2 }, fins: [{ u: 0.4, y: -0.62, len: 1.4, w: 0.7, color: '#56627a' }], fluke: { span: 2.4, chord: 1.4, under: '#7a869a' }, jaw: { type: 'sperm', u0: 0.04, u1: 0.3 },
-  paint(c, w, h) { paintBase(c, w, h, '#56627a', '#8e9aae');
+  eye: { u: 0.335, y: -0.45, r: 0.2 }, fins: [{ u: 0.4, y: -0.62, len: 1.4, w: 0.7, color: '#7389a8' }], fluke: { span: 2.4, chord: 1.4, under: '#9aabc2' }, jaw: { type: 'sperm', u0: 0.04, u1: 0.3 },
+  paint(c, w, h) { paintBase(c, w, h, '#7389a8', '#b4c3d6');
     c.globalAlpha = 0.55; c.strokeStyle = '#dfe5ee'; c.lineWidth = 3; for (let k = 0; k < 70; k++) { const x = H(k, 1) * w * 0.3, y = H(k, 2) * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y + (H(k, 3) - 0.5) * 30, x + 30 + H(k, 4) * 40, y + (H(k, 5) - 0.5) * 50); c.stroke(); }
-    c.globalAlpha = 0.18; c.strokeStyle = '#1e2532'; c.lineWidth = 2; for (let x = w * 0.36; x < w; x += 7) { c.beginPath(); for (let y = 0; y <= h; y += 16) c.lineTo(x + Math.sin(y * 0.05 + x) * 3, y); c.stroke(); }
+    c.globalAlpha = 0.12; c.strokeStyle = '#3a4a62'; c.lineWidth = 2; for (let x = w * 0.36; x < w; x += 11) { c.beginPath(); for (let y = 0; y <= h; y += 16) c.lineTo(x + Math.sin(y * 0.05 + x) * 3, y); c.stroke(); }
     c.globalAlpha = 1; c.fillStyle = '#c9d0db'; for (let r = 0; r < h; r++) { const sn = -Math.sin(r / h * Math.PI * 2); if (sn > 0.78) c.fillRect(w * 0.03, r, w * 0.28, 1); } },
 };
 export const BLUE = {
