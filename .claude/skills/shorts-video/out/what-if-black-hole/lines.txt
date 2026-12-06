@@ -1,0 +1,30 @@
+0.3|What if you jumped into a black hole?
+0|Pick a small one first.
+0.35|Ten times the Sun's mass.
+0|Gravity at your feet is way stronger than at your head.
+0|You get stretched into a noodle.
+0.4|Scientists call it spaghettification.
+0|But a giant one, like the one in the middle of our galaxy,
+0.2|is gentler.
+0.5|You'd float right past the edge and feel...
+0.4|nothing.
+0|To your friend watching,
+0|you slow down,
+0|turn red,
+0|and freeze
+0.4|forever.
+0.3|But your own watch keeps ticking like nothing happened.
+0|Inside,
+0|every path leads one way.
+0.4|Even light can't escape.
+0|Near the centre,
+0|you'd get spaghettified
+0|anyway.
+0|Just
+0.4|later.
+0|Good news, the closest known black hole
+0.4|is fifteen hundred light-years away.
+0|So you're safe.
+0.5|For now.
+0|Would you jump in?
+1.2|Comment below.
