@@ -35,7 +35,7 @@ const T_ERASE = 1.72, T_STOP = 6.45, T_TURN = 20.9, T_COPY = 24.47, T_END = 43.3
 
 // hook camera: low push on the face (crowd hidden below frame), then a fast pull-back reveals the erase wave
 // hook keyframes: [t, pos, look, fov, ease-in-power]; 'F' = the face the camera crash-zooms into
-const HOOK = [[0, [0.55, 1.78, -1.7], [0.35, 1.68, -9], 40], [1.27, [0.6, 1.76, -0.3], [0.35, 1.7, -8], 38], [1.72, 'F', 1.25, 27], [1.98, 'F', 1.0, 25], [3.1, [0.9, 4.9, 4.7], [0, 0.6, -16], 54], [3.42, [1.25, 2.05, 10.4], [0, 1.85, 6], 42], [4.04, [0.32, 1.9, 7.25], [0, 1.88, 6], 30]];
+const HOOK = [[0, [-0.02, 1.78, -1.7], [0.3, 1.68, -9], 40], [1.27, [0.0, 1.76, -0.3], [0.35, 1.7, -8], 38], [1.72, 'F', 1.25, 27], [1.98, 'F', 1.0, 25], [3.1, [0.9, 4.9, 4.7], [0, 0.6, -16], 54], [3.42, [1.25, 2.05, 10.4], [0, 1.85, 6], 42], [4.04, [0.32, 1.9, 7.25], [0, 1.88, 6], 30]];
 let hookFace = null; const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), HO = new THREE.PerspectiveCamera();
 function hookKey(i, t) { const k = HOOK[i]; if (k[1] !== 'F') return { pos: new THREE.Vector3(...k[1]), look: new THREE.Vector3(...k[2]), fov: k[3] };
   if (!hookFace) { { const fr = people.filter((q) => q.z0 < 3 && q.z0 > -27 && q.dir > 0); const zm = Math.max(...fr.map((q) => q.z0)); hookFace = fr.filter((q) => q.z0 > zm - 0.6).sort((a, b) => Math.abs(a.x0 - 0.5) - Math.abs(b.x0 - 0.5))[0]; } } const f = personXform(hookFace, 1.9); const F = new THREE.Vector3(f.x, f.g + 1.8 * hookFace.s, f.z);
