@@ -5,3 +5,4 @@
 - Quality bar: high-detail land textures and terrain, high-detail characters with real anatomy-like shapes (no blobs), smooth natural movement, believable physics. Preview a character close-up before full render.
 - All props and backgrounds are 3D, highly detailed, and placed in sensible, realistic positions.
 - Subtitles sit low on screen (y≈76%), above the YouTube Shorts UI.
+- After every video: save the achieved quality level (graphics, animation, design techniques + settings) to levels.md and reusable code to engine/kit/. Never start below the latest level; learn from every past video.
