@@ -7,9 +7,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { H } from '/engine/kit/util.js';
 
 // model forward axis -> +z (heading psi: facing (sin psi, 0, cos psi))
-export const YAW = { cat_tuxedo: 0, dog_shepherd: 0, pitbull: 0, chicken_rig: Math.PI, chicken_a: 0, cow_anim: Math.PI, bull_walk: Math.PI, lion_anim: 0, lion_maned: -Math.PI / 2, lion_victory: 0, rat_mehrus: Math.PI, trex_walk: 0 };
-export const CLIP = { cat: 'IdleNorm', catWalk: 'WalkCycle', dogRun: 'RunCycle', dogWalk: 'WalkCycle', dogJump: 'Jump', pitRun: 'Armature.008|Run', pitBark: 'Armature.008|Bark', pitWalk: 'Armature.008|Walkl',
-  henWalk: 'chicken-rig|walking', henPeck: 'chicken-rig|pecking', flap: 'Take 001', cowAtk: 'Armature|Attack1', cowIdle: 'Armature|idle1', bull: 'walk', lionRun: 'RootNode_TempMotion', lionIdle: 'IDLE', ratRun: 'Armature|Run', ratEat: 'Armature|Eat', trex: 'Walk' };
+export const YAW = { cat_sphynx: 0, pitbull: 0, dog_tan: 0, chicken_a: 0, cow_anim: Math.PI, bull_real: -Math.PI / 2, lion_maned: -Math.PI / 2, trex_real: 0 };
+export const CLIP = { cat: 'Cat_Idle', catHiss: 'Cat_Hiss_Defensive', pitRun: 'Armature.008|Run', pitBark: 'Armature.008|Bark', pitWalk: 'Armature.008|Walkl', pitIdle: 'Armature.008|IDdle', tanDog: 'Take 001',
+  hen: 'Take 001', flap: 'Take 001', cowAtk: 'Armature|Attack1', cowIdle: 'Armature|idle1', bull: 'Bull_game_rig|Bull_game_Trot', bullIdle: 'Bull_game_rig|Bull_game_Idle', bullWalk: 'Bull_game_rig|Bull_game_walk', lionRun: 'RootNode_TempMotion', trex: '02_Walk', trexRoar: '04_Attack' };
+// chicken_a 'Take 001' windows (clipsheet --loop): head-down run loop 3.2-4.8s, wing-flap hop 2.2-3.8s, peck/crouch ~0.7-1.1s
+export const DOG = { walk: (t) => (((t % 1.333) + 1.333) % 1.333) };
+export const HEN = { run: (t) => 3.2 + (((t % 1.6) + 1.6) % 1.6), flap: (t) => 2.2 + (((t % 1.6) + 1.6) % 1.6), peck: (t) => 0.9 + 0.2 * Math.sin(t * 3) };
 export async function beast(name, { size = 1, clip, tint, edge = 0.012 } = {}) {
   const m = await loadAnimated(THREE, name, { size, toonify: true, fitClip: clip, edge, tint });
   const w = new THREE.Group(); m.g.rotation.y = YAW[name] ?? 0; w.add(m.g);

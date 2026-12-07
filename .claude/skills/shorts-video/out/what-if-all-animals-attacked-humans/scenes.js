@@ -15,7 +15,7 @@ import { addLooks, pickLook, applyLook } from '/engine/kit/looks.js';
 import { makeSwarmGeo } from '/engine/kit/ant.js';
 import { sm, lerp, H, kf, P, angLerp, glowTex } from '/engine/kit/util.js';
 import { U, buildEyes, updateEyes, buildFarm, FARM, buildSavanna, SAV, updateFar, buildStudio, buildMacro, buildBunker, buildCityExtras, LEDGE, POLE } from './worlds.js';
-import { beast, bone, twist, CLIP, LION, makeMosquito, makeSwarm, STAND } from './cast.js';
+import { beast, bone, twist, CLIP, LION, HEN, DOG, makeMosquito, makeSwarm, STAND } from './cast.js';
 import { buildHud, updateHud } from './hud.js';
 import { makeRat } from '/engine/kit/critters.js';
 
@@ -65,7 +65,7 @@ export const shots = [
 ];
 
 // ---------- state ----------
-let ctx, sets = {}, fx = {}, post, camB, hero, heroW, cat, catX = {}, dogs = [], owners = [], leash = [], hens = [], flappers = [], bull, cow, trex, lions = [], crowds = {}, qLoad = {}, mosq, swarm, rat, farmers = [];
+let ctx, sets = {}, fx = {}, post, camB, hero, heroW, cat, dogs = [], owners = [], leash = [], hens = [], flappers = [], bull, cow, trex, lions = [], crowds = {}, qLoad = {}, mosq, swarm, rat, farmers = [];
 for (const k of Object.keys(OFF)) fx[k] = {};
 const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SV = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 function wrap(rig, G) { const w = new THREE.Group(); w.add(rig.g); G.add(w); return w; }
@@ -89,34 +89,22 @@ export async function setup(c) {
   buildHud(document.getElementById('stage'));
   post = makePost(THREE, renderer, { bloom: 0.2, threshold: 0.9, pr: 1.0 }); camB = new THREE.PerspectiveCamera(45, 1080 / 1920, 0.1, 5000);
   let sh; Object.defineProperty(window, 'short', { configurable: true, get: () => sh, set: (v) => { sh = v; v.sfx = []; } }); // SFX bed carries every hit
-  window.__A = { sets, fx, get hero() { return hero; }, cat: () => cat, catX };
+  window.__A = { sets, fx, get hero() { return hero; }, cat: () => cat };
 }
 async function buildCast() {
-  // hook cat on the ledge + slit pupils + hiss mouth
-  await tryM(async () => { cat = await beast('cat_tuxedo', { size: 0.78, clip: CLIP.cat, edge: 0.006 }); cat.put(L0[0] - 0.12, L0[1], L0[2], -Math.PI / 2); sets.C.add(cat.w);
-    catX.head = bone(cat, 'Head'); catX.eyes = [bone(cat, 'EyeL'), bone(cat, 'EyeR')]; catX.spine = ['spine004', 'spine007', 'spine008', 'spine009', 'spine010'].map((n) => bone(cat, n)); catX.ears = [bone(cat, 'EarL'), bone(cat, 'EarR')]; catX.tail = bone(cat, 'TailBase'); cat.root.traverse((o) => { if (o.isMesh && /^Eye/.test(o.name)) o.visible = false; }); // the model's eyes are skinned off the face: hidden, drawn by hand below
-    const pm = new THREE.MeshBasicMaterial({ color: '#050505' }), im = new THREE.MeshBasicMaterial({ color: '#c6e03a' }), rm = new THREE.MeshBasicMaterial({ color: '#0d0d10' }), hm = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-    catX.body = []; cat.root.traverse((o) => { if (o.isSkinnedMesh && /^Cat_/.test(o.name)) catX.body.push(o); }); catX.ray = new THREE.Raycaster();
-    // hand-built eyes (the model's own eyes are skinned off the face): dark rim, gradient-free lime iris, pupil, catch-light; sit ON the face surface found by raycast
-    catX.pupils = [0, 1].map(() => { const g = new THREE.Group(); const sq = new THREE.Group(); g.add(sq); g.userData.sq = sq;
-      const rim = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), rm); rim.scale.set(0.004, 0.0275, 0.0245); rim.position.x = 0.0015; sq.add(rim);
-      const ir = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), im); ir.scale.set(0.004, 0.024, 0.021); sq.add(ir);
-      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pm); m.position.x = -0.0025; sq.add(m); const hl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hm); hl.scale.set(0.002, 0.0045, 0.0045); hl.position.set(-0.004, 0.009, -0.006); sq.add(hl);
-      g.userData.pupil = m; sets.C.add(g); return g; });
-    const mouth = new THREE.Group(); sets.C.add(mouth); catX.mouth = mouth; const mm = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#3a0610' })); mm.scale.set(0.024, 0.02, 1); mm.position.set(0, -0.004, 0.002); mouth.add(mm);
-    const tg = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff6a8a' })); tg.scale.set(0.014, 0.006, 0.005); tg.position.set(0, -0.016, 0.004); mouth.add(tg);
-    for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.02, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); f.rotation.x = Math.PI; f.position.set(s * 0.017, 0.014, 0.006); mouth.add(f); const f2 = f.clone(); f2.rotation.x = 0; f2.position.set(s * 0.013, -0.017, 0.006); f2.scale.setScalar(0.7); mouth.add(f2); } });
+  // hook cat: realistic textured Sphynx on the ledge, real idle -> real defensive hiss at the lens
+  await tryM(async () => { cat = await beast('cat_sphynx', { size: 0.74, clip: CLIP.cat, tint: '#ffffff', edge: 0.005 }); sets.C.add(cat.w); });
   // dog walkers: owner (white stick man) + dog (shepherd / pitbull) pairs
   const DZ = [-5.6, -10.4, -15.2, -20.0];
-  for (let i = 0; i < DZ.length; i++) { await tryM(async () => { const pit = i % 2 === 1; const d = await beast(pit ? 'pitbull' : 'dog_shepherd', { size: pit ? 1.05 : 1.2, clip: pit ? CLIP.pitWalk : CLIP.dogWalk, edge: 0.008 }); sets.C.add(d.w); dogs.push({ d, pit, z0: DZ[i], ph: H(i, 3) }); });
+  for (let i = 0; i < DZ.length; i++) { await tryM(async () => { const tan = i % 2 === 0; const d = await beast(tan ? 'dog_tan' : 'pitbull', { size: [1.05, 0.95, 1.0, 0.92][i], clip: tan ? CLIP.tanDog : CLIP.pitWalk, tint: '#ffffff', edge: 0.008 }); sets.C.add(d.w); dogs.push({ d, tan, z0: DZ[i], ph: H(i, 3) }); });
     owners.push({ ...person(sets.C, 40 + i), z0: DZ[i] - 1.9, ph: H(i, 2) * 6, m: MO.person(i + 11) });
     const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]); const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#d8352a' })); sets.C.add(ln); leash.push(ln); }
   // farm: hens pour out of the barn (white rig hens walking fast + brown flappers), bull, cow, T-rex hologram
-  for (let i = 0; i < 34; i++) await tryM(async () => { const h = await beast('chicken_rig', { size: 0.85 + H(i, 1) * 0.15, clip: CLIP.henWalk, edge: 0.006 }); sets.F.add(h.w); const a = (H(i, 2) - 0.5) * 1.5; hens.push({ h, t0: T.burst + 0.1 + i * 0.045, a, v: 3.2 + H(i, 3) * 1.6, x0: (H(i, 4) - 0.5) * 3.8, ph: H(i, 5) }); });
-  for (let i = 0; i < 6; i++) await tryM(async () => { const h = await beast('chicken_a', { size: 1.0, clip: CLIP.flap, edge: 0.006 }); sets.F.add(h.w); flappers.push({ h, t0: T.burst + 0.3 + i * 0.18, a: (H(i, 7) - 0.5) * 1.2, v: 3.6 + H(i, 8), x0: (H(i, 9) - 0.5) * 3 }); });
-  await tryM(async () => { bull = await beast('bull_walk', { size: 3.0, clip: CLIP.bull, tint: '#4a3226', edge: 0.015 }); sets.F.add(bull.w); });
+  for (let i = 0; i < 34; i++) await tryM(async () => { const h = await beast('chicken_a', { size: 0.5 + H(i, 1) * 0.08, clip: CLIP.hen, edge: 0.005 }); sets.F.add(h.w); const a = (H(i, 2) - 0.5) * 1.5; hens.push({ h, t0: T.burst + 0.1 + i * 0.045, a, v: 3.2 + H(i, 3) * 1.6, x0: (H(i, 4) - 0.5) * 3.8, ph: H(i, 5) }); });
+  for (let i = 0; i < 6; i++) await tryM(async () => { const h = await beast('chicken_a', { size: 0.56, clip: CLIP.flap, edge: 0.005 }); sets.F.add(h.w); flappers.push({ h, t0: T.burst + 0.3 + i * 0.18, a: (H(i, 7) - 0.5) * 1.2, v: 3.6 + H(i, 8), x0: (H(i, 9) - 0.5) * 3 }); });
+  await tryM(async () => { bull = await beast('bull_real', { size: 3.2, clip: CLIP.bullIdle, tint: '#ffffff', edge: 0.012 }); sets.F.add(bull.w); });
   await tryM(async () => { cow = await beast('cow_anim', { size: 2.7, clip: CLIP.cowAtk, edge: 0.014 }); sets.F.add(cow.w); cow.put(-7.5, 0, -5.2, 0.6); });
-  await tryM(async () => { trex = await beast('trex_walk', { size: 2.2, clip: CLIP.trex, edge: 0 }); const ms = []; trex.root.traverse((o) => o.isMesh && ms.push(o)); ms.forEach((o) => { { o.material = new THREE.MeshBasicMaterial({ color: '#5ad1ff', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }); const w = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: '#bff0ff', wireframe: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })); o.add(w); } }); sets.F.add(trex.w); });
+  await tryM(async () => { trex = await beast('trex_real', { size: 2.2, clip: CLIP.trex, edge: 0 }); const ms = []; trex.root.traverse((o) => o.isMesh && ms.push(o)); ms.forEach((o) => { { o.material = new THREE.MeshBasicMaterial({ color: '#5ad1ff', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }); const w = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: '#bff0ff', wireframe: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })); o.add(w); } }); sets.F.add(trex.w); });
   for (let i = 0; i < 2; i++) farmers.push(person(sets.F, 70 + i));
   // savanna lions (lionesses, running clip) + crowds
   for (let i = 0; i < 5; i++) await tryM(async () => { const l = await beast('lion_maned', { size: 4.4, clip: CLIP.lionRun, tint: '#ffffff', edge: 0.012 }); centerBeast(l, LION.gallop(0)); sets.S.add(l.w); lions.push({ l, x: [-3.2, 3.0, -0.4, 6.0, -6.6][i], dz: [0, 1.6, -2.4, 3.6, 4.4][i], ph: H(i, 9) * 3 }); });
@@ -127,7 +115,7 @@ async function buildCast() {
   for (let i = 0; i < 70; i++) { const a = H(i, 91) * 6.283, r = Math.sqrt(H(i, 92)) * 1.9; crowds.Q[i % 2].list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.44, look: pickLook(i + 400), ph: H(i, 93) * 6 }); }
   qLoad.L = []; qLoad.R = [];
   for (let i = 0; i < 3; i++) await tryM(async () => { const b = await beast('cow_anim', { size: 1.7, clip: CLIP.cowIdle, edge: 0.008 }); fx.Q.pans[0].load.add(b.w); b.put([-0.9, 0.8, 0.1][i], 0, [0.5, 0.3, -0.9][i], [0.4, -0.8, 2.4][i]); qLoad.L.push(b); });
-  for (let i = 0; i < 4; i++) await tryM(async () => { const b = await beast('chicken_rig', { size: 0.4, clip: CLIP.henPeck, edge: 0.004 }); fx.Q.pans[0].load.add(b.w); b.put(Math.cos(i * 1.7) * 1.5, 0, Math.sin(i * 1.7) * 1.5, i); qLoad.L.push(b); });
+  for (let i = 0; i < 4; i++) await tryM(async () => { const b = await beast('chicken_a', { size: 0.42, clip: CLIP.hen, edge: 0.004 }); fx.Q.pans[0].load.add(b.w); b.put(Math.cos(i * 1.7) * 1.5, 0, Math.sin(i * 1.7) * 1.5, i); qLoad.L.push(b); });
   await tryM(async () => { const b = await beast('lion_maned', { size: 2.3, clip: CLIP.lionRun, tint: '#ffffff', edge: 0.008 }); centerBeast(b, LION.prowl(0)); fx.Q.pans[1].load.add(b.w); b.put(-0.3, 0, 0.2, 0.8); qLoad.R.push(b); });
   for (let i = 0; i < 2; i++) { const r = makeRat(THREE); r.g.scale.setScalar(1.6); r.g.position.set(0.9 - i * 1.6, 0, 0.8 - i * 0.3); r.g.rotation.y = i * 2 + 0.6; fx.Q.pans[1].load.add(r.g); qLoad.rats = (qLoad.rats ?? []).concat(r); }
   // street crowd for the mosquito cloud
@@ -188,26 +176,16 @@ function updateC(t) { const F = fx.C; F.sky.update(t); (F.lampPoles ?? []).forEa
   F.facadeMats.forEach((m, i) => { const off = T.dark + (i % 7) * 0.12 + H(i, 3) * 0.1; m.emissiveIntensity = nk ? (t < off ? 0.9 : t < off + 0.08 ? 0.9 * (Math.sin(t * 90) > 0 ? 1 : 0.1) : 0) : 0; });
   const lamp = nk ? (t < T.dark + 0.5 ? 1 : 0) : 0.55; F.glows.forEach((g) => (g.material.opacity = lamp * 0.8)); F.pools.forEach((p) => (p.material.opacity = lamp * 0.7)); F.lampMat.color.set(lamp > 0.3 ? '#fff1c8' : '#3a3a40');
   updateCat(t); updateDogs(t); updateStreetCrowd(t); updateSwarm(t); updatePole(t); updateHero(t, 'C'); }
-function updateCat(t) { if (!cat) return; cat.w.visible = t < 6; if (!cat.w.visible) return; const hiss = sm(T.hiss - 0.12, T.hiss + 0.08, t);
-  cat.anim('IdleTailSwoosh', t * (t < T.slit ? 0.8 : 1.4));
-  // hiss: arch the back, head thrusts forward and down, ears pin back, tail puffs up
-  catX.spine.forEach((b, i) => twist(b, (i < 2 ? -0.1 : 0.05) * hiss, 0, 0)); twist(catX.head, 0.15 * hiss + Math.sin(t * 40) * 0.03 * hiss, 0, 0); catX.ears.forEach((e, i) => twist(e, -0.9 * hiss, 0, (i ? -0.5 : 0.5) * hiss)); twist(catX.tail, -0.6 * hiss, 0, 0);
-  cat.w.position.y = L0[1] + 0.02 * hiss; cat.w.scale.setScalar(1 + 0.04 * hiss);
-  cat.w.updateMatrixWorld(true); const slit = sm(T.slit - 0.05, T.slit + 0.12, t); const fwd = V2.set(-1, 0, 0);
-  // face anchor = the skinned nose-tip vertex (bones sit off the visible face on this model)
-  if (!catX.nose) { let best = 1e9; cat.root.traverse((o) => { if (!o.isSkinnedMesh) return; const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, V1); o.localToWorld(V1); if (V1.y > L0[1] + 0.3 && V1.x < best) { best = V1.x; catX.nose = { o, i }; } } }); }
-  const N = catX.nose; N.o.getVertexPosition(N.i, V1); N.o.localToWorld(V1); sets.C.worldToLocal(V1); const nose = V1.clone();
-  // eyes: squinting contentedly while it purrs, then snap wide and the pupils slit; each eye is raycast onto the face so it never floats off the silhouette
-  const open = 0.42 + 0.58 * sm(T.slit - 0.25, T.slit - 0.05, t), blink = t > 0.9 && t < 1.05 ? 0.15 : 1;
-  catX.pupils.forEach((g, i) => { const zs = (i ? 1 : -1) * 0.046; V2.set(nose.x - 0.4, nose.y + 0.068, nose.z + zs); sets.C.localToWorld(V2); catX.ray.set(V2, V1.set(1, 0, 0)); const hit = catX.ray.intersectObjects(catX.body, false)[0];
-    if (hit) { V2.copy(hit.point); sets.C.worldToLocal(V2); g.position.copy(V2).add(V1.set(-0.0035, 0, 0)); } else g.position.set(nose.x + 0.05, nose.y + 0.068, nose.z + zs);
-    g.rotation.set(0, (i ? -1 : 1) * 0.42, 0); g.userData.sq.scale.set(1, open * blink, 1); g.userData.pupil.scale.set(0.003, lerp(0.02, 0.023, slit), lerp(0.016, 0.0042, slit)); });
-  const MO = [-0.014, -0.042]; catX.mouth.position.set(nose.x + MO[0], nose.y + MO[1], nose.z + 0.02); catX.mouth.rotation.set(0, -Math.PI / 2, 0); const o = sm(T.hiss - 0.08, T.hiss + 0.1, t) * 1.5; catX.mouth.scale.set(o, o * (1.2 + 0.12 * Math.sin(t * 50)), o); catX.mouth.visible = o > 0.01; }
+function updateCat(t) { if (!cat) return; cat.w.visible = t < 6; if (!cat.w.visible) return; const k = sm(T.slit - 0.1, T.slit + 0.3, t);
+  // purring idle in profile, then it turns on the lens and the real hiss clip plays (mouth fully open on T.hiss)
+  if (t < T.slit) cat.anim(CLIP.cat, t * 0.9); else cat.anim(CLIP.catHiss, Math.min(3.4, t - T.slit + 0.08));
+  cat.put(L0[0] - 0.12, L0[1], L0[2], lerp(-1.5, -1.1, k)); }
 function dogZ(d, t) { const tw = Math.min(t, T.turn); let z = d.z0 + (tw - T.d0) * 1.15; if (t > T.snap + 0.15) z -= (t - T.snap - 0.15) ** 1.3 * 3.0; return z; }
 function updateDogs(t) { const on = t > 4 && t < T.f0 + 0.1; dogs.forEach((o, i) => { o.d.w.visible = on; if (!on) return; const z = dogZ(o, t); const turn = sm(T.turn + i * 0.04, T.turn + 0.35 + i * 0.04, t); const psi = Math.PI * turn;
-    let clip = o.pit ? CLIP.pitWalk : CLIP.dogWalk, ct = t * (1 - 0.4 * turn) + o.ph, y = SW;
-    if (t > T.bark && t < T.snap + 0.15) { clip = o.pit ? CLIP.pitBark : CLIP.dogJump; ct = (t - T.bark) * (o.pit ? 1.4 : 1.2); }
-    if (t > T.snap + 0.15) { clip = o.pit ? CLIP.pitRun : CLIP.dogRun; ct = t * 1.6; }
+    let clip = CLIP.pitWalk, ct = t * (1 - 0.4 * turn) + o.ph, y = SW;
+    if (t > T.bark && t < T.snap + 0.15) { clip = CLIP.pitBark; ct = (t - T.bark) * 1.4; }
+    if (t > T.snap + 0.15) { clip = CLIP.pitRun; ct = t * 1.6; }
+    if (o.tan) { clip = CLIP.tanDog; /* one clip: walk loop 0-1.333s, alert stand 1.4-5.4s; the chase = the walk loop sped up into a trot */ ct = t > T.snap + 0.15 ? DOG.walk(t * 2.6 + o.ph) : t > T.turn ? 1.5 + Math.min(3.8, (t - T.turn) * 0.8) : DOG.walk(t * (1 - 0.4 * turn) + o.ph); }
     o.d.put(-6.05, y, z, psi); o.d.anim(clip, ct); });
   owners.forEach((o, i) => { o.w.visible = on; if (!on) return; const dz = dogs[i] ? dogZ(dogs[i], t) : 0; let z = o.z0 + (Math.min(t, T.turn) - T.d0) * 1.15, psi = 0, p = MO.walk((t - T.d0) * 6.6 + o.ph, 0.85 * o.m.amp, o.m), face = 'smile', up = 0;
     if (t > T.turn) { const k = sm(T.turn, T.turn + 0.3, t); p = mixPose(p, { ...MO.idle(t, o.m), aR: [1.2, 0.4, 0.1], aL: [0.4, 0.5, 0.12], lean: -0.08, tilt: 0.1 }, k); face = 'o'; }
@@ -254,10 +232,10 @@ function henPos(o, t, x0) { const u = Math.max(0, t - o.t0); const z = FARM.barn
 function updateF(t) { const F = fx.F; F.sky.update(t); U.uTime.value = t; const farm = t < T.h0 - 0.2;
   // barn doors burst open
   const op = sm(T.burst, T.burst + 0.25, t); F.doors.forEach(({ hinge, s }) => (hinge.rotation.y = s * (op * 2.1 + Math.sin(Math.max(0, t - T.burst - 0.25) * 9) * 0.12 * Math.exp(-(t - T.burst) * 2) * op)));
-  hens.forEach((o, i) => { const vis = farm && t > o.t0 - 0.02; o.h.w.visible = vis; if (!vis) return; const [x, z, u] = henPos(o, t, o.x0); o.h.put(x, F.h(x, z) + Math.abs(Math.sin(t * 14 + i)) * 0.06, z, Math.sin(o.a) * 0.55); o.h.anim(CLIP.henWalk, t * 2.8 + o.ph); });
-  flappers.forEach((o, i) => { const vis = farm && t > o.t0; o.h.w.visible = vis; if (!vis) return; const [x, z] = henPos(o, t, o.x0); o.h.put(x, F.h(x, z) + 0.15 + Math.abs(Math.sin(t * 6 + i)) * 0.35, z, Math.sin(o.a) * 0.5); o.h.anim(CLIP.flap, 2.2 + (t * 1.4) % 1.6); });
+  hens.forEach((o, i) => { const vis = farm && t > o.t0 - 0.02; o.h.w.visible = vis; if (!vis) return; const [x, z, u] = henPos(o, t, o.x0); o.h.put(x, F.h(x, z) + Math.abs(Math.sin(t * 14 + i)) * 0.025, z, Math.sin(o.a) * 0.55); o.h.anim(CLIP.hen, HEN.run(t * 1.7 + o.ph * 1.6)); });
+  flappers.forEach((o, i) => { const vis = farm && t > o.t0; o.h.w.visible = vis; if (!vis) return; const [x, z] = henPos(o, t, o.x0); o.h.put(x, F.h(x, z) + 0.06 + Math.abs(Math.sin(t * 6 + i)) * 0.28, z, Math.sin(o.a) * 0.5); o.h.anim(CLIP.flap, HEN.flap(t * 1.4 + i * 0.3)); });
   // bull charges the fence and smashes through
-  if (bull) { bull.w.visible = farm; const cz = t < T.bull ? -9 : -9 + (t - T.bull) ** 1.5 * 4.2; bull.put(FARM.bull[0], 0, Math.min(cz, 14), 0); bull.anim(CLIP.bull, t * (t < T.bull ? 0.6 : 2.4)); bull.w.rotation.x = t > T.bull ? -0.05 : 0; }
+  if (bull) { bull.w.visible = farm; const cz = t < T.bull ? -9 : -9 + (t - T.bull) ** 1.5 * 4.2; /* stops ~4.5 m past the smashed fence, square to the lens, and paws (never runs into the camera) */ const stop = cz > 2.5; bull.put(FARM.bull[0], 0, Math.min(cz, 2.5), 0); if (t < T.bull) bull.anim(CLIP.bullIdle, t); else if (stop) bull.anim(CLIP.bullIdle, 1.2 + (t % 2)); else bull.anim(CLIP.bull, (t - T.bull) * 1.8); bull.w.rotation.x = t > T.bull ? -0.05 : 0; }
   F.rails.forEach((r) => { if (!r.userData.hit) return; const u = Math.max(0, t - T.crash); if (!farm || u <= 0) { r.position.copy(r.userData.p0); r.rotation.set(0, 0, 0); return; } const v = r.userData.v; r.position.set(r.userData.p0.x + v.x * u, Math.max(0.1, r.userData.p0.y + v.y * u - 4.9 * u * u), r.userData.p0.z + v.z * u); r.rotation.set(r.userData.w.x * u, r.userData.w.y * u, r.userData.w.z * u); });
   if (cow) { cow.w.visible = farm; cow.anim(CLIP.cowAtk, t * 1.1); }
   // farmers run from the stampede
@@ -293,7 +271,7 @@ function updateS(t) { const F = fx.S; F.sky.update(t); U.uTime.value = t;
 function updateQ(t) { const F = fx.Q; const tip = sm(T.tip - 0.3, T.tip + 0.5, t); const bounce = (t > T.slamL ? Math.exp(-(t - T.slamL) * 4) * Math.sin((t - T.slamL) * 18) * 0.06 : 0) + (t > T.slamR ? Math.exp(-(t - T.slamR) * 4) * Math.sin((t - T.slamR) * 18) * 0.03 : 0);
   F.beam.rotation.z = 0.3 * tip + Math.sin(t * 1.3) * 0.02 * (1 - tip) + bounce + Math.sin(t * 6) * 0.01 * tip * (1 - sm(T.tip + 0.5, T.tip + 1.6, t)); F.pans.forEach((p) => (p.hang.rotation.z = -F.beam.rotation.z));
   const dl = sm(T.slamL - 0.45, T.slamL, t), dr = sm(T.slamR - 0.45, T.slamR, t); F.pans[0].load.position.y = -3.55 + (1 - dl) * (1 - dl) * 9; F.pans[1].load.position.y = -3.55 + (1 - dr) * (1 - dr) * 9; F.pans[0].load.visible = dl > 0; F.pans[1].load.visible = dr > 0;
-  qLoad.L.forEach((b, i) => b.anim(b.name === 'cow_anim' ? CLIP.cowIdle : CLIP.henPeck, t * 1.2 + i)); qLoad.R.forEach((b, i) => b.anim(CLIP.lionRun, t > T.slamR && t < T.slamR + 0.9 ? LION.roar((t - T.slamR) * 1.4) : LION.prowl(t + i))); (qLoad.rats ?? []).forEach((r, i) => r.pose(t + i, { mode: 'gnaw' }));
+  qLoad.L.forEach((b, i) => b.name === 'cow_anim' ? b.anim(CLIP.cowIdle, t * 1.2 + i) : b.anim(CLIP.hen, HEN.peck(t + i))); qLoad.R.forEach((b, i) => b.anim(CLIP.lionRun, t > T.slamR && t < T.slamR + 0.9 ? LION.roar((t - T.slamR) * 1.4) : LION.prowl(t + i))); (qLoad.rats ?? []).forEach((r, i) => r.pose(t + i, { mode: 'gnaw' }));
   crowds.Q.forEach((G, k) => stampCrowdSlots(G.C, slotsOf(G, 6, (j, m) => ({ pose: { ...MO.cheer(t, (j + k) % 4, m), x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'grin', look: [0, 0.3] }, t: t + k + j, face: 'grin' }), (q) => xform(q.x, 0.15, q.z, H(q.x, q.z) * 6, q.s, q.look.h)))); }
 
 // ---------- M: macro ants ----------
