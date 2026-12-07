@@ -16,6 +16,7 @@ import { makeClockTower, makeClockFace, makeTowerShaft } from '/engine/kit/clock
 import { makeRewind } from '/engine/kit/rewind.js';
 import { gait, sitStand, climb, blendPose } from '/engine/kit/gait.js';
 import { makeFxOverlay } from '/engine/kit/fxoverlay.js';
+import { dress } from '/engine/kit/outfits.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // the animation is authored on the first voice take (DUR0); the final voice is mapped onto it per spoken line
@@ -303,7 +304,7 @@ function room(G, cz, wallCol, floorCol, w = 7, d = 6, h = 3.2) { const m = toon(
 function buildLab() {
   const G = sets.I; const tile = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e6f0ee'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b8c8c6'; x.lineWidth = 4; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); } }, [4, 2]);
   const r = room(G, 0, '#d4dedc', '#5a6068'); [0, 1, 4, 5].forEach((k) => { r.material[k].map = tile; r.material[k].needsUpdate = true; });
-  const l = lights(G, '#f4fff8', 1.3, '#e8fff4', '#556066', 0.95, [2, 6, 4]); l.d.castShadow = true; l.d.shadow.mapSize.set(2048, 2048); Object.assign(l.d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+  const l = lights(G, '#f4fff8', 1.15, '#e8fff4', '#556066', 0.8, [2, 6, 4]); l.d.castShadow = true; l.d.shadow.mapSize.set(2048, 2048); Object.assign(l.d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
   // the "time machine": console with dials, big lever, tesla coils
   lab.m = new THREE.Group(); lab.m.position.set(0.3, 0, -2.1); G.add(lab.m);
   const panel = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#7a8896'; x.fillRect(0, 0, w, h); for (let k = 0; k < 4; k++) { x.fillStyle = '#1d2228'; x.beginPath(); x.arc(70 + k * 120, 80, 42, 0, 7); x.fill(); x.fillStyle = '#f6f2e0'; x.beginPath(); x.arc(70 + k * 120, 80, 34, 0, 7); x.fill(); x.strokeStyle = '#d23a2a'; x.lineWidth = 5; x.beginPath(); x.moveTo(70 + k * 120, 80); x.lineTo(70 + k * 120 + Math.cos(k * 1.7) * 28, 80 - Math.abs(Math.sin(k * 1.7)) * 28); x.stroke(); }
@@ -321,16 +322,16 @@ function buildLab() {
   lab.flasks = [0, 1, 2].map((i) => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), toon(THREE, ['#7dff7a', '#5ad1ff', '#ff8af0'][i], { transparent: true, opacity: 0.85 })); f.position.set(-2.85 + i * 0.35, 1.02, -2.2); outline(THREE, f, 0.008); G.add(f); return f; });
   lab.bub = Array.from({ length: 18 }, () => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: '#e8fff0', transparent: true, opacity: 0.8 })); G.add(b); return b; });
   const tm1 = toon(THREE, '#e8b066'), tm2 = toon(THREE, '#a8662a'); lab.toasts = [0, 1].map(() => { const tt = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.17, 0.15), [tm1, tm1, tm2, tm2, tm2, tm2]); outline(THREE, tt, 0.004); G.add(tt); return tt; });
-  lab.sci = wrap(bland(SM({ scarf: false, detail: true, seed: 21 })), G);
+  lab.sci = dress(THREE, wrap(bland(SM({ scarf: false, detail: true, seed: 21 })), G), 'scientist', { height: 1.04 });
 }
 function buildShop() {
   const G = sets.I; const wp = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#7a3a2a'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(240,200,140,0.25)'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.beginPath(); x.arc(i * 32 + (j % 2) * 16, j * 32 + 16, 5, 0, 7); x.fill(); } }, [4, 2]);
   const r = room(G, 40, '#ffffff', '#6a4a32'); [0, 1, 4, 5].forEach((k) => { r.material[k].map = wp; r.material[k].needsUpdate = true; });
-  const l = lights(G, '#ffe4b8', 1.5, '#ffe8cc', '#5a3a2a', 1.3, [2, 6, 44]); l.d.target.position.set(0, 0, 38); l.d.castShadow = true; Object.assign(l.d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); l.d.shadow.mapSize.set(2048, 2048);
-  const warm = new THREE.PointLight('#ffc070', 8, 8, 1.5); warm.position.set(0, 2.6, 39.5); G.add(warm);
+  const l = lights(G, '#ffe4b8', 1.2, '#ffe8cc', '#5a3a2a', 0.85, [2, 6, 44]); l.d.target.position.set(0, 0, 38); l.d.castShadow = true; Object.assign(l.d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); l.d.shadow.mapSize.set(2048, 2048);
+  const warm = new THREE.PointLight('#ffc070', 2.5, 9, 1.5); warm.position.set(1.0, 3.1, 41.6); G.add(warm);
   const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.0, 0.8).translate(0, 0.5, 0), toon(THREE, '#8a5a36')); counter.position.set(-0.2, 0, 39.6); outline(THREE, counter, 0.02); counter.castShadow = true; G.add(counter);
   const glassTop = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, 0.8), toon(THREE, '#cfe8f4', { transparent: true, opacity: 0.5 })); glassTop.position.set(-0.2, 1.02, 39.6); G.add(glassTop);
-  shop.keeper = wrap(bland(SM({ scarf: false, detail: true, seed: 33 })), G);
+  shop.keeper = dress(THREE, wrap(bland(SM({ scarf: false, detail: true, seed: 33 })), G), 'watchmaker', { height: 0.93 });
   shop.clocks = []; shop.birds = [];
 }
 
@@ -554,8 +555,8 @@ function updateDiagrams(t) {
 // ---------- overlays: VHS rewind, flash; crowd ----------
 function buildOverlays() { const st = document.getElementById('stage'); vhs = makeRewind(st); fx.flash = document.createElement('div'); fx.flash.style.cssText = 'position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none'; st.insertBefore(fx.flash, document.getElementById('cap'));
   city.crumbs = Array.from({ length: 24 }, (_, i) => { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.022 + H(i, 1) * 0.012, 0), toon(THREE, H(i, 2) > 0.5 ? '#e8b066' : '#c88a3e')); sets.C.add(c); return c; });
-  walkers.length = 0; for (let i = 0; i < 9; i++) { const r = wrap(bland(SM({ scarf: false, detail: true, seed: 11 + i })), sets.C); r.x0 = -50 + i * 11 + H(i, 2) * 5; r.z0 = i % 3 === 0 ? 5.6 : -6.35 + (H(i, 4) - 0.5) * 0.3; r.v = (i % 2 ? 1 : -1) * (1.1 + H(i, 5) * 0.4); r.ph = H(i, 6) * 6; walkers.push(r); }
-  city.patron = wrap(bland(SM({ scarf: false, detail: true, seed: 40 })), sets.C); }
+  walkers.length = 0; for (let i = 0; i < 9; i++) { const r = dress(THREE, wrap(bland(SM({ scarf: false, detail: true, seed: 11 + i })), sets.C), ['business', 'jogger', 'mail', 'tourist', 'chef', 'builder', 'painter', 'musician', 'balloons'][i], { height: [1.05, 0.98, 0.95, 1.0, 1.07, 1.03, 0.94, 0.99, 0.96][i] }); r.x0 = -50 + i * 11 + H(i, 2) * 5; r.z0 = i % 3 === 0 ? 5.6 : -6.35 + (H(i, 4) - 0.5) * 0.3; r.v = (i % 2 ? 1 : -1) * (1.1 + H(i, 5) * 0.4); r.ph = H(i, 6) * 6; walkers.push(r); }
+  city.patron = dress(THREE, wrap(bland(SM({ scarf: false, detail: true, seed: 40 })), sets.C), 'cafe', { height: 0.97 }); }
 
 // ---------- camera: drone path + handheld drift, punches and shakes ----------
 const nz = (t, s) => Math.sin(t * 0.53 + s) * 0.5 + Math.sin(t * 1.37 + s * 2.1) * 0.3 + Math.sin(t * 3.1 + s * 3.7) * 0.14 + Math.sin(t * 7.3 + s * 1.3) * 0.06;
@@ -583,7 +584,7 @@ function postFx(t, s, cam) {
   const v = VHS(t); o.ca = Math.max(o.ca, v * 0.012); o.blur = v * 0.25; o.sat = lerp(1.24, 0.75, v);
   if (s === 'C') { hit(BT.bong, 0.7, 0.04, 0.014); hit(BT.eight, 0.7, 0.035, 0.01); if (t > 2.05 && t < 2.6) o.sat = 0.6; }
   else if (s === 'A') { hit(BT.wake, 0.5, 0.025, 0.008); if (t > 48.6) { o.bloom = 0.24; o.sat = lerp(1.28, 0.75, v); } }
-  else if (s === 'I') { hit(BT.toast, 0.5, 0.03, 0.01); o.sat = Math.min(o.sat, 1.12); if (t > 17.9 && t < 18.6) { o.bloom = 0.24; o.threshold = 0.92; } }
+  else if (s === 'I') { hit(BT.toast, 0.5, 0.03, 0.01); o.sat = Math.min(o.sat, 1.12); o.threshold = 0.96; o.bloom = 0.14; if (t > 17.9 && t < 18.6) { o.bloom = 0.24; o.threshold = 0.92; } }
   else if (s === 'T') { o.vig = 0.4; o.bloom = 0.22; o.threshold = 0.8; }
   void cam; void screenOf; return o; }
 export function render(c, tn) {
@@ -636,7 +637,7 @@ function buildExtras() {
   fxo.burst('NOM', 12.7, { x: 330, y: 980, color: '#ffe14d', star: '#ff6fb5', rot: -10, size: 90, dur: 0.6, points: 10 });
   fxo.burst('NOM', 13.35, { x: 380, y: 930, color: '#ffe14d', star: '#ff6fb5', rot: 8, size: 80, dur: 0.55, points: 10 });
   fxo.burst('POP!', BT.toast, { at: () => lab.toaster?.getWorldPosition(V3(0, 0, 0)).add(V3(0, 0.55, 0)), color: '#ffe14d', star: '#ff3d4d', rot: -8, size: 140, dur: 0.85 });
-  fxo.burst('CUCKOO!', BT.cuckoo + 0.03, { y: 720, color: '#ffe14d', star: '#2a9d8f', rot: 5, size: 120, dur: 0.9 });
+  fxo.burst('CUCKOO!', BT.cuckoo + 0.03, { x: 760, y: 700, color: '#ffe14d', star: '#2a9d8f', rot: 5, size: 100, dur: 0.9 });
   fxo.burst('WOMP WOMP', BT.tues + 0.15, { y: 1060, color: '#dfe6f0', star: '#56607a', rot: -4, size: 80, dur: 1.0, points: 12 });
   fxo.burst('!GNOB', BT.chime + 0.05, { y: 760, color: '#ffe14d', star: '#5ad1ff', rot: 8, size: 140, dur: 0.9 });
   fxo.burst('?!', 30.05, { at: headAt(), color: '#ffffff', star: '#3a8bff', rot: -6, size: 110, dur: 0.9, points: 10 });

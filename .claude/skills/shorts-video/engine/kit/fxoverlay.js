@@ -24,12 +24,12 @@ export function makeFxOverlay(stage) {
     burst(text, t0, o = {}) { const el = document.createElement('div'); el.className = 'fxo-b'; const size = o.size ?? 140;
       el.style.setProperty('--s', size + 'px'); el.style.setProperty('--c', o.color ?? '#ffd23a');
       const w = text.length * size * 0.62; el.innerHTML = (o.star === false ? '' : star(o.points ?? 14, w * 0.42 + size * 0.2, w * 0.62 + size * 0.5, o.star ?? '#ff3d4d')) + `<span>${text}</span>`;
-      root.appendChild(el); bursts.push({ el, t0, dur: o.dur ?? 0.9, x: o.x ?? 540, y: o.y ?? 820, rot: o.rot ?? -6, shake: o.shake ?? 1, at: o.at }); return el; },
+      root.appendChild(el); bursts.push({ el, t0, dur: o.dur ?? 0.9, x: o.x ?? 540, y: o.y ?? 820, rot: o.rot ?? -6, shake: o.shake ?? 1, at: o.at, hw: Math.min(470, text.length * size * 0.38 + 40) }); return el; },
     speed(a, b, o = {}) { speeds.push({ a, b, mode: o.mode ?? 'radial', amt: o.amt ?? 1, col: o.col ?? '255,255,255' }); },
     leak(t0, o = {}) { leaks.push({ t0, dur: o.dur ?? 0.8, hue: o.hue ?? 28 }); },
     update(t, project) {
       for (const b of bursts) { const u = t - b.t0, on = u > 0 && u < b.dur; b.el.style.opacity = on ? Math.min(1, 1 - sm(b.dur - 0.18, b.dur, u)) : 0; if (!on) continue;
-        const k = back(Math.min(1, u / 0.22)), wob = Math.sin(u * 30) * 3 * Math.exp(-u * 5) * b.shake; let x = b.x, y = b.y; if (b.at && project) { const p = project(b.at, t); if (p) { x = p[0]; y = p[1]; } } const hw = Math.min(500, b.el.offsetWidth * 0.5 || 200); x = Math.min(1080 - hw, Math.max(hw, x)); y = Math.min(1300, Math.max(260, y));
+        const k = back(Math.min(1, u / 0.22)), wob = Math.sin(u * 30) * 3 * Math.exp(-u * 5) * b.shake; let x = b.x, y = b.y; if (b.at && project) { const p = project(b.at, t); if (p) { x = p[0]; y = p[1]; } } const hw = b.hw; x = Math.min(1080 - hw, Math.max(hw, x)); y = Math.min(1300, Math.max(260, y));
         b.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${b.rot + wob}deg) scale(${Math.max(0.01, k * (1 + 0.04 * u))})`; }
       g.clearRect(0, 0, 540, 960);
       for (const s of speeds) { const k = sm(s.a, s.a + 0.2, t) * (1 - sm(s.b - 0.2, s.b, t)) * s.amt; if (k <= 0.01) continue; const fr = Math.floor(t * 30);
