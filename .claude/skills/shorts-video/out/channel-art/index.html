@@ -1,79 +1,132 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Channel art (hand-drawn 2D stick man on white): ?mode=pfp (800x800) or ?mode=banner (2560x1440). Render: node out/channel-art/render.mjs -->
-<style>
-@font-face{font-family:M;src:url(/engine/fonts/montserrat-900.woff2)}
-html,body{margin:0;overflow:hidden;background:#fff}
-svg{display:block}
-text{font-family:M,sans-serif;font-weight:900}
-</style></head><body>
+<!-- Channel art (hand-drawn 2D stick man on white): ?mode=pfp (800x800) or ?mode=banner (2560x1440, no text).
+     Render: node out/channel-art/render.mjs (in the shorts-video folder) -> profile.png + banner.png -->
+<style>html,body{margin:0;overflow:hidden;background:#fff}svg{display:block}</style></head><body>
 <script>
 const mode = new URLSearchParams(location.search).get('mode') || 'pfp';
 const [W, H] = mode === 'pfp' ? [800, 800] : [2560, 1440];
-const INK = '#141414', BODY = '#26262c';
-// limb: ink outline under a charcoal stroke = cartoon line art
-const limb = (pts, w = 26) => { const d = 'M' + pts.map((p) => p.join(' ')).join(' L');
-  return `<path d="${d}" stroke="${INK}" stroke-width="${w + 12}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${BODY}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
-const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BODY}" stroke="${INK}" stroke-width="6"/>`;
-const foot = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="34" ry="17" fill="${BODY}" stroke="${INK}" stroke-width="6"/><path d="M-30 9 Q0 20 30 9" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
-// scarf tail: red ribbon + white stripes (dash trick) + ink edge
-const tail = (d, w) => `<path d="${d}" stroke="${INK}" stroke-width="${w + 12}" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="#ff2e3f" stroke-width="${w}" fill="none" stroke-linecap="butt"/>
-  <path d="${d}" stroke="#fff" stroke-width="${w}" fill="none" stroke-dasharray="12 30" stroke-dashoffset="-20"/><path d="${d}" stroke="#b3121f" stroke-width="${w * 0.22}" fill="none" stroke-dasharray="1 999" />`;
+const INK = '#141414', BODY = '#26262c', HI = '#4b4b57', SK = '#c4c4c4';
+const P = (pts) => 'M' + pts.map((p) => p.join(' ')).join(' L');
+const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+// limb: pencil sketch line, ink outline, charcoal body, soft highlight
+const limb = (pts, w = 26) => { const d = P(pts);
+  return path(d, SK, 3, `transform="translate(7 5)"`) + path(d, INK, w + 12) + path(d, BODY, w) + path(d, HI, w * 0.22, `transform="translate(${-w * 0.2} ${-w * 0.18})" opacity=".9"`); };
+const foot = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="36" ry="18" fill="${BODY}" stroke="${INK}" stroke-width="6"/>
+  <path d="M-30 -6 Q-10 -14 12 -12" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-32 9 Q0 22 32 9" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
+const mitten = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="23" fill="${BODY}" stroke="${INK}" stroke-width="6"/><path d="M-10 -12 Q-4 -17 4 -16" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M-16 -4 Q-24 -22 -12 -30" stroke="${INK}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M-16 -4 Q-24 -22 -12 -30" stroke="${BODY}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+const thumbsUp = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})">
+  <rect x="-30" y="-24" width="58" height="50" rx="20" fill="${BODY}" stroke="${INK}" stroke-width="6"/>
+  <path d="M28 -8 L14 -8 M28 6 L14 6 M26 18 L14 18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-14 -20 L-14 -66" stroke="${INK}" stroke-width="32" stroke-linecap="round"/><path d="M-14 -20 L-14 -66" stroke="${BODY}" stroke-width="20" stroke-linecap="round"/>
+  <path d="M-20 -60 L-20 -40" stroke="${HI}" stroke-width="5" stroke-linecap="round"/><path d="M-20 -14 Q-10 -18 0 -16" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+// scarf tail: red ribbon, white stripes (dash trick), fold shade, fringe at the end
+const tail = (d, w, end, ang) => path(d, SK, 3, `transform="translate(6 7)"`) + `<path d="${d}" stroke="${INK}" stroke-width="${w + 12}" fill="none"/><path d="${d}" stroke="#ff2e3f" stroke-width="${w}" fill="none"/>
+  <path d="${d}" stroke="#fff" stroke-width="${w}" fill="none" stroke-dasharray="12 30" stroke-dashoffset="-20"/><path d="${d}" stroke="#9e0f1c" stroke-width="${w * 0.28}" fill="none" opacity=".35" transform="translate(0 ${w * 0.34})"/>
+  <path d="${d}" stroke="#fff" stroke-width="${w * 0.12}" fill="none" opacity=".45" transform="translate(0 ${-w * 0.3})"/>
+  <g transform="translate(${end[0]} ${end[1]}) rotate(${ang})">${[-0.38, -0.13, 0.13, 0.38].map((k) => path(`M0 ${k * w} L-22 ${k * w * 1.2}`, INK, 9) + path(`M0 ${k * w} L-22 ${k * w * 1.2}`, '#ff2e3f', 4)).join('')}</g>`;
 function man(p) {
   const s = [];
-  s.push(tail(p.tailA, 34), tail(p.tailB, 28));
+  s.push(tail(p.tailA, 36, ...p.endA), tail(p.tailB, 30, ...p.endB));
   for (const l of p.legs) s.push(limb(l));
-  s.push(limb([[0, 105], [0, 400]], 30));                         // neck + torso
+  s.push(limb([[0, 105], [0, 400]], 30));
   for (const a of p.arms) s.push(limb(a));
   for (const f of p.feet) s.push(foot(...f));
-  for (const h of p.hands) s.push(dot(h[0], h[1], 22));
-  if (p.thumb) s.push(limb([p.thumb[0], p.thumb[1]], 18));
-  // scarf knot
-  s.push(`<ellipse cx="0" cy="112" rx="58" ry="24" fill="#ff2e3f" stroke="${INK}" stroke-width="7"/><path d="M-30 98 L-30 126 M8 96 L8 128 M42 101 L42 123" stroke="#fff" stroke-width="10"/>`);
-  // head + face (looking at viewer, slight turn right)
-  s.push(`<circle cx="0" cy="0" r="100" fill="${BODY}" stroke="${INK}" stroke-width="8"/>
-    <path d="M-62 -58 Q-48 -80 -22 -88" stroke="#5a5a66" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <ellipse cx="-30" cy="-12" rx="27" ry="34" fill="#fff" stroke="${INK}" stroke-width="5"/><ellipse cx="40" cy="-12" rx="27" ry="34" fill="#fff" stroke="${INK}" stroke-width="5"/>
-    <circle cx="-22" cy="-8" r="14" fill="${INK}"/><circle cx="48" cy="-8" r="14" fill="${INK}"/><circle cx="-17" cy="-14" r="5" fill="#fff"/><circle cx="53" cy="-14" r="5" fill="#fff"/>
-    <path d="M-52 -62 Q-30 -76 -10 -66 M20 -68 Q42 -80 62 -64" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <ellipse cx="-62" cy="30" rx="16" ry="10" fill="#ff7a9a" opacity=".85"/><ellipse cx="76" cy="30" rx="14" ry="10" fill="#ff7a9a" opacity=".85"/>
-    <path d="M-34 32 L56 32 Q50 88 10 88 Q-30 88 -34 32 Z" fill="#fff" stroke="${INK}" stroke-width="4"/>
-    <path d="M-12 76 Q10 58 34 76 Q24 87 10 87 Q-4 87 -12 76 Z" fill="#ff5a6a"/><path d="M-30 46 L52 46" stroke="${BODY}" stroke-width="4"/>`);
-  return `<g transform="translate(${p.x} ${p.y}) scale(${p.s}) rotate(${p.rot ?? 0})" filter="url(#drawn)">${s.join('')}</g>`;
+  for (const h of p.hands) s.push(mitten(...h));
+  if (p.thumb) s.push(thumbsUp(...p.thumb));
+  // scarf knot with folds
+  s.push(`<ellipse cx="0" cy="112" rx="60" ry="25" fill="#ff2e3f" stroke="${INK}" stroke-width="7"/><path d="M-34 97 L-34 128 M2 94 L2 130 M38 99 L38 125" stroke="#fff" stroke-width="10"/>
+    <path d="M-52 120 Q0 140 52 120" stroke="#9e0f1c" stroke-width="6" fill="none" opacity=".45"/><path d="M-44 103 Q-10 92 30 98" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`);
+  // head: sketch circle, ink, rim light, shine; face looking at the viewer
+  s.push(`<circle cx="7" cy="5" r="103" fill="none" stroke="${SK}" stroke-width="3"/><circle cx="0" cy="0" r="100" fill="${BODY}" stroke="${INK}" stroke-width="8"/>
+    <path d="M70 52 Q52 80 18 90" stroke="${HI}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M-66 -54 Q-50 -80 -22 -88" stroke="#6a6a78" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="-76" cy="-30" r="6" fill="#6a6a78"/>
+    ${[[-30, -12], [40, -12]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="28" ry="35" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M${x - 20} ${y + 18} Q${x} ${y + 32} ${x + 20} ${y + 18}" stroke="#cfe3f5" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="${x + 8}" cy="${y + 4}" r="16" fill="#3a2a1c"/><circle cx="${x + 8}" cy="${y + 4}" r="10" fill="${INK}"/><circle cx="${x + 13}" cy="${y - 3}" r="6" fill="#fff"/><circle cx="${x + 3}" cy="${y + 11}" r="2.6" fill="#fff"/>`).join('')}
+    <path d="M-54 -62 Q-32 -78 -10 -67 M20 -70 Q44 -84 64 -64" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-63" cy="32" rx="17" ry="10" fill="#ff7a9a" opacity=".85"/><ellipse cx="78" cy="32" rx="15" ry="10" fill="#ff7a9a" opacity=".85"/>
+    <path d="M-70 26 L-64 36 M-62 24 L-56 34 M70 26 L76 36 M78 24 L84 34" stroke="#ffb3c4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-36 30 L58 30 Q52 92 10 92 Q-30 92 -36 30 Z" fill="#5a0d16" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-33 32 L55 32 L52 48 Q10 54 -30 48 Z" fill="#fff"/><path d="M-6 33 L-6 48 M22 33 L22 49" stroke="#d8d8d8" stroke-width="3"/>
+    <path d="M-14 82 Q10 60 36 80 Q26 92 10 92 Q-6 92 -14 82 Z" fill="#ff5a6a"/><path d="M10 70 L10 84" stroke="#d83a4a" stroke-width="3" stroke-linecap="round"/>`);
+  return `<g transform="translate(${p.x} ${p.y}) scale(${p.s}) rotate(${p.rot ?? 0})" filter="url(#drawnS)">${s.join('')}</g>`;
 }
-const doodle = (d, x, y, sc = 1, r = 0, c = '#cfcfcf') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})" filter="url(#drawn)" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
-const D = {
-  planet: '<circle r="44"/><ellipse rx="80" ry="20" transform="rotate(-18)"/>',
-  star: '<path d="M0 -30 L8 -9 L30 -9 L12 5 L19 28 L0 14 L-19 28 L-12 5 L-30 -9 L-8 -9 Z"/>',
-  atom: '<ellipse rx="56" ry="20"/><ellipse rx="56" ry="20" transform="rotate(60)"/><ellipse rx="56" ry="20" transform="rotate(-60)"/><circle r="8" fill="#cfcfcf"/>',
-  bolt: '<path d="M10 -44 L-16 4 L4 4 L-8 44 L22 -8 L2 -8 Z"/>',
-  q: '<path d="M-18 -22 Q-18 -44 4 -44 Q26 -44 26 -24 Q26 -8 6 0 L6 14"/><circle cx="6" cy="34" r="3"/>',
-  whale: '<path d="M-60 0 Q-40 -34 10 -30 Q52 -26 60 0 Q30 22 -30 18 Q-50 16 -60 0 Z M60 0 Q74 -14 84 -22 M60 0 Q76 6 88 4"/><circle cx="-34" cy="-6" r="3"/><path d="M-20 -34 Q-24 -52 -14 -60 M-20 -34 Q-12 -50 -2 -52"/>',
-  ant: '<ellipse cx="-36" rx="18" ry="14"/><ellipse rx="14" ry="11"/><ellipse cx="36" rx="24" ry="17"/><path d="M-6 8 L-18 26 M2 8 L4 28 M10 8 L24 26 M-6 -8 L-18 -26 M2 -8 L4 -28 M10 -8 L24 -26 M-50 -8 Q-62 -26 -72 -24 M-48 -10 Q-52 -30 -44 -36"/>',
-};
-let svg = '', overlay = '';
-const defs = `<defs><filter id="drawn" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>`;
+// ---------- doodles (ink line art with spot colour) ----------
+const g = (x, y, sc, r, body, f = 'drawn') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})" filter="url(#${f})" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
+const ink = (w = 6) => `stroke="${INK}" stroke-width="${w}"`;
+const star = (x, y, sc, r = 0, c = '#ffd23f') => g(x, y, sc, r, `<path d="M0 -30 L8 -9 L30 -9 L12 5 L19 28 L0 14 L-19 28 L-12 5 L-30 -9 L-8 -9 Z" fill="${c}" ${ink(5)}/>`);
+const sparkle = (x, y, sc, c = '#ffd23f') => g(x, y, sc, 0, `<path d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30 Z" fill="${c}" ${ink(4)}/>`);
+const grayQ = (x, y, sc, r) => g(x, y, sc, r, `<path d="M-18 -22 Q-18 -44 4 -44 Q26 -44 26 -24 Q26 -8 6 0 L6 14" fill="none" stroke="#cfcfcf" stroke-width="7"/><circle cx="6" cy="34" r="4" fill="#cfcfcf"/>`);
+const gray = (x, y, sc, r, d) => g(x, y, sc, r, `<g fill="none" stroke="#d2d2d2" stroke-width="6">${d}</g>`);
+const earth = (x, y, sc) => g(x, y, sc, 0, `<circle cx="8" cy="8" r="100" fill="none" stroke="${SK}" stroke-width="3"/><circle r="100" fill="#6cc3ff" ${ink(7)}/>
+  <path d="M-70 -40 Q-40 -70 -10 -55 Q10 -30 -20 -10 Q-40 10 -60 -5 Q-80 -20 -70 -40 Z M20 -80 Q50 -70 60 -40 Q40 -30 25 -45 Q10 -60 20 -80 Z M10 20 Q50 10 70 40 Q60 75 25 80 Q0 60 10 20 Z M-80 40 Q-60 35 -55 55 Q-65 70 -80 55 Z" fill="#6fd06a" ${ink(4)}/>
+  <path d="M-60 -68 Q-30 -92 8 -94" stroke="#fff" stroke-width="9" fill="none" opacity=".8"/><path d="M60 72 Q30 94 -10 96" stroke="#2f8fd6" stroke-width="9" fill="none" opacity=".6"/>
+  <path d="M-96 -10 Q-60 -2 -40 -20 M40 -5 Q70 -15 96 0" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>`);
+const moon = (x, y, sc) => g(x, y, sc, 0, `<circle r="40" fill="#e9e9ef" ${ink(6)}/><circle cx="-12" cy="-10" r="9" fill="#c9c9d3" ${ink(3)}/><circle cx="14" cy="12" r="6" fill="#c9c9d3" ${ink(3)}/><circle cx="-8" cy="18" r="4" fill="#c9c9d3"/><path d="M18 -30 Q34 -14 32 8" stroke="#c9c9d3" stroke-width="6" fill="none"/>`);
+const saturn = (x, y, sc, r) => g(x, y, sc, r, `<ellipse rx="175" ry="44" fill="none" stroke="${INK}" stroke-width="26"/><ellipse rx="175" ry="44" fill="none" stroke="#e8a64a" stroke-width="14"/>
+  <circle r="92" fill="#ffd27a" ${ink(7)}/><path d="M-90 -18 Q0 -6 90 -18 M-86 22 Q0 34 86 22 M-70 54 Q0 64 70 54" stroke="#e8a64a" stroke-width="12" fill="none"/>
+  <path d="M-60 -58 Q-30 -82 10 -84" stroke="#fff" stroke-width="9" fill="none" opacity=".8"/>
+  <path d="M-175 0 A175 44 0 0 0 175 0" fill="none" stroke="${INK}" stroke-width="26"/><path d="M-175 0 A175 44 0 0 0 175 0" fill="none" stroke="#e8a64a" stroke-width="14"/><path d="M-160 8 A160 36 0 0 0 160 8" fill="none" stroke="#fff3c8" stroke-width="4" opacity=".8"/>`);
+const blackHole = (x, y, sc) => { let d = ''; for (let i = 0; i <= 120; i++) { const a = i * 0.16, r = 14 + i * 1.0; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r * 0.62).toFixed(1); }
+  return g(x, y, sc, -14, `<ellipse rx="150" ry="94" fill="#2a1450" ${ink(7)}/>${path(d, '#ff8a3d', 11)}${path(d, '#ffd23f', 4)}<ellipse rx="44" ry="30" fill="#000" ${ink(5)}/><ellipse rx="56" ry="38" fill="none" stroke="#ffb24a" stroke-width="5"/>
+    ${[[-120, -60], [110, -70], [130, 50], [-100, 70]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#ffd23f" ${ink(2)}/>`).join('')}`); };
+const whale = (x, y, sc, r) => g(x, y, sc, r, `<path d="M-90 10 Q-80 -60 0 -62 Q80 -62 100 0 Q110 30 80 44 Q20 64 -50 50 Q-92 40 -90 10 Z" fill="#5f9fd8" ${ink(7)}/>
+  <path d="M-80 24 Q-20 40 80 40 Q60 58 -40 52 Q-76 46 -80 24 Z" fill="#cfe8ff" ${ink(4)}/>${[-40, -10, 20, 50].map((k) => path(`M${k} 34 L${k + 4} 50`, '#7fa9cf', 4)).join('')}
+  <path d="M98 0 Q130 -10 150 -44 Q140 -10 160 12 Q130 8 98 10 Z" fill="#5f9fd8" ${ink(6)}/><path d="M10 40 Q0 70 -24 76 Q-6 56 -10 40" fill="#5f9fd8" ${ink(5)}/>
+  <circle cx="-52" cy="-6" r="10" fill="#fff" ${ink(4)}/><circle cx="-49" cy="-6" r="5" fill="${INK}"/><path d="M-84 20 Q-66 30 -50 22" stroke="${INK}" stroke-width="5" fill="none"/>
+  <path d="M-30 -60 Q-40 -96 -60 -104 M-30 -60 Q-26 -100 -10 -110 M-30 -60 Q-12 -90 10 -94" stroke="#6cc3ff" stroke-width="9" fill="none"/><path d="M-50 -40 Q-10 -56 40 -50" stroke="#9cc8ef" stroke-width="7" fill="none"/>`);
+const ant = (x, y, sc, r) => g(x, y, sc, r, `${[[-10, 10, -30, 40], [6, 10, 10, 46], [20, 10, 46, 40], [-10, -10, -30, -40], [6, -10, 10, -46], [20, -10, 46, -40]].map(([a, b, c, d]) => path(`M${a} ${b} Q${(a + c) / 2 + 6} ${(b + d) / 2} ${c} ${d}`, INK, 6)).join('')}
+  <ellipse cx="62" rx="42" ry="30" fill="#c2412e" ${ink(6)}/><ellipse cx="6" rx="24" ry="17" fill="#c2412e" ${ink(6)}/><ellipse cx="-46" rx="28" ry="24" fill="#c2412e" ${ink(6)}/>
+  <path d="M44 -18 Q62 -26 82 -18" stroke="#ff8a6a" stroke-width="6" fill="none"/><circle cx="-56" cy="-6" r="7" fill="#fff" ${ink(3)}/><circle cx="-58" cy="-6" r="3" fill="${INK}"/>
+  ${path('M-60 -20 Q-80 -50 -96 -46', INK, 5)}${path('M-52 -22 Q-60 -56 -46 -64', INK, 5)}${path('M-72 12 Q-82 18 -80 26', INK, 5)}`);
+const rocket = (x, y, sc, r) => g(x, y, sc, r, `<path d="M-14 64 Q0 120 14 64 Z" fill="#ffd23f" ${ink(4)}/><path d="M-8 64 Q0 96 8 64 Z" fill="#ff8a3d"/>
+  <path d="M-30 40 L-56 74 L-26 66 Z M30 40 L56 74 L26 66 Z" fill="#ff2e3f" ${ink(5)}/><path d="M0 -90 Q40 -50 32 60 L-32 60 Q-40 -50 0 -90 Z" fill="#f4f4f8" ${ink(6)}/>
+  <path d="M-22 -50 Q0 -64 22 -50" stroke="#ff2e3f" stroke-width="12" fill="none"/><circle cy="-8" r="16" fill="#6cc3ff" ${ink(5)}/><path d="M-8 -14 Q-4 -20 2 -20" stroke="#fff" stroke-width="4" fill="none"/>
+  <path d="M-18 20 L-18 48" stroke="#d0d0da" stroke-width="5"/>`);
+const comet = (x, y, sc, r) => g(x, y, sc, r, `${path('M0 0 L-150 -30', '#ffb24a', 22)}${path('M0 0 L-120 10', '#ffd23f', 12)}${path('M0 0 L-100 -50', '#ff8a3d', 8)}<circle r="26" fill="#ffe8a3" ${ink(6)}/>`);
+const bolt = (x, y, sc, r) => g(x, y, sc, r, `<path d="M14 -50 L-20 6 L4 6 L-10 52 L28 -10 L4 -10 Z" fill="#ffd23f" ${ink(5)}/>`);
+const atom = (x, y, sc, r) => g(x, y, sc, r, `${[0, 60, -60].map((k) => `<ellipse rx="60" ry="22" fill="none" stroke="#7a5cff" stroke-width="6" transform="rotate(${k})"/>`).join('')}<circle r="12" fill="#ff2e3f" ${ink(4)}/>`);
+// comic burst with halftone dots
+function burst(cx, cy, R, r, n = 20, rot = 0) { let d = ''; for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = (i % 2 ? r : R) * (1 + Math.sin(i * 7.3) * 0.06); d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1); }
+  return `<g filter="url(#drawn)"><path d="${d}Z" fill="${SK}" transform="translate(12 12)" opacity=".5"/><path d="${d}Z" fill="#ffe14d" ${ink(8)} stroke-linejoin="round"/><path d="${d}Z" fill="url(#dots)"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * 0.74}" fill="#fff4b0"/><circle cx="${cx}" cy="${cy}" r="${r * 0.74}" fill="url(#dots2)"/></g>`; }
+const speed = (cx, cy, r0, r1, n, skip = []) => { let s = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.1; if (skip.some(([a0, a1]) => a > a0 && a < a1)) continue; const k = 0.75 + ((i * 37) % 10) / 30;
+  s += path(`M${cx + Math.cos(a) * r0} ${cy + Math.sin(a) * r0 * 0.8} L${cx + Math.cos(a) * r1 * k} ${cy + Math.sin(a) * r1 * 0.8 * k}`, INK, 4 + (i % 3)); } return `<g filter="url(#drawn)" opacity=".85">${s}</g>`; };
+
+const defs = `<defs>
+  <filter id="drawn" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="drawnS" x="-20%" y="-20%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/>
+    <feFlood flood-color="#000" flood-opacity=".13"/><feComposite in2="d" operator="in"/><feOffset dx="14" dy="14" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="d"/></feMerge></filter>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="11" cy="11" r="4.5" fill="#f5b400" opacity=".75"/></pattern>
+  <pattern id="dots2" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="11" cy="11" r="2.2" fill="#ffd23f" opacity=".7"/></pattern></defs>`;
+let art = '';
 if (mode === 'pfp') {
-  svg = man({ x: 390, y: 315, s: 1.38,
-    tailA: 'M-20 118 C-80 96 -110 150 -165 118 S -220 84 -252 104', tailB: 'M-20 128 C-70 150 -110 176 -160 158 S -205 150 -232 172',
-    legs: [], arms: [[[-10, 160], [-80, 260], [-95, 380]], [[10, 160], [140, 232], [182, 120]]],
-    hands: [[-95, 380], [182, 120]], thumb: [[176, 100], [180, 58]], feet: [] })
-    + doodle('<path d="M0 0 L26 -10 M6 26 L34 22 M-2 -28 L20 -42"/>', 610, 180, 1.4, 0, '#9a9a9a');
+  art = g(400, 330, 1, 0, `<circle r="250" fill="none" stroke="#e6e6e6" stroke-width="5" stroke-dasharray="40 18 6 18"/>`)
+    + sparkle(640, 150, 1.1) + sparkle(110, 210, 0.7, '#6cc3ff') + star(680, 300, 0.7, 14, '#ff7a9a') + sparkle(560, 70, 0.55, '#ff2e3f')
+    + g(0, 0, 1, 0, path('M600 230 L640 214 M606 262 L650 258', '#9a9a9a', 7))
+    + man({ x: 380, y: 320, s: 1.3,
+      tailA: 'M-20 118 C-80 96 -110 150 -165 118 S -215 86 -240 102', endA: [[-240, 102], 205], tailB: 'M-20 128 C-70 150 -110 176 -158 158 S -200 150 -222 168', endB: [[-222, 168], 140],
+      legs: [], arms: [[[-10, 160], [-120, 250], [-50, 330]], [[10, 160], [150, 240], [190, 150]]],
+      hands: [[-50, 330, 160]], thumb: [196, 130, 8], feet: [] });
 } else {
-  // everything that matters sits in the YouTube safe zone (centre 1546x423 => x 507-2053, y 508-931)
-  svg = [doodle(D.planet, 300, 250, 1.4, 0), doodle(D.whale, 2280, 300, 1.5, -6), doodle(D.atom, 2330, 1130, 1.3), doodle(D.ant, 260, 1160, 1.5, 10), doodle(D.bolt, 1250, 200, 1.4, 12),
-    doodle(D.star, 1700, 230, 1.3, 8), doodle(D.star, 820, 1260, 1.1, -10), doodle(D.q, 1560, 1250, 1.6, 10), doodle(D.star, 2050, 1290, 1, 20), doodle(D.q, 520, 340, 1.2, -14)].join('')
-    + `<ellipse cx="710" cy="922" rx="120" ry="14" fill="#e6e6e6" filter="url(#drawn)"/>`
-    + man({ x: 720, y: 578, s: 0.5, rot: 4,
-      tailA: 'M-20 118 C-90 96 -130 150 -200 116 S -270 84 -320 104', tailB: 'M-20 128 C-80 150 -130 178 -190 156 S -250 150 -290 174',
-      legs: [[[0, 400], [-80, 520], [-170, 580]], [[0, 400], [90, 500], [60, 625]]],
-      arms: [[[-8, 160], [-110, 80], [-160, -40]], [[8, 160], [120, 90], [175, -30]]],
-      hands: [[-160, -40], [175, -30]], feet: [[-190, 588, -30], [78, 640, 8]] })
-    + doodle('<path d="M0 0 L-60 0 M8 30 L-46 30 M0 60 L-60 60"/>', 520, 760, 1, -8, '#9a9a9a')
-    + doodle(D.q, 905, 610, 1.3, -12, '#141414');
-  overlay = `<g filter="url(#drawn)"><text x="985" y="755" font-size="188" fill="#FFE600" stroke="#141414" stroke-width="22" paint-order="stroke" stroke-linejoin="round" transform="rotate(-3 985 755)">WHAT IF?</text>
-    <text x="1000" y="845" font-size="48" fill="#141414" letter-spacing="4" transform="rotate(-3 1000 845)">CRAZY SCIENCE, ANIMATED</text></g>`;
+  // key art inside the all-devices safe zone (x 507-2053, y 508-931); scenery fills the desktop/TV band
+  art = [gray(160, 230, 1.4, 0, '<circle r="40"/><path d="M-70 10 Q0 40 70 -10"/>'), grayQ(560, 260, 1.4, -14), gray(980, 190, 1.2, 0, '<path d="M0 -30 L8 -9 L30 -9 L12 5 L19 28 L0 14 L-19 28 L-12 5 L-30 -9 L-8 -9 Z"/>'),
+    grayQ(1560, 240, 1.2, 12), gray(2000, 200, 1.4, 10, '<path d="M14 -50 L-20 6 L4 6 L-10 52 L28 -10 L4 -10 Z"/>'), gray(2400, 270, 1.2, 0, '<circle r="30"/><circle r="8"/>'),
+    gray(300, 1220, 1.3, 0, '<ellipse rx="56" ry="20"/><ellipse rx="56" ry="20" transform="rotate(60)"/><ellipse rx="56" ry="20" transform="rotate(-60)"/>'), grayQ(860, 1250, 1.3, -10),
+    gray(1300, 1270, 1.2, 0, '<path d="M0 -30 L8 -9 L30 -9 L12 5 L19 28 L0 14 L-19 28 L-12 5 L-30 -9 L-8 -9 Z"/>'), grayQ(1800, 1230, 1.4, 14), gray(2300, 1180, 1.3, -20, '<path d="M-40 0 L40 0 M0 -40 L0 40"/>')].join('')
+    + whale(250, 700, 1.25, -6) + ant(2330, 760, 1.15, -10) + comet(560, 560, 0.9, 20)
+    + earth(800, 740, 1.05) + moon(640, 860, 0.95) + saturn(1760, 700, 0.82, -12) + blackHole(2120, 610, 0.62) + rocket(2030, 860, 0.75, 35)
+    + star(980, 570, 0.8, 10) + sparkle(1010, 890, 0.9, '#6cc3ff') + star(1560, 880, 0.7, -12, '#ff7a9a') + sparkle(1520, 560, 0.85) + bolt(1585, 905, 0.75, 16) + atom(470, 860, 0.8, 0)
+    + speed(1280, 720, 320, 470, 30, [[0, 0.5], [2.7, 3.6], [6.0, 6.4]])
+    + burst(1280, 718, 320, 230, 22, 0.05)
+    + man({ x: 1255, y: 572, s: 0.6, rot: 6,
+      tailA: 'M-20 118 C-90 96 -140 160 -210 120 S -290 84 -340 110', endA: [[-340, 110], 200], tailB: 'M-20 128 C-80 150 -140 186 -200 160 S -265 152 -305 178', endB: [[-305, 178], 150],
+      legs: [[[0, 400], [-95, 495], [-205, 530]], [[0, 400], [115, 465], [95, 575]]],
+      arms: [[[-8, 160], [-115, 205], [-205, 165]], [[8, 160], [95, 70], [135, -55]]],
+      hands: [[-205, 165, -80], [135, -55, 20]], feet: [[-222, 520, -55], [112, 588, 0]] })
+    + g(0, 0, 1, 0, path('M1010 610 L1060 625 M1000 660 L1056 662 M1012 710 L1060 700', INK, 6));
 }
-document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${defs}${svg}${overlay}</svg>`;
-window.bounds = () => [...document.querySelectorAll('text')].map((d) => { const r = d.getBoundingClientRect(); return [d.textContent, r.left | 0, r.top | 0, r.right | 0, r.bottom | 0]; });
-document.fonts.ready.then(() => (window.ready = true));
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${defs}${art}</svg>`;
+window.bounds = () => [];
+window.ready = true;
 </script></body></html>

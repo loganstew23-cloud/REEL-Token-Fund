@@ -8,6 +8,6 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 for (const [mode, w, h, name] of [['pfp', 800, 800, 'profile.png'], ['banner', 2560, 1440, 'banner.png']]) {
   const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => console.error('[page]', e.message));
   await p.goto(`http://localhost:5174/out/channel-art/index.html?mode=${mode}`); await p.waitForFunction('window.ready', null, { timeout: 180000 });
-  await p.evaluate(() => document.fonts.ready); if (mode === 'banner') console.log(JSON.stringify(await p.evaluate(() => window.bounds()))); await p.screenshot({ path: path.join(DIR, name) }); console.log(path.join(DIR, name)); await p.close();
+  await p.screenshot({ path: path.join(DIR, name) }); console.log(path.join(DIR, name)); await p.close();
 }
 await b.close(); srv.close();
