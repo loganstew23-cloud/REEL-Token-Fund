@@ -1,10 +1,10 @@
-# What If Everyone on Earth Was Hunting You?
-Hook (0–3s), emotion: SHOCK. New twist: **FREEZE-FRAME WANTED STAMP** (not growth, not erase-wave, not eruption). Hero mid-leap between two rooftops at sunset, scarf streaming → time FREEZES (desaturate, film-grain hiss), a red "YOU" tag snaps on him, then a giant **WANTED · 8,100,000,000 HUNTERS** stamp slams across the screen → time snaps back, dozens of white stick-man hands lunge over the roof edge grabbing at his feet. | VO: "You just became the most wanted person on Earth."
+# The Whole World Is Hunting You. How Do You Escape?
+Hook (0–3s), emotion: SHOCK. New twist: **FREEZE-FRAME WANTED STAMP** (not growth, not erase-wave, not eruption). Hero mid-leap between two rooftops at sunset, scarf streaming → time FREEZES (desaturate, film-grain hiss), a red "YOU" tag snaps on him, then a giant **WANTED · 8,100,000,000 HUNTERS** stamp slams across the screen → time snaps back, dozens of white stick-man hands lunge over the roof edge grabbing at his feet. | VO: "The whole world is hunting you."
 Camera rule: drone camera that never stops; if it slows, the hero is mid-action.
 
 ## Scenes
-1. [0-3s] **Action:** rooftop leap → freeze + YOU tag + WANTED stamp → unfreeze, hands grab at his feet, he lands and rolls. | cam: drone arcs around him mid-air (keeps drifting during the freeze) → drops low as he rolls | emotion: shock | VO: "You just became the most wanted person on Earth."
-2. [3-6s] **Action:** he pops up, looks back; the street below is FULL of white stick men, and every head snaps up at him at once. | cam: fly off the roof edge and tilt down onto the crowd | emotion: dread | VO: "What if… everyone was hunting you?"
+1. [0-3s] **Action:** rooftop leap → freeze + YOU tag + WANTED stamp → unfreeze, hands grab at his feet, he lands and rolls. | cam: drone arcs around him mid-air (keeps drifting during the freeze) → drops low as he rolls | emotion: shock | VO: "The whole world is hunting you."
+2. [3-6s] **Action:** he pops up, looks back; the street below is FULL of white stick men, and every head snaps up at him at once. | cam: fly off the roof edge and tilt down onto the crowd | emotion: dread | VO: "How do you escape?"
 3. [6-9.5s] **Action:** every phone in the crowd lights up with his face, buzzing; a sea of glowing screens turns toward him. Panel: "5.6 BILLION PHONES". | cam: skim low over the screens toward him | emotion: dread | VO: "Every phone on the planet just buzzed. With your face."
 4. [9.5-13s] **Action:** CCTV cameras on poles and walls swivel to lock on him, red lights blinking; spotlight sweeps catch him. Panel: "~1 BILLION CAMERAS · SPOTTED IN 4 SEC". | cam: whip from camera to camera, ending on his face | emotion: paranoia | VO: "Over a billion cameras. You're spotted in seconds."
 5. [13-17s] **Action:** he sprints down a street, scarf snapping, jumps a car hood; the crowd pours after him. Gauge: "YOU 24 KM/H · 30 SEC". He slows, gasping, hands on knees. | cam: chase beside him at knee height | emotion: panic | VO: "So you run. You can sprint for maybe thirty seconds."
@@ -18,8 +18,8 @@ Camera rule: drone camera that never stops; if it slows, the hero is mid-action.
 Ending (49-55s): **Action:** he grabs the raft's paddle, looks straight at the camera, searchlight hits his face, freeze-frame + WANTED stamp again (loops to the hook). | cam: push into his face as the searchlight lands | emotion: curiosity | VO: "So… where would you hide? Tell me before they find you."
 
 ## Voice script
-[tense] You just became the most wanted person on Earth.
-[intrigued] What if… everyone was hunting you?
+[tense] The whole world is hunting you.
+[urgent] How do you escape?
 [urgent] Every phone on the planet just buzzed. With your face.
 [uneasy] Over a billion cameras. You're spotted in seconds.
 [panicked] So you run. You can sprint for maybe thirty seconds.
@@ -34,7 +34,7 @@ Ending (49-55s): **Action:** he grabs the raft's paddle, looks straight at the c
 [whisper] So… where would you hide? Tell me before they find you.
 
 ## Upload
-Title: What If Everyone on Earth Was Hunting You? 🎯 | Description: 8 billion people, 5.6 billion phones and a billion cameras are all looking for you. A stick man what-if: can you outrun humanity, and is Point Nemo far enough to hide?
+Title: The Whole World Is Hunting You. How Do You Escape? 🎯 | Description: 8 billion people, 5.6 billion phones and a billion cameras are all looking for you. A stick man survival short: can you outrun humanity, and is Point Nemo far enough to hide?
 Tags: what if, what if everyone was hunting you, manhunt, point nemo, persistence hunting, survival, hide and seek, stick man, animation, what if scenario, science shorts, 8 billion people, cctv, loneliest place on earth, scary facts
 Hashtags: #shorts #whatif #manhunt #pointnemo
 Keywords: what if everyone was hunting you, point nemo, persistence hunting humans, where to hide from everyone, loneliest place on earth
