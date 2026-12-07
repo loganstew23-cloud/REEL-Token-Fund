@@ -9,13 +9,26 @@ const INK = '#141414', BODY = '#26262c', HI = '#4b4b57', SK = '#c4c4c4';
 const P = (pts) => 'M' + pts.map((p) => p.join(' ')).join(' L');
 const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 // limb: pencil sketch line, ink outline, charcoal body, soft highlight
-const limb = (pts, w = 26) => { const d = P(pts);
-  return path(d, SK, 3, `transform="translate(7 5)"`) + path(d, INK, w + 12) + path(d, BODY, w) + path(d, HI, w * 0.22, `transform="translate(${-w * 0.2} ${-w * 0.18})" opacity=".9"`); };
-const foot = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="36" ry="18" fill="${BODY}" stroke="${INK}" stroke-width="6"/>
+// bulky limb: thick upper segment + muscle bulge, ink pass then fill pass so the outline wraps the whole shape
+const limb = (pts, w = 44, w1 = w * 1.25, bulge = 0) => { const segs = pts.slice(1).map((q, i) => [pts[i], q, i ? w : w1]);
+  const [a, b] = [pts[0], pts[1]], mx = a[0] + (b[0] - a[0]) * 0.45, my = a[1] + (b[1] - a[1]) * 0.45, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const bl = (c, add) => bulge ? `<ellipse cx="${mx}" cy="${my}" rx="${L * 0.36 + add / 2}" ry="${bulge + add / 2}" fill="${c}" transform="rotate(${ang} ${mx} ${my})"/>` : '';
+  let o = path(P(pts), SK, 3, `transform="translate(8 6)"`);
+  for (const [p0, p1, ww] of segs) o += path(P([p0, p1]), INK, ww + 12); o += bl(INK, 12);
+  for (const [p0, p1, ww] of segs) o += path(P([p0, p1]), BODY, ww); o += bl(BODY, 0);
+  for (const [p0, p1, ww] of segs) o += path(P([p0, p1]), HI, ww * 0.2, `transform="translate(${-ww * 0.22} ${-ww * 0.2})" opacity=".9"`);
+  if (bulge) o += `<path d="M${-L * 0.22} ${-bulge * 0.55} Q0 ${-bulge * 0.95} ${L * 0.2} ${-bulge * 0.55}" stroke="${HI}" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(${mx} ${my}) rotate(${ang})"/>`;
+  return o; };
+// broad V-shaped torso with chest + abs lines
+const torso = () => { const d = 'M-78 150 Q-84 118 -40 112 L40 112 Q84 118 78 150 L44 384 Q0 414 -44 384 Z';
+  return `<path d="${d}" fill="none" stroke="${SK}" stroke-width="3" transform="translate(8 6)"/><path d="${d}" fill="${BODY}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M-60 150 Q-62 132 -36 128" stroke="${HI}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M-50 205 Q-24 222 -4 200 M4 200 Q24 222 50 205 M0 236 L0 330 M-22 262 L-6 264 M6 264 L22 262 M-20 296 L-6 298 M6 298 L20 296" stroke="#3c3c47" stroke-width="5" fill="none" stroke-linecap="round"/>`; };
+const foot = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1.35)"><ellipse rx="36" ry="18" fill="${BODY}" stroke="${INK}" stroke-width="6"/>
   <path d="M-30 -6 Q-10 -14 12 -12" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-32 9 Q0 22 32 9" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
-const mitten = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="23" fill="${BODY}" stroke="${INK}" stroke-width="6"/><path d="M-10 -12 Q-4 -17 4 -16" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>
+const mitten = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1.4)"><circle r="23" fill="${BODY}" stroke="${INK}" stroke-width="6"/><path d="M-10 -12 Q-4 -17 4 -16" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>
   <path d="M-16 -4 Q-24 -22 -12 -30" stroke="${INK}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M-16 -4 Q-24 -22 -12 -30" stroke="${BODY}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
-const thumbsUp = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})">
+const thumbsUp = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1.35)">
   <rect x="-30" y="-24" width="58" height="50" rx="20" fill="${BODY}" stroke="${INK}" stroke-width="6"/>
   <path d="M28 -8 L14 -8 M28 6 L14 6 M26 18 L14 18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
   <path d="M-14 -20 L-14 -66" stroke="${INK}" stroke-width="32" stroke-linecap="round"/><path d="M-14 -20 L-14 -66" stroke="${BODY}" stroke-width="20" stroke-linecap="round"/>
@@ -28,14 +41,14 @@ const tail = (d, w, end, ang) => path(d, SK, 3, `transform="translate(6 7)"`) + 
 function man(p) {
   const s = [];
   s.push(tail(p.tailA, 36, ...p.endA), tail(p.tailB, 30, ...p.endB));
-  for (const l of p.legs) s.push(limb(l));
-  s.push(limb([[0, 105], [0, 400]], 30));
-  for (const a of p.arms) s.push(limb(a));
+  for (const l of p.legs) { const q = l.map((x) => [...x]); q[0][0] += (q[1][0] < 0 ? -24 : 24); s.push(limb(q, 46, 58)); }
+  s.push(limb([[0, 92], [0, 140]], 48, 48), torso());
+  for (const a of p.arms) { const q = a.map((x) => [...x]); q[0] = [q[1][0] < 0 ? -62 : 62, 150]; s.push(limb(q, 42, 50, 34)); }
   for (const f of p.feet) s.push(foot(...f));
   for (const h of p.hands) s.push(mitten(...h));
   if (p.thumb) s.push(thumbsUp(...p.thumb));
   // scarf knot with folds
-  s.push(`<ellipse cx="0" cy="112" rx="60" ry="25" fill="#ff2e3f" stroke="${INK}" stroke-width="7"/><path d="M-34 97 L-34 128 M2 94 L2 130 M38 99 L38 125" stroke="#fff" stroke-width="10"/>
+  s.push(`<ellipse cx="0" cy="112" rx="74" ry="27" fill="#ff2e3f" stroke="${INK}" stroke-width="7"/><path d="M-34 97 L-34 128 M2 94 L2 130 M38 99 L38 125" stroke="#fff" stroke-width="10"/>
     <path d="M-52 120 Q0 140 52 120" stroke="#9e0f1c" stroke-width="6" fill="none" opacity=".45"/><path d="M-44 103 Q-10 92 30 98" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`);
   // head: sketch circle, ink, rim light, shine; face looking at the viewer
   s.push(`<circle cx="7" cy="5" r="103" fill="none" stroke="${SK}" stroke-width="3"/><circle cx="0" cy="0" r="100" fill="${BODY}" stroke="${INK}" stroke-width="8"/>
