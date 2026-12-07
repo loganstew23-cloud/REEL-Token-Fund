@@ -21,3 +21,11 @@ export function boxGeo(w, h, d, tw = 4, th = 4) { const g = new THREE.BoxGeometr
   for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; const [fw, fh] = dims[f]; if (!fw) uv.setXY(i, 0.004, 0.996); else uv.setXY(i, uv.getX(i) * fw / tw, uv.getY(i) * fh / th); }
   g.translate(0, h / 2, 0); return g; }
 export const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h / 2, z); return g; };
+// World-scale box-projected UVs: every surface shows the texture at the same physical size (planks on a door match the wall they sit in).
+// s = world units per texture repeat; ox/oy shift the pattern. Use with a RepeatWrapping texture.
+export function boxUV(geo, s = 4, ox = 0, oy = 0) { const p = geo.attributes.position, n = geo.attributes.normal ?? (geo.computeVertexNormals(), geo.attributes.normal); const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v; if (ax >= ay && ax >= az) { u = p.getZ(i); v = p.getY(i); } else if (ay >= az) { u = p.getX(i); v = p.getZ(i); } else { u = p.getX(i); v = p.getY(i); } uv[i * 2] = u / s + ox; uv[i * 2 + 1] = v / s + oy; }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo; }
+// Soft volumetric smoke/dust puff (no cartoon outline): layered radial blobs with a lit top.
+export function smokeTex(seed = 1) { return canvasTex(256, 256, (x) => { for (let i = 0; i < 14; i++) { const a = H(i, seed) * 6.283, r = 18 + H(i, seed + 1) * 44, cx = 128 + Math.cos(a) * r * 0.9, cy = 134 + Math.sin(a) * r * 0.6, R = 46 + H(i, seed + 2) * 40;
+    const g = x.createRadialGradient(cx, cy - R * 0.25, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(235,230,222,0.28)'); g.addColorStop(1, 'rgba(200,195,185,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); } }); }
