@@ -115,7 +115,7 @@ export function makeStickMan(T, o = {}) {
     scarf = { N, tails: [mk(), mk()], knot };
   }
 
-  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf, lids, bags, nose: st0.nose, brows };
+  const st = { o, g, bones, J, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf, lids, bags, nose: st0.nose, brows };
   const v3 = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   function bone(m, a, b, r) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz);
