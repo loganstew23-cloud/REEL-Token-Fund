@@ -3,6 +3,8 @@ import { spawn, execFileSync } from 'node:child_process'; import { createRequire
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); const req = createRequire(import.meta.url); const { chromium } = req('playwright');
 const [proj, out, ...ts] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const srv = spawn('node', [path.join(ROOT, 'scripts/render.mjs'), proj, '--preview'], { stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 1200));
+// never leave the preview server running (a stale one keeps the port and serves a deleted project → 404 + timeout on the next run)
+const stop = () => { try { srv.kill(); } catch {} }; process.on('exit', stop); process.on('uncaughtException', (e) => { stop(); console.error(e); process.exit(1); }); process.on('unhandledRejection', (e) => { stop(); console.error(e); process.exit(1); });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 p.on('pageerror', (e) => console.error('[page]', e.message)); p.on('console', (m) => m.type() === 'error' && console.error('[page]', m.text()));
 await p.goto(`http://localhost:${process.env.PORT || 5173}/`); await p.waitForFunction('window.ready', null, { timeout: 120000 });

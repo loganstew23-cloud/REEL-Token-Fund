@@ -33,3 +33,4 @@
 - Fit check every frame: add-on parts sit on the model's real surface and share its materials (eyes on the face, door wood = wall wood). Broken rigged models get swapped for procedural ones, not hidden.
 - Real scale (user, 2026-12-07): an animal bigger than a person in real life (lion, bull, bear…) must be clearly bigger than the hero on screen; check it side by side in a preview.
 - People must move realistically (user, 2026-12-07): every person uses engine/kit/motion.js gaits/acting, never a frozen STAND; crowds split into motion slots so nobody moves in lockstep.
+- Same realism everywhere (user, 2026-12-07): every animal in every scene, the hook included, is a realistic textured rigged model with its own acting clips, ink outline and real scale; vet with scripts/clipsheet.mjs, fix with scripts/fixmodel.py.
