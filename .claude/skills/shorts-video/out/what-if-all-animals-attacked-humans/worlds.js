@@ -5,7 +5,7 @@ import { toon, outline } from '/engine/kit/toon.js';
 import { makeSkyDome, makeRidges, grassClumps, groundDetailTex, forest } from '/engine/kit/nature.js';
 import { makeSwarmGeo } from '/engine/kit/ant.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { H, sm, lerp, canvasTex, glowTex, puffTex, fbm2, bx } from '/engine/kit/util.js';
+import { H, sm, lerp, canvasTex, glowTex, puffTex, fbm2, bx, boxUV, smokeTex } from '/engine/kit/util.js';
 
 export const U = { uTime: { value: 0 } }; // shared sway clock
 const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), V1 = new THREE.Vector3(), SV = new THREE.Vector3();
@@ -68,14 +68,14 @@ export function buildFarm(G, fx) {
   const path = (x, z) => { const d = Math.abs(x - Math.sin(z * 0.08) * 1.5 - 1); return z > -12 && z < 30 ? (1.6 - d) * 1.5 : 0; };
   ground(G, { size: 420, h: fx.h, dirt: (x, z) => Math.max(path(x, z), Math.hypot(x - FARM.barn[0], z - FARM.barn[1] - 6) < 5 ? 0.9 : 0) });
   // barn: red planks, white trim X doors, gambrel roof, hay loft
-  const B = new THREE.Group(); B.position.set(FARM.barn[0], 0, FARM.barn[1]); G.add(B); fx.barn = B; const red = toon(THREE, '#ffffff', { map: plankTex() }), white = toon(THREE, '#f4efe4'), roofM = toon(THREE, '#5a5e66');
-  mesh(new THREE.BoxGeometry(10, 6, 12).translate(0, 3, 0), red, B, 0.05);
+  const B = new THREE.Group(); B.position.set(FARM.barn[0], 0, FARM.barn[1]); G.add(B); fx.barn = B; const redT = plankTex(); redT.wrapS = redT.wrapT = THREE.RepeatWrapping; const red = toon(THREE, '#ffffff', { map: redT }), white = toon(THREE, '#f4efe4'), roofM = toon(THREE, '#5a5e66');
+  mesh(boxUV(new THREE.BoxGeometry(10, 6, 12).translate(0, 3, 0), 4), red, B, 0.05);
   const gab = new THREE.Shape(); gab.moveTo(-5.2, 0); gab.lineTo(-4.2, 2.2); gab.lineTo(0, 3.6); gab.lineTo(4.2, 2.2); gab.lineTo(5.2, 0); gab.lineTo(-5.2, 0);
-  for (const z of [6, -6]) { const g = new THREE.ShapeGeometry(gab); const m = mesh(g, red, B, 0.04); m.position.set(0, 6, z); m.rotation.y = z > 0 ? 0 : Math.PI; }
+  for (const z of [6, -6]) { const g = boxUV(new THREE.ShapeGeometry(gab).translate(0, 6, 0), 4); g.translate(0, -6, 0); const m = mesh(g, red, B, 0.04); m.position.set(0, 6, z); m.rotation.y = z > 0 ? 0 : Math.PI; }
   const roofSide = (a0, a1, len) => { const g = new THREE.BoxGeometry(Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) + 0.2, 0.2, len); const m = mesh(g, roofM, B, 0.05); m.position.set((a0[0] + a1[0]) / 2, 6 + (a0[1] + a1[1]) / 2 + 0.1, 0); m.rotation.z = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]); return m; };
   roofSide([-5.4, -0.1], [-4.2, 2.2], 12.8); roofSide([-4.2, 2.2], [0, 3.6], 12.8); roofSide([4.2, 2.2], [0, 3.6], 12.8); roofSide([5.4, -0.1], [4.2, 2.2], 12.8);
   fx.doors = [-1, 1].map((s) => { const hinge = new THREE.Group(); hinge.position.set(s * 2.4, 0, 6.05); B.add(hinge); const d = new THREE.Group(); d.position.x = -s * 1.2; hinge.add(d);
-    mesh(new THREE.BoxGeometry(2.4, 4.4, 0.16).translate(0, 2.2, 0), red, d, 0.03); for (const [w, h, y, rz] of [[2.4, 0.22, 0.1, 0], [2.4, 0.22, 4.3, 0], [0.22, 4.4, 2.2, 0], [5.0, 0.2, 2.2, 1.07], [5.0, 0.2, 2.2, -1.07]]) { const m = mesh(new THREE.BoxGeometry(Math.min(w, 5), h, 0.06), white, d, 0); m.position.set(w > 3 ? 0 : (w > 0.3 ? 0 : s * 1.09), y, 0.1); m.rotation.z = rz; if (w > 3) m.scale.x = 0.98; }
+    mesh(boxUV(new THREE.BoxGeometry(2.4, 4.4, 0.16).translate(0, 2.2, 0), 4, (s * 2.4 - s * 1.2) / 4), red, d, 0.03); for (const fz of [0.1, -0.1]) for (const [w, h, y, rz, x] of [[2.4, 0.22, 0.11, 0, 0], [2.4, 0.22, 4.29, 0, 0], [0.22, 4.4, 2.2, 0, 1.09], [0.22, 4.4, 2.2, 0, -1.09], [4.6, 0.2, 2.2, 1.07, 0], [4.6, 0.2, 2.2, -1.07, 0]]) { const m = mesh(new THREE.BoxGeometry(w, h, 0.06), white, d, 0, false); m.position.set(x, y, fz); m.rotation.z = rz; if (rz) m.scale.x = 0.96; }
     return { hinge, s }; });
   const inside = mesh(new THREE.PlaneGeometry(4.8, 4.4), new THREE.MeshBasicMaterial({ color: '#2a1810' }), B, 0, false); inside.position.set(0, 2.2, 5.99);
   mesh(new THREE.BoxGeometry(2.2, 1.8, 0.12).translate(0, 7.3, 6.06), white, B, 0.02); const loft = mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: '#3a2414' }), B, 0, false); loft.position.set(0, 7.3, 6.13);
@@ -106,7 +106,7 @@ export function buildFarm(G, fx) {
   G.add(forest(THREE, items)); const far = scatter(1300, (i) => { const a = H(i, 11) * 6.283, r = 55 + H(i, 12) * 70; const x = Math.cos(a) * r, z = Math.sin(a) * r - 8; return { x, z, y: fx.h(x, z) - 0.1, s: 2 + H(i, 13) * 1.8, kind: H(i, 14) > 0.5 ? 'pine' : 'oak' }; }); G.add(forest(THREE, far, { shadow: false, seed: 4 }));
   const gp = scatter(16000, (i) => { const x = (H(i, 21) - 0.5) * 70, z = (H(i, 22) - 0.5) * 70 - 4; if (path(x, z) > 0.2 || (Math.abs(x - FARM.barn[0]) < 6 && Math.abs(z - FARM.barn[1]) < 10) || Math.hypot(x - FARM.house[0], z - FARM.house[1]) < 6) return null; return [x, fx.h(x, z), z]; });
   G.add(grassClumps(THREE, U, gp, { h: 0.34 }));
-  fx.PUFF = puffTex(); fx.dust = []; for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fx.PUFF, color: '#e8d6b8', transparent: true, depthWrite: false, opacity: 0 })); G.add(s); fx.dust.push(s); }
+  fx.PUFF = smokeTex(3); fx.dust = []; for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fx.PUFF, color: '#d8c4a0', transparent: true, depthWrite: false, opacity: 0 })); G.add(s); fx.dust.push(s); }
   // termites (pale swarm) on the house
   const tg = makeSwarmGeo(THREE); fx.termites = new THREE.InstancedMesh(tg, toon(THREE, '#efe0bc'), 1500); fx.termites.frustumCulled = false; fx.termites.count = 0; G.add(fx.termites);
 }
@@ -128,12 +128,12 @@ export function buildSavanna(G, fx) {
   fx.L = lights(G, { key: '#ffe0b0', ki: 2.7, at: [-30, 30, -60], box: 40, target: [0, 0, -10], sky: '#ffe8c8', grd: '#8a6a3a', hi: 1.3 });
   fx.h = (x, z) => 1.2 * fbm2(x * 0.015 + 4, z * 0.015, 3) * Math.min(1, Math.hypot(x, z + 10) / 50) * 3;
   ground(G, { size: 600, c0: '#c8a45a', c1: '#b08a44', c2: '#d8bc6a', h: fx.h });
-  const gp = scatter(26000, (i) => { const x = (H(i, 31) - 0.5) * 90, z = 20 - H(i, 32) ** 0.8 * 110; if (Math.hypot(x - SAV.hero[0], z - SAV.hero[1]) < 0.6) return null; return [x, fx.h(x, z), z]; });
+  const gp = scatter(26000, (i) => { const x = (H(i, 31) - 0.5) * 90, z = 20 - H(i, 32) ** 0.8 * 110; if (Math.hypot(x - SAV.hero[0], z - SAV.hero[1]) < 0.6) return null; if (Math.abs(x) < 8.5 && z > -42 && z < 4 && H(i, 33) < 0.85) return null; /* trampled game trail so the charging lions read */ return [x, fx.h(x, z), z]; });
   G.add(grassClumps(THREE, U, gp, { h: 0.55, root: '#7a5a28', tipA: '#f2d488', tipB: '#e0b860', k: 1.3 }));
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); for (let v = 0; v < 3; v++) { const spots = [[-16, -26], [22, -40], [-40, -60], [34, -12], [-26, 4], [12, -80], [-60, -30], [60, -70], [-8, -120], [40, -110]].filter((_, i) => i % 3 === v);
     const im = new THREE.InstancedMesh(acaciaGeo(v + 1), mat, spots.length); spots.forEach(([x, z], i) => { const s = 2.2 + H(i, v) * 0.8; im.setMatrixAt(i, M4.compose(V1.set(x, fx.h(x, z), z), QQ.setFromEuler(EE.set(0, H(i, v + 5) * 6, 0)), SV.set(s, s, s))); }); im.castShadow = true; im.receiveShadow = true; G.add(im); }
   const bush = scatter(220, (i) => { const a = H(i, 51) * 6.283, r = 30 + H(i, 52) * 120; return { x: Math.cos(a) * r, z: Math.sin(a) * r - 30, y: 0, s: 1.6 + H(i, 53), kind: 'bush' }; }); bush.forEach((b) => (b.y = fx.h(b.x, b.z))); G.add(forest(THREE, bush, { shadow: false, seed: 6 }));
-  fx.PUFF = puffTex(); fx.dust = []; for (let i = 0; i < 60; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fx.PUFF, color: '#e8cc98', transparent: true, depthWrite: false, opacity: 0 })); G.add(s); fx.dust.push(s); }
+  fx.PUFF = smokeTex(5); fx.dust = []; for (let i = 0; i < 60; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fx.PUFF, color: '#dcc08c', transparent: true, depthWrite: false, opacity: 0 })); G.add(s); fx.dust.push(s); }
   // far crowd: low-poly white people to the horizon behind the hero
   const body = mergeGeometries([new THREE.CapsuleGeometry(0.16, 0.95, 3, 8).translate(0, 0.95, 0), new THREE.SphereGeometry(0.24, 10, 8).translate(0, 1.85, 0), new THREE.CylinderGeometry(0.06, 0.06, 0.6, 5).rotateZ(2.6).translate(0.3, 1.55, 0), new THREE.CylinderGeometry(0.06, 0.06, 0.6, 5).rotateZ(-2.6).translate(-0.3, 1.55, 0)].map((g) => g.toNonIndexed()));
   const N = 6000; fx.far = { list: [], body: new THREE.InstancedMesh(body, toon(THREE, '#f3f1ec'), N), ink: new THREE.InstancedMesh(body, new THREE.MeshBasicMaterial({ color: '#1d1d22', side: THREE.BackSide }), N) };

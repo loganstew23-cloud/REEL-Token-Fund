@@ -16,6 +16,7 @@ import { sm, lerp, H, kf, P, angLerp, glowTex } from '/engine/kit/util.js';
 import { U, buildEyes, updateEyes, buildFarm, FARM, buildSavanna, SAV, updateFar, buildStudio, buildMacro, buildBunker, buildCityExtras, LEDGE, POLE } from './worlds.js';
 import { beast, bone, twist, CLIP, makeMosquito, makeSwarm, STAND, walkPose, runPose, cheerPose, flexPose } from './cast.js';
 import { buildHud, updateHud } from './hud.js';
+import { makeRat } from '/engine/kit/critters.js';
 
 export const duration = 51.0;
 export const vo = [];
@@ -32,16 +33,16 @@ export const shots = [
   // 1b eye-open wave in the dark
   { set: 'E', start: T.black, end: T.d0, move: 'drone', fov: 50, bank: 0.04, from: PP('E', 0, 0.2, 1.2, 0, 0, -10), via: [PP('E', 0.4, 0.4, 4.5, 0, 0, -10)], to: PP('E', -0.6, 0.6, 10, 0, 0, -12) },
   // 2 pets: dog walkers on the west sidewalk, dogs turn on their owners, hero dives behind a bench
-  { set: 'C', start: T.d0, end: T.f0, move: 'drone', fov: 46, bank: 0.04, from: PP('C', -4.0, 1.75, 3.6, -6.4, 1.0, -6), via: [PP('C', -4.3, 1.5, 2.0, -6.4, 0.9, -5)], to: PP('C', -4.6, 1.3, 1.2, -6.5, 0.8, -4) },
+  { set: 'C', start: T.d0, end: T.f0, move: 'drone', fov: 42, bank: 0.04, from: PP('C', -3.4, 1.75, 4.6, -6.4, 1.7, -6), via: [PP('C', -3.8, 1.6, 3.4, -6.45, 1.55, -5.5)], to: PP('C', -4.1, 1.45, 2.6, -6.5, 1.4, -5) },
   // 3 farm: over the barn roof as the doors burst, dive into the chicken stampede, bull smashes the fence
   { set: 'F', start: T.f0, end: 11.3, move: 'drone', fov: 48, bank: 0.05, from: PP('F', 6, 3.4, 4, 0, 2.6, -9), via: [PP('F', 4.2, 2.6, 2.2, 0, 1.4, -7)], to: PP('F', 2.6, 1.7, 1.5, 0.5, 0.6, -4) },
   { set: 'F', start: 11.3, end: 12.95, move: 'drone', fov: 50, bank: 0.06, from: PP('F', 4.0, 1.5, 6.5, 9, 1.3, -4), to: PP('F', 5.6, 1.1, 5.2, 9, 1.1, -1) },
   { set: 'F', start: 12.95, end: T.s0, move: 'drone', fov: 46, bank: 0.04, follow: 'hen', from: PP('F', 0, 1, 6, 0, 0.5, 0), to: PP('F', 0, 1, 6, 0, 0.5, 0) },
   // 4 savanna: chase cam with the lions, crane up behind the hero to reveal the wall of people
-  { set: 'S', start: T.s0, end: T.reveal, move: 'drone', fov: 48, bank: 0.04, from: PP('S', 0.95, 2.6, 11.4, -0.3, 1.7, -12), to: PP('S', 0.75, 2.35, 10.5, -0.3, 1.6, -12) },
+  { set: 'S', start: T.s0, end: T.reveal, move: 'drone', fov: 48, bank: 0.04, from: PP('S', 1.3, 3.4, 12.8, -0.5, 0.4, -14), to: PP('S', 1.05, 3.0, 11.8, -0.5, 0.5, -12) },
   { set: 'S', start: T.reveal, end: T.q0, move: 'drone', fov: 52, bank: 0.03, from: PP('S', 2.2, 2.0, 1.0, 0, 1.4, 8), via: [PP('S', 3.5, 6.5, -2.5, 0, 1.5, 12)], to: PP('S', 5.5, 13.5, -9, 0, 0, 20) },
   // 5 the weight of all mammals on a balance
-  { set: 'Q', start: T.q0, end: T.w0, move: 'drone', fov: 52, bank: 0.03, from: PP('Q', 15, 7.2, 12, 0, 4, 0), via: [PP('Q', 13, 6.6, 15, 0, 3.8, 0)], to: PP('Q', 10, 6.2, 17.5, 0, 3.8, 0) },
+  { set: 'Q', start: T.q0, end: T.w0, move: 'drone', fov: 52, bank: 0.03, from: PP('Q', 13.5, 5.2, 12.5, 0, 5.6, 0), via: [PP('Q', 11.5, 4.9, 14.5, 0, 5.5, 0)], to: PP('Q', 9.0, 4.7, 16.5, 0, 5.4, 0) },
   // 6 we'd actually win (hero flexes, crowd cheers, lions slink off)
   { set: 'S', start: T.w0, end: T.but, move: 'drone', fov: 44, bank: 0.03, from: PP('S', 2.6, 2.7, 1.6, 0, 2.0, 6), via: [PP('S', 1.6, 2.5, 2.6, 0, 2.15, 6)], to: PP('S', 0.75, 2.45, 3.7, 0, 2.3, 6) },
   // 7 BUT… dive from his face down to his foot
@@ -51,7 +52,7 @@ export const shots = [
   // 9 mosquito cloud rolls over the town
   { set: 'C', start: T.k0, end: T.r0, move: 'drone', fov: 52, bank: 0.05, from: PP('C', 1.5, 1.8, 20, 0, 3.5, 0), via: [PP('C', 0.5, 5, 12, 0, 8, -10)], to: PP('C', -0.5, 11, 4, 0, 15, -24) },
   // 10 rats chew the power lines / termites eat the house / the cities go dark
-  { set: 'C', start: T.r0, end: T.h0, move: 'drone', fov: 42, bank: 0.04, from: PP('C', 7.7, 11.5, 32.3, 6.7, 10.45, 30), to: PP('C', 7.4, 11.25, 31.7, 6.7, 10.45, 30) },
+  { set: 'C', start: T.r0, end: T.h0, move: 'drone', fov: 42, bank: 0.04, from: PP('C', 4.7, 10.05, 33.2, 6.4, 10.42, 31.1), to: PP('C', 5.15, 10.15, 32.5, 6.4, 10.35, 31.15) },
   { set: 'F', start: T.h0, end: T.n0, move: 'drone', fov: 48, bank: 0.04, from: PP('F', -5.5, 3.2, 8, -16, 2.6, -6), to: PP('F', -8.0, 4.4, 5.8, -16, 2.3, -6) },
   { set: 'C', start: T.n0, end: T.b0, move: 'drone', fov: 50, bank: 0.02, from: PP('C', 0, 42, 78, 0, 8, -60), to: PP('C', 0, 36, 60, 0, 6, -70) },
   // 11 bunker: hatch slams, the bulb swings
@@ -93,7 +94,14 @@ async function buildCast() {
   // hook cat on the ledge + slit pupils + hiss mouth
   await tryM(async () => { cat = await beast('cat_tuxedo', { size: 0.78, clip: CLIP.cat, edge: 0.006 }); cat.put(L0[0] - 0.12, L0[1], L0[2], -Math.PI / 2); sets.C.add(cat.w);
     catX.head = bone(cat, 'Head'); catX.eyes = [bone(cat, 'EyeL'), bone(cat, 'EyeR')]; catX.spine = ['spine004', 'spine007', 'spine008', 'spine009', 'spine010'].map((n) => bone(cat, n)); catX.ears = [bone(cat, 'EarL'), bone(cat, 'EarR')]; catX.tail = bone(cat, 'TailBase'); cat.root.traverse((o) => { if (o.isMesh && /^Eye/.test(o.name)) o.visible = false; }); // the model's eyes are skinned off the face: hidden, drawn by hand below
-    const pm = new THREE.MeshBasicMaterial({ color: '#050505' }), im = new THREE.MeshBasicMaterial({ color: '#c8e83a' }); catX.pupils = [0, 1].map(() => { const g = new THREE.Group(); const ir = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), im); ir.scale.set(0.004, 0.026, 0.023); g.add(ir); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pm); m.position.x = -0.003; g.add(m); g.userData.pupil = m; g.userData.iris = ir; sets.C.add(g); return g; });
+    const pm = new THREE.MeshBasicMaterial({ color: '#050505' }), im = new THREE.MeshBasicMaterial({ color: '#c6e03a' }), rm = new THREE.MeshBasicMaterial({ color: '#0d0d10' }), hm = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    catX.body = []; cat.root.traverse((o) => { if (o.isSkinnedMesh && /^Cat_/.test(o.name)) catX.body.push(o); }); catX.ray = new THREE.Raycaster();
+    // hand-built eyes (the model's own eyes are skinned off the face): dark rim, gradient-free lime iris, pupil, catch-light; sit ON the face surface found by raycast
+    catX.pupils = [0, 1].map(() => { const g = new THREE.Group(); const sq = new THREE.Group(); g.add(sq); g.userData.sq = sq;
+      const rim = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), rm); rim.scale.set(0.004, 0.0275, 0.0245); rim.position.x = 0.0015; sq.add(rim);
+      const ir = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), im); ir.scale.set(0.004, 0.024, 0.021); sq.add(ir);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pm); m.position.x = -0.0025; sq.add(m); const hl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hm); hl.scale.set(0.002, 0.0045, 0.0045); hl.position.set(-0.004, 0.009, -0.006); sq.add(hl);
+      g.userData.pupil = m; sets.C.add(g); return g; });
     const mouth = new THREE.Group(); sets.C.add(mouth); catX.mouth = mouth; const mm = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#3a0610' })); mm.scale.set(0.024, 0.02, 1); mm.position.set(0, -0.004, 0.002); mouth.add(mm);
     const tg = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff6a8a' })); tg.scale.set(0.014, 0.006, 0.005); tg.position.set(0, -0.016, 0.004); mouth.add(tg);
     for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.02, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); f.rotation.x = Math.PI; f.position.set(s * 0.017, 0.014, 0.006); mouth.add(f); const f2 = f.clone(); f2.rotation.x = 0; f2.position.set(s * 0.013, -0.017, 0.006); f2.scale.setScalar(0.7); mouth.add(f2); } });
@@ -115,23 +123,23 @@ async function buildCast() {
   for (let i = 0, n = 0; n < 1200 && i < 4000; i++) { const x = (H(i, 81) - 0.5) * (8 + H(i, 82) * 34), z = 9.5 + H(i, 83) ** 0.9 * 22; if (Math.abs(x) < 3.2 && z < 11.8) continue; const k = i % 3; if (crowds.S[k].list.length >= 420) continue; crowds.S[k].list.push({ x, z, s: 0.92 + H(i, 84) * 0.16, look: pickLook(i + 200), ph: H(i, 85) * 6 }); n++; }
   // scale pans: mini people + cows + hens (left) vs a lion, rats, a deer-ish lioness pup (right)
   crowds.Q = [0, 1].map((k) => ({ C: makeCrowd(THREE, fx.Q.pans[0].load, 40, { seed: k + 7, shadow: true }), list: [] }));
-  for (let i = 0; i < 70; i++) { const a = H(i, 91) * 6.283, r = Math.sqrt(H(i, 92)) * 1.9; crowds.Q[i % 2].list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.32, look: pickLook(i + 400), ph: H(i, 93) * 6 }); }
+  for (let i = 0; i < 70; i++) { const a = H(i, 91) * 6.283, r = Math.sqrt(H(i, 92)) * 1.9; crowds.Q[i % 2].list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.44, look: pickLook(i + 400), ph: H(i, 93) * 6 }); }
   qLoad.L = []; qLoad.R = [];
-  for (let i = 0; i < 3; i++) await tryM(async () => { const b = await beast('cow_anim', { size: 1.25, clip: CLIP.cowIdle, edge: 0.008 }); fx.Q.pans[0].load.add(b.w); b.put([-0.9, 0.8, 0.1][i], 0, [0.5, 0.3, -0.9][i], [0.4, -0.8, 2.4][i]); qLoad.L.push(b); });
+  for (let i = 0; i < 3; i++) await tryM(async () => { const b = await beast('cow_anim', { size: 1.7, clip: CLIP.cowIdle, edge: 0.008 }); fx.Q.pans[0].load.add(b.w); b.put([-0.9, 0.8, 0.1][i], 0, [0.5, 0.3, -0.9][i], [0.4, -0.8, 2.4][i]); qLoad.L.push(b); });
   for (let i = 0; i < 4; i++) await tryM(async () => { const b = await beast('chicken_rig', { size: 0.4, clip: CLIP.henPeck, edge: 0.004 }); fx.Q.pans[0].load.add(b.w); b.put(Math.cos(i * 1.7) * 1.5, 0, Math.sin(i * 1.7) * 1.5, i); qLoad.L.push(b); });
-  await tryM(async () => { const b = await beast('lion_anim', { size: 1.1, clip: CLIP.lionRun, tint: '#d29a4e', edge: 0.008 }); fx.Q.pans[1].load.add(b.w); b.put(-0.3, 0, 0.2, 0.8); qLoad.R.push(b); });
-  for (let i = 0; i < 2; i++) await tryM(async () => { const b = await beast('rat_mehrus', { size: 0.32, clip: CLIP.ratEat, tint: '#8a7a6e', edge: 0.004 }); fx.Q.pans[1].load.add(b.w); b.put(0.8 - i * 1.4, 0, 0.7 - i * 0.2, i * 2); qLoad.R.push(b); });
+  await tryM(async () => { const b = await beast('lion_anim', { size: 1.7, clip: CLIP.lionRun, tint: '#d29a4e', edge: 0.008 }); fx.Q.pans[1].load.add(b.w); b.put(-0.3, 0, 0.2, 0.8); qLoad.R.push(b); });
+  for (let i = 0; i < 2; i++) { const r = makeRat(THREE); r.g.scale.setScalar(1.6); r.g.position.set(0.9 - i * 1.6, 0, 0.8 - i * 0.3); r.g.rotation.y = i * 2 + 0.6; fx.Q.pans[1].load.add(r.g); qLoad.rats = (qLoad.rats ?? []).concat(r); }
   // street crowd for the mosquito cloud
   crowds.C = [0, 1, 2].map((k) => ({ C: makeCrowd(THREE, sets.C, 120, { seed: k * 5 + 2 }), list: [], ph: k * 2.3 }));
   for (let i = 0; i < 330; i++) { const x = -4.6 + H(i, 101) * 9.2, z = -24 + H(i, 102) * 40; if (Math.hypot(x - 0.6, z - 6) < 1.4) continue; crowds.C[i % 3].list.push({ x, z, s: 0.92 + H(i, 103) * 0.16, look: pickLook(i + 600), ph: H(i, 104) * 6, a: H(i, 105) * 6.283 }); }
-  swarm = makeSwarm(sets.C, 4200); mosq = makeMosquito(); mosq.g.scale.setScalar(0.45); sets.B.add(mosq.g);
+  swarm = makeSwarm(sets.C, 4200); mosq = makeMosquito(); mosq.g.scale.setScalar(0.3); sets.B.add(mosq.g);
   fx.C.close = makeMosquito(); fx.C.close.g.scale.setScalar(0.5); sets.C.add(fx.C.close.g);
-  await tryM(async () => { rat = await beast('rat_mehrus', { size: 0.42, clip: CLIP.ratEat, tint: '#7a6a5e', edge: 0.006 }); fx.C.pole.add(rat.w); });
+  rat = makeRat(THREE, { fur: '#5e534a' }); rat.g.scale.setScalar(1.15); fx.C.cables[1].halves[1].add(rat.g); // procedural rat (the rigged rats' clips are broken)
   // bunker people
   fx.B.people = [0, 1, 2].map((i) => person(sets.B, 90 + i)); fx.B.stools = [[-0.55, 0.55], [1.7, -0.2], [0.9, 0.55], [-0.2, -2.0]].map(([x, z]) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.46, 16).translate(0, 0.23, 0), toon(THREE, '#5a4a3a')); outline(THREE, s, 0.01); s.position.set(x, 0, z); s.castShadow = true; sets.B.add(s); return s; });
   // macro: the giant hero foot (a second, huge hero rig) + one ant on the savanna shoe
   fx.M.giant = makeStickMan(THREE, { detail: true }); fx.M.giantW = wrap(fx.M.giant, sets.M); fx.M.giant.g.scale.setScalar(14);
-  fx.S.ant = new THREE.Mesh(makeSwarmGeo(THREE), toon(THREE, '#3a1a10')); fx.S.ant.scale.setScalar(0.1); sets.S.add(fx.S.ant);
+  fx.S.ant = new THREE.Mesh(makeSwarmGeo(THREE), toon(THREE, '#3a1a10')); fx.S.ant.scale.setScalar(0.2); sets.S.add(fx.S.ant);
 }
 
 // ---------- hero ----------
@@ -184,8 +192,11 @@ function updateCat(t) { if (!cat) return; cat.w.visible = t < 6; if (!cat.w.visi
   // face anchor = the skinned nose-tip vertex (bones sit off the visible face on this model)
   if (!catX.nose) { let best = 1e9; cat.root.traverse((o) => { if (!o.isSkinnedMesh) return; const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, V1); o.localToWorld(V1); if (V1.y > L0[1] + 0.3 && V1.x < best) { best = V1.x; catX.nose = { o, i }; } } }); }
   const N = catX.nose; N.o.getVertexPosition(N.i, V1); N.o.localToWorld(V1); sets.C.worldToLocal(V1); const nose = V1.clone();
-  const eo = sm(T.slit - 0.3, T.slit - 0.05, t), EF = window.__E ?? [0.05, 0.07, 0.05];
-  catX.pupils.forEach((g, i) => { g.visible = eo > 0.01; g.position.set(nose.x + EF[0], nose.y + EF[1], nose.z + (i ? 1 : -1) * EF[2]); g.scale.setScalar(eo); g.rotation.set(0, (i ? -1 : 1) * 0.35, 0); g.userData.pupil.scale.set(0.003, lerp(0.021, 0.024, slit), lerp(0.019, 0.0045, slit)); });
+  // eyes: squinting contentedly while it purrs, then snap wide and the pupils slit; each eye is raycast onto the face so it never floats off the silhouette
+  const open = 0.42 + 0.58 * sm(T.slit - 0.25, T.slit - 0.05, t), blink = t > 0.9 && t < 1.05 ? 0.15 : 1;
+  catX.pupils.forEach((g, i) => { const zs = (i ? 1 : -1) * 0.046; V2.set(nose.x - 0.4, nose.y + 0.068, nose.z + zs); sets.C.localToWorld(V2); catX.ray.set(V2, V1.set(1, 0, 0)); const hit = catX.ray.intersectObjects(catX.body, false)[0];
+    if (hit) { V2.copy(hit.point); sets.C.worldToLocal(V2); g.position.copy(V2).add(V1.set(-0.0035, 0, 0)); } else g.position.set(nose.x + 0.05, nose.y + 0.068, nose.z + zs);
+    g.rotation.set(0, (i ? -1 : 1) * 0.42, 0); g.userData.sq.scale.set(1, open * blink, 1); g.userData.pupil.scale.set(0.003, lerp(0.02, 0.023, slit), lerp(0.016, 0.0042, slit)); });
   const MO = [-0.014, -0.042]; catX.mouth.position.set(nose.x + MO[0], nose.y + MO[1], nose.z + 0.02); catX.mouth.rotation.set(0, -Math.PI / 2, 0); const o = sm(T.hiss - 0.08, T.hiss + 0.1, t) * 1.5; catX.mouth.scale.set(o, o * (1.2 + 0.12 * Math.sin(t * 50)), o); catX.mouth.visible = o > 0.01; }
 function dogZ(d, t) { const tw = Math.min(t, T.turn); let z = d.z0 + (tw - T.d0) * 1.15; if (t > T.snap + 0.15) z -= (t - T.snap - 0.15) ** 1.3 * 3.0; return z; }
 function updateDogs(t) { const on = t > 4 && t < T.f0 + 0.1; dogs.forEach((o, i) => { o.d.w.visible = on; if (!on) return; const z = dogZ(o, t); const turn = sm(T.turn + i * 0.04, T.turn + 0.35 + i * 0.04, t); const psi = Math.PI * turn;
@@ -215,11 +226,12 @@ function updateSwarm(t) { const on = t > T.k0 - 0.7 && t < T.r0 + 0.1; const S =
   const c = fx.C.close; c.g.visible = t > 35.2 && t < 37.6; if (c.g.visible) { const u = (t - 35.2) / 2.4; const cam = ctx.camera.position; c.g.position.set(lerp(-3.5, 3.0, u) - OFF.C, lerp(6.5, 10.5, u), lerp(8.5, 3.5, u)); c.g.rotation.set(0.1, Math.PI / 2 - 0.4, 0); c.flap(t, 1); } }
 function updatePole(t) { const F = fx.C; const on = t > T.r0 - 0.7 && t < T.h0 + 0.1;
   // the rat sits up on the cross-arm, gnawing the cable at its mouth (head bobs), then bolts along the arm when it snaps
-  if (rat) { rat.w.visible = on; if (on) { const gn = t < T.cut; rat.anim(gn ? CLIP.ratEat : CLIP.ratRun, t * (gn ? 1.8 : 1.4)); if (gn) { rat.put(0.32, 10.3, 0, -Math.PI / 2); const hb = bone(rat, 'Head'); if (hb) twist(hb, 0.25 * Math.sin(t * 22), 0, 0); } else { const u = t - T.cut; rat.put(0.32 + u * 3, 10.3, 0, Math.PI / 2); } } }
+  // crouched on the wire gnawing it (head + jaw chatter), then clinging, legs splayed, as the cut wire swings down
+  rat.g.visible = on; if (on) { const gn = t < T.cut; rat.g.position.set(0, -0.072, 1.28); rat.g.rotation.set(0, Math.PI, gn ? 0 : 0.4 * Math.sin(t * 7)); rat.pose(t, { mode: gn ? 'gnaw' : 'cling' }); }
   // sparks at the bite, then the cut half of the cable whips down
-  const sp = on && t > 39.0 ? 1 : 0; F.sparks.forEach((s, i) => { const ph = ((t * 3 + H(i, 1)) % 1); const v = sp * (t < T.cut + 0.5 ? 1 : Math.max(0, 1 - (t - T.cut - 0.5) * 2)); s.material.opacity = v * (1 - ph); s.position.set(0.05 + (H(i, 2) - 0.5) * ph * 1.4, 10.55 + (H(i, 3) - 0.2) * ph * 1.0 - ph * ph * 1.5, (H(i, 4) - 0.5) * ph * 1.4); s.scale.setScalar(0.08 + 0.14 * (1 - ph)); });
-  F.sparkL.position.set(0.05, 10.55, 0.2); F.sparkL.intensity = sp * (6 + 6 * Math.sin(t * 70)) * (t < T.cut + 0.6 ? 1 : 0);
-  const drop = on ? sm(T.cut, T.cut + 0.5, t) : 0; const wob = t > T.cut + 0.5 && on ? Math.sin((t - T.cut) * 9) * 0.06 * Math.exp(-(t - T.cut - 0.5) * 3) : 0; F.cables[1].halves[0].rotation.x = -(1.35 * drop + wob); }
+  const sp = on && t > 39.0 ? 1 : 0; F.sparks.forEach((s, i) => { const ph = ((t * 3 + H(i, 1)) % 1); const v = sp * (t < T.cut + 0.5 ? 1 : Math.max(0, 1 - (t - T.cut - 0.5) * 2)); s.material.opacity = v * (1 - ph); s.position.set((H(i, 2) - 0.5) * ph * 1.2, 10.47 + (H(i, 3) - 0.2) * ph * 0.8 - ph * ph * 1.5, 0.98 + (H(i, 4) - 0.5) * ph * 1.2); s.scale.setScalar(0.05 + 0.08 * (1 - ph)); });
+  F.sparkL.position.set(0, 10.5, 1.0); F.sparkL.intensity = sp * (1.5 + 1.5 * Math.sin(t * 70)) * (t < T.cut + 0.6 ? 1 : 0);
+  const drop = on ? sm(T.cut, T.cut + 0.5, t) : 0; const wob = t > T.cut + 0.5 && on ? Math.sin((t - T.cut) * 9) * 0.06 * Math.exp(-(t - T.cut - 0.5) * 3) : 0; F.cables[1].halves[1].rotation.x = 1.35 * drop + wob; }
 
 // ---------- E: eye void ----------
 function updateE(t) { const E = fx.E.eyes; if (t < T.e2) { E.im.count = E.list.length; updateEyes(fx.E, t, T.black + 0.05); }
@@ -241,7 +253,7 @@ function updateF(t) { const F = fx.F; F.sky.update(t); U.uTime.value = t; const 
   // T-rex hologram walks inside the lead brown hen
   if (trex) { const on = t > T.dino && t < T.s0 && flappers[0]; trex.w.visible = !!on; if (on) { const f = flappers[0]; const [x, z] = henPos(f, t, f.x0); trex.put(x, F.h(x, z), z, Math.sin(f.a) * 0.5); trex.anim(CLIP.trex, t * 1.6); const k = sm(T.dino, T.dino + 0.35, t); trex.w.scale.setScalar(k * (1 + 0.04 * Math.sin(t * 20))); } }
   // dust puffs at the doors and the fence
-  F.dust.forEach((s, i) => { const a = i < 20 ? T.burst : T.crash; const u = t - a - (i % 20) * 0.02; const vis = farm && u > 0 && u < 1.6; s.material.opacity = vis ? 0.38 * (1 - u / 1.6) : 0; if (!vis) return; const bx = i < 20 ? FARM.barn[0] + (H(i, 1) - 0.5) * 5 : FARM.bull[0] + (H(i, 1) - 0.5) * 3; const bz = i < 20 ? FARM.barn[1] + 6.2 : FARM.fenceZ; s.position.set(bx + (H(i, 2) - 0.5) * u * 3, 0.4 + u * 1.2, bz + u * 1.5); s.scale.setScalar(0.6 + u * 1.1); });
+  F.dust.forEach((s, i) => { const a = i < 20 ? T.burst : T.crash; const u = t - a - (i % 20) * 0.02; const vis = farm && u > 0 && u < 1.6; s.material.opacity = vis ? 0.6 * (1 - u / 1.6) : 0; if (!vis) return; const bx = i < 20 ? FARM.barn[0] + (H(i, 1) - 0.5) * 5 : FARM.bull[0] + (H(i, 1) - 0.5) * 3; const bz = i < 20 ? FARM.barn[1] + 6.2 : FARM.fenceZ; s.position.set(bx + (H(i, 2) - 0.5) * u * 3, 0.4 + u * 1.2, bz + u * 1.5); s.scale.setScalar(1.0 + u * 2.2); });
   // termites eat the farmhouse: swarm up the walls, it sags, then collapses
   const tm = F.termites; const tk = t > T.h0 - 0.1; tm.count = tk ? 1500 : 0; if (tk) { const k = t - T.h0; F.house.updateMatrixWorld(true);
     for (let i = 0; i < 1500; i++) { const face = i % 4, u = H(i, 1), v = Math.min(1, Math.max(0, k * (0.6 + H(i, 2) * 0.9) - H(i, 3) * 0.5)); const lx = face < 2 ? (u - 0.5) * 8 : (face === 2 ? 4.02 : -4.02), lz = face < 2 ? (face ? 3.02 : -3.02) : (u - 0.5) * 6; const ly = v * 4.0 + Math.sin(t * 9 + i) * 0.02;
@@ -267,7 +279,7 @@ function updateS(t) { const F = fx.S; F.sky.update(t); U.uTime.value = t;
 function updateQ(t) { const F = fx.Q; const tip = sm(T.tip - 0.3, T.tip + 0.5, t); const bounce = (t > T.slamL ? Math.exp(-(t - T.slamL) * 4) * Math.sin((t - T.slamL) * 18) * 0.06 : 0) + (t > T.slamR ? Math.exp(-(t - T.slamR) * 4) * Math.sin((t - T.slamR) * 18) * 0.03 : 0);
   F.beam.rotation.z = 0.3 * tip + Math.sin(t * 1.3) * 0.02 * (1 - tip) + bounce + Math.sin(t * 6) * 0.01 * tip * (1 - sm(T.tip + 0.5, T.tip + 1.6, t)); F.pans.forEach((p) => (p.hang.rotation.z = -F.beam.rotation.z));
   const dl = sm(T.slamL - 0.45, T.slamL, t), dr = sm(T.slamR - 0.45, T.slamR, t); F.pans[0].load.position.y = -3.55 + (1 - dl) * (1 - dl) * 9; F.pans[1].load.position.y = -3.55 + (1 - dr) * (1 - dr) * 9; F.pans[0].load.visible = dl > 0; F.pans[1].load.visible = dr > 0;
-  qLoad.L.forEach((b, i) => b.anim(b.name === 'cow_anim' ? CLIP.cowIdle : CLIP.henPeck, t * 1.2 + i)); qLoad.R.forEach((b, i) => b.anim(b.name === 'lion_anim' ? CLIP.lionRun : CLIP.ratEat, t * (b.name === 'lion_anim' ? 0.35 : 1.6) + i));
+  qLoad.L.forEach((b, i) => b.anim(b.name === 'cow_anim' ? CLIP.cowIdle : CLIP.henPeck, t * 1.2 + i)); qLoad.R.forEach((b, i) => b.anim(CLIP.lionRun, t * 0.35 + i)); (qLoad.rats ?? []).forEach((r, i) => r.pose(t + i, { mode: 'gnaw' }));
   crowds.Q.forEach((G, k) => { const p = cheerPose(t, k * 2); G.C.tpl.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'grin', look: [0, 0.3] }, t + k); stampCrowd(G.C, G.list.map((q) => xform(q.x, 0.15, q.z, H(q.x, q.z) * 6, q.s, q.look.h)), 'grin', G.list.map((q) => q.look)); }); }
 
 // ---------- M: macro ants ----------
@@ -299,7 +311,7 @@ function updateB(t) { const F = fx.B; const sl = sm(T.slam - 0.2, T.slam, t); F.
 function followCam(cam, t, sh) {
   if (sh.follow === 'lions') { const lead = lions[2] ?? lions[0]; const z = lead ? lionZ(lead, t) : -20 + (t - T.s0) * 9; const k = sm(T.s0, T.reveal, t); cam.position.set(X('S', lerp(4.2, 2.4, k)), 1.25 + 0.04 * Math.sin(t * 13), z + lerp(-5.5, -4.2, k)); cam.lookAt(X('S', lerp(-0.5, 0, k)), lerp(1.1, 1.3, k), z + 6 + k * 8); }
   else if (sh.follow === 'hen') { const f = flappers[0]; if (f) { const [x, z] = henPos(f, t, f.x0); const y = fx.F.h(x, z); const k = sm(12.95, T.s0, t); cam.position.set(X('F', x + lerp(2.2, 1.5, k)), y + lerp(1.0, 0.7, k), z + lerp(3.0, 2.2, k)); cam.lookAt(X('F', x), y + 0.7 + k * 0.4, z); } }
-  else if (sh.follow === 'buzz') { shotCamera(cam, [{ ...sh, follow: null }], t); if (mosq.g.visible && t < T.land) { mosq.g.getWorldPosition(V1); const k = 0.35; V2.set(X('B', -0.4), 1.2, 0.2).lerp(V1, k); cam.lookAt(V2); } else if (t >= T.land) { V2.copy(LANDP); V2.x += OFF.B; cam.lookAt(V2); } }
+  else if (sh.follow === 'buzz') { shotCamera(cam, [{ ...sh, follow: null }], t); if (mosq.g.visible && t < T.land) { mosq.g.getWorldPosition(V1); const k = 0.35; V2.set(X('B', -0.4), 1.2, 0.2).lerp(V1, k); cam.lookAt(V2); } else if (t >= T.land) { V2.copy(LANDP); V2.x += OFF.B; hero.head.getWorldPosition(V1); V2.lerp(V1, 0.45); const k = sm(T.land - 0.3, T.land + 0.5, t); cam.position.lerp(V1.copy(V2).add(SV.set(0.7, 0.15, 1.0)), k * 0.7); cam.lookAt(V2); } }
   cam.fov = sh.fov ?? 45; cam.updateProjectionMatrix(); }
 const nz = (t, s) => Math.sin(t * 0.53 + s) * 0.5 + Math.sin(t * 1.37 + s * 2.1) * 0.3 + Math.sin(t * 3.1 + s * 3.7) * 0.14;
 const HITS = [[T.hiss, 0.55], [T.bark, 0.3], [T.burst, 0.45], [T.crash, 0.55], [T.skid, 0.3], [T.slamL, 0.5], [T.slamR, 0.25], [T.tip, 0.3], [T.but, 0.4], [T.cut, 0.4], [T.fall, 0.55], [T.slam, 0.6], [T.land, 0.2]];
@@ -313,11 +325,12 @@ function setCam(cam, sh, t) { if (sh.follow) followCam(cam, t, sh); else shotCam
 const TD = 0.6;
 function trans(t) { let i = shots.findIndex((x) => t >= x.start && t < x.end); if (i < 0) i = shots.length - 1; const cur = shots[i], prev = shots[i - 1]; const on = !!prev && !cur.cont && t - cur.start < TD; return { cur, prev, on, mix: on ? sm(0, TD, t - cur.start) : 1, i }; }
 const FOG = { C: ['#f0b893', 90, 520], F: ['#d4e8f8', 60, 380], S: ['#f2d8b4', 50, 420], Q: ['#0a1430', 40, 160], M: ['#cfe8c8', 14, 60], B: ['#0a0a0c', 6, 30] };
-function showSet(s) { for (const [k, g] of Object.entries(sets)) g.visible = k === s; const f = FOG[s]; ctx.scene.background = s === 'E' ? new THREE.Color('#000000') : s === 'B' ? new THREE.Color('#050506') : null;
+let curT = 0;
+function showSet(s) { for (const [k, g] of Object.entries(sets)) g.visible = k === s; const f = s === 'C' && curT > 40 ? ['#0c1024', 60, 420] : FOG[s]; ctx.scene.background = s === 'E' ? new THREE.Color('#000000') : s === 'B' ? new THREE.Color('#050506') : null;
   if (f) { if (!ctx.scene.fog) ctx.scene.fog = new THREE.Fog(f[0], f[1], f[2]); ctx.scene.fog.color.set(f[0]); ctx.scene.fog.near = f[1]; ctx.scene.fog.far = f[2]; } else ctx.scene.fog = null; }
 const UPD = { C: updateC, E: updateE, F: updateF, S: updateS, Q: updateQ, M: updateM, B: updateB };
 function updSet(s, t) { showSet(s); UPD[s](t); }
-export function update(t) { const tr = trans(t); setCam(ctx.camera, tr.cur, t); updSet(tr.cur.set, t);
+export function update(t) { curT = t; const tr = trans(t); setCam(ctx.camera, tr.cur, t); updSet(tr.cur.set, t);
   let dinoAt = null; if (trex && trex.w.visible) { trex.w.getWorldPosition(V1); V1.y += 1.0; dinoAt = toPx(ctx.camera, V1); }
   updateHud(t, { T, dinoAt }); }
 function postFx(t, s) { const o = { lens: [0, 0, 0, 0], lens2: [0, 0, 0, 0], shock: [0, 0, 0, 0], blur: 0, ca: 0, bloom: 0.14, threshold: 0.9, vig: 0.3, sat: 1.06 };
