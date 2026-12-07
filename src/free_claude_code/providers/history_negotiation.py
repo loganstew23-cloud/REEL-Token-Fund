@@ -94,11 +94,20 @@ def _normalize_chat_override(messages: list[JsonValue]) -> None:
 
 
 def effective_body(body: Mapping[str, JsonValue]) -> JsonObject:
-    """Resolve top-level extra_body overrides with the OpenAI SDK's precedence."""
-    result = dict(body)
+    result: JsonObject = deepcopy(dict(body))
     extra = result.pop("extra_body", None)
     if isinstance(extra, dict):
-        result.update(extra)
+
+        def merge(target: JsonObject, overlay: JsonObject) -> None:
+            for key, value in overlay.items():
+                if isinstance(value, dict) and isinstance(
+                    current := target.get(key), dict
+                ):
+                    merge(current, value)
+                else:
+                    target[key] = value
+
+        merge(result, extra)
     return result
 
 
@@ -144,8 +153,7 @@ class HistoryNegotiation:
         native_chat: bool = False,
     ) -> JsonObject:
         self._source = normalize_history_source(
-            body if origin.protocol == "gemini" else resolve_history_overrides(body),
-            origin.protocol,
+            resolve_history_overrides(body), origin.protocol
         )
         origin = replace(origin, model=str(self._source["model"]))
         if origin.protocol == "messages":
@@ -181,16 +189,12 @@ class HistoryNegotiation:
 
         self._render = render
         wire = render(self.mode, self.paths)
-        effective = self._effective(wire)
+        effective = effective_body(wire)
         self._seen.append(effective)
         self._learnable = any(
-            self._effective(render(mode, {})) != effective for mode in HistoryMode
+            effective_body(render(mode, {})) != effective for mode in HistoryMode
         )
         return wire
-
-    def _effective(self, wire: JsonObject) -> JsonObject:
-        # Gemini sends this JSON directly. Only SDK request envelopes have an overlay.
-        return wire if self._key[2] == "gemini" else deepcopy(effective_body(wire))
 
     @property
     def source(self) -> JsonObject:
@@ -207,7 +211,7 @@ class HistoryNegotiation:
         assert self._render is not None
         while len(self._order) > 0:
             mode = self._order.pop(0)
-            effective = self._effective(self._render(mode, {}))
+            effective = effective_body(self._render(mode, {}))
             if effective not in self._seen:
                 self.mode = mode
                 self._accepted = False
@@ -255,10 +259,6 @@ class RequestHistory:
             continuation=continuation,
             native_chat=native_chat,
         )
-
-    @property
-    def negotiating(self) -> bool:
-        return self._negotiation is not None
 
     @property
     def source(self) -> JsonObject | None:

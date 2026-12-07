@@ -205,21 +205,15 @@ def test_native_fallback_excludes_compatibility_and_preserves_alias() -> None:
     assert sent[-1]["tools"] == body["tools"]
 
 
-def test_compatibility_ingress_rejects_malformed_known_blocks() -> None:
+def test_compatibility_ingress_still_rejects_unknown_blocks() -> None:
     app = create_test_app(Settings())
     with TestClient(app) as client:
-        response = client.post(
-            "/v1/messages",
-            json={
-                **native_body(),
-                "messages": [{"role": "user", "content": [{"type": "text"}]}],
-            },
-        )
+        response = client.post("/v1/messages", json=native_body())
     assert response.status_code == 422
 
 
 def test_leading_pings_allow_exhausted_primary_to_reach_native_fallback() -> None:
-    from free_claude_code.core.anthropic.stream_contracts import parse_sse_text
+    from free_claude_code.core.anthropic.sse import parse_sse_text
     from tests.providers.test_anthropic_messages_transport import Wire, _events, _sse
 
     calls = []
@@ -262,7 +256,7 @@ def test_leading_pings_allow_exhausted_primary_to_reach_native_fallback() -> Non
 
 
 def test_stream_failure_after_metadata_exhausts_then_uses_fallback() -> None:
-    from free_claude_code.core.anthropic.stream_contracts import parse_sse_text
+    from free_claude_code.core.anthropic.sse import parse_sse_text
     from tests.providers.test_anthropic_messages_transport import _events, _sse
 
     requests = []

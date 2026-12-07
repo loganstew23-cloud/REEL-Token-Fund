@@ -1,5 +1,3 @@
-import json
-
 import pytest
 
 from free_claude_code.core.anthropic import (
@@ -10,9 +8,6 @@ from free_claude_code.core.anthropic import (
 )
 from free_claude_code.core.anthropic.models import MessagesRequest
 from free_claude_code.core.json_types import JsonObject, JsonValue, load_json_value
-from free_claude_code.core.openai_chat import (
-    is_synthetic_chat_tool_turn_boundary,
-)
 from tests.wire_payload import (
     array_payload,
     object_array,
@@ -1004,13 +999,13 @@ def test_convert_image_tool_result_to_schema_valid_chat_history() -> None:
     assert result[1] == {
         "role": "tool",
         "tool_call_id": "call_image",
-        "content": "[Tool output attachments follow in user content.]",
+        "content": "[Image-bearing tool output follows in user content.]",
     }
-    assert is_synthetic_chat_tool_turn_boundary(result[2])
+    assert result[2] == {"role": "assistant", "content": " "}
     assert result[3]["content"] == [
         {
             "type": "text",
-            "text": 'Attachments from tool call "call_image":',
+            "text": 'Image-bearing output for tool call "call_image":',
         },
         {"type": "image_url", "image_url": {"url": image_url}},
     ]
@@ -1052,7 +1047,7 @@ def test_convert_mixed_image_tool_result_preserves_part_order_once() -> None:
     assert result[3]["content"] == [
         {
             "type": "text",
-            "text": 'Attachments from tool call "call_mixed":',
+            "text": 'Image-bearing output for tool call "call_mixed":',
         },
         {"type": "text", "text": "before"},
         {"type": "image_url", "image_url": {"url": image_url}},
@@ -1121,12 +1116,12 @@ def test_convert_parallel_image_tool_results_closes_all_tools_before_images() ->
     assert result[4]["content"] == [
         {
             "type": "text",
-            "text": 'Attachments from tool call "call_a":',
+            "text": 'Image-bearing output for tool call "call_a":',
         },
         {"type": "image_url", "image_url": {"url": "https://x/a.png"}},
         {
             "type": "text",
-            "text": 'Attachments from tool call "call_b":',
+            "text": 'Image-bearing output for tool call "call_b":',
         },
         {"type": "image_url", "image_url": {"url": "https://x/b.png"}},
     ]
@@ -1409,11 +1404,6 @@ def test_user_after_completed_tool_result_gets_neutral_assistant_boundary() -> N
         "user",
     ]
     assert result[3] == {"role": "assistant", "content": " "}
-    assert is_synthetic_chat_tool_turn_boundary(result[3])
-    assert json.loads(json.dumps(result[3])) == {
-        "role": "assistant",
-        "content": " ",
-    }
     assert result[4]["content"] == "Please summarize it."
 
 
@@ -1789,7 +1779,8 @@ def test_openai_build_converts_validated_anthropic_image_block() -> None:
     ]
 
 
-def test_openai_build_omits_unknown_top_level_extras() -> None:
+def test_openai_build_rejects_unknown_top_level_extras() -> None:
+    """Truly unknown keys must still be rejected (not dropped silently)."""
     req = MessagesRequest.model_validate(
         {
             "model": "m",
@@ -1797,7 +1788,8 @@ def test_openai_build_omits_unknown_top_level_extras() -> None:
             "experimental_client_only_passthrough": True,
         }
     )
-    assert "experimental_client_only_passthrough" not in build_base_request_body(req)
+    with pytest.raises(OpenAIConversionError, match="top-level request fields"):
+        build_base_request_body(req)
 
 
 @pytest.mark.parametrize(

@@ -119,17 +119,12 @@ class ContinuationRequest:
                 ],
             )
         if self.protocol == "gemini":
-            from .gemini.native_request import (
-                messages_to_gemini,
-                prepare_responses_for_gemini,
-            )
+            from .gemini.native_request import messages_to_gemini, responses_to_gemini
 
             if seed.wire_api == "gemini":
                 # Public frame parsing retains Decimal; use the native JSON
                 # model's numeric representation before storing the echo.
-                content = Content.model_validate(
-                    {"role": "model", "parts": items}, extra="forbid"
-                )
+                content = Content.model_validate({"role": "model", "parts": items})
                 return [
                     content.model_dump(mode="json", by_alias=True, exclude_none=True)
                 ]
@@ -156,11 +151,15 @@ class ContinuationRequest:
                         allow_pending_calls=allow_pending_calls,
                     )["contents"],
                 )
-            gemini_body, _ = prepare_responses_for_gemini(
-                OpenAIResponsesRequest.model_validate({"model": model, "input": items}),
-                allow_pending_calls=allow_pending_calls,
+            return cast(
+                list[Any],
+                responses_to_gemini(
+                    OpenAIResponsesRequest.model_validate(
+                        {"model": model, "input": items}
+                    ),
+                    allow_pending_calls=allow_pending_calls,
+                )["contents"],
             )
-            return cast(list[Any], gemini_body["contents"])
         if seed.wire_api == "messages":
             if self.protocol == "messages":
                 return [{"role": "assistant", "content": items}]
@@ -182,9 +181,12 @@ class ContinuationRequest:
                     messages, structured_reasoning_details=True
                 )
             request = MessagesRequest(model=model, messages=messages)
-            return build_responses_provider_request(
-                request, reasoning=ReasoningPolicy()
-            )["input"]
+            return cast(
+                list[Any],
+                build_responses_provider_request(request, reasoning=ReasoningPolicy())[
+                    "input"
+                ],
+            )
         if seed.wire_api == "responses":
             # A partially published item is local context, not a stored item lookup.
             for item in items:

@@ -9,6 +9,7 @@ from free_claude_code.application.errors import InvalidRequestError
 from free_claude_code.config.provider_catalog import COHERE_DEFAULT_BASE
 from free_claude_code.providers.base import ProviderConfig
 from free_claude_code.providers.openai_chat import OpenAIChatProvider
+from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
     SDKStreamDouble,
@@ -220,7 +221,9 @@ async def test_stream_messages_text(cohere_provider: OpenAIChatProvider) -> None
 
         events = [
             frame
-            async for event in cohere_provider.stream_messages(make_request())
+            async for event in cohere_provider.stream_messages(
+                make_request(), provider_call("command-a-plus-05-2026")
+            )
             for frame in event.frames
         ]
 
@@ -257,7 +260,9 @@ async def test_stream_messages_tool_call(cohere_provider: OpenAIChatProvider) ->
 
         events = [
             frame
-            async for event in cohere_provider.stream_messages(make_request())
+            async for event in cohere_provider.stream_messages(
+                make_request(), provider_call("command-a-plus-05-2026")
+            )
             for frame in event.frames
         ]
 
@@ -296,7 +301,9 @@ async def test_stream_messages_reasoning_content(
 
         events = [
             frame
-            async for event in cohere_provider.stream_messages(make_request())
+            async for event in cohere_provider.stream_messages(
+                make_request(), provider_call("command-a-plus-05-2026")
+            )
             for frame in event.frames
         ]
 
@@ -313,16 +320,3 @@ async def test_cleanup(cohere_provider: OpenAIChatProvider) -> None:
     await cohere_provider.cleanup()
 
     cohere_provider._client.close.assert_called_once()
-
-
-def test_required_serial_tool_calls_are_rejected(
-    cohere_provider: OpenAIChatProvider,
-) -> None:
-    request = make_request(
-        tools=[{"name": "read", "input_schema": {"type": "object"}}],
-        tool_choice={"type": "auto", "disable_parallel_tool_use": True},
-    )
-    with pytest.raises(InvalidRequestError, match="serial tool calls"):
-        cohere_provider._chat._build_request_body(
-            request, reasoning=reasoning_for(request)
-        )

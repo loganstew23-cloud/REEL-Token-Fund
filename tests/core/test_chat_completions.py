@@ -17,57 +17,6 @@ from free_claude_code.core.json_types import JsonObject
 from tests.wire_payload import object_array
 
 
-def test_legacy_none_disables_modern_tools_and_auto_allows_them() -> None:
-    request = ChatRequest(
-        model="model",
-        messages=[{"role": "user", "content": "hello"}],
-        tools=[{"type": "function", "function": {"name": "read"}}],
-        tool_choice="auto",
-        functions=[{"name": "legacy"}],
-    )
-    for legacy in ("none", "auto"):
-        body = chat_responses_body(
-            ChatRequest.model_validate({**request.body(), "function_call": legacy})
-        )
-        assert body["tool_choice"] == legacy
-        assert [tool["name"] for tool in object_array(body["tools"])] == ["read"]
-
-
-def test_custom_tool_allowlist_preserves_kind_and_grammar_on_a_capable_route() -> None:
-    grammar = {"syntax": "regex", "definition": "[a-z]+"}
-    selected = {"type": "custom", "custom": {"name": "edit"}}
-    request = ChatRequest.model_validate(
-        {
-            "model": "example",
-            "messages": [{"role": "user", "content": "edit this"}],
-            "tools": [
-                {"type": "function", "function": {"name": "edit"}},
-                {
-                    "type": "custom",
-                    "custom": {
-                        "name": "edit",
-                        "format": {"type": "grammar", "grammar": grammar},
-                    },
-                },
-            ],
-            "tool_choice": {
-                "type": "allowed_tools",
-                "allowed_tools": {"mode": "required", "tools": [selected]},
-            },
-        }
-    )
-    body = chat_responses_body(request)
-    assert body["tools"] == [
-        {"type": "custom", "name": "edit", "format": {"type": "grammar", **grammar}}
-    ]
-    assert body["tool_choice"] == "required"
-    with pytest.raises(ChatConversionError, match="no available"):
-        chat_responses_body(request, custom_tool_grammar=False)
-    for destination in (chat_messages_body, chat_to_gemini):
-        with pytest.raises(ChatConversionError, match="no available"):
-            destination(request)
-
-
 def test_chat_preserves_native_fields_and_nulls() -> None:
     body = {
         "model": "model",
@@ -126,13 +75,17 @@ def test_chat_tool_history_and_thinking_survive_conversion(
 
 
 @pytest.mark.parametrize("destination", [chat_messages_body, chat_responses_body])
-def test_translated_chat_omits_unsupported_logprobs(
+def test_translated_chat_rejects_unrepresentable_options(
     destination: Callable[[ChatRequest], JsonObject],
 ) -> None:
-    request = ChatRequest(
-        model="model", messages=[{"role": "user", "content": "hi"}], logprobs=True
-    )
-    assert "logprobs" not in destination(request)
+    with pytest.raises(ChatConversionError, match="logprobs"):
+        destination(
+            ChatRequest(
+                model="model",
+                messages=[{"role": "user", "content": "hi"}],
+                logprobs=True,
+            )
+        )
 
 
 def test_rich_tool_output_uses_responses_input_part_types() -> None:
@@ -161,7 +114,7 @@ def test_rich_tool_output_uses_responses_input_part_types() -> None:
 
 
 @pytest.mark.parametrize("destination", [chat_messages_body, chat_responses_body])
-def test_cross_protocol_stream_options_omit_unknown_hints(
+def test_cross_protocol_stream_options_cannot_be_silently_discarded(
     destination: Callable[[ChatRequest], JsonObject],
 ) -> None:
     request = ChatRequest(
@@ -169,7 +122,8 @@ def test_cross_protocol_stream_options_omit_unknown_hints(
         messages=[{"role": "user", "content": "hello"}],
         stream_options={"include_obfuscation": False},
     )
-    assert "stream_options" not in destination(request)
+    with pytest.raises(ChatConversionError, match="stream_options"):
+        destination(request)
 
 
 @pytest.mark.parametrize("destination", [chat_messages_body, chat_responses_body])
@@ -196,7 +150,7 @@ def test_nullable_chat_assistant_fields_are_absent_in_translation(
 @pytest.mark.parametrize(
     "destination", [chat_messages_body, chat_responses_body, chat_to_gemini]
 )
-def test_allowed_tools_omits_unavailable_automatic_tools(
+def test_allowed_tools_rejects_unsupported_translation_clearly(
     destination: Callable[[ChatRequest], JsonObject],
 ) -> None:
     request = ChatRequest(
@@ -210,10 +164,41 @@ def test_allowed_tools_omits_unavailable_automatic_tools(
             },
         },
     )
-    body = destination(request)
-    assert "tools" not in body
-    assert "tool_choice" not in body
-    assert "toolConfig" not in body
+    with pytest.raises(ChatConversionError, match="tool_choice"):
+        destination(request)
+
+
+_OPENAI_HINTS: JsonObject = {
+    "prompt_cache_key": "session",
+    "prompt_cache_retention": "in_memory",
+    "safety_identifier": "person",
+    "user": "person",
+}
+
+
+@pytest.mark.parametrize("destination", [chat_messages_body, chat_to_gemini])
+def test_openai_request_hints_are_omitted_on_other_protocols(
+    destination: Callable[[ChatRequest], JsonObject],
+) -> None:
+    plain: JsonObject = {
+        "model": "model",
+        "messages": [{"role": "user", "content": "hello"}],
+    }
+    hinted = ChatRequest.model_validate({**plain, **_OPENAI_HINTS})
+    assert destination(hinted) == destination(ChatRequest.model_validate(plain))
+
+
+def test_openai_request_hints_reach_responses() -> None:
+    result = chat_responses_body(
+        ChatRequest.model_validate(
+            {
+                "model": "model",
+                "messages": [{"role": "user", "content": "hello"}],
+                **_OPENAI_HINTS,
+            }
+        )
+    )
+    assert {key: result.get(key) for key in _OPENAI_HINTS} == _OPENAI_HINTS
 
 
 @pytest.mark.parametrize("destination", [chat_messages_body, chat_to_gemini])
@@ -234,64 +219,3 @@ def test_refusal_history_keeps_its_text_across_other_protocols(
         ]
     else:
         assert result["contents"][0]["parts"] == [{"text": "I cannot do that."}]
-
-
-@pytest.mark.parametrize(
-    "destination", [chat_messages_body, chat_responses_body, chat_to_gemini]
-)
-def test_mixed_tool_history_cannot_drop_one_calls_result(
-    destination: Callable[[ChatRequest], JsonObject],
-) -> None:
-    request = ChatRequest(
-        model="m",
-        messages=[
-            {"role": "user", "content": "check"},
-            {
-                "role": "assistant",
-                "tool_calls": [
-                    {"type": "future_action"},
-                    {"type": "future_action", "id": "future"},
-                    {
-                        "type": "function",
-                        "id": "kept",
-                        "function": {"name": "lookup", "arguments": "{}"},
-                    },
-                ],
-            },
-            {
-                "role": "tool",
-                "tool_call_id": "future",
-                "content": "untranslated result",
-            },
-            {"role": "tool", "tool_call_id": "kept", "content": ""},
-        ],
-    )
-    assert request.reserved_tool_ids() == {"kept", "future"}
-    with pytest.raises(ChatConversionError, match="future_action"):
-        destination(request)
-
-
-def test_result_cannot_be_assigned_to_an_ambiguous_source_call() -> None:
-    request = ChatRequest(
-        model="m",
-        messages=[
-            {
-                "role": "assistant",
-                "tool_calls": [
-                    {
-                        "type": "custom",
-                        "id": "duplicate",
-                        "custom": {"name": "lookup", "input": "value"},
-                    },
-                    {
-                        "type": "function",
-                        "id": "duplicate",
-                        "function": {"name": "lookup", "arguments": "{}"},
-                    },
-                ],
-            },
-            {"role": "tool", "tool_call_id": "duplicate", "content": "ambiguous"},
-        ],
-    )
-    with pytest.raises(ChatConversionError, match="uplicate"):
-        chat_responses_body(request)

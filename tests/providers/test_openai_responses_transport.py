@@ -15,15 +15,10 @@ from free_claude_code.application.errors import InvalidRequestError
 from free_claude_code.application.response_collection import collect_response
 from free_claude_code.core.anthropic import ReasoningReplayMode
 from free_claude_code.core.anthropic.models import MessagesRequest
-from free_claude_code.core.anthropic.stream_contracts import (
-    assert_anthropic_stream_contract,
-    parse_sse_text,
-    text_content,
-    thinking_content,
-)
+from free_claude_code.core.anthropic.sse import parse_sse_text
 from free_claude_code.core.chat_completions.request import ChatRequest
-from free_claude_code.core.chat_completions.response import ChatResponseAccumulator
 from free_claude_code.core.failures import ExecutionFailure, FailureKind
+from free_claude_code.core.gemini import GeminiRequest
 from free_claude_code.core.json_types import JsonObject, load_json_value
 from free_claude_code.core.openai_responses import (
     OpenAIResponsesRequest,
@@ -38,12 +33,18 @@ from free_claude_code.providers.openai_chat.stream_output import (
 )
 from free_claude_code.providers.openai_responses import OpenAIResponsesTransport
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
+from tests.provider_calls import provider_call
 from tests.providers.support import (
     REASONING_ON,
     immediate_admission,
     without_empty_reasoning,
 )
 from tests.public_stream import delivered
+from tests.stream_contracts import (
+    assert_anthropic_stream_contract,
+    text_content,
+    thinking_content,
+)
 from tests.wire_payload import (
     array_payload,
     decode_object,
@@ -98,10 +99,12 @@ async def test_tolerant_classifier_corrects_required_reasoning(
             frame
             async for event in _transport(client).stream_messages(
                 _request(max_tokens=64, thinking={"type": "disabled"}),
-                input_tokens=11,
-                request_id="classifier",
-                response_model="public",
-                reasoning=ReasoningPolicy.prefer_off(),
+                provider_call(
+                    "public",
+                    request_id="classifier",
+                    reasoning=ReasoningPolicy.prefer_off(),
+                    input_tokens=11,
+                ),
             )
             for frame in event.frames
         ]
@@ -237,10 +240,12 @@ async def _collect(
 ) -> list[str]:
     stream = transport.stream_messages(
         request or _request(),
-        input_tokens=11,
-        request_id="req_responses",
-        response_model="public-model",
-        reasoning=REASONING_ON,
+        provider_call(
+            "public-model",
+            request_id="req_responses",
+            reasoning=REASONING_ON,
+            input_tokens=11,
+        ),
     )
     if public:
         return [await delivered(stream, "messages")]
@@ -256,10 +261,12 @@ async def _collect_native(
 ) -> list[str]:
     stream = transport.stream_responses(
         request,
-        input_tokens=11,
-        request_id="req_native_responses",
-        response_model="public-model",
-        reasoning=reasoning,
+        provider_call(
+            "public-model",
+            request_id="req_native_responses",
+            reasoning=reasoning,
+            input_tokens=11,
+        ),
     )
     if public:
         return [await delivered(stream, "responses")]
@@ -302,55 +309,6 @@ async def test_default_transport_keeps_native_tool_capabilities() -> None:
         )
     finally:
         await client.close()
-
-
-@pytest.mark.asyncio
-async def test_chat_custom_tool_retains_its_kind_on_a_function_only_provider() -> None:
-    from tests.providers.test_native_tool_arguments import tool_events
-
-    def handler(request: httpx2.Request) -> httpx2.Response:
-        body = decode_object(request.content)
-        assert object_array(body["tools"])[0]["type"] == "function"
-        assert body["tool_choice"] == {"type": "function", "name": "edit"}
-        return httpx2.Response(
-            200,
-            text=_sse(*tool_events("responses", '{"input":"two words"}', name="edit")),
-            headers={"content-type": "text/event-stream"},
-        )
-
-    client = _client(handler)
-    try:
-        transport = _transport(
-            client, tool_policy=ResponsesToolPolicy(custom_tools_as_functions=True)
-        )
-        request = ChatRequest(
-            model="example",
-            messages=[{"role": "user", "content": "edit this"}],
-            tools=[{"type": "custom", "custom": {"name": "edit"}}],
-            tool_choice={"type": "custom", "custom": {"name": "edit"}},
-        )
-        stream = transport.stream_chat(
-            request,
-            input_tokens=2,
-            request_id="req",
-            response_model="public",
-            reasoning=DEFAULT_REASONING_POLICY,
-        )
-        frames = await collect_response(stream, protocol="chat")
-    finally:
-        await client.close()
-    aggregate = ChatResponseAccumulator()
-    for event in parse_sse_text("".join(frames)):
-        aggregate.feed(event.data)
-    aggregate.finish()
-    result = object_array(aggregate.result()["choices"])[0]
-    assert object_payload(result["message"])["tool_calls"] == [
-        {
-            "id": "call_probe",
-            "type": "custom",
-            "custom": {"name": "edit", "input": "two words"},
-        }
-    ]
 
 
 @pytest.mark.asyncio
@@ -1650,10 +1608,11 @@ async def test_startup_rejects_fields_responses_cannot_represent() -> None:
         with pytest.raises(InvalidRequestError, match="stop_sequences"):
             transport.stream_messages(
                 request,
-                input_tokens=0,
-                request_id=None,
-                response_model=request.model,
-                reasoning=REASONING_ON,
+                provider_call(
+                    request.model,
+                    reasoning=REASONING_ON,
+                    input_tokens=0,
+                ),
             )
     finally:
         await client.close()
@@ -1703,6 +1662,57 @@ async def test_claude_artifact_pattern_is_portable_on_the_sdk_wire() -> None:
     )
     assert regex.fullmatch("demo")
     assert not regex.fullmatch("bad\U000e0001name")
-    schema = request.direct_client_tools()[0].input_schema
-    assert schema is not None
-    assert schema["properties"]["name"]["pattern"] == pattern
+    assert request.tools is not None
+    assert request.tools[0].input_schema is not None
+    assert request.tools[0].input_schema["properties"]["name"]["pattern"] == pattern
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entry", ["messages", "responses", "chat", "gemini"])
+async def test_stream_sends_headers_as_they_were_when_created(entry: str) -> None:
+    sent: list[str | None] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request.headers.get("x-session"))
+        return httpx2.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text=_sse(_completed_event()),
+        )
+
+    transport = _transport(_client(handler))
+    call = provider_call("public-model")
+    headers = {"x-session": "request-a"}
+    if entry == "messages":
+        stream = transport.stream_messages(_request(), call, extra_headers=headers)
+    elif entry == "responses":
+        stream = transport.stream_responses(
+            OpenAIResponsesRequest(model="upstream-model", input="hello"),
+            call,
+            extra_headers=headers,
+        )
+    elif entry == "chat":
+        stream = transport.stream_chat(
+            ChatRequest(
+                model="upstream-model", messages=[{"role": "user", "content": "hello"}]
+            ),
+            call,
+            extra_headers=headers,
+        )
+    else:
+        stream = transport.stream_gemini(
+            GeminiRequest.model_validate(
+                {
+                    "model": "upstream-model",
+                    "contents": [{"role": "user", "parts": [{"text": "hello"}]}],
+                }
+            ),
+            call,
+            extra_headers=headers,
+        )
+    headers["x-session"] = "request-b"
+
+    async for _ in stream:
+        pass
+
+    assert sent == ["request-a"]
