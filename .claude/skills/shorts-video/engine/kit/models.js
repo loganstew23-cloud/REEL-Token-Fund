@@ -2,11 +2,13 @@
 // const ship = await loadModel(THREE, 'dutch_ship_medium', { size: 30 });            // longest side = 30 units, base on y=0
 // const crate = await loadModel(THREE, '/project/my_crate.glb', { toonify: false }); // keep the PBR look
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { toon, outline } from './toon.js';
 const cache = new Map();
+let loader; const getLoader = () => { if (!loader) { const d = new DRACOLoader(); d.setDecoderPath('/three/examples/jsm/libs/draco/'); loader = new GLTFLoader(); loader.setDRACOLoader(d); } return loader; }; // Draco-squeezed .glb (scripts/blender_squeeze.py)
 export async function loadModel(T, name, { toonify = true, edge = 0.02, size, castShadow = true, tint } = {}) {
   const url = name.includes('/') ? name : `/assets/models/${name}.glb`;
-  if (!cache.has(url)) cache.set(url, new GLTFLoader().loadAsync(url));
+  if (!cache.has(url)) cache.set(url, getLoader().loadAsync(url));
   const root = (await cache.get(url)).scene.clone(true);
   const meshes = []; root.traverse((o) => o.isMesh && meshes.push(o)); // collect first: outline() adds child meshes
   meshes.forEach((o) => { o.castShadow = castShadow; o.receiveShadow = true;
