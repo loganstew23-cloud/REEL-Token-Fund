@@ -123,22 +123,29 @@ export function makeStickMan(T, o = {}) {
     m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(r, L, r);
     m.quaternion.setFromUnitVectors(up, v3.set(dx / L, dy / L, dz / L));
   }
-  // p: {x,y,z,rot,f,lean,aL,aR,lL,lR,face,look,wind,flutter,sag,sweat,thumb,helmet,glassesUp,tilt,yaw}
+  // p: {x,y,z,rot,f,lean,aL,aR,lL,lR,face,look,wind,flutter,sag,sweat,thumb,helmet,glassesUp,tilt,yaw,twist,hip,roll,turn,cock}  (arm [swing,elbow,abUp,abFore], leg [swing,knee,spread])
   st.pose = (p, t = 0) => {
     const f = p.f ?? 1, lean = p.lean ?? 0, rot = p.rot ?? 0, cr = Math.cos(rot), sr = Math.sin(rot);
     const cl = Math.cos(-lean * f), sl = Math.sin(-lean * f);
+    // twist: shoulders turn about the spine (counter-swing); hip: pelvis turn; roll: upper-body side bend (weight shift)
+    const tw = p.twist ?? 0, ct = Math.cos(tw), stw = Math.sin(tw), hp = p.hip ?? 0, ch = Math.cos(hp), shp = Math.sin(hp), ro = p.roll ?? 0, cro = Math.cos(ro), sro = Math.sin(ro);
+    const TW = ([x, y, z]) => [x * ct - z * stw * f, y, z * ct + x * stw * f], HP = ([x, y, z]) => [x * ch - z * shp * f, y, z * ch + x * shp * f], RO = ([x, y, z]) => [x, y * cro - z * sro, z * cro + y * sro];
     const R = ([x, y, z]) => [x * cr - y * sr, x * sr + y * cr, z];
     const RL = ([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z];
     const TU = (q) => R(RL(q)), TL = (q) => R(q);
     const dir = (a) => [f * Math.sin(a), -Math.cos(a)];
     const step = (q, a, l) => { const d = dir(a); return [q[0] + d[0] * l, q[1] + d[1] * l, q[2]]; };
+    // 3D limb step: a = swing angle in the body plane, ab = abduction out to the side (side = -1 left, +1 right); ab=0 matches step()
+    const step3 = (q, a, ab, side, l) => { if (!ab) return step(q, a, l); const c = Math.cos(ab); return [q[0] + f * Math.sin(a) * c * l, q[1] - Math.cos(a) * c * l, q[2] + side * Math.sin(ab) * l]; };
     const pel = [0, 0, 0], chest = [0, 0.6, 0], headC = [0, 0.6 + 0.07 + 0.23, 0];
-    const arm = (a, z) => { const s = [0, 0.56, z]; const e = step(s, a[0], 0.31); const h = step(e, a[0] + (a[1] ?? 0), 0.3); return [s, e, h]; };
-    const leg = (a, z) => { const h = [0, 0, z]; const k = step(h, a[0], 0.42); const an = step(k, a[0] - (a[1] ?? 0), 0.42); return [h, k, an]; };
-    const [sL, eL, hL] = arm(p.aL ?? [0.18, 0.25], -0.09).map(TU), [sR, eR, hR] = arm(p.aR ?? [-0.12, 0.2], 0.09).map(TU);
-    const [pL, kL, aL] = leg(p.lL ?? [0.1, 0.06], -0.07).map(TL), [pR, kR, aR] = leg(p.lR ?? [-0.1, 0.06], 0.07).map(TL);
-    const c = TU(chest);
-    bone(bones.torso, pel, c, lw * 1.25); bone(bones.neck, c, TU([0, 0.74, 0]), lw);
+    // arm a = [swing, elbow, abUpper, abFore(absolute, defaults to abUpper)]; leg a = [swing, knee, spread]
+    const arm = (a, z) => { const sd = Math.sign(z); const s = [0, 0.56, z]; const e = step3(s, a[0], a[2] ?? 0, sd, 0.31); const h = step3(e, a[0] + (a[1] ?? 0), a[3] ?? a[2] ?? 0, sd, 0.3); return [s, e, h]; };
+    const leg = (a, z) => { const sd = Math.sign(z); const h = [0, 0, z]; const k = step3(h, a[0], a[2] ?? 0, sd, 0.42); const an = step3(k, a[0] - (a[1] ?? 0), a[2] ?? 0, sd, 0.42); return [h, k, an]; };
+    const TUA = (q) => TU(RO(TW(q)));
+    const [sL, eL, hL] = arm(p.aL ?? [0.18, 0.25], -0.09).map(TUA), [sR, eR, hR] = arm(p.aR ?? [-0.12, 0.2], 0.09).map(TUA);
+    const [pL, kL, aL] = leg(p.lL ?? [0.1, 0.06], -0.07).map((q) => TL(HP(q))), [pR, kR, aR] = leg(p.lR ?? [-0.1, 0.06], 0.07).map((q) => TL(HP(q)));
+    const c = TU(RO(chest));
+    bone(bones.torso, pel, c, lw * 1.25); bone(bones.neck, c, TU(RO([0, 0.74, 0])), lw);
     bone(bones.uaL, sL, eL, lw); bone(bones.faL, eL, hL, lw); bone(bones.uaR, sR, eR, lw); bone(bones.faR, eR, hR, lw);
     bone(bones.thL, pL, kL, lw); bone(bones.shL, kL, aL, lw); bone(bones.thR, pR, kR, lw); bone(bones.shR, kR, aR, lw);
     const put = (m, q) => m.position.set(q[0], q[1], q[2]);
@@ -153,8 +160,8 @@ export function makeStickMan(T, o = {}) {
     if (p.thumb) { const u = R(RL([0, 1, 0])); const tip = [hR[0] + u[0] * 0.1, hR[1] + u[1] * 0.1, hR[2] + 0.03]; bone(thumb, hR, tip, lw * 0.8); put(thumbTip, tip); }
     st.hands = { L: hL, R: hR };
     // head
-    const hc = TU(headC); head.position.set(hc[0], hc[1], hc[2]);
-    head.rotation.set(0, p.yaw ?? f * 0.45, rot - lean * f + (p.tilt ?? 0));
+    const hc = TU(RO(headC)); head.position.set(hc[0], hc[1], hc[2]);
+    head.rotation.set(-ro * 0.6 + (p.cock ?? 0), (p.yaw ?? f * 0.45) + (p.turn ?? 0), rot - lean * f + (p.tilt ?? 0));
     const lk = p.look ?? [0, 0];
     const face = p.face ?? 'smile';
     // alive: auto-blink, tiny pupil darts, shocked pupils shrink, worried eyes tilt
@@ -221,7 +228,9 @@ export const POSE = {
 export function mixPose(a, b, k) {
   const lerp = (x, y) => x + (y - x) * k;
   const o = { ...a, ...(k > 0.5 ? b : {}) };
-  for (const key of ['lean', 'x', 'y', 'z', 'rot', 'tilt', 'yaw', 'flutter', 'sag']) if (key in a || key in b) o[key] = lerp(a[key] ?? 0, b[key] ?? 0);
-  for (const key of ['aL', 'aR', 'lL', 'lR', 'look', 'wind']) if (a[key] && b[key]) o[key] = a[key].map((v, i) => lerp(v, b[key][i] ?? 0));
+  for (const key of ['lean', 'x', 'y', 'z', 'rot', 'tilt', 'yaw', 'flutter', 'sag', 'twist', 'hip', 'roll', 'turn', 'cock']) if (key in a || key in b) o[key] = lerp(a[key] ?? 0, b[key] ?? 0);
+  // limb arrays may differ in length (abduction terms): a missing abFore follows abUpper, other gaps read as 0
+  const at = (arr, i) => arr[i] ?? (i === 3 ? arr[2] ?? 0 : 0);
+  for (const key of ['aL', 'aR', 'lL', 'lR', 'look', 'wind']) if (a[key] && b[key]) { const n = Math.max(a[key].length, b[key].length); o[key] = Array.from({ length: n }, (_, i) => lerp(at(a[key], i), at(b[key], i))); }
   return o;
 }

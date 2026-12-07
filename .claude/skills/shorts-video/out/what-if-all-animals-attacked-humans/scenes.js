@@ -9,12 +9,13 @@ import { shotCamera } from '/engine/camera.js';
 import { makePost } from '/engine/kit/post.js';
 import { toPx } from '/engine/kit/diagram.js';
 import { buildCity, SUNDIR, SW } from '/engine/kit/city.js';
-import { makeCrowd, stampCrowd, bland } from '/engine/kit/crowd.js';
+import { makeCrowd, stampCrowd, stampCrowdSlots, bland } from '/engine/kit/crowd.js';
+import * as MO from '/engine/kit/motion.js';
 import { addLooks, pickLook, applyLook } from '/engine/kit/looks.js';
 import { makeSwarmGeo } from '/engine/kit/ant.js';
 import { sm, lerp, H, kf, P, angLerp, glowTex } from '/engine/kit/util.js';
 import { U, buildEyes, updateEyes, buildFarm, FARM, buildSavanna, SAV, updateFar, buildStudio, buildMacro, buildBunker, buildCityExtras, LEDGE, POLE } from './worlds.js';
-import { beast, bone, twist, CLIP, makeMosquito, makeSwarm, STAND, walkPose, runPose, cheerPose, flexPose } from './cast.js';
+import { beast, bone, twist, CLIP, LION, makeMosquito, makeSwarm, STAND } from './cast.js';
 import { buildHud, updateHud } from './hud.js';
 import { makeRat } from '/engine/kit/critters.js';
 
@@ -40,7 +41,7 @@ export const shots = [
   { set: 'F', start: 12.95, end: T.s0, move: 'drone', fov: 46, bank: 0.04, follow: 'hen', from: PP('F', 0, 1, 6, 0, 0.5, 0), to: PP('F', 0, 1, 6, 0, 0.5, 0) },
   // 4 savanna: chase cam with the lions, crane up behind the hero to reveal the wall of people
   { set: 'S', start: T.s0, end: T.reveal, move: 'drone', fov: 48, bank: 0.04, from: PP('S', 1.3, 3.4, 12.8, -0.5, 0.4, -14), to: PP('S', 1.05, 3.0, 11.8, -0.5, 0.5, -12) },
-  { set: 'S', start: T.reveal, end: T.q0, move: 'drone', fov: 52, bank: 0.03, from: PP('S', 2.2, 2.0, 1.0, 0, 1.4, 8), via: [PP('S', 3.5, 6.5, -2.5, 0, 1.5, 12)], to: PP('S', 5.5, 13.5, -9, 0, 0, 20) },
+  { set: 'S', start: T.reveal, end: T.q0, move: 'drone', fov: 52, bank: 0.03, from: PP('S', 2.6, 3.4, -4.2, 0, 1.2, 8), via: [PP('S', 3.8, 7.0, -6.0, 0, 1.5, 12)], to: PP('S', 5.5, 13.5, -9, 0, 0, 20) },
   // 5 the weight of all mammals on a balance
   { set: 'Q', start: T.q0, end: T.w0, move: 'drone', fov: 52, bank: 0.03, from: PP('Q', 13.5, 5.2, 12.5, 0, 5.6, 0), via: [PP('Q', 11.5, 4.9, 14.5, 0, 5.5, 0)], to: PP('Q', 9.0, 4.7, 16.5, 0, 5.4, 0) },
   // 6 we'd actually win (hero flexes, crowd cheers, lions slink off)
@@ -108,7 +109,7 @@ async function buildCast() {
   // dog walkers: owner (white stick man) + dog (shepherd / pitbull) pairs
   const DZ = [-5.6, -10.4, -15.2, -20.0];
   for (let i = 0; i < DZ.length; i++) { await tryM(async () => { const pit = i % 2 === 1; const d = await beast(pit ? 'pitbull' : 'dog_shepherd', { size: pit ? 1.05 : 1.2, clip: pit ? CLIP.pitWalk : CLIP.dogWalk, edge: 0.008 }); sets.C.add(d.w); dogs.push({ d, pit, z0: DZ[i], ph: H(i, 3) }); });
-    owners.push({ ...person(sets.C, 40 + i), z0: DZ[i] - 1.9, ph: H(i, 2) * 6 });
+    owners.push({ ...person(sets.C, 40 + i), z0: DZ[i] - 1.9, ph: H(i, 2) * 6, m: MO.person(i + 11) });
     const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]); const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#d8352a' })); sets.C.add(ln); leash.push(ln); }
   // farm: hens pour out of the barn (white rig hens walking fast + brown flappers), bull, cow, T-rex hologram
   for (let i = 0; i < 34; i++) await tryM(async () => { const h = await beast('chicken_rig', { size: 0.85 + H(i, 1) * 0.15, clip: CLIP.henWalk, edge: 0.006 }); sets.F.add(h.w); const a = (H(i, 2) - 0.5) * 1.5; hens.push({ h, t0: T.burst + 0.1 + i * 0.045, a, v: 3.2 + H(i, 3) * 1.6, x0: (H(i, 4) - 0.5) * 3.8, ph: H(i, 5) }); });
@@ -118,7 +119,7 @@ async function buildCast() {
   await tryM(async () => { trex = await beast('trex_walk', { size: 2.2, clip: CLIP.trex, edge: 0 }); const ms = []; trex.root.traverse((o) => o.isMesh && ms.push(o)); ms.forEach((o) => { { o.material = new THREE.MeshBasicMaterial({ color: '#5ad1ff', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }); const w = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: '#bff0ff', wireframe: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })); o.add(w); } }); sets.F.add(trex.w); });
   for (let i = 0; i < 2; i++) farmers.push(person(sets.F, 70 + i));
   // savanna lions (lionesses, running clip) + crowds
-  for (let i = 0; i < 5; i++) await tryM(async () => { const l = await beast('lion_anim', { size: 2.5, clip: CLIP.lionRun, tint: '#d29a4e', edge: 0.014 }); sets.S.add(l.w); lions.push({ l, x: [-3.2, 3.0, -0.4, 6.0, -6.6][i], dz: [0, 1.6, -2.4, 3.6, 4.4][i], ph: H(i, 9) * 3 }); });
+  for (let i = 0; i < 5; i++) await tryM(async () => { const l = await beast('lion_maned', { size: 4.4, clip: CLIP.lionRun, tint: '#ffffff', edge: 0.012 }); centerBeast(l, LION.gallop(0)); sets.S.add(l.w); lions.push({ l, x: [-3.2, 3.0, -0.4, 6.0, -6.6][i], dz: [0, 1.6, -2.4, 3.6, 4.4][i], ph: H(i, 9) * 3 }); });
   crowds.S = [0, 1, 2].map((k) => ({ C: makeCrowd(THREE, sets.S, 420, { seed: k * 3 + 1 }), list: [], ph: k * 2.1 }));
   for (let i = 0, n = 0; n < 1200 && i < 4000; i++) { const x = (H(i, 81) - 0.5) * (8 + H(i, 82) * 34), z = 9.5 + H(i, 83) ** 0.9 * 22; if (Math.abs(x) < 3.2 && z < 11.8) continue; const k = i % 3; if (crowds.S[k].list.length >= 420) continue; crowds.S[k].list.push({ x, z, s: 0.92 + H(i, 84) * 0.16, look: pickLook(i + 200), ph: H(i, 85) * 6 }); n++; }
   // scale pans: mini people + cows + hens (left) vs a lion, rats, a deer-ish lioness pup (right)
@@ -127,11 +128,11 @@ async function buildCast() {
   qLoad.L = []; qLoad.R = [];
   for (let i = 0; i < 3; i++) await tryM(async () => { const b = await beast('cow_anim', { size: 1.7, clip: CLIP.cowIdle, edge: 0.008 }); fx.Q.pans[0].load.add(b.w); b.put([-0.9, 0.8, 0.1][i], 0, [0.5, 0.3, -0.9][i], [0.4, -0.8, 2.4][i]); qLoad.L.push(b); });
   for (let i = 0; i < 4; i++) await tryM(async () => { const b = await beast('chicken_rig', { size: 0.4, clip: CLIP.henPeck, edge: 0.004 }); fx.Q.pans[0].load.add(b.w); b.put(Math.cos(i * 1.7) * 1.5, 0, Math.sin(i * 1.7) * 1.5, i); qLoad.L.push(b); });
-  await tryM(async () => { const b = await beast('lion_anim', { size: 1.7, clip: CLIP.lionRun, tint: '#d29a4e', edge: 0.008 }); fx.Q.pans[1].load.add(b.w); b.put(-0.3, 0, 0.2, 0.8); qLoad.R.push(b); });
+  await tryM(async () => { const b = await beast('lion_maned', { size: 2.3, clip: CLIP.lionRun, tint: '#ffffff', edge: 0.008 }); centerBeast(b, LION.prowl(0)); fx.Q.pans[1].load.add(b.w); b.put(-0.3, 0, 0.2, 0.8); qLoad.R.push(b); });
   for (let i = 0; i < 2; i++) { const r = makeRat(THREE); r.g.scale.setScalar(1.6); r.g.position.set(0.9 - i * 1.6, 0, 0.8 - i * 0.3); r.g.rotation.y = i * 2 + 0.6; fx.Q.pans[1].load.add(r.g); qLoad.rats = (qLoad.rats ?? []).concat(r); }
   // street crowd for the mosquito cloud
   crowds.C = [0, 1, 2].map((k) => ({ C: makeCrowd(THREE, sets.C, 120, { seed: k * 5 + 2 }), list: [], ph: k * 2.3 }));
-  for (let i = 0; i < 330; i++) { const x = -4.6 + H(i, 101) * 9.2, z = -24 + H(i, 102) * 40; if (Math.hypot(x - 0.6, z - 6) < 1.4) continue; crowds.C[i % 3].list.push({ x, z, s: 0.92 + H(i, 103) * 0.16, look: pickLook(i + 600), ph: H(i, 104) * 6, a: H(i, 105) * 6.283 }); }
+  const placed = []; for (let i = 0; i < 600 && placed.length < 170; i++) { const x = -4.6 + H(i, 101) * 9.2, z = -24 + H(i, 102) * 33; if (Math.hypot(x - 0.6, z - 6) < 2.0 || placed.some(([a, b]) => Math.hypot(a - x, b - z) < 1.15)) continue; placed.push([x, z]); crowds.C[i % 3].list.push({ x, z, s: 0.92 + H(i, 103) * 0.16, look: pickLook(i + 600), ph: H(i, 104) * 6, a: H(i, 105) * 6.283 }); }
   swarm = makeSwarm(sets.C, 4200); mosq = makeMosquito(); mosq.g.scale.setScalar(0.3); sets.B.add(mosq.g);
   fx.C.close = makeMosquito(); fx.C.close.g.scale.setScalar(0.5); sets.C.add(fx.C.close.g);
   rat = makeRat(THREE, { fur: '#5e534a' }); rat.g.scale.setScalar(1.15); fx.C.cables[1].halves[1].add(rat.g); // procedural rat (the rigged rats' clips are broken)
@@ -144,27 +145,31 @@ async function buildCast() {
 
 // ---------- hero ----------
 function heroState(t) {
-  const br = Math.sin(t * 2.2) * 0.012; let p = { ...STAND, y: 0.9 + br, look: [0, 0], face: 'worry', wind: [-1, 0.3, 0.2], flutter: 0.4 }; let s = { set: 'C', x: 0, y: 0, z: 0, psi: 0, up: 0, vis: true };
+  let p = { ...MO.idle(t, { seed: 3, look: 0.4 }), look: [0, 0], face: 'worry', wind: [-1, 0.3, 0.2], flutter: 0.4 }; let s = { set: 'C', x: 0, y: 0, z: 0, psi: 0, up: 0, vis: true };
 
   if (t < T.s0) { s.vis = false; return { ...s, p }; }
   if (t < T.q0) { s.set = 'S'; s.x = SAV.hero[0]; s.z = SAV.hero[1]; s.y = fx.S.h(s.x, s.z); s.psi = Math.PI; p.face = 'scream'; p.sweat = true;
-    if (t < T.reveal) { const u = t - T.s0; s.z = SAV.hero[1] + u * 0.35; Object.assign(p, walkPose(-u * 5, 0.6)); p.lean = -0.2; p.aL = [1.4, 1.6]; p.aR = [1.5, 1.7]; p.face = 'scream'; }
+    if (t < T.reveal) { const u = t - T.s0; s.z = SAV.hero[1] + u * 0.35; const rc = MO.recoil(1, t); Object.assign(p, MO.walk(-u * 5.5, 0.62, { lean: -0.24 })); p.aL = rc.aL; p.aR = rc.aR; p.tilt = -0.2 + 0.04 * Math.sin(u * 11); p.twist = 0.08 * Math.sin(u * 5.5); p.face = 'scream'; }
     else { s.z = SAV.hero[1] + (T.reveal - T.s0) * 0.35; const back = sm(16.95, 17.25, t) * (1 - sm(17.7, 18.0, t)); s.psi = Math.PI - back * 2.4; p.face = back > 0.5 ? 'o' : t > 17.9 ? 'grin' : 'scream';
-      if (t > 18.0) { const k = sm(18.0, 18.4, t); p.aR = [lerp(0.1, 1.55, k), 0.05]; p.aL = [0.3, 0.6]; p.lean = 0.1 * k; p.sweat = false; } }
+      if (t > 18.0) { const k = sm(18.0, 18.4, t); p.aR = [lerp(0.1, 1.55, k), 0.05, 0.1]; p.aL = [0.3, 0.6, 0.12]; p.lean = 0.1 * k; p.twist = -0.18 * k; p.roll = 0.05 * k; p.sweat = false; }
+      if (back > 0.05 && back < 0.95) { const rc = MO.startle(t - 16.95, {}); p.aL = rc.aL; p.aR = rc.aR; p.lean = rc.lean; p.tilt = rc.tilt; } }
     return { ...s, p }; }
   if (t < T.w0) { s.vis = false; return { ...s, p }; }
   if (t < T.m0) { s.set = 'S'; s.x = SAV.hero[0]; s.z = SAV.hero[1]; s.y = fx.S.h(s.x, s.z); s.psi = Math.PI;
-    if (t < T.but) { const k = sm(T.flex - 0.25, T.flex + 0.1, t); Object.assign(p, mixPose({ ...STAND, aL: [0.4, 0.5], aR: [0.4, 0.5] }, flexPose(1), k)); p.face = 'grin'; p.look = [0, 0.1]; if (k > 0.9) { const b = Math.sin((t - T.flex) * 10) * 0.1; p.aL = [p.aL[0], p.aL[1] + b]; p.aR = [p.aR[0], p.aR[1] - b]; } }
-    else { Object.assign(p, STAND); p.face = t < 27.9 ? 'o' : 'worry'; s.up = -0.45 * sm(27.7, 28.1, t); p.look = [0, -0.5 * sm(27.7, 28.1, t)]; const lift = sm(28.3, 28.5, t) * (1 - sm(29.3, 29.6, t)); p.lR = [-0.05 + lift * 0.5, 0.05 + lift * 0.9 + Math.sin(t * 40) * 0.12 * lift]; p.aL = [0.5, 0.6]; p.aR = [0.6, 0.7]; }
+    if (t < T.but) { const k = sm(T.flex - 0.3, T.flex + 0.12, t); Object.assign(p, MO.blend(MO.idle(t, { seed: 3, look: 0.2 }), MO.flex(1, t), T.flex - 0.3, T.flex + 0.12, t)); p.face = 'grin'; p.look = [0, 0.1]; p.cock = 0.08 * k * Math.sin(t * 3); }
+    else { Object.assign(p, MO.idle(t, { seed: 3, look: 0 })); p.face = t < 27.9 ? 'o' : 'worry'; p.lean = 0.12 * sm(27.7, 28.1, t); s.up = -0.45 * sm(27.7, 28.1, t); p.look = [0, -0.5 * sm(27.7, 28.1, t)]; const lift = sm(28.3, 28.5, t) * (1 - sm(29.3, 29.6, t)); p.lR = [-0.05 + lift * 0.5, 0.05 + lift * 0.9 + Math.sin(t * 40) * 0.12 * lift, 0.1]; p.lL[1] += 0.12 * lift; p.roll = -0.12 * lift; p.aL = [0.5 + 0.3 * lift, 0.6, 0.3 + 0.5 * lift]; p.aR = [0.6, 0.7, 0.2 + 0.4 * lift]; }
     return { ...s, p }; }
   if (t < T.k0) { s.vis = false; return { ...s, p }; }
   if (t < T.r0) { s.set = 'C'; s.x = 0.6; s.z = 6 + Math.max(0, t - 35.0) * 3.2; s.y = 0; s.psi = 0; s.up = 0.4 * (1 - sm(35.0, 35.3, t)); p.face = t < 34.6 ? 'o' : 'scream'; p.look = [0, 0.6 * (1 - sm(35, 35.3, t))];
-    if (t > 35.0) { Object.assign(p, runPose((t - 35) * 12, 1)); p.face = 'scream'; p.sweat = true; p.flutter = 1.3; p.aL = [2.4, 0.4]; p.aR = [2.5, 0.4]; }
+    if (t > 34.4 && t < 35.0) { const rc = MO.recoil(sm(34.4, 34.7, t), t); p.aL = rc.aL; p.aR = rc.aR; p.lean = rc.lean; }
+    if (t > 35.0) { Object.assign(p, MO.blend(MO.startle(t - 35), MO.panicRun((t - 35) * 12, 1, { seed: 2 }), 35.0, 35.25, t)); p.face = 'scream'; p.sweat = true; p.flutter = 1.3; }
     return { ...s, p }; }
   if (t < T.b0) { s.vis = false; return { ...s, p }; }
   // bunker: sits on a stool, exhales; a buzz… the mosquito lands on his left forearm; lights out
   s.set = 'B'; s.x = -0.55; s.z = 0.55; s.y = 0; s.psi = 0.25 * Math.PI; Object.assign(p, { ...POSE.sit, y: 0.68, lean: -0.05, lL: [1.45, 1.5], lR: [1.4, 1.45], aL: [0.9, 1.6], aR: [0.5, 0.9] });
-  p.y += Math.sin(t * 1.6) * 0.01; p.face = t < 44.2 ? 'worry' : t < 47.0 ? 'smile' : 'o'; if (t > 44.2 && t < 45.4) { p.lean = -0.05 + 0.08 * Math.sin((t - 44.2) * 2.6); }
+  const br = Math.sin(t * 1.6); p.y += br * 0.008; p.lean += 0.02 * br; p.twist = 0.04 * Math.sin(t * 0.7); p.turn = 0.12 * Math.sin(t * 0.45); p.face = t < 44.2 ? 'worry' : t < 47.0 ? 'smile' : 'o';
+  if (t > T.slam && t < T.slam + 0.6) { const u = t - T.slam; p.lean -= 0.18 * Math.exp(-u * 6); p.aR = [0.5 + 0.9 * Math.exp(-u * 5), 0.9 + 0.6 * Math.exp(-u * 5), 0.2]; }
+  if (t > 44.2 && t < 45.4) { p.lean = -0.05 + 0.08 * Math.sin((t - 44.2) * 2.6); p.roll = 0.05 * Math.sin((t - 44.2) * 2.6); }
   if (t > 47.0) { const k = sm(47.0, 47.4, t); p.look = [lerp(0, 0.6, k) * Math.sin(t * 2.4), 0.3 * k]; s.up = 0.25 * k; }
   if (t > T.land) { p.face = 'o'; p.look = [-0.55, -0.45]; s.up = -0.3; p.sweat = true; }
   return { ...s, p };
@@ -174,7 +179,7 @@ function updateHero(t, set) { const h = heroState(t); heroW.visible = h.vis && h
 
 // ---------- C: city (hook cat, dog walkers, mosquito cloud, power lines, dark city) ----------
 const cityNight = (t) => sm(38.6, 41.9, t);
-function updateC(t) { const F = fx.C; F.sky.update(t);
+function updateC(t) { const F = fx.C; F.sky.update(t); (F.lampPoles ?? []).forEach((g) => (g.visible = !(t > T.d0 - 0.7 && t < T.f0 + 0.1 && g.position.x < 0 && Math.abs(g.position.z + 6) < 1)));
   const night = t > 40 ? 1 : 0; const nk = night ? 1 : 0; const dim = t > 33.9 && t < 38.6 ? sm(34.2, 36.2, t) * 0.55 : 0;
   F.sun.intensity = 2.5 * (1 - dim) * (1 - 0.97 * nk); F.hemi.intensity = 1.3 * (1 - dim * 0.6) * (1 - 0.8 * nk); F.fill.intensity = 0.75 * (1 - 0.8 * nk);
   const u = F.sky.material.uniforms; u.zen.value.set(nk ? '#010208' : '#3a5fb0').lerp(new THREE.Color('#2a2a2e'), dim); u.hor.value.set(nk ? '#0c1028' : '#ffd2a6').lerp(new THREE.Color('#6a5a50'), dim); u.warm.value.set(nk ? '#141030' : '#ff8a4a'); u.cover.value = nk ? 0.2 : 0.42;
@@ -204,19 +209,26 @@ function updateDogs(t) { const on = t > 4 && t < T.f0 + 0.1; dogs.forEach((o, i)
     if (t > T.bark && t < T.snap + 0.15) { clip = o.pit ? CLIP.pitBark : CLIP.dogJump; ct = (t - T.bark) * (o.pit ? 1.4 : 1.2); }
     if (t > T.snap + 0.15) { clip = o.pit ? CLIP.pitRun : CLIP.dogRun; ct = t * 1.6; }
     o.d.put(-6.05, y, z, psi); o.d.anim(clip, ct); });
-  owners.forEach((o, i) => { o.w.visible = on; if (!on) return; const dz = dogs[i] ? dogZ(dogs[i], t) : 0; let z = o.z0 + (Math.min(t, T.turn) - T.d0) * 1.15, psi = 0, p = walkPose((t - T.d0) * 6.6 + o.ph, 0.85), face = 'smile', up = 0;
-    if (t > T.turn) { const k = sm(T.turn, T.turn + 0.3, t); p = mixPose(p, { ...STAND, aR: [1.2, 0.4], aL: [0.4, 0.5] }, k); face = 'o'; }
-    if (t > T.bark) { const k = sm(T.bark, T.bark + 0.22, t); p = mixPose(p, { ...STAND, lean: -0.35, aL: [1.8, 1.7], aR: [1.9, 1.8], lL: [0.3, 0.2], lR: [-0.4, 0.3] }, k); face = 'scream'; z -= 0.4 * k; }
-    if (t > T.snap) { const u = t - T.snap; psi = angLerp(0, Math.PI, sm(T.snap, T.snap + 0.2, t)); z = o.z0 + (T.turn - T.d0) * 1.15 - 0.4 - u * 4.2; p = runPose(u * 13 + o.ph, 1); p.aL = [2.6, 0.3]; p.aR = [2.5, 0.3]; face = 'scream'; }
+  owners.forEach((o, i) => { o.w.visible = on; if (!on) return; const dz = dogs[i] ? dogZ(dogs[i], t) : 0; let z = o.z0 + (Math.min(t, T.turn) - T.d0) * 1.15, psi = 0, p = MO.walk((t - T.d0) * 6.6 + o.ph, 0.85 * o.m.amp, o.m), face = 'smile', up = 0;
+    if (t > T.turn) { const k = sm(T.turn, T.turn + 0.3, t); p = mixPose(p, { ...MO.idle(t, o.m), aR: [1.2, 0.4, 0.1], aL: [0.4, 0.5, 0.12], lean: -0.08, tilt: 0.1 }, k); face = 'o'; }
+    if (t > T.bark) { const k = sm(T.bark, T.bark + 0.22, t); p = mixPose(p, MO.startle(t - T.bark - i * 0.05), k); face = 'scream'; z -= 0.4 * k; }
+    if (t > T.snap) { const u = t - T.snap; psi = angLerp(0, Math.PI, sm(T.snap, T.snap + 0.2, t)); z = o.z0 + (T.turn - T.d0) * 1.15 - 0.4 - u * 4.2; p = MO.blend(MO.startle(t - T.bark), MO.panicRun(u * 13 + o.ph, 1, o.m), T.snap, T.snap + 0.2, t); face = 'scream'; }
     place(o.w, -6.95, SW, z, psi); o.r.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face, look: [0, 0] }, t + o.ph); o.w.updateMatrixWorld(true);
     // leash from the owner's right hand to the dog's collar; snaps at T.snap
     const ln = leash[i]; ln.visible = t < T.snap; if (!ln.visible) return; const hr = o.r.hands.R; V1.set(hr[0], hr[1], hr[2]); o.r.g.localToWorld(V1); sets.C.worldToLocal(V1); const a = ln.geometry.attributes.position;
     V2.set(-6.05, SW + (dogs[i]?.pit ? 0.62 : 0.72), dz + (dogs[i] ? Math.cos(Math.PI * sm(T.turn, T.turn + 0.35, t)) * 0.38 : 0)); a.setXYZ(0, V1.x, V1.y, V1.z); a.setXYZ(2, V2.x, V2.y, V2.z); a.setXYZ(1, (V1.x + V2.x) / 2, Math.min(V1.y, V2.y) - 0.15 + 0.15 * sm(T.turn, T.bark, t), (V1.z + V2.z) / 2); a.needsUpdate = true; }); }
-function updateStreetCrowd(t) { const on = t > T.k0 - 0.7 && t < T.r0 + 0.1; crowds.C.forEach((G, k) => { if (!on) { stampCrowd(G.C, [], 'smile', []); return; } const run = sm(35.0, 35.4, t);
-    const p = run > 0 ? runPose((t - 35) * 11 + G.ph, run) : { ...walkPose(t * 4.4 + G.ph, 0.7) }; if (t < 35 && t > 34.1) { p.aL = [1.8, 1.6]; p.aR = [1.9, 1.7]; } if (run > 0) { p.aL = [2.5, 0.4]; p.aR = [2.4, 0.4]; }
-    G.C.tpl.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: t > 34.3 ? 'scream' : 'smile', look: [0, t > 34.1 && t < 35 ? 0.5 : 0] }, t + G.ph); lookUp(G.C.tpl, t > 34.1 && t < 35 ? 0.45 : 0);
-    const xf = G.list.map((q) => { const u = Math.max(0, t - 35.0); const away = q.a; const x = q.x + Math.sin(away) * u * 3.4, z = q.z + Math.cos(away) * u * 3.4 + (run ? 0 : (t - T.k0) * 0.8); const psi = run ? away : 0; if (Math.abs(x) > 7.6) return null; return xform(x, x < -5 || x > 5 ? SW : 0, z, psi, q.s, q.look.h); });
-    stampCrowd(G.C, xf, t > 34.3 ? 'scream' : 'smile', G.list.map((q) => q.look)); }); }
+function updateStreetCrowd(t) { const on = t > T.k0 - 0.7 && t < T.r0 + 0.1; crowds.C.forEach((G, k) => { if (!on) { stampCrowd(G.C, [], 'smile', []); return; }
+    const NS = 8, dl = (j) => ((j * 5 + k * 3) % NS) / NS; // per-slot reaction delay 0..0.9
+    const slots = slotsOf(G, NS, (j, m) => { const t1 = 34.1 + dl(j) * 0.45, t2 = 35.0 + dl(j) * 0.35, look = MO.ease(t1, t1 + 0.25, t) * (1 - MO.ease(t2 - 0.1, t2 + 0.1, t));
+      let p = MO.walk(t * 5.4 * m.rate + G.ph + j * 0.8, 0.7 * m.amp, m); if (t > t1) p = mixPose(p, MO.recoil(0.7, t + j), MO.ease(t1, t1 + 0.3, t));
+      if (t > t2) p = MO.blend(MO.startle(t - t2, {}), MO.panicRun((t - t2) * 11 * m.rate + j, 1, m), t2, t2 + 0.25, t); const face = t > t1 + 0.2 ? 'scream' : 'smile';
+      return { pose: { ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face, look: [0, 0.5 * look] }, t: t + G.ph + j, face, after: (tpl) => lookUp(tpl, 0.45 * look) }; },
+      (q, j) => { const t2 = 35.0 + dl(j) * 0.35, u = Math.max(0, t - t2) * (0.9 + 0.2 * MO.person(j).rate);
+        const x = q.x + Math.sin(q.a) * u * 3.6, z = q.z + Math.cos(q.a) * u * 3.6 + Math.min(t - T.k0, 34.35 - T.k0) * 0.8; const psi = angLerp(0, q.a, MO.ease(t2, t2 + 0.25, t)); if (Math.abs(x) > 7.6) return null; return xform(x, x < -5 || x > 5 ? SW : 0, z, psi, q.s, q.look.h); });
+    stampCrowdSlots(G.C, slots); }); }
+// split a crowd group into NS motion slots; each member keeps its own slot (index % NS) and person seed
+function slotsOf(G, NS, poseFn, xfFn) { const out = []; for (let j = 0; j < NS; j++) { const m = MO.person(j * 13 + (G.ph | 0) * 7 + 3); const ps = poseFn(j, m); const xs = [], ls = [];
+    G.list.forEach((q, i) => { if (i % NS !== j) return; xs.push(xfFn(q, j)); ls.push(q.look); }); out.push({ ...ps, xf: xs, looks: ls }); } return out; }
 function updateSwarm(t) { const on = t > T.k0 - 0.7 && t < T.r0 + 0.1; const S = swarm; if (!on) { S.body.count = S.wings.count = 0; fx.C.close.g.visible = false; return; }
   const k = t - T.k0; S.body.count = S.wings.count = S.n;
   for (let i = 0; i < S.n; i++) { const a = H(i, 1) * 6.283, r = Math.sqrt(H(i, 2)) * 22, y0 = 4 + H(i, 3) * 26; const front = -70 + k * 16 + H(i, 4) * 26; // cloud rolls toward +z
@@ -249,7 +261,7 @@ function updateF(t) { const F = fx.F; F.sky.update(t); U.uTime.value = t; const 
   F.rails.forEach((r) => { if (!r.userData.hit) return; const u = Math.max(0, t - T.crash); if (!farm || u <= 0) { r.position.copy(r.userData.p0); r.rotation.set(0, 0, 0); return; } const v = r.userData.v; r.position.set(r.userData.p0.x + v.x * u, Math.max(0.1, r.userData.p0.y + v.y * u - 4.9 * u * u), r.userData.p0.z + v.z * u); r.rotation.set(r.userData.w.x * u, r.userData.w.y * u, r.userData.w.z * u); });
   if (cow) { cow.w.visible = farm; cow.anim(CLIP.cowAtk, t * 1.1); }
   // farmers run from the stampede
-  farmers.forEach((f, i) => { f.w.visible = farm; if (!farm) return; const u = Math.max(0, t - 9.9); place(f.w, [-1.6, 2.6][i], 0, 1.5 + i * 0.8 + u * 4.0, 0); const p = t < 9.9 ? { ...STAND, aL: [1.6, 1.7], aR: [1.7, 1.8], lean: -0.2 } : runPose(u * 12 + i * 2, 1); f.r.pose({ ...p, aL: t < 9.9 ? p.aL : [2.5, 0.4], aR: t < 9.9 ? p.aR : [2.6, 0.4], x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'scream', look: [0, 0] }, t + i); });
+  farmers.forEach((f, i) => { f.w.visible = farm; if (!farm) return; const u = Math.max(0, t - 9.9); place(f.w, [-1.6, 2.6][i], 0, 1.5 + i * 0.8 + u * 4.0, 0); const m = MO.person(70 + i); const p = MO.blend(MO.recoil(sm(T.burst - 0.1, T.burst + 0.2, t), t + i), MO.panicRun(u * 12 + i * 2.6, 1, m), 9.9, 10.15, t); f.r.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'scream', look: [0, 0] }, t + i); });
   // T-rex hologram walks inside the lead brown hen
   if (trex) { const on = t > T.dino && t < T.s0 && flappers[0]; trex.w.visible = !!on; if (on) { const f = flappers[0]; const [x, z] = henPos(f, t, f.x0); trex.put(x, F.h(x, z), z, Math.sin(f.a) * 0.5); trex.anim(CLIP.trex, t * 1.6); const k = sm(T.dino, T.dino + 0.35, t); trex.w.scale.setScalar(k * (1 + 0.04 * Math.sin(t * 20))); } }
   // dust puffs at the doors and the fence
@@ -263,14 +275,16 @@ function updateF(t) { const F = fx.F; F.sky.update(t); U.uTime.value = t; const 
   updateHero(t, 'F'); }
 
 // ---------- S: savanna ----------
-function lionZ(o, t) { if (t < T.skid) return -34 + o.dz + (t - T.s0) * 9.2; const z1 = -34 + o.dz + (T.skid - T.s0) * 9.2; if (t < 18.4) { const u = t - T.skid; return z1 + 9.2 * u - 5.6 * u * u; } const z2 = z1 + 9.2 * 0.8 - 5.6 * 0.64; return z2 - Math.max(0, t - 18.4) * (t < T.w0 ? 1.4 : 2.6); }
+// shift a beast's model so its posed bounding-box centre sits on the wrapper origin (some rigs pivot at the tail)
+function centerBeast(b, ct) { b.anim(CLIP.lionRun, ct); b.w.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(b.g, true); const c = bx.getCenter(new THREE.Vector3()); b.w.worldToLocal(c); b.g.position.x -= c.x; b.g.position.z -= c.z; }
+function lionZ(o, t) { if (t < T.skid) return -35 + o.dz + (t - T.s0) * 9.2; const z1 = -35 + o.dz + (T.skid - T.s0) * 9.2; if (t < 18.4) { const u = t - T.skid; return z1 + 9.2 * u - 5.6 * u * u; } const z2 = z1 + 9.2 * 0.8 - 5.6 * 0.64; return z2 - Math.max(0, t - 18.4) * (t < T.w0 ? 1.4 : 2.6); }
 function updateS(t) { const F = fx.S; F.sky.update(t); U.uTime.value = t;
   lions.forEach((o, i) => { const z = lionZ(o, t); const x = o.x + Math.sin(t * 1.3 + o.ph) * 0.2; const skid = t > T.skid && t < 18.4; const back = t > 18.4; o.l.put(x, F.h(x, z), z, back ? (t < T.w0 ? 0 : Math.PI) : 0);
-    o.l.anim(CLIP.lionRun, back ? (t < T.w0 ? -t * 0.55 : t * 0.8) : skid ? T.skid * 1.1 + (t - T.skid) * 0.35 : t * 1.15 + o.ph); o.l.w.rotation.x = skid ? -0.12 * Math.sin(sm(T.skid, 18.4, t) * Math.PI) : 0; o.l.w.visible = t < T.m0; });
+    o.l.anim(CLIP.lionRun, back ? (t < T.w0 ? LION.prowl(t + o.ph) : LION.gallop(t * 0.7 + o.ph)) : skid ? LION.roar((t - T.skid - i * 0.05) * 1.6) : LION.gallop(t * 1.25 + o.ph)); o.l.w.rotation.x = skid ? -0.12 * Math.sin(sm(T.skid, 18.4, t) * Math.PI) : 0; o.l.w.visible = t < T.m0; });
   F.dust.forEach((s, i) => { const o = lions[i % lions.length]; if (!o) return; const a = T.skid + (i % 12) * 0.05; const u = t - a; const vis = u > 0 && u < 1.6 && t < T.q0; s.material.opacity = vis ? 0.6 * (1 - u / 1.6) : 0; if (!vis) return; const z = lionZ(o, a); s.position.set(o.x + (H(i, 2) - 0.5) * 2, 0.3 + u * 0.8, z + 1.2 + u * 0.6); s.scale.setScalar(1 + u * 2.4); });
   updateFar(F, t, 1);
-  const cheer = sm(17.3, 17.6, t); crowds.S.forEach((G, k) => { const p = cheer > 0 ? cheerPose(t, G.ph) : { ...STAND, aL: [0.4, 0.6], aR: [0.35, 0.6] }; const face = cheer > 0 ? 'grin' : 'worry';
-    G.C.tpl.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face, look: [0, 0] }, t + G.ph); stampCrowd(G.C, G.list.map((q) => xform(q.x, F.h(q.x, q.z), q.z, Math.PI + (H(q.x, q.z) - 0.5) * 0.3, q.s, q.look.h)), face, G.list.map((q) => q.look)); });
+  crowds.S.forEach((G, k) => stampCrowdSlots(G.C, slotsOf(G, 8, (j, m) => { const d = 17.3 + (j % 4) * 0.08, c = MO.ease(d, d + 0.3, t); const p = MO.blend(MO.recoil(0.6, t + j), MO.cheer(t, j % 4, m), d, d + 0.3, t); const face = c > 0.5 ? 'grin' : 'worry';
+    return { pose: { ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face, look: [0, 0] }, t: t + G.ph + j, face }; }, (q) => xform(q.x, F.h(q.x, q.z), q.z, Math.PI + (H(q.x, q.z) - 0.5) * 0.3, q.s, q.look.h))));
   // one ant on his shoe (BUT…)
   const a = F.ant; a.visible = t > T.but && t < T.m0; if (a.visible) { const u = t - T.but; a.position.set(SAV.hero[0] + 0.1 - u * 0.03, fx.S.h(SAV.hero[0], SAV.hero[1]) + 0.13, SAV.hero[1] - 0.14 + u * 0.04); a.rotation.set(0, Math.PI * 0.6 + Math.sin(t * 4) * 0.3, 0.15); }
   updateHero(t, 'S'); }
@@ -279,8 +293,8 @@ function updateS(t) { const F = fx.S; F.sky.update(t); U.uTime.value = t;
 function updateQ(t) { const F = fx.Q; const tip = sm(T.tip - 0.3, T.tip + 0.5, t); const bounce = (t > T.slamL ? Math.exp(-(t - T.slamL) * 4) * Math.sin((t - T.slamL) * 18) * 0.06 : 0) + (t > T.slamR ? Math.exp(-(t - T.slamR) * 4) * Math.sin((t - T.slamR) * 18) * 0.03 : 0);
   F.beam.rotation.z = 0.3 * tip + Math.sin(t * 1.3) * 0.02 * (1 - tip) + bounce + Math.sin(t * 6) * 0.01 * tip * (1 - sm(T.tip + 0.5, T.tip + 1.6, t)); F.pans.forEach((p) => (p.hang.rotation.z = -F.beam.rotation.z));
   const dl = sm(T.slamL - 0.45, T.slamL, t), dr = sm(T.slamR - 0.45, T.slamR, t); F.pans[0].load.position.y = -3.55 + (1 - dl) * (1 - dl) * 9; F.pans[1].load.position.y = -3.55 + (1 - dr) * (1 - dr) * 9; F.pans[0].load.visible = dl > 0; F.pans[1].load.visible = dr > 0;
-  qLoad.L.forEach((b, i) => b.anim(b.name === 'cow_anim' ? CLIP.cowIdle : CLIP.henPeck, t * 1.2 + i)); qLoad.R.forEach((b, i) => b.anim(CLIP.lionRun, t * 0.35 + i)); (qLoad.rats ?? []).forEach((r, i) => r.pose(t + i, { mode: 'gnaw' }));
-  crowds.Q.forEach((G, k) => { const p = cheerPose(t, k * 2); G.C.tpl.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'grin', look: [0, 0.3] }, t + k); stampCrowd(G.C, G.list.map((q) => xform(q.x, 0.15, q.z, H(q.x, q.z) * 6, q.s, q.look.h)), 'grin', G.list.map((q) => q.look)); }); }
+  qLoad.L.forEach((b, i) => b.anim(b.name === 'cow_anim' ? CLIP.cowIdle : CLIP.henPeck, t * 1.2 + i)); qLoad.R.forEach((b, i) => b.anim(CLIP.lionRun, t > T.slamR && t < T.slamR + 0.9 ? LION.roar((t - T.slamR) * 1.4) : LION.prowl(t + i))); (qLoad.rats ?? []).forEach((r, i) => r.pose(t + i, { mode: 'gnaw' }));
+  crowds.Q.forEach((G, k) => stampCrowdSlots(G.C, slotsOf(G, 6, (j, m) => ({ pose: { ...MO.cheer(t, (j + k) % 4, m), x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'grin', look: [0, 0.3] }, t: t + k + j, face: 'grin' }), (q) => xform(q.x, 0.15, q.z, H(q.x, q.z) * 6, q.s, q.look.h)))); }
 
 // ---------- M: macro ants ----------
 const NEST = () => fx.M.nest; const SHOE = [0.6, -1.0];
@@ -292,14 +306,14 @@ function updateM(t) { const F = fx.M; const k = t - T.m0; const im = F.ants; con
     EE.set(0, yaw, pitch, 'YXZ'); QQ.setFromEuler(EE); M4.compose(V1.set(x, y, z), QQ, SV.setScalar(0.24)); im.setMatrixAt(i, M4); }
   im.instanceMatrix.needsUpdate = true;
   // the giant hero foot: standing, then flinching (lifts the heel) as they climb
-  const g = F.giant; F.giantW.position.set(SHOE[0] + 0.0, 0, SHOE[1] - 0.6); F.giantW.rotation.y = -Math.PI / 2 + 0.2; const fl = sm(32.4, 32.8, t); g.pose({ ...STAND, lR: [-0.05 + fl * 0.2, 0.05 + fl * 0.4 + Math.sin(t * 30) * 0.05 * fl], x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'worry' }, t); }
+  const g = F.giant; F.giantW.position.set(SHOE[0] + 0.0, 0, SHOE[1] - 0.6); F.giantW.rotation.y = -Math.PI / 2 + 0.2; const fl = sm(32.4, 32.8, t); const gp = MO.idle(t, { seed: 5 }); g.pose({ ...gp, lR: [-0.05 + fl * 0.2, 0.05 + fl * 0.4 + Math.sin(t * 30) * 0.05 * fl, 0.05], roll: gp.roll - 0.08 * fl, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: 'worry' }, t); }
 
 // ---------- B: bunker ----------
 const LANDP = new THREE.Vector3();
 function updateB(t) { const F = fx.B; const sl = sm(T.slam - 0.2, T.slam, t); F.hatch.rotation.x = -1.4 * (1 - sl) + (t > T.slam ? Math.exp(-(t - T.slam) * 8) * Math.sin((t - T.slam) * 40) * 0.04 : 0);
   const swing = Math.sin(t * 1.9) * (0.25 * Math.exp(-(t - T.slam) * 0.25)) + 0.04 * Math.sin(t * 3.1); F.bulbSw.rotation.set(swing * 0.4, 0, swing);
   const off = t > T.out ? (t < T.out + 0.35 ? (Math.sin(t * 60) > 0.2 ? 1 : 0) : 0) : 1; F.bulbL.intensity = 22 * off; F.bulbM.color.set(off ? '#fff2c0' : '#2a2620'); F.bulbG.material.opacity = off; F.hemi.intensity = 0.55 * off + 0.02;
-  F.people.forEach((pp, i) => { const [x, z] = [[1.7, -0.2], [0.9, 0.55], [-0.2, -2.0]][i]; place(pp.w, x, 0, z, [-1.9, 2.8, 0.2][i]); const p = { ...POSE.sit, y: 0.68, lL: [1.45, 1.5], lR: [1.4, 1.45], aL: [0.6 + Math.sin(t * 1.5 + i) * 0.05, 1.4], aR: [0.5, 1.3], lean: -0.05 + Math.sin(t * 1.4 + i) * 0.03 };
+  F.people.forEach((pp, i) => { const [x, z] = [[1.7, -0.2], [0.9, 0.55], [-0.2, -2.0]][i]; place(pp.w, x, 0, z, [-1.9, 2.8, 0.2][i]); const br = Math.sin(t * (1.4 + i * 0.17) + i * 2), fl = t > T.slam ? Math.exp(-(t - T.slam - i * 0.06) * 5) * (t > T.slam + i * 0.06 ? 1 : 0) : 0; const p = { ...POSE.sit, y: 0.68 + br * 0.007 + fl * 0.04, lL: [1.45, 1.5], lR: [1.4, 1.45], aL: [0.6 + br * 0.05 + fl * 1.2, 1.4 + fl * 0.4, 0.1 + fl * 0.3], aR: [0.5 + fl * 1.0, 1.3 + fl * 0.5, 0.1], lean: -0.05 + br * 0.03 - fl * 0.25, twist: 0.06 * Math.sin(t * 0.6 + i * 2), roll: 0.04 * Math.sin(t * 0.5 + i), turn: 0.25 * Math.sin(t * 0.37 + i * 1.7) + (t > T.land ? 0.3 : 0), tilt: fl * -0.2 };
     pp.r.pose({ ...p, x: 0, z: 0, f: 1, yaw: Math.PI / 2, face: t > T.land ? 'o' : t > 44.2 ? 'smile' : 'worry', look: [0, 0] }, t + i); });
   const h = updateHero(t, 'B'); heroW.updateMatrixWorld(true); const hl = hero.hands.L; LANDP.set(hl[0], hl[1] + 0.03, hl[2]); hero.g.localToWorld(LANDP); sets.B.worldToLocal(LANDP);
   // the mosquito: loops in from the hatch, circles, lands on his forearm
