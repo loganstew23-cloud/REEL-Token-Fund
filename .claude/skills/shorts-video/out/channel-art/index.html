@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Channel art (hand-drawn 2D stick man on white): ?mode=pfp (800x800) or ?mode=banner (2560x1440). Render: node out/channel-art/render.mjs -->
+<style>
+@font-face{font-family:M;src:url(/engine/fonts/montserrat-900.woff2)}
+html,body{margin:0;overflow:hidden;background:#fff}
+svg{display:block}
+text{font-family:M,sans-serif;font-weight:900}
+</style></head><body>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') || 'pfp';
+const [W, H] = mode === 'pfp' ? [800, 800] : [2560, 1440];
+const INK = '#141414', BODY = '#26262c';
+// limb: ink outline under a charcoal stroke = cartoon line art
+const limb = (pts, w = 26) => { const d = 'M' + pts.map((p) => p.join(' ')).join(' L');
+  return `<path d="${d}" stroke="${INK}" stroke-width="${w + 12}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${BODY}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BODY}" stroke="${INK}" stroke-width="6"/>`;
+const foot = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="34" ry="17" fill="${BODY}" stroke="${INK}" stroke-width="6"/><path d="M-30 9 Q0 20 30 9" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+// scarf tail: red ribbon + white stripes (dash trick) + ink edge
+const tail = (d, w) => `<path d="${d}" stroke="${INK}" stroke-width="${w + 12}" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="#ff2e3f" stroke-width="${w}" fill="none" stroke-linecap="butt"/>
+  <path d="${d}" stroke="#fff" stroke-width="${w}" fill="none" stroke-dasharray="12 30" stroke-dashoffset="-20"/><path d="${d}" stroke="#b3121f" stroke-width="${w * 0.22}" fill="none" stroke-dasharray="1 999" />`;
+function man(p) {
+  const s = [];
+  s.push(tail(p.tailA, 34), tail(p.tailB, 28));
+  for (const l of p.legs) s.push(limb(l));
+  s.push(limb([[0, 105], [0, 400]], 30));                         // neck + torso
+  for (const a of p.arms) s.push(limb(a));
+  for (const f of p.feet) s.push(foot(...f));
+  for (const h of p.hands) s.push(dot(h[0], h[1], 22));
+  if (p.thumb) s.push(limb([p.thumb[0], p.thumb[1]], 18));
+  // scarf knot
+  s.push(`<ellipse cx="0" cy="112" rx="58" ry="24" fill="#ff2e3f" stroke="${INK}" stroke-width="7"/><path d="M-30 98 L-30 126 M8 96 L8 128 M42 101 L42 123" stroke="#fff" stroke-width="10"/>`);
+  // head + face (looking at viewer, slight turn right)
+  s.push(`<circle cx="0" cy="0" r="100" fill="${BODY}" stroke="${INK}" stroke-width="8"/>
+    <path d="M-62 -58 Q-48 -80 -22 -88" stroke="#5a5a66" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-30" cy="-12" rx="27" ry="34" fill="#fff" stroke="${INK}" stroke-width="5"/><ellipse cx="40" cy="-12" rx="27" ry="34" fill="#fff" stroke="${INK}" stroke-width="5"/>
+    <circle cx="-22" cy="-8" r="14" fill="${INK}"/><circle cx="48" cy="-8" r="14" fill="${INK}"/><circle cx="-17" cy="-14" r="5" fill="#fff"/><circle cx="53" cy="-14" r="5" fill="#fff"/>
+    <path d="M-52 -62 Q-30 -76 -10 -66 M20 -68 Q42 -80 62 -64" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-62" cy="30" rx="16" ry="10" fill="#ff7a9a" opacity=".85"/><ellipse cx="76" cy="30" rx="14" ry="10" fill="#ff7a9a" opacity=".85"/>
+    <path d="M-34 32 L56 32 Q50 88 10 88 Q-30 88 -34 32 Z" fill="#fff" stroke="${INK}" stroke-width="4"/>
+    <path d="M-12 76 Q10 58 34 76 Q24 87 10 87 Q-4 87 -12 76 Z" fill="#ff5a6a"/><path d="M-30 46 L52 46" stroke="${BODY}" stroke-width="4"/>`);
+  return `<g transform="translate(${p.x} ${p.y}) scale(${p.s}) rotate(${p.rot ?? 0})" filter="url(#drawn)">${s.join('')}</g>`;
+}
+const doodle = (d, x, y, sc = 1, r = 0, c = '#cfcfcf') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})" filter="url(#drawn)" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+const D = {
+  planet: '<circle r="44"/><ellipse rx="80" ry="20" transform="rotate(-18)"/>',
+  star: '<path d="M0 -30 L8 -9 L30 -9 L12 5 L19 28 L0 14 L-19 28 L-12 5 L-30 -9 L-8 -9 Z"/>',
+  atom: '<ellipse rx="56" ry="20"/><ellipse rx="56" ry="20" transform="rotate(60)"/><ellipse rx="56" ry="20" transform="rotate(-60)"/><circle r="8" fill="#cfcfcf"/>',
+  bolt: '<path d="M10 -44 L-16 4 L4 4 L-8 44 L22 -8 L2 -8 Z"/>',
+  q: '<path d="M-18 -22 Q-18 -44 4 -44 Q26 -44 26 -24 Q26 -8 6 0 L6 14"/><circle cx="6" cy="34" r="3"/>',
+  whale: '<path d="M-60 0 Q-40 -34 10 -30 Q52 -26 60 0 Q30 22 -30 18 Q-50 16 -60 0 Z M60 0 Q74 -14 84 -22 M60 0 Q76 6 88 4"/><circle cx="-34" cy="-6" r="3"/><path d="M-20 -34 Q-24 -52 -14 -60 M-20 -34 Q-12 -50 -2 -52"/>',
+  ant: '<ellipse cx="-36" rx="18" ry="14"/><ellipse rx="14" ry="11"/><ellipse cx="36" rx="24" ry="17"/><path d="M-6 8 L-18 26 M2 8 L4 28 M10 8 L24 26 M-6 -8 L-18 -26 M2 -8 L4 -28 M10 -8 L24 -26 M-50 -8 Q-62 -26 -72 -24 M-48 -10 Q-52 -30 -44 -36"/>',
+};
+let svg = '', overlay = '';
+const defs = `<defs><filter id="drawn" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>`;
+if (mode === 'pfp') {
+  svg = man({ x: 390, y: 315, s: 1.38,
+    tailA: 'M-20 118 C-80 96 -110 150 -165 118 S -220 84 -252 104', tailB: 'M-20 128 C-70 150 -110 176 -160 158 S -205 150 -232 172',
+    legs: [], arms: [[[-10, 160], [-80, 260], [-95, 380]], [[10, 160], [140, 232], [182, 120]]],
+    hands: [[-95, 380], [182, 120]], thumb: [[176, 100], [180, 58]], feet: [] })
+    + doodle('<path d="M0 0 L26 -10 M6 26 L34 22 M-2 -28 L20 -42"/>', 610, 180, 1.4, 0, '#9a9a9a');
+} else {
+  // everything that matters sits in the YouTube safe zone (centre 1546x423 => x 507-2053, y 508-931)
+  svg = [doodle(D.planet, 300, 250, 1.4, 0), doodle(D.whale, 2280, 300, 1.5, -6), doodle(D.atom, 2330, 1130, 1.3), doodle(D.ant, 260, 1160, 1.5, 10), doodle(D.bolt, 1250, 200, 1.4, 12),
+    doodle(D.star, 1700, 230, 1.3, 8), doodle(D.star, 820, 1260, 1.1, -10), doodle(D.q, 1560, 1250, 1.6, 10), doodle(D.star, 2050, 1290, 1, 20), doodle(D.q, 520, 340, 1.2, -14)].join('')
+    + `<ellipse cx="710" cy="922" rx="120" ry="14" fill="#e6e6e6" filter="url(#drawn)"/>`
+    + man({ x: 720, y: 578, s: 0.5, rot: 4,
+      tailA: 'M-20 118 C-90 96 -130 150 -200 116 S -270 84 -320 104', tailB: 'M-20 128 C-80 150 -130 178 -190 156 S -250 150 -290 174',
+      legs: [[[0, 400], [-80, 520], [-170, 580]], [[0, 400], [90, 500], [60, 625]]],
+      arms: [[[-8, 160], [-110, 80], [-160, -40]], [[8, 160], [120, 90], [175, -30]]],
+      hands: [[-160, -40], [175, -30]], feet: [[-190, 588, -30], [78, 640, 8]] })
+    + doodle('<path d="M0 0 L-60 0 M8 30 L-46 30 M0 60 L-60 60"/>', 520, 760, 1, -8, '#9a9a9a')
+    + doodle(D.q, 905, 610, 1.3, -12, '#141414');
+  overlay = `<g filter="url(#drawn)"><text x="985" y="755" font-size="188" fill="#FFE600" stroke="#141414" stroke-width="22" paint-order="stroke" stroke-linejoin="round" transform="rotate(-3 985 755)">WHAT IF?</text>
+    <text x="1000" y="845" font-size="48" fill="#141414" letter-spacing="4" transform="rotate(-3 1000 845)">CRAZY SCIENCE, ANIMATED</text></g>`;
+}
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${defs}${svg}${overlay}</svg>`;
+window.bounds = () => [...document.querySelectorAll('text')].map((d) => { const r = d.getBoundingClientRect(); return [d.textContent, r.left | 0, r.top | 0, r.right | 0, r.bottom | 0]; });
+document.fonts.ready.then(() => (window.ready = true));
+</script></body></html>
