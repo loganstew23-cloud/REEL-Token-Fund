@@ -50,10 +50,6 @@ Hook (0–2s): <subject shot> | VO: "<hook line, curiosity gap>"
 1. [0-2s] <shot> | cam: <move/static> | VO: "..."
 2. ...
 Ending: loop line that flows back into scene 1, or a question for comments.
-## Voice script
-[curious] What if rain...
-[eerie] didn't slow down?
-(only the spoken words, one line each, prefixed with its emotion as [feeling]; nothing else, ready to paste into the voice tool)
 ## Upload
 Title: ... | Description (2 lines, keywords natural) | Tags: 10–15 | Hashtags: #shorts + 3 topic tags
 Keywords: <5 search terms people type now>
