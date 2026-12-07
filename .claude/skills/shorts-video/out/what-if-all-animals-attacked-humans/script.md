@@ -44,3 +44,6 @@ Keywords: what if all animals attacked humans, humans vs all animals who wins, d
 - Mammal biomass: livestock 60%, humans 36%, wild 4% (Bar-On, Phillips & Milo, PNAS 2018).
 - ~20 quadrillion ants ≈ 2.5 million per human (Schultheiss et al., PNAS 2022).
 - Mosquito-borne diseases kill ~700,000/yr, deadliest animal (WHO).
+
+## Credits (paste into the description — CC-BY 3D models, Sketchfab)
+3D models (CC-BY 4.0, Sketchfab): tuxedo cat & German shepherd by DreamNoms · pit bull by Joseph.AD · chicken rig by blujay · chicken by MAXDESIGN · cow by rukh3d · bull by C44t · lion by victory_ · animated lion by zamanozitech · rat by Mehrus · T-rex by jeromeangeles.

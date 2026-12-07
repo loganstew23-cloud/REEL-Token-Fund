@@ -92,11 +92,11 @@ export async function setup(c) {
 async function buildCast() {
   // hook cat on the ledge + slit pupils + hiss mouth
   await tryM(async () => { cat = await beast('cat_tuxedo', { size: 0.78, clip: CLIP.cat, edge: 0.006 }); cat.put(L0[0] - 0.12, L0[1], L0[2], -Math.PI / 2); sets.C.add(cat.w);
-    catX.head = bone(cat, 'Head'); catX.eyes = [bone(cat, 'EyeL'), bone(cat, 'EyeR')]; catX.spine = ['spine004', 'spine007', 'spine008', 'spine009', 'spine010'].map((n) => bone(cat, n)); catX.ears = [bone(cat, 'EarL'), bone(cat, 'EarR')]; catX.tail = bone(cat, 'TailBase');
-    const pm = new THREE.MeshBasicMaterial({ color: '#050505' }); catX.pupils = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pm); sets.C.add(m); return m; });
-    const mouth = new THREE.Group(); sets.C.add(mouth); catX.mouth = mouth; const mm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5a0a14' })); mm.scale.set(0.034, 0.03, 0.012); mouth.add(mm);
-    const tg = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff6a8a' })); tg.scale.set(0.018, 0.008, 0.006); tg.position.set(0, -0.016, 0.004); mouth.add(tg);
-    for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.02, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); f.rotation.x = Math.PI; f.position.set(s * 0.017, 0.014, 0.006); mouth.add(f); const f2 = f.clone(); f2.rotation.x = 0; f2.position.set(s * 0.015, -0.022, 0.006); f2.scale.setScalar(0.7); mouth.add(f2); } });
+    catX.head = bone(cat, 'Head'); catX.eyes = [bone(cat, 'EyeL'), bone(cat, 'EyeR')]; catX.spine = ['spine004', 'spine007', 'spine008', 'spine009', 'spine010'].map((n) => bone(cat, n)); catX.ears = [bone(cat, 'EarL'), bone(cat, 'EarR')]; catX.tail = bone(cat, 'TailBase'); cat.root.traverse((o) => { if (o.isMesh && /^Eye/.test(o.name)) o.visible = false; }); // the model's eyes are skinned off the face: hidden, drawn by hand below
+    const pm = new THREE.MeshBasicMaterial({ color: '#050505' }), im = new THREE.MeshBasicMaterial({ color: '#c8e83a' }); catX.pupils = [0, 1].map(() => { const g = new THREE.Group(); const ir = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), im); ir.scale.set(0.004, 0.026, 0.023); g.add(ir); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pm); m.position.x = -0.003; g.add(m); g.userData.pupil = m; g.userData.iris = ir; sets.C.add(g); return g; });
+    const mouth = new THREE.Group(); sets.C.add(mouth); catX.mouth = mouth; const mm = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#3a0610' })); mm.scale.set(0.024, 0.02, 1); mm.position.set(0, -0.004, 0.002); mouth.add(mm);
+    const tg = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff6a8a' })); tg.scale.set(0.014, 0.006, 0.005); tg.position.set(0, -0.016, 0.004); mouth.add(tg);
+    for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.02, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); f.rotation.x = Math.PI; f.position.set(s * 0.017, 0.014, 0.006); mouth.add(f); const f2 = f.clone(); f2.rotation.x = 0; f2.position.set(s * 0.013, -0.017, 0.006); f2.scale.setScalar(0.7); mouth.add(f2); } });
   // dog walkers: owner (white stick man) + dog (shepherd / pitbull) pairs
   const DZ = [-5.6, -10.4, -15.2, -20.0];
   for (let i = 0; i < DZ.length; i++) { await tryM(async () => { const pit = i % 2 === 1; const d = await beast(pit ? 'pitbull' : 'dog_shepherd', { size: pit ? 1.05 : 1.2, clip: pit ? CLIP.pitWalk : CLIP.dogWalk, edge: 0.008 }); sets.C.add(d.w); dogs.push({ d, pit, z0: DZ[i], ph: H(i, 3) }); });
@@ -176,13 +176,17 @@ function updateC(t) { const F = fx.C; F.sky.update(t);
   const lamp = nk ? (t < T.dark + 0.5 ? 1 : 0) : 0.55; F.glows.forEach((g) => (g.material.opacity = lamp * 0.8)); F.pools.forEach((p) => (p.material.opacity = lamp * 0.7)); F.lampMat.color.set(lamp > 0.3 ? '#fff1c8' : '#3a3a40');
   updateCat(t); updateDogs(t); updateStreetCrowd(t); updateSwarm(t); updatePole(t); updateHero(t, 'C'); }
 function updateCat(t) { if (!cat) return; cat.w.visible = t < 6; if (!cat.w.visible) return; const hiss = sm(T.hiss - 0.12, T.hiss + 0.08, t);
-  cat.anim(t < T.slit ? 'IdleTailSwoosh' : CLIP.cat, t * (t < T.slit ? 0.8 : 1.6));
+  cat.anim('IdleTailSwoosh', t * (t < T.slit ? 0.8 : 1.4));
   // hiss: arch the back, head thrusts forward and down, ears pin back, tail puffs up
-  catX.spine.forEach((b, i) => twist(b, (i < 2 ? -0.22 : 0.12) * hiss, 0, 0)); twist(catX.head, 0.35 * hiss + Math.sin(t * 40) * 0.03 * hiss, 0, 0); catX.ears.forEach((e, i) => twist(e, -0.9 * hiss, 0, (i ? -0.5 : 0.5) * hiss)); twist(catX.tail, -0.6 * hiss, 0, 0);
+  catX.spine.forEach((b, i) => twist(b, (i < 2 ? -0.1 : 0.05) * hiss, 0, 0)); twist(catX.head, 0.15 * hiss + Math.sin(t * 40) * 0.03 * hiss, 0, 0); catX.ears.forEach((e, i) => twist(e, -0.9 * hiss, 0, (i ? -0.5 : 0.5) * hiss)); twist(catX.tail, -0.6 * hiss, 0, 0);
   cat.w.position.y = L0[1] + 0.02 * hiss; cat.w.scale.setScalar(1 + 0.04 * hiss);
   cat.w.updateMatrixWorld(true); const slit = sm(T.slit - 0.05, T.slit + 0.12, t); const fwd = V2.set(-1, 0, 0);
-  catX.eyes.forEach((e, i) => { const pm = catX.pupils[i]; if (!e) { pm.visible = false; return; } e.getWorldPosition(V1); sets.C.worldToLocal(V1); pm.position.copy(V1).addScaledVector(fwd, 0.017); pm.scale.set(0.003, lerp(0.0105, 0.016, slit), lerp(0.0105, 0.0032, slit)); pm.rotation.set(0, 0, 0); });
-  if (catX.head) { catX.head.getWorldPosition(V1); sets.C.worldToLocal(V1); catX.mouth.position.copy(V1).add(V2.set(-0.085, -0.035, 0)); catX.mouth.rotation.set(0, -Math.PI / 2, 0); const o = sm(T.hiss - 0.08, T.hiss + 0.1, t); catX.mouth.scale.set(o, o * (1 + 0.1 * Math.sin(t * 50)), o); catX.mouth.visible = o > 0.01; } }
+  // face anchor = the skinned nose-tip vertex (bones sit off the visible face on this model)
+  if (!catX.nose) { let best = 1e9; cat.root.traverse((o) => { if (!o.isSkinnedMesh) return; const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, V1); o.localToWorld(V1); if (V1.y > L0[1] + 0.3 && V1.x < best) { best = V1.x; catX.nose = { o, i }; } } }); }
+  const N = catX.nose; N.o.getVertexPosition(N.i, V1); N.o.localToWorld(V1); sets.C.worldToLocal(V1); const nose = V1.clone();
+  const eo = sm(T.slit - 0.3, T.slit - 0.05, t), EF = window.__E ?? [0.05, 0.07, 0.05];
+  catX.pupils.forEach((g, i) => { g.visible = eo > 0.01; g.position.set(nose.x + EF[0], nose.y + EF[1], nose.z + (i ? 1 : -1) * EF[2]); g.scale.setScalar(eo); g.rotation.set(0, (i ? -1 : 1) * 0.35, 0); g.userData.pupil.scale.set(0.003, lerp(0.021, 0.024, slit), lerp(0.019, 0.0045, slit)); });
+  const MO = [-0.014, -0.042]; catX.mouth.position.set(nose.x + MO[0], nose.y + MO[1], nose.z + 0.02); catX.mouth.rotation.set(0, -Math.PI / 2, 0); const o = sm(T.hiss - 0.08, T.hiss + 0.1, t) * 1.5; catX.mouth.scale.set(o, o * (1.2 + 0.12 * Math.sin(t * 50)), o); catX.mouth.visible = o > 0.01; }
 function dogZ(d, t) { const tw = Math.min(t, T.turn); let z = d.z0 + (tw - T.d0) * 1.15; if (t > T.snap + 0.15) z -= (t - T.snap - 0.15) ** 1.3 * 3.0; return z; }
 function updateDogs(t) { const on = t > 4 && t < T.f0 + 0.1; dogs.forEach((o, i) => { o.d.w.visible = on; if (!on) return; const z = dogZ(o, t); const turn = sm(T.turn + i * 0.04, T.turn + 0.35 + i * 0.04, t); const psi = Math.PI * turn;
     let clip = o.pit ? CLIP.pitWalk : CLIP.dogWalk, ct = t * (1 - 0.4 * turn) + o.ph, y = SW;
