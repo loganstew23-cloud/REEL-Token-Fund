@@ -23,3 +23,6 @@
 - Camera (drone): quick camera movement with lots of action, flying from spot to spot, but super smooth, like a drone is directing the camera. Use `move: 'drone'` (engine/camera.js: spline path through `via` waypoints, constant speed, banking).
 - The camera never stops moving (no static frames, no parked ends of shots; keep a slow drift even during holds).
 - If the camera is still or slow at any moment, the character must be moving or doing an action then (never a still camera on a still character).
+- Cast colours: only the hero is a black stick man with his prop (red scarf); every other person is a plain white stick man (black outline, dot eyes, no hats/props).
+- Keep the structure, not the story: every quality, graphics, animation, camera or audio IMPROVEMENT made in a video is saved for next time (engine/kit code, levels.md, these notes) so the next video starts from it; only the story, script and topic are new each time.
+- Blender headless (cloud, no Mac needed): `sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1-mesa-dri` (Blender 4.0.2). Run `blender -b -noaudio --python script.py`; Cycles CPU works (set `scene.cycles.use_denoising = False`, this build has no OIDN), EEVEE works via surfaceless EGL. Poly Haven/Sketchfab downloads need those hosts allowed in the environment's network settings.
