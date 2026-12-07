@@ -7,7 +7,7 @@
 0.15|Only his memory survives.
 0|He's eaten this same sandwich...
 0.35|two hundred times.
-0|So he investigates.
+0|So he starts looking around.
 0|The scientist?
 0|Making toast.
 0|The watch guy?

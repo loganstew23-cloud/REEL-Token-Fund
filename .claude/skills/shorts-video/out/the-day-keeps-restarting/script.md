@@ -19,7 +19,7 @@ Hook (0–2s): 3:07 PM, the hero (black, red scarf) mid-bite of a sandwich; the 
 [uneasy] He writes it on his hand. Gone.
 [eerie] Only his memory survives.
 [deadpan] He's eaten this same sandwich... two hundred times.
-[determined] So he investigates.
+[curious] So he starts looking around.
 [suspicious] The scientist?
 [deadpan] Making toast.
 [suspicious] The watch guy?

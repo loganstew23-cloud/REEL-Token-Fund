@@ -1,6 +1,6 @@
 # SFX bed for "The Day Keeps Restarting" (run from the skill folder): python3 out/the-day-keeps-restarting/sfx.py
-import sys; sys.path.insert(0, 'scripts'); from sfx_kit import Bed
-b = Bed(54.4)
+import sys; sys.path.insert(0, 'scripts'); from sfx_kit import Bed, from_json
+b = Bed(56.27, warp=from_json('out/the-day-keeps-restarting/warp.json'))  # events authored on the first voice take
 # hook: clock ticking, 3:07 BONG, freeze (tape stop), VHS rewind
 b.tick_bed(0.0, 2.0, 0.5, 0.25); b.bell(2.0, 98, 4.5, 1.0); b.tape_stop(2.05); b.rewind(2.6, 4.55, 0.7); b.whoosh(4.3, 0.5, 0.5)
 # alarm, wakes with a jolt

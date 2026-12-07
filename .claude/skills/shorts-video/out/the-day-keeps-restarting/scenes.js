@@ -16,7 +16,12 @@ import { makeClockTower, makeClockFace, makeTowerShaft } from '/engine/kit/clock
 import { makeRewind } from '/engine/kit/rewind.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const duration = 54.4;
+// the animation is authored on the first voice take (DUR0); the final voice is mapped onto it per spoken line
+const DUR0 = 54.4; export const duration = 56.27;
+const WN = [0.0, 2.307, 2.979, 4.557, 5.492, 6.223, 6.495, 7.71, 8.165, 9.42, 9.956, 10.339, 10.798, 12.648, 13.292, 14.794, 15.014, 16.11, 16.854, 18.033, 18.466, 19.193, 19.531, 20.308, 20.705, 21.392, 21.755, 22.511, 22.946, 23.7, 24.124, 25.139, 25.877, 26.902, 27.155, 29.049, 29.458, 30.704, 31.092, 31.867, 32.288, 33.72, 34.797, 35.358, 35.583, 36.646, 36.856, 38.134, 38.535, 39.383, 40.04, 41.344, 41.802, 42.831, 43.841, 44.663, 45.741, 47.226, 47.482, 48.4, 48.619, 50.02, 50.756, 51.388, 51.633, 52.727, 53.183, 54.469, 56.224];
+const WO = [0.0, 2.35, 2.7, 4.262, 5.062, 5.828, 6.09, 7.333, 7.683, 8.862, 9.212, 9.627, 9.977, 11.892, 12.392, 13.99, 14.218, 15.316, 16.016, 17.186, 17.536, 18.298, 18.583, 19.421, 19.771, 20.454, 20.804, 21.664, 22.014, 22.789, 23.139, 24.178, 24.828, 25.841, 26.105, 27.96, 28.31, 29.539, 29.889, 30.708, 31.058, 32.496, 33.296, 33.872, 34.121, 35.283, 35.523, 36.803, 37.153, 38.012, 38.612, 39.949, 40.299, 41.359, 42.159, 43.083, 44.083, 45.518, 45.754, 46.681, 46.897, 48.223, 48.923, 49.575, 49.814, 50.911, 51.261, 52.645, 54.4];
+const pl = (x, A, B) => { if (x <= A[0]) return B[0] + x - A[0]; for (let i = 1; i < A.length; i++) if (x <= A[i]) return B[i - 1] + (B[i] - B[i - 1]) * (x - A[i - 1]) / (A[i] - A[i - 1]); return B[B.length - 1] + x - A[A.length - 1]; };
+const W = (t) => pl(t, WN, WO), U = (t) => pl(t, WO, WN); // new voice time -> authored time, and back
 export const vo = [];
 const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -43,7 +48,7 @@ function clk(t) {
   if (t < BT.eight) return lerp(6.55, 7.0, sm(45.0, 45.55, t)); return 8 + Math.max(0, t - 46) * 0.01 - 0.12 * Math.exp(-(t - BT.eight) * 9) * Math.cos((t - BT.eight) * 40); }
 // ambient world time: runs backwards in the rewinds (cars, walkers, clouds, people), pauses in the freeze
 const RATE = (t) => (t > 2.05 && t < 2.6 ? 0 : t >= 2.6 && t < 4.6 ? -7 : t > 40.0 && t < 45.0 ? -2.2 * sm(40.0, 40.8, t) * (1 - sm(44.6, 45.0, t)) : t > 53.35 ? -7 : 1);
-const ADT = 0.01, ATAB = (() => { const n = Math.ceil(duration / ADT) + 2, a = new Float32Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + RATE(i * ADT) * ADT; return a; })();
+const ADT = 0.01, ATAB = (() => { const n = Math.ceil(DUR0 / ADT) + 2, a = new Float32Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + RATE(i * ADT) * ADT; return a; })();
 const amb = (t) => { const i = Math.max(0, Math.min(ATAB.length - 2, Math.floor(t / ADT))), k = t / ADT - i; return 40 + lerp(ATAB[i], ATAB[i + 1], k); };
 const VHS = (t) => Math.max(sm(2.55, 2.75, t) * (1 - sm(4.35, 4.6, t)), sm(8.95, 9.05, t) * (1 - sm(9.3, 9.45, t)) * 0.9, sm(53.3, 53.8, t));
 
@@ -51,7 +56,7 @@ const VHS = (t) => Math.max(sm(2.55, 2.75, t) * (1 - sm(4.35, 4.6, t)), sm(8.95,
 const SH = (set, start, end, fov, keys, extra = {}) => { const o = OFF[set]; const k = keys.map((q) => ({ pos: [q.pos[0] + o, q.pos[1], q.pos[2]], look: [q.look[0] + o, q.look[1], q.look[2]] }));
   return { set, start, end, move: 'drone', fov, from: k[0], via: k.slice(1, -1), to: k[k.length - 1], ...extra, bank: Math.min(0.06, (extra.bank ?? 0.1) * 0.45) }; };
 const HAND4 = (() => { const a = -6.55 / 60 * Math.PI * 2, L = FR * 0.82 * 0.6; return V3(FACE.x - Math.sin(a) * L, FACE.y + Math.cos(a) * L, FACE.z + 0.63); })();
-export const shots = [
+const SHOTS = [
   // hook: the clock face at 3:06, drone dives down over the rooftops to him at the café, mid-bite
   SH('C', 0, 1.05, 46, [P(-13.2, 51.2, -25.5, -14, 50.74, -38.34), P(-13.4, 51.0, -27.2, -14, 50.74, -38.34)]),
   SH('C', 1.05, 2.55, 46, [P(-13.4, 51.0, -27.2, -14, 50.74, -38.34), P(-10, 40, -18, -6, 18, -9), P(-3, 9, 1.5, 0, 1.5, -5.2), P(2.0, 1.5, -1.5, 0.3, 1.1, -5.2)], { noT: true }),
@@ -90,8 +95,9 @@ export const shots = [
   // next morning, a brand new day
   SH('A', 48.6, 51.15, 50, [P(1.4, 1.75, 2.1, -1.6, 1.0, -1.4), P(0.5, 1.55, 1.4, -1.8, 1.1, -1.5), P(-0.2, 1.45, 0.9, -1.9, 1.15, -1.6)]),
   // then he hears it: the pigeon on his alarm clock... rewind
-  SH('A', 51.15, duration, 46, [P(-1.6, 1.45, 0.6, -2.2, 0.95, -1.9), P(-2.2, 1.25, -0.2, -2.55, 0.88, -2.05), P(-2.45, 1.12, -0.7, -2.6, 0.84, -2.12)]),
+  SH('A', 51.15, DUR0, 46, [P(-1.6, 1.45, 0.6, -2.2, 0.95, -1.9), P(-2.2, 1.25, -0.2, -2.55, 0.88, -2.05), P(-2.45, 1.12, -0.7, -2.6, 0.84, -2.12)]),
 ];
+export const shots = SHOTS.map((s) => ({ ...s, start: U(s.start), end: U(s.end) }));
 
 // ---------- helpers ----------
 let ctx, sets = {}, post, camB, D, dg = {}, fx = {}, hero, city = {}, apt = {}, lab = {}, shop = {}, plant = {}, shaft, tower, pig = {}, vhs, walkers = [], cars = [];
@@ -552,8 +558,8 @@ function setCam(cam, s, t) {
 const FOG = { C: ['#cbd8e6', 90, 560], A: ['#e8dcc8', 30, 60], T: ['#3a3026', 12, 60], I: ['#d8d0c0', 30, 60] };
 function showSet(s) { const { scene } = ctx; for (const [k, g] of Object.entries(sets)) g.visible = k === s; scene.background = s === 'T' ? new THREE.Color('#2a2420') : null; const f = FOG[s]; scene.fog.color.set(f[0]); scene.fog.near = f[1]; scene.fog.far = f[2]; }
 const TD = 0.6;
-function trans(t) { let i = shots.findIndex((x) => t >= x.start && t < x.end); if (i < 0) i = shots.length - 1; const cur = shots[i], prev = shots[i - 1]; const on = !!prev && !cur.noT && t - cur.start < TD; return { cur, prev, on, mix: on ? sm(0, TD, t - cur.start) : 1, i }; }
-export function update(t) { const tr = trans(t); const { camera } = ctx; setCam(camera, tr.cur, t); updateHero(t); updateSet(tr.cur.set, t, camera); showSet(tr.cur.set); updateDiagrams(t);
+function trans(t) { let i = SHOTS.findIndex((x) => t >= x.start && t < x.end); if (i < 0) i = SHOTS.length - 1; const cur = SHOTS[i], prev = SHOTS[i - 1]; const on = !!prev && !cur.noT && t - cur.start < TD; return { cur, prev, on, mix: on ? sm(0, TD, t - cur.start) : 1, i }; }
+export function update(tn) { const t = W(tn); const tr = trans(t); const { camera } = ctx; setCam(camera, tr.cur, t); updateHero(t); updateSet(tr.cur.set, t, camera); showSet(tr.cur.set); updateDiagrams(t);
   const v = VHS(t); const mm = clk(t); vhs.update(t, v, { label: t > 8 && t < 10 ? '⏮ GLITCH' : '◀◀ REWIND', time: t < 5 ? `15:0${Math.max(0, Math.floor(mm) % 10)}:${String(Math.floor((((mm % 1) + 1) % 1) * 60)).padStart(2, '0')}` : t > 50 ? '07:00:00' : '' });
   fx.flash.style.opacity = Math.max(sm(BT.bong, BT.bong + 0.04, t) * (1 - sm(BT.bong + 0.04, BT.bong + 0.3, t)) * 0.45, sm(BT.toast, BT.toast + 0.03, t) * (1 - sm(BT.toast + 0.03, BT.toast + 0.25, t)) * 0.25, sm(BT.eight, BT.eight + 0.04, t) * (1 - sm(BT.eight + 0.04, BT.eight + 0.4, t)) * 0.35); }
 function postFx(t, s, cam) {
@@ -565,9 +571,9 @@ function postFx(t, s, cam) {
   else if (s === 'I') { hit(BT.toast, 0.5, 0.03, 0.01); if (t > 17.9 && t < 18.6) { o.bloom = 0.35; o.threshold = 0.75; } }
   else if (s === 'T') { o.vig = 0.4; o.bloom = 0.22; o.threshold = 0.8; }
   void cam; void screenOf; return o; }
-export function render(c, t) {
-  const { renderer, scene, camera } = c; const tr = trans(t); let drawB = null; camera.updateMatrixWorld();
-  if (tr.on) { const tp = tr.prev.end - 1e-3; shotCamera(camB, [tr.prev], tp); camB.far = 2400; camB.updateProjectionMatrix(); setCam(camB, tr.prev, tp); camB.updateMatrixWorld();
+export function render(c, tn) {
+  const t = W(tn); const { renderer, scene, camera } = c; const tr = trans(t); let drawB = null; camera.updateMatrixWorld();
+  if (tr.on) { const tp = tr.prev.end - 1e-3, pn = shots[tr.i - 1]; shotCamera(camB, [pn], pn.end - 1e-3); camB.far = 2400; camB.updateProjectionMatrix(); setCam(camB, tr.prev, tp); camB.updateMatrixWorld();
     drawB = () => { updateHero(tp); updateSet(tr.prev.set, tp, camB); showSet(tr.prev.set); renderer.render(scene, camB); updateHero(t); updateSet(tr.cur.set, t, camera); }; }
   const o = postFx(t, tr.cur.set, camera);
   post.frame({ drawA: () => { showSet(tr.cur.set); renderer.render(scene, camera); }, drawB, mix: tr.mix, ...o });

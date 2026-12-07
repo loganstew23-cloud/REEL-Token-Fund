@@ -2,6 +2,7 @@
 usage (in out/<slug>/sfx.py):
     import sys; sys.path.insert(0, 'scripts'); from sfx_kit import Bed
     b = Bed(54.4); b.bell(2.0); b.rewind(2.6, 4.6); b.coo(52.95); b.save('out/<slug>/sfx.wav')
+warp=f maps every event time (Bed(dur, warp=from_json('warp.json'))).
 Sounds: hit, click, tick_bed, bell (+reverse), alarm, rewind (tape warble), tape_stop, glitch, whoosh, scribble, plop,
 steps, zap, pop, ding, cuckoo, womp, wind, chain, flaps, coo, clank, creak, heartbeat, crumbs, chirps, page, scrape, sparkle.
 """
@@ -14,10 +15,11 @@ def _lp(x, f): return sosfilt(butter(2, f, fs=SR, output='sos'), x)
 def _hp(x, f): return sosfilt(butter(2, f, btype='high', fs=SR, output='sos'), x)
 
 class Bed:
-    def __init__(self, dur, seed=7):
+    def __init__(self, dur, seed=7, warp=None):
+        self.warp = warp or (lambda x: x)  # optional time map (e.g. events authored on an older voice take)
         self.N = int(SR * dur); self.s = np.zeros(self.N); self.r = np.random.default_rng(seed); self.t = np.arange(self.N) / SR
     def add(self, at, w, amp=1.0):
-        i = int(at * SR)
+        i = int(self.warp(at) * SR)
         if i >= self.N or i + len(w) <= 0: return
         if i < 0: w = w[-i:]; i = 0
         n = min(len(w), self.N - i); self.s[i:i + n] += w[:n] * amp
@@ -110,3 +112,7 @@ class Bed:
         s = self.s / max(1e-9, np.max(np.abs(self.s))) * peak
         with wave.open(path, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype(np.int16).tobytes())
         print(path)
+
+def from_json(path):
+    """warp.json {new: [...], old: [...]} (anchors per spoken line) -> f(old_time) = new_time"""
+    import json; w = json.load(open(path)); return lambda x: float(np.interp(x, w['old'], w['new'], left=x + w['new'][0] - w['old'][0], right=x + w['new'][-1] - w['old'][-1]))
