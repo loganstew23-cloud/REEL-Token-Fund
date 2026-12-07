@@ -54,14 +54,23 @@ function man(p) {
   s.push(`<circle cx="7" cy="5" r="103" fill="none" stroke="${SK}" stroke-width="3"/><circle cx="0" cy="0" r="100" fill="${BODY}" stroke="${INK}" stroke-width="8"/>
     <path d="M70 52 Q52 80 18 90" stroke="${HI}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
     <path d="M-66 -54 Q-50 -80 -22 -88" stroke="#6a6a78" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="-76" cy="-30" r="6" fill="#6a6a78"/>
-    ${[[-30, -12], [40, -12]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="28" ry="35" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M${x - 20} ${y + 18} Q${x} ${y + 32} ${x + 20} ${y + 18}" stroke="#cfe3f5" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <circle cx="${x + 8}" cy="${y + 4}" r="16" fill="#3a2a1c"/><circle cx="${x + 8}" cy="${y + 4}" r="10" fill="${INK}"/><circle cx="${x + 13}" cy="${y - 3}" r="6" fill="#fff"/><circle cx="${x + 3}" cy="${y + 11}" r="2.6" fill="#fff"/>`).join('')}
-    <path d="M-54 -62 Q-32 -78 -10 -67 M20 -70 Q44 -84 64 -64" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <ellipse cx="-63" cy="32" rx="17" ry="10" fill="#ff7a9a" opacity=".85"/><ellipse cx="78" cy="32" rx="15" ry="10" fill="#ff7a9a" opacity=".85"/>
-    <path d="M-70 26 L-64 36 M-62 24 L-56 34 M70 26 L76 36 M78 24 L84 34" stroke="#ffb3c4" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-36 30 L58 30 Q52 92 10 92 Q-30 92 -36 30 Z" fill="#5a0d16" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M-33 32 L55 32 L52 48 Q10 54 -30 48 Z" fill="#fff"/><path d="M-6 33 L-6 48 M22 33 L22 49" stroke="#d8d8d8" stroke-width="3"/>
-    <path d="M-14 82 Q10 60 36 80 Q26 92 10 92 Q-6 92 -14 82 Z" fill="#ff5a6a"/><path d="M10 70 L10 84" stroke="#d83a4a" stroke-width="3" stroke-linecap="round"/>`);
+    ${[[-30, -6, 1], [40, -6, -1]].map(([x, y, sd]) => { const li = y - 15 + (sd > 0 ? 0 : 12), lo = y - 15 + (sd > 0 ? 12 : 0);  // lid slants down toward the nose (determined)
+      return `<ellipse cx="${x}" cy="${y}" rx="28" ry="27" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M${x - 20} ${y + 15} Q${x} ${y + 26} ${x + 20} ${y + 15}" stroke="#cfe3f5" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="${x + 5}" cy="${y + 5}" r="15" fill="#5b3a1e"/><circle cx="${x + 5}" cy="${y + 5}" r="15" fill="none" stroke="#2a1a0c" stroke-width="3"/>
+      ${[0, 1, 2, 3, 4, 5].map((k) => { const a = k * 1.05; return `<path d="M${x + 5 + Math.cos(a) * 9} ${y + 5 + Math.sin(a) * 9} L${x + 5 + Math.cos(a) * 14} ${y + 5 + Math.sin(a) * 14}" stroke="#8a5a2c" stroke-width="2"/>`; }).join('')}
+      <circle cx="${x + 5}" cy="${y + 5}" r="8" fill="${INK}"/><circle cx="${x + 10}" cy="${y}" r="4.5" fill="#fff"/><circle cx="${x + 1}" cy="${y + 11}" r="2" fill="#fff"/>
+      <path d="M${x - 34} ${li - 30} L${x - 34} ${li} L${x + 34} ${lo} L${x + 34} ${lo - 30} Z" fill="${BODY}"/>
+      <path d="M${x - 30} ${li} L${x + 30} ${lo}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x - 26} ${li + 4} L${x + 26} ${lo + 4}" stroke="#e8e8ee" stroke-width="2.5" opacity=".7"/>
+      <path d="M${x + sd * -30} ${sd > 0 ? li : lo} l${-sd * 9} -7" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M${x - 16} ${y + 30} Q${x} ${y + 34} ${x + 16} ${y + 30}" stroke="${HI}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }).join('')}
+    <path d="M-66 -48 Q-40 -52 -8 -32" stroke="${INK}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M20 -32 Q50 -54 76 -48" stroke="${INK}" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M-64 -48 Q-40 -52 -10 -33" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M22 -33 Q50 -54 74 -48" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M-58 -52 Q-40 -55 -24 -46 M32 -46 Q48 -57 66 -52" stroke="#d6d6de" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M2 -44 Q6 -36 3 -28 M12 -44 Q8 -36 11 -28" stroke="${HI}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M10 14 Q18 26 8 32" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-76 18 Q-66 36 -50 42 M86 14 Q80 32 66 40" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-24 56 Q8 64 42 50" stroke="${INK}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M-24 56 Q8 64 42 50" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M42 50 Q50 46 52 38" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-4 74 Q10 80 24 74" stroke="${HI}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
   return `<g transform="translate(${p.x} ${p.y}) scale(${p.s}) rotate(${p.rot ?? 0})" filter="url(#drawnS)">${s.join('')}</g>`;
 }
 // ---------- doodles (ink line art with spot colour) ----------
