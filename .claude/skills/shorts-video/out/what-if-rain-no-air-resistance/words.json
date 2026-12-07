@@ -1,0 +1,642 @@
+[
+{
+"word": "What",
+"start": 0.0,
+"end": 0.472
+},
+{
+"word": "if",
+"start": 0.472,
+"end": 0.708
+},
+{
+"word": "rain",
+"start": 0.708,
+"end": 1.181,
+"brk": true
+},
+{
+"word": "didn't",
+"start": 1.664,
+"end": 2.122
+},
+{
+"word": "slow",
+"start": 2.122,
+"end": 2.427
+},
+{
+"word": "down",
+"start": 2.427,
+"end": 2.733,
+"brk": true
+},
+{
+"word": "Every",
+"start": 3.595,
+"end": 3.914
+},
+{
+"word": "raindrop",
+"start": 3.914,
+"end": 4.424
+},
+{
+"word": "falls",
+"start": 4.424,
+"end": 4.742
+},
+{
+"word": "from",
+"start": 4.742,
+"end": 4.997
+},
+{
+"word": "two",
+"start": 4.997,
+"end": 5.189
+},
+{
+"word": "kilometers",
+"start": 5.189,
+"end": 5.826
+},
+{
+"word": "up",
+"start": 5.826,
+"end": 5.953,
+"brk": true
+},
+{
+"word": "The",
+"start": 6.394,
+"end": 6.544
+},
+{
+"word": "only",
+"start": 6.544,
+"end": 6.745
+},
+{
+"word": "thing",
+"start": 6.745,
+"end": 6.996
+},
+{
+"word": "slowing",
+"start": 6.996,
+"end": 7.347
+},
+{
+"word": "it",
+"start": 7.347,
+"end": 7.447
+},
+{
+"word": "down",
+"start": 7.447,
+"end": 7.648,
+"brk": true
+},
+{
+"word": "Air",
+"start": 8.087,
+"end": 8.401,
+"brk": true
+},
+{
+"word": "So",
+"start": 8.777,
+"end": 8.912
+},
+{
+"word": "it",
+"start": 8.912,
+"end": 9.047
+},
+{
+"word": "lands",
+"start": 9.047,
+"end": 9.385
+},
+{
+"word": "soft",
+"start": 9.385,
+"end": 9.656,
+"brk": true
+},
+{
+"word": "Thirty",
+"start": 10.14,
+"end": 10.457
+},
+{
+"word": "kilometers",
+"start": 10.457,
+"end": 10.986
+},
+{
+"word": "an",
+"start": 10.986,
+"end": 11.091
+},
+{
+"word": "hour",
+"start": 11.091,
+"end": 11.303,
+"brk": true
+},
+{
+"word": "Now",
+"start": 11.766,
+"end": 12.067,
+"brk": true
+},
+{
+"word": "switch",
+"start": 12.067,
+"end": 12.669
+},
+{
+"word": "the",
+"start": 12.669,
+"end": 12.97
+},
+{
+"word": "air",
+"start": 12.97,
+"end": 13.271
+},
+{
+"word": "off",
+"start": 13.271,
+"end": 13.573,
+"brk": true
+},
+{
+"word": "Seven",
+"start": 14.493,
+"end": 14.884
+},
+{
+"word": "hundred",
+"start": 14.884,
+"end": 15.431
+},
+{
+"word": "kilometers",
+"start": 15.431,
+"end": 16.213
+},
+{
+"word": "an",
+"start": 16.213,
+"end": 16.369
+},
+{
+"word": "hour",
+"start": 16.369,
+"end": 16.682,
+"brk": true
+},
+{
+"word": "Twice",
+"start": 17.017,
+"end": 17.475
+},
+{
+"word": "as",
+"start": 17.475,
+"end": 17.657
+},
+{
+"word": "fast",
+"start": 17.657,
+"end": 18.023
+},
+{
+"word": "as",
+"start": 18.023,
+"end": 18.206
+},
+{
+"word": "an",
+"start": 18.206,
+"end": 18.389
+},
+{
+"word": "F1",
+"start": 18.389,
+"end": 18.572
+},
+{
+"word": "car",
+"start": 18.572,
+"end": 18.847,
+"brk": true
+},
+{
+"word": "Five",
+"start": 19.291,
+"end": 19.6
+},
+{
+"word": "hundred",
+"start": 19.6,
+"end": 20.141
+},
+{
+"word": "times",
+"start": 20.141,
+"end": 20.527
+},
+{
+"word": "the",
+"start": 20.527,
+"end": 20.758
+},
+{
+"word": "punch",
+"start": 20.758,
+"end": 21.144,
+"brk": true
+},
+{
+"word": "Every",
+"start": 21.718,
+"end": 22.097
+},
+{
+"word": "drop",
+"start": 22.097,
+"end": 22.4
+},
+{
+"word": "stings",
+"start": 22.4,
+"end": 22.855
+},
+{
+"word": "like",
+"start": 22.855,
+"end": 23.158
+},
+{
+"word": "an",
+"start": 23.158,
+"end": 23.31
+},
+{
+"word": "airsoft",
+"start": 23.31,
+"end": 23.841
+},
+{
+"word": "pellet",
+"start": 23.841,
+"end": 24.296,
+"brk": true
+},
+{
+"word": "A",
+"start": 24.683,
+"end": 24.805
+},
+{
+"word": "hundred",
+"start": 24.805,
+"end": 25.231
+},
+{
+"word": "a",
+"start": 25.231,
+"end": 25.353
+},
+{
+"word": "second",
+"start": 25.353,
+"end": 25.719,
+"brk": true
+},
+{
+"word": "On",
+"start": 26.049,
+"end": 26.185
+},
+{
+"word": "your",
+"start": 26.185,
+"end": 26.457
+},
+{
+"word": "head",
+"start": 26.457,
+"end": 26.729,
+"brk": true
+},
+{
+"word": "Trees",
+"start": 27.189,
+"end": 27.573
+},
+{
+"word": "stripped",
+"start": 27.573,
+"end": 28.187
+},
+{
+"word": "bare",
+"start": 28.187,
+"end": 28.494,
+"brk": true
+},
+{
+"word": "Crops",
+"start": 28.835,
+"end": 29.25
+},
+{
+"word": "flattened",
+"start": 29.25,
+"end": 29.998,
+"brk": true
+},
+{
+"word": "Your",
+"start": 30.435,
+"end": 30.749
+},
+{
+"word": "car",
+"start": 30.749,
+"end": 30.984,
+"brk": true
+},
+{
+"word": "Sandblasted",
+"start": 31.258,
+"end": 32.229,
+"brk": true
+},
+{
+"word": "A",
+"start": 32.594,
+"end": 32.734
+},
+{
+"word": "cloudy",
+"start": 32.734,
+"end": 33.153
+},
+{
+"word": "sky",
+"start": 33.153,
+"end": 33.362
+},
+{
+"word": "becomes",
+"start": 33.362,
+"end": 33.851
+},
+{
+"word": "a",
+"start": 33.851,
+"end": 33.99
+},
+{
+"word": "warning",
+"start": 33.99,
+"end": 34.479,
+"brk": true
+},
+{
+"word": "And",
+"start": 35.204,
+"end": 35.471
+},
+{
+"word": "then",
+"start": 35.471,
+"end": 35.827,
+"brk": true
+},
+{
+"word": "there's",
+"start": 36.115,
+"end": 36.516
+},
+{
+"word": "hail",
+"start": 36.516,
+"end": 36.745,
+"brk": true
+},
+{
+"word": "A",
+"start": 37.636,
+"end": 37.752
+},
+{
+"word": "golf-ball",
+"start": 37.752,
+"end": 38.272
+},
+{
+"word": "hailstone",
+"start": 38.272,
+"end": 38.792
+},
+{
+"word": "would",
+"start": 38.792,
+"end": 39.081
+},
+{
+"word": "hit",
+"start": 39.081,
+"end": 39.254
+},
+{
+"word": "harder",
+"start": 39.254,
+"end": 39.601
+},
+{
+"word": "than",
+"start": 39.601,
+"end": 39.832
+},
+{
+"word": "a",
+"start": 39.832,
+"end": 39.948
+},
+{
+"word": "pistol",
+"start": 39.948,
+"end": 40.295
+},
+{
+"word": "bullet",
+"start": 40.295,
+"end": 40.642,
+"brk": true
+},
+{
+"word": "So",
+"start": 41.391,
+"end": 41.523
+},
+{
+"word": "next",
+"start": 41.523,
+"end": 41.786
+},
+{
+"word": "time",
+"start": 41.786,
+"end": 42.049
+},
+{
+"word": "it",
+"start": 42.049,
+"end": 42.181
+},
+{
+"word": "rains",
+"start": 42.181,
+"end": 42.51,
+"brk": true
+},
+{
+"word": "thank",
+"start": 42.841,
+"end": 43.139
+},
+{
+"word": "the",
+"start": 43.139,
+"end": 43.318
+},
+{
+"word": "air",
+"start": 43.318,
+"end": 43.497,
+"brk": true
+},
+{
+"word": "It's",
+"start": 43.858,
+"end": 44.084
+},
+{
+"word": "the",
+"start": 44.084,
+"end": 44.254
+},
+{
+"word": "only",
+"start": 44.254,
+"end": 44.48
+},
+{
+"word": "armor",
+"start": 44.48,
+"end": 44.763
+},
+{
+"word": "you've",
+"start": 44.763,
+"end": 45.102
+},
+{
+"word": "got",
+"start": 45.102,
+"end": 45.272,
+"brk": true
+},
+{
+"word": "Oh",
+"start": 45.957,
+"end": 46.095,
+"brk": true
+},
+{
+"word": "and",
+"start": 46.095,
+"end": 46.3
+},
+{
+"word": "raindrops",
+"start": 46.3,
+"end": 46.918
+},
+{
+"word": "aren't",
+"start": 46.918,
+"end": 47.329
+},
+{
+"word": "even",
+"start": 47.329,
+"end": 47.604
+},
+{
+"word": "teardrops",
+"start": 47.604,
+"end": 48.221,
+"brk": true
+},
+{
+"word": "Air",
+"start": 48.563,
+"end": 48.774
+},
+{
+"word": "squashes",
+"start": 48.774,
+"end": 49.336
+},
+{
+"word": "them",
+"start": 49.336,
+"end": 49.618
+},
+{
+"word": "into",
+"start": 49.618,
+"end": 49.899
+},
+{
+"word": "tiny",
+"start": 49.899,
+"end": 50.18
+},
+{
+"word": "burger",
+"start": 50.18,
+"end": 50.602
+},
+{
+"word": "buns",
+"start": 50.602,
+"end": 50.883,
+"brk": true
+},
+{
+"word": "like",
+"start": 51.146,
+"end": 51.412
+},
+{
+"word": "this",
+"start": 51.412,
+"end": 51.678
+},
+{
+"word": "one",
+"start": 51.678,
+"end": 51.877,
+"brk": true
+}
+]

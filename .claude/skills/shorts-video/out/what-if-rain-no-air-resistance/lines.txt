@@ -1,13 +1,28 @@
-What if rain... didn't slow down?
-Every raindrop falls from two kilometers up.
-The only thing slowing it down? Air. So it lands soft. Thirty kilometers an hour.
-Now... switch the air off.
-Seven hundred kilometers an hour. Twice as fast as an F1 car.
-Five hundred times the punch.
-Every drop stings like an airsoft pellet. A hundred a second. On your head.
-Trees stripped bare. Crops flattened.
-Your car? Sandblasted. A cloudy sky becomes a warning.
-And then... there's hail.
-A golf-ball hailstone would hit harder than a pistol bullet.
-So next time it rains... thank the air. It's the only armor you've got.
-Oh, and raindrops aren't even teardrops. Air squashes them into tiny burger buns... like this one.
+0|What if rain...
+0.35|didn't slow down?
+0|Every raindrop falls from two kilometers up.
+0|The only thing slowing it down?
+0|Air.
+0|So it lands soft.
+0.1|Thirty kilometers an hour.
+0.55|Now... switch the air off.
+0|Seven hundred kilometers an hour.
+0|Twice as fast as an F1 car.
+0.25|Five hundred times the punch.
+0|Every drop stings like an airsoft pellet.
+0|A hundred a second.
+0.1|On your head.
+0|Trees stripped bare.
+0.1|Crops flattened.
+0|Your car?
+0|Sandblasted.
+0.3|A cloudy sky becomes a warning.
+0|And then...
+0.45|there's hail.
+0.4|A golf-ball hailstone would hit harder than a pistol bullet.
+0|So next time it rains...
+0|thank the air.
+0.35|It's the only armor you've got.
+0|Oh, and raindrops aren't even teardrops.
+0|Air squashes them into tiny burger buns...
+0.6|like this one.

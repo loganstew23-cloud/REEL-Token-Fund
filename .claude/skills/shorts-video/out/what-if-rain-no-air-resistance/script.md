@@ -45,4 +45,5 @@ Ending: "like this one" lands on the frozen drop from scene 1 → loop.
 Title: What If Rain Didn't Slow Down? 🌧️💥 | Description: Without air drag, every raindrop would hit at 700 km/h like an airsoft pellet, and hail would beat a bullet. Stick man finds out why air is your armor.
 Tags: what if, rain, raindrop speed, air resistance, terminal velocity, hail, physics, science shorts, stick man, animation, weather facts, bizarre facts, explained, educational
 Hashtags: #shorts #whatif #physics #rain
+Credits (paste in description, CC-BY 4.0 via Sketchfab): sedan by lee.johansson · low-poly car pack by jg-3d · F1 car by silentsheri. Street lamp, picnic table, bench: Poly Haven (CC0).
 Keywords: what if rain had no air resistance, how fast do raindrops fall, terminal velocity explained, raindrop shape, hail vs bullet
