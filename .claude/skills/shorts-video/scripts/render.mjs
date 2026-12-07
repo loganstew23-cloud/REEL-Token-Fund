@@ -2,12 +2,13 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const PORT = +(process.env.PORT || 5173);
 const args = process.argv.slice(2); const preview = args.includes('--preview');
 const [proj, voice] = args.filter((a) => !a.startsWith('--'));
 if (!proj) { console.log('usage: node scripts/render.mjs <projectDir> [voice.mp3] [--preview]'); process.exit(1); }
 const req = createRequire(import.meta.url);
 const THREE_DIR = path.dirname(path.dirname(req.resolve('three')));
-const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj) };
+const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj), '/assets/': path.join(ROOT, 'assets') };
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
@@ -16,15 +17,15 @@ const server = http.createServer((q, r) => {
   if (u === '/project/words.json' && !fs.existsSync(f)) { r.writeHead(200); return r.end('null'); }
   if (!f || !f.startsWith(pre ? roots[pre] : ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
-}).listen(5173);
-if (preview) { console.log('Preview: http://localhost:5173'); }
+}).listen(PORT);
+if (preview) { console.log(`Preview: http://localhost:${PORT}`); }
 else {
   const { chromium } = req('playwright');
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', (m) => m.type() === 'error' && console.error('[page]', m.text()));
   page.on('pageerror', (e) => console.error('[page]', e.message));
-  await page.goto('http://localhost:5173/'); await page.waitForFunction('window.ready', null, { timeout: 60000 });
+  await page.goto(`http://localhost:${PORT}/`); await page.waitForFunction('window.ready', null, { timeout: 60000 });
   const { duration, fps, sfx } = await page.evaluate('window.short');
   const out = path.join(proj, 'short.mp4'), silent = path.join(proj, '.video.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
