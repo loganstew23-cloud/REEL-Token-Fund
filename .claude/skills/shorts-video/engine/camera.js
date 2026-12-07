@@ -46,8 +46,8 @@ function droneCam(cam, s, u) {
   if (!s._dc) { const keys = [s.from, ...(s.via ?? []), s.to ?? s.from];
     const mk = (k) => keys.length > 1 ? new THREE.CatmullRomCurve3(keys.map((p) => v(p[k])), false, 'centripetal') : null;
     s._dc = { p: mk('pos'), l: mk('look') }; }
-  const { p, l } = s._dc; const at = (c, x, key) => (c ? c.getPointAt(Math.min(1, Math.max(0, x))) : v(s.from[key]));
-  const pos = at(p, u, 'pos'), look = at(l, u, 'look');
+  const { p, l } = s._dc; const at = (c, x, key) => (c ? c.getPoint(Math.min(1, Math.max(0, x))) : v(s.from[key]));
+  const pos = at(p, u, 'pos'), look = l ? l.getPoint(Math.min(1, Math.max(0, u))) : v(s.from.look); // look follows the keys, so each key frames what it names
   cam.position.copy(pos); cam.fov = s.fov ?? 45; cam.updateProjectionMatrix(); cam.lookAt(look);
   if (p) { const h = 0.03, a = at(p, u - h, 'pos'), b = at(p, u + h, 'pos'); // bank into the turn like a drone
     const d1 = pos.clone().sub(a), d2 = b.clone().sub(pos); let dpsi = Math.atan2(d2.x, d2.z) - Math.atan2(d1.x, d1.z);
