@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "caveman@anthropic-plugin-directory": true,
+    "gia-chief-of-staff@anthropic-plugin-directory": true
+  }
+}
