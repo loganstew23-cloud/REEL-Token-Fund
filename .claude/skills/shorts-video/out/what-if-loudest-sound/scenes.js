@@ -160,7 +160,11 @@ function buildOcean() {
         vec3 deep = mix(vec3(0.02, 0.15, 0.27), vec3(0.06, 0.52, 0.55), isl);
         vec3 col = mix(deep, sky, f * (1. - 0.5 * isl)); float g = pow(max(dot(r, uSun), 0.), 350.) * 6. + pow(max(dot(r, uSun), 0.), 40.) * 0.25; col += uSunC * g;
         float foam = smoothstep(0.82, 0.98, vn(p*0.6 + vec2(uT*0.3, 0.))) * 0.3 * (1. - smoothstep(60., 300., d)); col = mix(col, vec3(0.95), foam * 0.5);
-        float sh = smoothstep(296., 300., length(p - uK)) * (1. - smoothstep(300., 312., length(p - uK))); col = mix(col, vec3(0.97), sh * (0.55 + 0.45 * sin(length(p - uK) * 0.8 - uT * 2.)));
+        float rd = length(p - uK) - 300.; { float wet = smoothstep(-6., 0., rd) * (1. - smoothstep(0., 3., rd)); col = mix(col, vec3(0.35, 0.78, 0.74), wet * 0.6);
+          float br = vn(p * 0.45 + vec2(uT * 0.2, 0.)) * 0.6 + vn(p * 1.6 - vec2(0., uT * 0.3)) * 0.4;
+          for (int k = 0; k < 3; k++) { float ph = fract(uT * 0.22 + float(k) / 3.); float c = ph * 26.; float ln = exp(-pow((rd - c) / (0.7 + ph * 1.6), 2.)) * (1. - ph) * smoothstep(0., 0.15, ph);
+            col = mix(col, vec3(0.98), clamp(ln * smoothstep(0.3 + 0.4 * ph, 0.75, br) * 1.6, 0., 0.9)); }
+          float lace = smoothstep(0.55, 0.85, vn(p * 2.4 + vec2(uT * 0.5, -uT * 0.3))) * exp(-max(rd, 0.) / 7.) * smoothstep(-1.5, 0.5, rd); col = mix(col, vec3(0.95), lace * 0.55); }
         float hh = hgt(p); col += vec3(0.02, 0.15, 0.14) * smoothstep(0.55, 1.35, hh) * (1. - smoothstep(80., 500., d));
         float cap = smoothstep(1.3, 1.6, hh + 0.35 * vn(p * 1.7 + uT * 0.6)) * (1. - smoothstep(60., 400., d)); col = mix(col, vec3(0.96), cap * 0.5);
         float bx = -19.5 - p.x; if (bx > 0. && bx < 600.) { float hw = 4.6 + bx * 0.36; float e = exp(-pow((abs(p.y) - hw) / (1.2 + bx * 0.02), 2.)) * exp(-bx / 150.); float c = (1. - smoothstep(0., 3.2 + bx * 0.07, abs(p.y))) * exp(-bx / 70.);
