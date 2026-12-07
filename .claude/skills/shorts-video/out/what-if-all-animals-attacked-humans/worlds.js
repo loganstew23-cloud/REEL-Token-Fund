@@ -1,5 +1,6 @@
 // Sets for "What if every animal attacked humans at once?" (L9 stick man standard)
 // E eye void, F farm, S savanna, Q weight-scale studio, M macro grass, B bunker, plus city C extras (window ledge, power pole, window lights).
+import { makeBalance } from '/engine/kit/balance.js';
 import * as THREE from 'three';
 import { toon, outline } from '/engine/kit/toon.js';
 import { makeSkyDome, makeRidges, grassClumps, groundDetailTex, forest } from '/engine/kit/nature.js';
@@ -17,28 +18,69 @@ function lights(G, { key = '#fff1d6', ki = 2.5, at = [30, 40, 20], sky = '#d6ecf
 const mesh = (geo, mat, G, o = 0.02, sh = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = sh; m.receiveShadow = true; if (o) outline(THREE, m, o); G.add(m); return m; };
 
 // ---------- E: void of animal eyes (hook end) ----------
-const EYE_VS = `attribute float aOpen; attribute vec3 aCol; varying vec2 vUv; varying float vOpen; varying vec3 vCol;
-  void main(){ vUv = uv * 2. - 1.; vOpen = aOpen; vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`;
-const EYE_FS = `varying vec2 vUv; varying float vOpen; varying vec3 vCol; uniform float uSlit;
-  void main(){ vec2 p = vUv; float side = sign(p.x); vec2 q = vec2((abs(p.x) - 0.52) / 0.46, p.y / 0.46);
-    float lid = pow(max(0., 1. - q.x * q.x), 0.75) * vOpen * 0.62; float ins = lid - abs(q.y); if (abs(q.x) > 1. || ins < -0.06) discard;
-    if (ins < 0.) { gl_FragColor = vec4(0.02, 0.02, 0.03, 1.); return; }
-    float r = length(q * vec2(1., 1.25)); vec3 c = mix(vCol * 1.25, vCol * 0.45, smoothstep(0., 0.9, r)); c += vec3(1., 0.95, 0.7) * smoothstep(0.35, 0., r) * 0.25;
-    float slit = uSlit * (1. - q.y * q.y * 0.6); if (abs(q.x + side * 0.02) < slit) c = vec3(0.01);
-    float gl = smoothstep(0.13, 0.07, length(q - vec2(-0.32, 0.22))); c = mix(c, vec3(1.), gl * step(0.15, vOpen));
-    c *= smoothstep(-0.02, 0.06, ins) * 0.8 + 0.2; gl_FragColor = vec4(c, 1.); }`;
+// eye void: each instance is one animal head in the dark — a rim-lit silhouette (species shape) with a pair of
+// species-specific eyes and tapetum eyeshine. types: 0 cat (vertical slit), 1 goat (horizontal bar), 2 wolf (round),
+// 3 owl (huge round, close-set), 4 snake (thin slit, flat head), 5 croc (slit, gold veins, low wide head)
+const EYE_VS = `attribute float aOpen; attribute float aType; attribute vec3 aCol; varying vec2 vP; varying float vOpen; varying float vType; varying vec3 vCol;
+  void main(){ vP = (uv - 0.5) * vec2(1.6, 1.2); vOpen = aOpen; vType = aType; vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`;
+const EYE_FS = `varying vec2 vP; varying float vOpen; varying float vType; varying vec3 vCol; uniform float uSlit; uniform float uT;
+  float tri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 e0=b-a,e1=c-b,e2=a-c; vec2 v0=p-a,v1=p-b,v2=p-c; float s=sign(e0.x*e2.y-e0.y*e2.x);
+    vec2 pq0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.),pq1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.),pq2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+    vec2 d=min(min(vec2(dot(pq0,pq0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(pq1,pq1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(pq2,pq2),s*(v2.x*e2.y-v2.y*e2.x))); return -sqrt(d.x)*sign(d.y); }
+  float ell(vec2 p, vec2 r){ float k = length(p / r); return (k - 1.) * min(r.x, r.y); }
+  void main(){ int ty = int(vType + 0.5); vec2 p = vP; float side = sign(p.x); float ax = abs(p.x);
+    float sep = ty == 3 ? 0.27 : ty == 4 ? 0.2 : ty == 5 ? 0.3 : 0.33, R = ty == 3 ? 0.23 : ty == 4 ? 0.12 : ty == 5 ? 0.14 : 0.19, ey = ty == 5 ? 0.05 : 0.;
+    // head silhouette (signed distance, <0 inside)
+    float d;
+    if (ty == 0) d = min(ell(p - vec2(0., -0.1), vec2(0.6, 0.42)), tri(vec2(ax, p.y), vec2(0.2, 0.18), vec2(0.58, 0.12), vec2(0.5, 0.56)));
+    else if (ty == 1) d = min(ell(p - vec2(0., -0.12), vec2(0.5, 0.44)), ell(vec2(ax - 0.62, p.y - 0.02), vec2(0.2, 0.07)));
+    else if (ty == 2) d = min(ell(p - vec2(0., -0.12), vec2(0.62, 0.44)), tri(vec2(ax, p.y), vec2(0.16, 0.2), vec2(0.55, 0.12), vec2(0.42, 0.58)));
+    else if (ty == 3) d = min(ell(p - vec2(0., -0.08), vec2(0.66, 0.5)), tri(vec2(ax, p.y), vec2(0.3, 0.3), vec2(0.62, 0.22), vec2(0.6, 0.56)));
+    else if (ty == 4) d = ell(p - vec2(0., -0.04), vec2(0.42, 0.2));
+    else d = ell(p - vec2(0., -0.03), vec2(0.7, 0.16));
+    vec2 q = vec2((ax - sep) / R, (p.y - ey) / R); float er = length(q);
+    float lid = pow(max(0., 1. - q.x * q.x), 0.75) * vOpen * (ty == 3 ? 0.95 : ty >= 4 ? 0.7 : 0.62); float ins = lid - abs(q.y);
+    float glow = exp(-er * er * 0.9) * vOpen; // eyeshine halo
+    if (ins >= 0. && abs(q.x) <= 1.) {
+      vec3 iris = vCol; float r = length(q * vec2(1., 1.2)); vec3 c = mix(iris * 1.35, iris * 0.35, smoothstep(0., 1.0, r));
+      float ang = atan(q.y, q.x); c *= 0.85 + 0.15 * sin(ang * 23. + r * 9.); // iris fibres
+      if (ty == 5) c += vec3(0.5, 0.3, 0.05) * smoothstep(0.05, 0., abs(sin(ang * 7.) * r - 0.1)) * 0.5; // croc veins
+      float pup;
+      if (ty == 0) pup = step(abs(q.x + side * 0.04), uSlit * 1.3 * (1. - q.y * q.y * 0.7));
+      else if (ty == 1) pup = step(abs(q.y), 0.2 * vOpen) * step(abs(q.x), 0.62);
+      else if (ty == 2) pup = step(r, 0.34);
+      else if (ty == 3) pup = step(r, 0.52 + 0.04 * sin(uT * 2.));
+      else if (ty == 4) pup = step(abs(q.x), 0.07 * (1. - q.y * q.y));
+      else pup = step(abs(q.x), 0.12 * (1. - q.y * q.y * 0.8));
+      c = mix(c, vec3(0.005), pup);
+      float gl = smoothstep(0.16, 0.08, length(q - vec2(-0.3, 0.28))); c = mix(c, vec3(1.), gl * step(0.15, vOpen) * 0.95);
+      c *= smoothstep(-0.02, 0.08, ins) * 0.75 + 0.25; gl_FragColor = vec4(c, 1.); return; }
+    if (ins > -0.08 && abs(q.x) <= 1.05) { gl_FragColor = vec4(0.0006, 0.0006, 0.001, 1.); return; } // lids
+    // silhouette with cool rim light from above-left, plus faint eyeshine spill
+    float a = smoothstep(0.012, -0.01, d); vec2 g = normalize(vec2(dFdx(d), dFdy(d)) + 1e-5);
+    float rim = smoothstep(-0.035, 0., d) * a * max(0., dot(g, normalize(vec2(-0.45, 1.))));
+    vec3 col = vec3(0.0012, 0.0012, 0.002) + vec3(0.3, 0.42, 0.65) * rim * 0.07 + vCol * glow * 0.025;
+    float ha = max(a, glow * 0.35 * (1. - a));
+    if (ha < 0.01) discard;
+    gl_FragColor = vec4(a > 0.01 ? col : vCol * glow * 0.12, ha); }`;
 export function buildEyes(G, fx) {
-  const N = 1400; const geo = new THREE.PlaneGeometry(1.0, 0.5); const mat = new THREE.ShaderMaterial({ vertexShader: EYE_VS, fragmentShader: EYE_FS, uniforms: { uSlit: { value: 0.1 } }, fog: false });
-  const im = new THREE.InstancedMesh(geo, mat, N); im.frustumCulled = false; const open = new Float32Array(N), col = new Float32Array(N * 3); const pal = ['#ffd21a', '#9cff3a', '#ffb02a', '#ff5a2a', '#ffe680', '#7dffb0', '#ffcc33'].map((c) => new THREE.Color(c));
-  const list = []; for (let i = 0; i < N; i++) { const r = 1.2 + Math.sqrt(H(i, 1)) * 30, a = H(i, 2) * 6.283, z = -2 - H(i, 3) * 60; const x = Math.cos(a) * r * 0.7, y = Math.sin(a) * r * 1.15 + 0;
-    const s = 0.35 + H(i, 4) * 0.9 + (-z) * 0.012; const c = pal[i % pal.length]; col.set([c.r, c.g, c.b], i * 3); list.push({ x, y, z, s, d: Math.hypot(x, y) / 30 + (-z) / 120, ph: H(i, 5) * 6, tilt: (H(i, 6) - 0.5) * 0.35 }); }
-  im.geometry.setAttribute('aOpen', new THREE.InstancedBufferAttribute(open, 1)); im.geometry.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 3));
+  const N = 1100; const geo = new THREE.PlaneGeometry(1.6, 1.2); const mat = new THREE.ShaderMaterial({ vertexShader: EYE_VS, fragmentShader: EYE_FS, uniforms: { uSlit: { value: 0.1 }, uT: { value: 0 } }, fog: false, transparent: true, depthWrite: false });
+  const SP = [['#c6e03a', 0.24], ['#e8a838', 0.14], ['#ffd21a', 0.2], ['#ff8a1a', 0.12], ['#9cff3a', 0.15], ['#ffe27a', 0.15]].map(([c, w]) => [new THREE.Color(c), w]);
+  const pick = (u) => { let a = 0; for (let k = 0; k < SP.length; k++) { a += SP[k][1]; if (u < a) return k; } return 0; };
+  const list = []; for (let i = 0; i < N; i++) { const r = 1.4 + Math.sqrt(H(i, 1)) * 30, a = H(i, 2) * 6.283, z = -2 - H(i, 3) * 60; const x = Math.cos(a) * r * 0.7, y = Math.sin(a) * r * 1.15;
+    const ty = pick(H(i, 7)); const s = (0.45 + H(i, 4) * 0.8 + (-z) * 0.012) * (ty === 3 ? 1.15 : ty >= 4 ? 0.9 : 1); list.push({ x, y, z, s, ty, d: Math.hypot(x, y) / 30 + (-z) / 120, ph: H(i, 5) * 6, tilt: (H(i, 6) - 0.5) * (ty === 3 ? 0.6 : 0.3) }); }
+  list.sort((A, B) => A.z - B.z);
+  { const c = list.findIndex((e) => e.ty === 0); [list[0], list[c]] = [list[c], list[0]]; } // instance 0 alone fills the closing shot: a cat, so the end loops to the opening cat // far first: painter's order for the soft silhouettes
+  const im = new THREE.InstancedMesh(geo, mat, N); im.frustumCulled = false; const open = new Float32Array(N), type = new Float32Array(N), col = new Float32Array(N * 3);
+  list.forEach((e, i) => { const c = SP[e.ty][0].clone().offsetHSL((H(i, 8) - 0.5) * 0.04, 0, (H(i, 9) - 0.5) * 0.1); col.set([c.r, c.g, c.b], i * 3); type[i] = e.ty; });
+  im.geometry.setAttribute('aOpen', new THREE.InstancedBufferAttribute(open, 1)); im.geometry.setAttribute('aType', new THREE.InstancedBufferAttribute(type, 1)); im.geometry.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 3));
   G.add(im); fx.eyes = { im, open, list, mat };
 }
 export function updateEyes(fx, t, t0) {
-  const E = fx.eyes; const k = t - t0; E.mat.uniforms.uSlit.value = 0.09 + 0.05 * Math.sin(t * 3) ** 2;
-  E.list.forEach((e, i) => { const o = sm(e.d * 1.4, e.d * 1.4 + 0.25, k); const blink = (Math.sin(t * 0.7 + e.ph * 3) > 0.985) ? 0.2 : 1; E.open[i] = o * blink;
-    EE.set(0, 0, e.tilt); QQ.setFromEuler(EE); M4.compose(V1.set(e.x, e.y + Math.sin(t * 0.8 + e.ph) * 0.05, e.z), QQ, SV.setScalar(e.s * (0.85 + 0.15 * o))); E.im.setMatrixAt(i, M4); });
+  const E = fx.eyes; const k = t - t0; E.mat.uniforms.uSlit.value = 0.09 + 0.05 * Math.sin(t * 3) ** 2; E.mat.uniforms.uT.value = t;
+  E.list.forEach((e, i) => { const o = sm(e.d * 1.4, e.d * 1.4 + 0.25, k); const bw = Math.sin(t * 0.7 + e.ph * 3); const blink = bw > 0.985 ? 0.15 : e.ty === 3 && bw > 0.96 ? 0.5 : 1; E.open[i] = o * blink;
+    const tilt = e.tilt + (e.ty === 3 ? 0.35 * Math.sin(t * 0.9 + e.ph) ** 3 : 0), sway = e.ty === 4 ? Math.sin(t * 1.6 + e.ph) * 0.12 : 0;
+    EE.set(0, 0, tilt); QQ.setFromEuler(EE); M4.compose(V1.set(e.x + sway, e.y + Math.sin(t * 0.8 + e.ph) * 0.05, e.z), QQ, SV.setScalar(e.s * (0.85 + 0.15 * o))); E.im.setMatrixAt(i, M4); });
   E.im.geometry.attributes.aOpen.needsUpdate = true; E.im.instanceMatrix.needsUpdate = true;
 }
 
@@ -153,12 +195,7 @@ export function buildStudio(G, fx) {
   const wall = new THREE.Mesh(new THREE.SphereGeometry(160, 48, 24), new THREE.MeshBasicMaterial({ map: canvasTex(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#050a1c'); g.addColorStop(0.5, '#0e2450'); g.addColorStop(1, '#183a78'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(160,220,255,${H(i, 1) * 0.5})`; x.fillRect(H(i, 2) * w, H(i, 3) * h * 0.7, 2, 2); } }), side: THREE.BackSide, fog: false })); G.add(wall);
   fx.L = lights(G, { key: '#e8f2ff', ki: 2.2, at: [10, 24, 16], box: 16, sky: '#bcd8ff', grd: '#1a2a5a', hi: 1.4, rim: '#7ad0ff' });
-  const brass = toon(THREE, '#f0c14e'), dark = toon(THREE, '#2a3550'); const S = new THREE.Group(); G.add(S); fx.scale = S;
-  mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.5, 48).translate(0, 0.25, 0), dark, S, 0.04); mesh(new THREE.CylinderGeometry(0.22, 0.3, 7, 24).translate(0, 3.7, 0), brass, S, 0.04); mesh(new THREE.SphereGeometry(0.45, 24, 16).translate(0, 7.3, 0), brass, S, 0.03);
-  const beam = new THREE.Group(); beam.position.y = 7.1; S.add(beam); fx.beam = beam; mesh(new THREE.BoxGeometry(11, 0.3, 0.3), brass, beam, 0.04);
-  const needle = mesh(new THREE.ConeGeometry(0.14, 1.8, 10).translate(0, 0.9, 0), toon(THREE, '#ff3d4d'), beam, 0.02);
-  fx.pans = [-5.2, 5.2].map((x) => { const hang = new THREE.Group(); hang.position.x = x; beam.add(hang); for (const a of [0, 2.094, 4.189]) { const c = mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 6), toon(THREE, '#c8b070'), hang, 0); c.position.set(Math.cos(a) * 0.9, -1.8, Math.sin(a) * 0.9); c.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); }
-    const pan = mesh(new THREE.CylinderGeometry(2.3, 1.7, 0.3, 48), brass, hang, 0.04); pan.position.y = -3.7; const load = new THREE.Group(); load.position.y = -3.55; hang.add(load); return { hang, load }; });
+  const B = makeBalance(THREE); G.add(B.g); fx.scale = B.g; fx.beam = B.beam; fx.pans = B.pans;
 }
 
 // ---------- M: macro grass (ant's-eye view) ----------

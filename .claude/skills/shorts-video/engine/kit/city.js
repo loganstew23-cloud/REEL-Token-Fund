@@ -135,7 +135,7 @@ export function buildCity(G, fx, o = {}) {
   fx.lampHeads = []; fx.glows = []; fx.pools = []; const lampM = toon(THREE, '#2e3238'); const GL = glowTex([[0, 'rgba(255,236,190,1)'], [0.25, 'rgba(255,200,120,0.5)'], [1, 'rgba(255,170,90,0)']]);
   const poolT = glowTex([[0, 'rgba(255,210,150,0.55)'], [1, 'rgba(255,190,120,0)']]); fx.lampMat = new THREE.MeshBasicMaterial({ color: '#fff1c8' });
   fx.camSpots = [];
-  for (let z = -150; z < 64; z += 16) for (const s of [-1, 1]) { const x = s * 5.6, zz = z + (s > 0 ? 8 : 0); const g = new THREE.Group(); g.position.set(x, SW, zz); G.add(g);
+  for (let z = -150; z < 64; z += 16) for (const s of [-1, 1]) { const x = s * 5.6, zz = z + (s > 0 ? 8 : 0); const g = new THREE.Group(); g.position.set(x, SW, zz); G.add(g); (fx.lampPoles ??= []).push(g);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 8, 10), lampM); pole.position.y = 4; pole.castShadow = true; outline(THREE, pole, 0.02); g.add(pole);
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 8), lampM); arm.rotation.z = Math.PI / 2; arm.position.set(-s * 0.9, 7.9, 0); g.add(arm);
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 0.32, 14), lampM); head.position.set(-s * 1.7, 7.75, 0); outline(THREE, head, 0.02); g.add(head);

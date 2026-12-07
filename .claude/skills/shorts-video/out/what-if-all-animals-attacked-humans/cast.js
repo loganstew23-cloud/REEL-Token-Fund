@@ -7,9 +7,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { H } from '/engine/kit/util.js';
 
 // model forward axis -> +z (heading psi: facing (sin psi, 0, cos psi))
-export const YAW = { cat_tuxedo: 0, dog_shepherd: 0, pitbull: 0, chicken_rig: Math.PI, chicken_a: 0, cow_anim: Math.PI, bull_walk: Math.PI, lion_anim: 0, lion_victory: 0, rat_mehrus: Math.PI, trex_walk: 0 };
+export const YAW = { cat_tuxedo: 0, dog_shepherd: 0, pitbull: 0, chicken_rig: Math.PI, chicken_a: 0, cow_anim: Math.PI, bull_walk: Math.PI, lion_anim: 0, lion_maned: -Math.PI / 2, lion_victory: 0, rat_mehrus: Math.PI, trex_walk: 0 };
 export const CLIP = { cat: 'IdleNorm', catWalk: 'WalkCycle', dogRun: 'RunCycle', dogWalk: 'WalkCycle', dogJump: 'Jump', pitRun: 'Armature.008|Run', pitBark: 'Armature.008|Bark', pitWalk: 'Armature.008|Walkl',
-  henWalk: 'chicken-rig|walking', henPeck: 'chicken-rig|pecking', flap: 'Take 001', cowAtk: 'Armature|Attack1', cowIdle: 'Armature|idle1', bull: 'walk', lionRun: 'Take 001', lionIdle: 'IDLE', ratRun: 'Armature|Run', ratEat: 'Armature|Eat', trex: 'Walk' };
+  henWalk: 'chicken-rig|walking', henPeck: 'chicken-rig|pecking', flap: 'Take 001', cowAtk: 'Armature|Attack1', cowIdle: 'Armature|idle1', bull: 'walk', lionRun: 'RootNode_TempMotion', lionIdle: 'IDLE', ratRun: 'Armature|Run', ratEat: 'Armature|Eat', trex: 'Walk' };
 export async function beast(name, { size = 1, clip, tint, edge = 0.012 } = {}) {
   const m = await loadAnimated(THREE, name, { size, toonify: true, fitClip: clip, edge, tint });
   const w = new THREE.Group(); m.g.rotation.y = YAW[name] ?? 0; w.add(m.g);
@@ -54,3 +54,5 @@ export const runPose = (ph, a = 1) => { const s = Math.sin(ph), c = Math.cos(ph)
 export const cheerPose = (t, ph = 0) => { const b = Math.sin(t * 9 + ph); return { ...STAND, aL: [2.6 + b * 0.25, 0.3], aR: [2.7 - b * 0.25, 0.3], y: 0.9 + Math.max(0, b) * 0.12, lL: [0.1, 0.15 + Math.max(0, b) * 0.3], lR: [-0.1, 0.15 + Math.max(0, b) * 0.3] }; };
 export const flexPose = (k) => ({ ...STAND, aL: [1.57 * k + 0.08 * (1 - k), 2.3 * k + 0.12], aR: [1.57 * k - 0.08 * (1 - k), 2.3 * k + 0.12], lL: [0.22 * k, 0.1], lR: [-0.22 * k, 0.1], lean: -0.08 * k });
 export const sitPose = (b = 0) => ({ ...POSE.sit, y: 0.5 + b, lean: -0.1 });
+// lion_maned: one 19.3 s merged clip. Gallop loops cleanly over [17.5, 18.5) (checked by frame diff); roar 14.3–15.6; prowl/idle 0.5–13
+export const LION = { gallop: (t) => 17.5 + (((t % 1) + 1) % 1), roar: (u) => 14.3 + Math.min(1.25, Math.max(0, u)), prowl: (t) => 3 + (((t * 0.8) % 8) + 8) % 8 };

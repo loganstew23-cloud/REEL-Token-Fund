@@ -46,4 +46,4 @@ Keywords: what if all animals attacked humans, humans vs all animals who wins, d
 - Mosquito-borne diseases kill ~700,000/yr, deadliest animal (WHO).
 
 ## Credits (paste into the description — CC-BY 3D models, Sketchfab)
-3D models (CC-BY 4.0, Sketchfab): tuxedo cat & German shepherd by DreamNoms · pit bull by Joseph.AD · chicken rig by blujay · chicken by MAXDESIGN · cow by rukh3d · bull by C44t · lion by victory_ · animated lion by zamanozitech · rat by Mehrus · T-rex by jeromeangeles.
+3D models (CC-BY 4.0, Sketchfab): tuxedo cat & German shepherd by DreamNoms · pit bull by Joseph.AD · chicken rig by blujay · chicken by MAXDESIGN · cow by rukh3d · bull by C44t · maned lion ("Lion Animation All-Merge") by eyork4633 · T-rex by jeromeangeles.

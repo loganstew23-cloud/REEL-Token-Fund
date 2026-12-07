@@ -28,3 +28,12 @@ export function stampCrowd(C, xf, face, looks) {
   for (const part of C.parts) { const vis = part.mouth ? part.mouth === face : effVisible(part.src, C.tpl.g); const im = part.im; let k = 0;
     for (let i = 0; i < xf.length && k < C.n; i++) { if (!vis || !xf[i] || (part.look && !(looks?.[i]?.set.has(part.look)))) continue; M.multiplyMatrices(xf[i], part.src.matrixWorld); im.setMatrixAt(k++, M); }
     im.count = k; im.instanceMatrix.needsUpdate = true; } }
+// Many motions from one template: each slot poses the template once and stamps its own members, so a crowd split into
+// 6–10 slots (different gait phase / cheer style / reaction delay) never moves in lockstep. slots: [{pose, t, xf, looks, face}]
+export function stampCrowdSlots(C, slots) {
+  const ks = C.parts.map(() => 0), M = C.M;
+  for (const s of slots) { if (!s.xf.length) continue; C.tpl.pose(s.pose, s.t ?? 0); s.after?.(C.tpl); C.tpl.g.updateMatrixWorld(true);
+    C.parts.forEach((part, pi) => { const vis = part.mouth ? part.mouth === s.face : effVisible(part.src, C.tpl.g); if (!vis) return;
+      for (let i = 0; i < s.xf.length && ks[pi] < C.n; i++) { if (!s.xf[i] || (part.look && !(s.looks?.[i]?.set.has(part.look)))) continue; M.multiplyMatrices(s.xf[i], part.src.matrixWorld); part.im.setMatrixAt(ks[pi]++, M); } }); }
+  C.parts.forEach((part, pi) => { part.im.count = ks[pi]; part.im.instanceMatrix.needsUpdate = true; });
+}
