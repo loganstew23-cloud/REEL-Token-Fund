@@ -1,4 +1,4 @@
-// C set: human-scale city street at sunset (1 unit ~ 0.85 m, stick man ~2 units). Street runs along z.
+// City street kit (from the hunting short): human-scale street at sunset (1 unit ~ 0.85 m, stick man ~2 units). Street runs along z. buildCity(G, fx, { pad, cctv })
 // Hero rooftops A/B on the east side (x 8..22) split by an alley at z -2..2; rocket plaza at the north end (z ~ 92).
 import * as THREE from 'three';
 import { toon, outline } from '/engine/kit/toon.js';
@@ -67,7 +67,7 @@ export function faceTex() { // phone screen: WANTED + the hero's face (black hea
     x.fillStyle = '#ff2e3f'; x.fillRect(30, 140, 68, 14); x.fillStyle = '#fff'; x.font = 'bold 18px sans-serif'; x.fillText('$ ? ? ?', 64, 198); x.fillText('REPORT', 64, 232); }); }
 
 // ---------- build ----------
-export function buildCity(G, fx) {
+export function buildCity(G, fx, o = {}) {
   fx.PUFF = puffTex();
   // sky, haze mountains, distant skyline
   fx.sky = makeSkyDome(THREE, { r: 1900, sun: SUNDIR.toArray(), zenith: '#3a5fb0', horizon: '#ffd2a6', warm: '#ff8a4a', cover: 0.42 }); G.add(fx.sky);
@@ -98,6 +98,7 @@ export function buildCity(G, fx) {
   const trimG = [], roofG = [], gearG = [], darkG = [], tankG = [], fireG = [];
   const gravel = gravelTex();
   const building = (x0, x1, z0, z1, h, k, v, side) => { // side: +1 east block (street face at x0), -1 west block (street face at x1)
+    (fx.blds ??= []).push({ x0, x1, z0, z1, h, side }); // footprints for overlays (window lights, etc.)
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, P0 = 4.6; const tint = tints[Math.floor(H(v, k + 3) * tints.length)];
     const shaft = boxGeo(w, h - P0, d, 8, 8); shaft.translate(cx, P0, cz); add('f' + k + v + tint, null, shaft); groups.get('f' + k + v + tint).mat ??= toon(THREE, tint, { map: kinds[k][v] });
     const pod = boxGeo(w + 0.2, P0, d + 0.2, 8, P0); pod.translate(cx, 0, cz); add('s' + (v % 4), toon(THREE, '#ffffff', { map: shop[v % 4] }), pod);
@@ -142,7 +143,7 @@ export function buildCity(G, fx) {
     if (((z / 16) | 0) % 2 === 0) fx.camSpots.push({ p: new THREE.Vector3(x, SW + 6.4, zz), mount: 'pole', s }); }
   // CCTV on building walls
   for (let z = -120; z < 60; z += 21) for (const s of [-1, 1]) if (!(s > 0 && Math.abs(z) < 4)) fx.camSpots.push({ p: new THREE.Vector3(s * 7.9, 7.2, z + 4), mount: 'wall', s });
-  fx.cams = fx.camSpots.map((c) => makeCCTV(G, c));
+  fx.cams = o.cctv === false ? [] : fx.camSpots.map((c) => makeCCTV(G, c));
   // traffic lights at crosswalks
   fx.tl = []; for (const z of [-56, 40]) for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 5.4, SW, z); G.add(g); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.4, 8), lampM); pole.position.y = 2.2; g.add(pole);
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.4, 0.45), toon(THREE, '#2a2d33')); box.position.y = 4.8; outline(THREE, box, 0.02); g.add(box); const lamps = ['#ff3b30', '#ffcc00', '#34c759'].map((c, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.15, 16), new THREE.MeshBasicMaterial({ color: c })); m.position.set(0, 5.25 - i * 0.44, -s * 0.0 + 0.24); g.add(m); return m; }); fx.tl.push(lamps); }
@@ -153,8 +154,8 @@ export function buildCity(G, fx) {
   // street trees in pits along sidewalks
   { const items = []; for (let z = -150; z < 60; z += 12) for (const s of [-1, 1]) items.push({ x: s * 7.4, z: z + 4 + (s > 0 ? 6 : 0), y: SW, s: 1.6 + H(z, s) * 0.4, kind: 'oak' }); G.add(forest(THREE, items)); }
 
-  // rocket pad
-  buildPad(G, fx);
+  // rocket pad (optional) + street props
+  if (o.pad !== false) buildPad(G, fx); fx.propsReady = buildProps(G, fx, o);
   return fx;
 }
 
@@ -218,10 +219,13 @@ function buildPad(G, fx) {
   const FL = glowTex([[0, 'rgba(255,255,230,1)'], [0.3, 'rgba(255,200,90,0.9)'], [0.7, 'rgba(255,110,40,0.5)'], [1, 'rgba(255,60,20,0)']]);
   fx.flame = []; for (let i = 0; i < 8; i++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: FL, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); R.add(f); fx.flame.push(f); }
   fx.flameL = new THREE.PointLight('#ff9a40', 0, 80, 1.4); fx.flameL.position.y = -2; R.add(fx.flameL);
+}
+
+function buildProps(G, fx, o) {
   // props: barriers ring the plaza, hydrants/bins/benches on the sidewalks
-  fx.propsReady = (async () => {
+  return (async () => {
     const put = async (name, size, spots, single = false) => { for (const [x, y, z, r] of spots) { const m = await loadModel(THREE, name, { size: single ? size * 2.1 : size }); if (single) keepOne(m); m.position.set(x, y, z); m.rotation.y = r; G.add(m); } };
-    await put('concrete_road_barrier', 2.6, [[-9, 0, 72, 0.1], [-5, 0, 70.5, 0], [5, 0, 70.5, 0], [9, 0, 72, -0.1], [-12, 0, 76, 0.5], [12, 0, 76, -0.5]]);
+    if (o.pad !== false) await put('concrete_road_barrier', 2.6, [[-9, 0, 72, 0.1], [-5, 0, 70.5, 0], [5, 0, 70.5, 0], [9, 0, 72, -0.1], [-12, 0, 76, 0.5], [12, 0, 76, -0.5]]);
     const hy = []; for (let z = -120; z < 60; z += 30) hy.push([5.6, SW, z + 3, -Math.PI / 2], [-5.6, SW, z + 18, Math.PI / 2]); await put('fire_hydrant', 1.2, hy, true);
     const bin = []; for (let z = -110; z < 60; z += 24) bin.push([7.2, SW, z + 9, 0], [-7.2, SW, z + 1, 0]); await put('metal_trash_can', 1.25, bin, true);
     const be = []; for (let z = -100; z < 60; z += 40) be.push([7.3, SW, z + 13, -Math.PI / 2], [-7.3, SW, z + 25, Math.PI / 2]); await put('modular_street_seating', 3.6, be);

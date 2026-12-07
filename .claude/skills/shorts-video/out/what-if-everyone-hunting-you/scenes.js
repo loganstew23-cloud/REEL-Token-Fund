@@ -10,8 +10,8 @@ import { makePost } from '/engine/kit/post.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { smooth } from '/engine/kit/smooth.js';
 import { addLooks, pickLook, applyLook } from '/engine/kit/looks.js';
-import { sm, lerp, H, kf, P, C3, angLerp, M4, M5, QQ, EE, V1, V2, V3, SV, ZERO, glowTex, canvasTex } from './util.js';
-import { buildCity, RH, ROOF_A, ROOF_B, SW, PAD, SUNDIR, gnd, faceTex } from './city.js';
+import { sm, lerp, H, kf, P, C3, angLerp, M4, M5, QQ, EE, V1, V2, V3, SV, ZERO, glowTex, canvasTex } from '/engine/kit/util.js';
+import { buildCity, RH, ROOF_A, ROOF_B, SW, PAD, SUNDIR, gnd, faceTex } from '/engine/kit/city.js';
 import { buildOrbit, ISS_Z } from './orbit.js';
 import { buildHud, updateHud } from './hud.js';
 

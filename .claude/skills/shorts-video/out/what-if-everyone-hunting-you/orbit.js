@@ -1,7 +1,7 @@
 // O set: low Earth orbit. Earth (R 600, ~ISS altitude ratio), star field + milky way, the hero's capsule, the space station.
 import * as THREE from 'three';
 import { toon, outline } from '/engine/kit/toon.js';
-import { H, canvasTex, glowTex, fbm2, bx } from './util.js';
+import { H, canvasTex, glowTex, fbm2, bx } from '/engine/kit/util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const ER = 600, EC = new THREE.Vector3(0, -660, 0);

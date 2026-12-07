@@ -1,4 +1,4 @@
-// shared helpers for the "whole world is hunting you" short
+// shared helpers (sm, lerp, H, kf, P, canvasTex, glowTex, puffTex, fbm2, boxGeo, bx) used by city.js and scenes
 import * as THREE from 'three';
 export const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 export const lerp = (a, b, k) => a + (b - a) * k;
