@@ -18,22 +18,20 @@ Hook twist (new, not growth): freeze-frame → snap to full speed. Emotion: shoc
 13. [45-52s] Blueprint: real drop shape = burger bun (not a teardrop), squashed by air; cut back to the lone drop | cam: orbit → push | emotion: curiosity | VO: "Oh, and raindrops aren't even teardrops. Air squashes them into tiny burger buns... like this one."
 Ending: "like this one" lands on the frozen drop from scene 1 → loop.
 
-## Voice read (how to perform each line)
-Mark: CAPS = hit the word · ... = hold ~0.5 s · / = quick breath. Arc: eerie → calm → shock → pain → dread → relief → playful.
-1. 😶 EERIE, low, slow, almost a whisper — lean on "didn't": "What if rain... didn't slow down?"
-2. 🤔 CURIOUS, building, a little faster: "Every raindrop falls from two KILOMETERS up."
-3. 😌 CALM, warm, relaxed smile in the voice: "The only thing slowing it down? / Air. / So it lands soft. Thirty kilometers an hour."
-4. 😏 QUIET, mischievous, beat before "off": "Now... switch the air OFF."
-5. 😱 SUDDEN PUNCH, louder, fast — like you can't believe it: "Seven HUNDRED kilometers an hour. / Twice as fast as an F1 car!"
-6. 😨 LOW, heavy, slow, every word separate: "Five. Hundred. Times. The punch."
-7. 😖 WINCING, pained, speeding up like you're getting hit: "Every drop stings like an airsoft pellet. / A HUNDRED a second. / On your HEAD."
-8. 😟 GRIM, short and clipped: "Trees stripped bare. / Crops flattened."
-9. 😳 DISBELIEF → DREAD, slow down on the last line: "Your car? SANDBLASTED. / A cloudy sky... becomes a warning."
-10. 💀 DEAD SERIOUS, near whisper, long beat: "And then... there's hail."
-11. 😵 SHOCK, sharp, bite "bullet": "A golf-ball hailstone would hit harder than a pistol BULLET."
-12. 🙏 RELIEF, soft, warm, slower: "So next time it rains... thank the air. / It's the only armor you've got."
-13. 😄 PLAYFUL, curious, trail off quietly (loops into line 1): "Oh, and raindrops aren't even TEARDROPS. / Air squashes them into tiny burger buns... like this one..."
-Tip: record each line 2× (normal + over-the-top), I'll pick the stronger take; pauses/beat drops get added in the edit.
+## Voice script
+[eerie] What if rain... didn't slow down?
+[curious] Every raindrop falls from two kilometers up.
+[calm] The only thing slowing it down? Air. So it lands soft. Thirty kilometers an hour.
+[mischievous] Now... switch the air off.
+[shocked] Seven hundred kilometers an hour. Twice as fast as an F1 car.
+[ominous] Five hundred times the punch.
+[pained] Every drop stings like an airsoft pellet. A hundred a second. On your head.
+[grim] Trees stripped bare. Crops flattened.
+[disbelief] Your car? Sandblasted. A cloudy sky becomes a warning.
+[dread] And then... there's hail.
+[shocked] A golf-ball hailstone would hit harder than a pistol bullet.
+[relieved] So next time it rains... thank the air. It's the only armor you've got.
+[playful] Oh, and raindrops aren't even teardrops. Air squashes them into tiny burger buns... like this one.
 
 ## Facts (checked)
 - Rain clouds ~1–3 km; free fall from 2 km = √(2·9.8·2000) ≈ 198 m/s ≈ 713 km/h. Real terminal speed ~9 m/s (~32 km/h).
