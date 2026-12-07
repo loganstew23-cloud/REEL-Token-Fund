@@ -179,28 +179,28 @@
 "brk": true
 },
 {
-"word": "So",
+"word": "He",
 "start": 16.854,
-"end": 16.956
+"end": 16.972
 },
 {
-"word": "he",
-"start": 16.956,
-"end": 17.059
+"word": "searches",
+"start": 16.972,
+"end": 17.444
 },
 {
-"word": "starts",
-"start": 17.059,
-"end": 17.367
+"word": "for",
+"start": 17.444,
+"end": 17.621
 },
 {
-"word": "looking",
-"start": 17.367,
-"end": 17.726
+"word": "the",
+"start": 17.621,
+"end": 17.797
 },
 {
-"word": "around",
-"start": 17.726,
+"word": "root",
+"start": 17.797,
 "end": 18.033,
 "brk": true
 },
