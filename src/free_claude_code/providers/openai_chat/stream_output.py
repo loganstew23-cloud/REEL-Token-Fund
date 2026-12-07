@@ -43,9 +43,7 @@ class ReasoningReplayLifecycle(Protocol):
 
     def before_content(self, output: ChatStreamOutput) -> Iterator[str]: ...
 
-    def finish(
-        self, output: ChatStreamOutput, *, completed: bool = True
-    ) -> Iterator[str]: ...
+    def finish(self, output: ChatStreamOutput) -> Iterator[str]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,11 +73,7 @@ class CompletedToolCall:
 class ChatStreamOutput(ABC):
     """Source-specific semantic output boundary for one Chat stream epoch."""
 
-    consumes_terminal_failure = False
     pad_empty = True
-
-    def canonical_function_name(self, name: str) -> str:
-        return name
 
     def __init__(self, *, input_tokens: int) -> None:
         self.input_tokens = input_tokens
@@ -100,9 +94,8 @@ class ChatStreamOutput(ABC):
         native: JsonObject,
         *,
         replay_owner: int | None = None,
-        completed: bool = True,
     ) -> bool:
-        """Finalize native replay ownership, discarding incomplete records."""
+        """Finalize native replay ownership."""
         return False
 
     @property
@@ -173,17 +166,16 @@ class ChatStreamOutput(ABC):
         if data:
             self._pending_opaque.append(data)
 
-    def flush_reasoning_replay(self, *, completed: bool = True) -> list[str]:
+    def flush_reasoning_replay(self) -> list[str]:
         events = (
-            list(self.reasoning_replay.finish(self, completed=completed))
+            list(self.reasoning_replay.finish(self))
             if self.reasoning_replay is not None
             else []
         )
         opaque = self._pending_opaque
         self._pending_opaque = []
-        if completed:
-            for data in opaque:
-                events.extend(self.emit_opaque_reasoning(data))
+        for data in opaque:
+            events.extend(self.emit_opaque_reasoning(data))
         return events
 
     def _pause_reasoning(self) -> list[str]:
@@ -216,20 +208,6 @@ class ChatStreamOutput(ABC):
             self._text_started = False
         return events
 
-    def finish_reasoning_group(self) -> list[str]:
-        events = self.flush_reasoning_replay()
-        events.extend(self._close_content_blocks())
-        return events
-
-    def _close_content_blocks(self) -> list[str]:
-        events: list[str] = []
-        for source in sorted(self._open_reasoning_sources):
-            events.extend(self.complete_reasoning_record([], source=source))
-        if self._text_started:
-            events.extend(self._stop_text_block())
-            self._text_started = False
-        return events
-
     def emit_complete_tool(self, tool_index: int, call: CompletedToolCall) -> list[str]:
         events = self._emit_complete_tool(tool_index, call)
         self._content_started = True
@@ -245,11 +223,6 @@ class ChatStreamOutput(ABC):
         if self._text_started:
             events.extend(self._stop_text_block())
             self._text_started = False
-        return events
-
-    def close_unclosed_blocks(self) -> list[str]:
-        events = self.flush_reasoning_replay(completed=False)
-        events.extend(self._close_content_blocks())
         return events
 
     def has_emitted_tool_block(self) -> bool:
@@ -276,14 +249,6 @@ class ChatStreamOutput(ABC):
             return []
         events = self.close_all_blocks()
         events.extend(self._finish_success(stop_reason=stop_reason, usage=usage))
-        self._terminal = True
-        return events
-
-    def finish_failure(self, failure: ExecutionFailure) -> list[str]:
-        if self._terminal:
-            return []
-        events = self.close_unclosed_blocks()
-        events.extend(self._finish_failure(failure))
         self._terminal = True
         return events
 
@@ -334,9 +299,6 @@ class ChatStreamOutput(ABC):
         self, *, stop_reason: str, usage: ChatStreamUsage
     ) -> list[str]: ...
 
-    @abstractmethod
-    def _finish_failure(self, failure: ExecutionFailure) -> list[str]: ...
-
 
 class AnthropicChatStreamOutput(ChatStreamOutput):
     """Anthropic SSE writer preserving the established Chat provider wire."""
@@ -357,15 +319,6 @@ class AnthropicChatStreamOutput(ChatStreamOutput):
             log_raw_events=log_raw_events,
         )
         self._reasoning_indices: dict[int, int] = {}
-
-    @override
-    def close_unclosed_blocks(self) -> list[str]:
-        events = self.flush_reasoning_replay(completed=False)
-        events.extend(self._ledger.close_unclosed_blocks())
-        self._text_started = False
-        self._open_reasoning_sources.clear()
-        self._reasoning_indices.clear()
-        return events
 
     def _start_events(self) -> list[str]:
         return [self._ledger.message_start()]
@@ -435,23 +388,9 @@ class AnthropicChatStreamOutput(ChatStreamOutput):
             self._ledger.message_stop(),
         ]
 
-    def _finish_failure(self, failure: ExecutionFailure) -> list[str]:
-        return []
-
 
 class ResponsesChatStreamOutput(ChatStreamOutput):
     """Direct Chat-to-Responses writer with one coherent Responses lifecycle."""
-
-    consumes_terminal_failure = True
-
-    @override
-    def canonical_function_name(self, name: str) -> str:
-        try:
-            return self._tool_adapter.canonical_function_name(name)
-        except ResponsesConversionError as error:
-            raise ExecutionFailure(
-                FailureKind.UPSTREAM, 502, str(error), False
-            ) from error
 
     def __init__(
         self,
@@ -462,7 +401,6 @@ class ResponsesChatStreamOutput(ChatStreamOutput):
     ) -> None:
         super().__init__(input_tokens=input_tokens)
         self._request = tool_adapter.original
-        self._tool_adapter = tool_adapter
         self._response_model = response_model or self._request.model
         self._response_id = new_response_id()
         self._created_at = int(time.time())
@@ -672,13 +610,6 @@ class ResponsesChatStreamOutput(ChatStreamOutput):
             return [self._events.response_incomplete(response)]
         response = self._response_payload(status="completed")
         return [self._events.response_completed(response)]
-
-    def _finish_failure(self, failure: ExecutionFailure) -> list[str]:
-        response = self._response_payload(
-            status="failed",
-            error=openai_error_from_failure(failure),
-        )
-        return [self._events.response_failed(response)]
 
     @override
     def failure_payload(self, failure: ExecutionFailure) -> JsonObject:
