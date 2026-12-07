@@ -630,22 +630,6 @@ function buildExtras() {
   apt.motes = new THREE.Points(pg, new THREE.PointsMaterial({ map: steamT, color: '#ffe2a8', size: 0.035, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 })); A.add(apt.motes);
   // screen-space comic energy (authored on the scene clock)
   fxo = makeFxOverlay(document.getElementById('stage'));
-  const headAt = (dy = 0.75) => () => (hero.w.visible ? hero.head.getWorldPosition(V3(0, 0, 0)).add(V3(0, dy * 0.7, 0)) : null);
-  fxo.burst('BONG!', BT.bong, { y: 700, color: '#ffe14d', star: '#ff5a3d', rot: -7, size: 150, dur: 0.75 });
-  fxo.burst('RIIING!', 4.66, { y: 760, color: '#ffffff', star: '#3a8bff', rot: 6, size: 120, dur: 0.6 });
-  fxo.burst('POOF!', BT.gone + 0.02, { y: 820, color: '#ffffff', star: '#9b5de5', rot: -5, size: 130, dur: 0.7 });
-  fxo.burst('NOM', 12.7, { x: 330, y: 980, color: '#ffe14d', star: '#ff6fb5', rot: -10, size: 90, dur: 0.6, points: 10 });
-  fxo.burst('NOM', 13.35, { x: 380, y: 930, color: '#ffe14d', star: '#ff6fb5', rot: 8, size: 80, dur: 0.55, points: 10 });
-  fxo.burst('POP!', BT.toast, { at: () => lab.toaster?.getWorldPosition(V3(0, 0, 0)).add(V3(0, 0.55, 0)), color: '#ffe14d', star: '#ff3d4d', rot: -8, size: 140, dur: 0.85 });
-  fxo.burst('CUCKOO!', BT.cuckoo + 0.03, { x: 760, y: 700, color: '#ffe14d', star: '#2a9d8f', rot: 5, size: 100, dur: 0.9 });
-  fxo.burst('WOMP WOMP', BT.tues + 0.15, { y: 1060, color: '#dfe6f0', star: '#56607a', rot: -4, size: 80, dur: 1.0, points: 12 });
-  fxo.burst('!GNOB', BT.chime + 0.05, { y: 760, color: '#ffe14d', star: '#5ad1ff', rot: 8, size: 140, dur: 0.9 });
-  fxo.burst('?!', 30.05, { at: headAt(), color: '#ffffff', star: '#3a8bff', rot: -6, size: 110, dur: 0.9, points: 10 });
-  fxo.burst('ZOOM!', 33.5, { y: 760, color: '#ffffff', star: '#e23038', rot: -10, size: 140, dur: 0.7 });
-  fxo.burst('!', BT.sees + 0.05, { at: headAt(), color: '#ffe14d', star: '#e23038', rot: 0, size: 130, dur: 0.9, points: 9 });
-  fxo.burst('COO.', BT.pigeon + 0.2, { y: 640, color: '#ffffff', star: '#7a6a9a', rot: -5, size: 110, dur: 0.9 });
-  fxo.burst('DING!', BT.eight, { y: 680, color: '#ffe14d', star: '#5fd068', rot: -6, size: 150, dur: 0.9 });
-  fxo.burst('COO', BT.coo, { y: 720, color: '#ffffff', star: '#ff3d4d', rot: 5, size: 180, dur: 0.75, shake: 2 });
   fxo.speed(2.65, 4.5, { amt: 0.6 }); fxo.speed(33.55, 35.4, { amt: 1 }); fxo.speed(35.5, 38.35, { mode: 'up', amt: 0.8 }); fxo.speed(40.2, 41.45, { amt: 0.45 }); fxo.speed(53.35, 54.4, { amt: 0.7 });
   const hue = { C: 32, A: 18, I: 330, T: 40 }; SHOTS.forEach((sh, i) => { if (i && !sh.noT) fxo.leak(sh.start - 0.15, { dur: 0.75, hue: hue[sh.set] }); });
 }
