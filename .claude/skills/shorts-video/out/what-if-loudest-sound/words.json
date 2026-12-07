@@ -1,0 +1,786 @@
+[
+{
+"word": "You're",
+"start": 0.0,
+"end": 0.373
+},
+{
+"word": "hanging",
+"start": 0.373,
+"end": 0.807
+},
+{
+"word": "off",
+"start": 0.807,
+"end": 0.994
+},
+{
+"word": "a",
+"start": 0.994,
+"end": 1.118
+},
+{
+"word": "ship's",
+"start": 1.118,
+"end": 1.49
+},
+{
+"word": "mast\u2026",
+"start": 1.49,
+"end": 1.801
+},
+{
+"word": "when",
+"start": 2.001,
+"end": 2.327
+},
+{
+"word": "the",
+"start": 2.327,
+"end": 2.571
+},
+{
+"word": "volcano",
+"start": 2.571,
+"end": 3.141
+},
+{
+"word": "behind",
+"start": 3.141,
+"end": 3.63
+},
+{
+"word": "you",
+"start": 3.63,
+"end": 3.874
+},
+{
+"word": "EXPLODES",
+"start": 3.874,
+"end": 4.525,
+"brk": true
+},
+{
+"word": "What",
+"start": 4.925,
+"end": 5.127
+},
+{
+"word": "if",
+"start": 5.127,
+"end": 5.228
+},
+{
+"word": "you",
+"start": 5.228,
+"end": 5.38
+},
+{
+"word": "heard",
+"start": 5.38,
+"end": 5.632
+},
+{
+"word": "the",
+"start": 5.632,
+"end": 5.784
+},
+{
+"word": "loudest",
+"start": 5.784,
+"end": 6.137
+},
+{
+"word": "sound",
+"start": 6.137,
+"end": 6.39
+},
+{
+"word": "in",
+"start": 6.39,
+"end": 6.491
+},
+{
+"word": "history",
+"start": 6.491,
+"end": 6.844,
+"brk": true
+},
+{
+"word": "August",
+"start": 7.178,
+"end": 7.647
+},
+{
+"word": "27th",
+"start": 7.847,
+"end": 8.793,
+"brk": true
+},
+{
+"word": "1883",
+"start": 8.993,
+"end": 9.888,
+"brk": true
+},
+{
+"word": "Krakatoa",
+"start": 10.088,
+"end": 10.745,
+"brk": true
+},
+{
+"word": "You",
+"start": 11.145,
+"end": 11.333
+},
+{
+"word": "drop",
+"start": 11.333,
+"end": 11.585
+},
+{
+"word": "everything",
+"start": 11.585,
+"end": 12.214,
+"brk": true
+},
+{
+"word": "slide",
+"start": 12.357,
+"end": 12.675
+},
+{
+"word": "down",
+"start": 12.675,
+"end": 12.928
+},
+{
+"word": "the",
+"start": 12.928,
+"end": 13.118
+},
+{
+"word": "rope",
+"start": 13.118,
+"end": 13.372,
+"brk": true
+},
+{
+"word": "and",
+"start": 13.529,
+"end": 13.806
+},
+{
+"word": "run",
+"start": 13.806,
+"end": 14.083,
+"brk": true
+},
+{
+"word": "The",
+"start": 14.283,
+"end": 14.449
+},
+{
+"word": "sound",
+"start": 14.449,
+"end": 14.727
+},
+{
+"word": "is",
+"start": 14.727,
+"end": 14.838
+},
+{
+"word": "still",
+"start": 14.838,
+"end": 15.115
+},
+{
+"word": "three",
+"start": 15.275,
+"end": 15.562
+},
+{
+"word": "minutes",
+"start": 15.562,
+"end": 15.965
+},
+{
+"word": "away",
+"start": 15.965,
+"end": 16.194,
+"brk": true
+},
+{
+"word": "Then",
+"start": 16.694,
+"end": 17.034
+},
+{
+"word": "it",
+"start": 17.034,
+"end": 17.204
+},
+{
+"word": "hits",
+"start": 17.204,
+"end": 17.544,
+"brk": true
+},
+{
+"word": "Sails",
+"start": 17.744,
+"end": 18.226
+},
+{
+"word": "rip",
+"start": 18.226,
+"end": 18.516
+},
+{
+"word": "apart",
+"start": 18.516,
+"end": 18.998,
+"brk": true
+},
+{
+"word": "Ropes",
+"start": 19.198,
+"end": 19.693
+},
+{
+"word": "snap",
+"start": 19.693,
+"end": 20.089,
+"brk": true
+},
+{
+"word": "You",
+"start": 20.289,
+"end": 20.499
+},
+{
+"word": "fly",
+"start": 20.499,
+"end": 20.709
+},
+{
+"word": "across",
+"start": 20.709,
+"end": 21.128
+},
+{
+"word": "the",
+"start": 21.128,
+"end": 21.338
+},
+{
+"word": "deck",
+"start": 21.338,
+"end": 21.617,
+"brk": true
+},
+{
+"word": "Half",
+"start": 21.817,
+"end": 22.108
+},
+{
+"word": "the",
+"start": 22.108,
+"end": 22.326
+},
+{
+"word": "crew's",
+"start": 22.326,
+"end": 22.762
+},
+{
+"word": "eardrums",
+"start": 22.762,
+"end": 23.343
+},
+{
+"word": "burst",
+"start": 23.343,
+"end": 23.706,
+"brk": true
+},
+{
+"word": "Pain",
+"start": 24.106,
+"end": 24.55
+},
+{
+"word": "starts",
+"start": 24.55,
+"end": 25.217
+},
+{
+"word": "at",
+"start": 25.217,
+"end": 25.439
+},
+{
+"word": "120",
+"start": 25.439,
+"end": 25.772
+},
+{
+"word": "decibels",
+"start": 25.772,
+"end": 26.661,
+"brk": true
+},
+{
+"word": "This",
+"start": 26.861,
+"end": 27.117
+},
+{
+"word": "was",
+"start": 27.117,
+"end": 27.309
+},
+{
+"word": "172\u2026",
+"start": 27.485,
+"end": 29.106
+},
+{
+"word": "from",
+"start": 29.306,
+"end": 29.7
+},
+{
+"word": "160",
+"start": 29.7,
+"end": 29.995
+},
+{
+"word": "kilometers",
+"start": 29.995,
+"end": 30.98
+},
+{
+"word": "away",
+"start": 30.98,
+"end": 31.374,
+"brk": true
+},
+{
+"word": "People",
+"start": 31.774,
+"end": 32.049
+},
+{
+"word": "heard",
+"start": 32.049,
+"end": 32.278
+},
+{
+"word": "it",
+"start": 32.278,
+"end": 32.37
+},
+{
+"word": "five",
+"start": 32.557,
+"end": 32.812
+},
+{
+"word": "thousand",
+"start": 32.957,
+"end": 33.442
+},
+{
+"word": "kilometers",
+"start": 33.442,
+"end": 34.049
+},
+{
+"word": "away",
+"start": 34.049,
+"end": 34.292,
+"brk": true
+},
+{
+"word": "The",
+"start": 34.692,
+"end": 34.899
+},
+{
+"word": "pressure",
+"start": 34.899,
+"end": 35.451
+},
+{
+"word": "wave",
+"start": 35.451,
+"end": 35.727
+},
+{
+"word": "circled",
+"start": 35.727,
+"end": 36.21
+},
+{
+"word": "the",
+"start": 36.21,
+"end": 36.417
+},
+{
+"word": "planet",
+"start": 36.417,
+"end": 36.832
+},
+{
+"word": "seven",
+"start": 36.832,
+"end": 37.177
+},
+{
+"word": "times",
+"start": 37.177,
+"end": 37.522,
+"brk": true
+},
+{
+"word": "But",
+"start": 37.922,
+"end": 38.072
+},
+{
+"word": "what",
+"start": 38.255,
+"end": 38.479
+},
+{
+"word": "if",
+"start": 38.479,
+"end": 38.591
+},
+{
+"word": "you",
+"start": 38.591,
+"end": 38.759
+},
+{
+"word": "were",
+"start": 38.759,
+"end": 38.983
+},
+{
+"word": "standing",
+"start": 38.983,
+"end": 39.43
+},
+{
+"word": "right",
+"start": 39.43,
+"end": 39.71
+},
+{
+"word": "next",
+"start": 39.71,
+"end": 39.934
+},
+{
+"word": "to",
+"start": 39.934,
+"end": 40.046
+},
+{
+"word": "it",
+"start": 40.046,
+"end": 40.158,
+"brk": true
+},
+{
+"word": "Above",
+"start": 40.658,
+"end": 41.293
+},
+{
+"word": "194",
+"start": 41.293,
+"end": 41.674
+},
+{
+"word": "decibels",
+"start": 41.674,
+"end": 42.69,
+"brk": true
+},
+{
+"word": "sound",
+"start": 42.824,
+"end": 43.176
+},
+{
+"word": "can't",
+"start": 43.176,
+"end": 43.528
+},
+{
+"word": "get",
+"start": 43.528,
+"end": 43.739
+},
+{
+"word": "louder",
+"start": 43.739,
+"end": 44.161,
+"brk": true
+},
+{
+"word": "It",
+"start": 44.361,
+"end": 44.484
+},
+{
+"word": "turns",
+"start": 44.484,
+"end": 44.791
+},
+{
+"word": "into",
+"start": 44.791,
+"end": 45.037
+},
+{
+"word": "a",
+"start": 45.037,
+"end": 45.16
+},
+{
+"word": "shock",
+"start": 45.16,
+"end": 45.467
+},
+{
+"word": "wave",
+"start": 45.467,
+"end": 45.713,
+"brk": true
+},
+{
+"word": "It",
+"start": 46.113,
+"end": 46.246
+},
+{
+"word": "flattens",
+"start": 46.246,
+"end": 46.778
+},
+{
+"word": "the",
+"start": 46.778,
+"end": 46.978
+},
+{
+"word": "trees",
+"start": 46.978,
+"end": 47.31,
+"brk": true
+},
+{
+"word": "blasts",
+"start": 47.51,
+"end": 47.905
+},
+{
+"word": "the",
+"start": 47.905,
+"end": 48.102
+},
+{
+"word": "sand",
+"start": 48.102,
+"end": 48.365
+},
+{
+"word": "off",
+"start": 48.365,
+"end": 48.562
+},
+{
+"word": "the",
+"start": 48.562,
+"end": 48.76
+},
+{
+"word": "beach",
+"start": 48.76,
+"end": 49.088,
+"brk": true
+},
+{
+"word": "and",
+"start": 49.268,
+"end": 49.458
+},
+{
+"word": "skips",
+"start": 49.458,
+"end": 49.775
+},
+{
+"word": "you",
+"start": 49.775,
+"end": 49.965
+},
+{
+"word": "across",
+"start": 49.965,
+"end": 50.345
+},
+{
+"word": "the",
+"start": 50.345,
+"end": 50.534
+},
+{
+"word": "sea",
+"start": 50.534,
+"end": 50.724
+},
+{
+"word": "like",
+"start": 50.724,
+"end": 50.978
+},
+{
+"word": "a",
+"start": 50.978,
+"end": 51.104
+},
+{
+"word": "stone",
+"start": 51.104,
+"end": 51.421,
+"brk": true
+},
+{
+"word": "Lucky",
+"start": 51.821,
+"end": 52.095
+},
+{
+"word": "you're",
+"start": 52.095,
+"end": 52.424
+},
+{
+"word": "a",
+"start": 52.424,
+"end": 52.534
+},
+{
+"word": "cartoon",
+"start": 52.534,
+"end": 52.918,
+"brk": true
+},
+{
+"word": "So",
+"start": 53.318,
+"end": 53.449
+},
+{
+"word": "you",
+"start": 53.449,
+"end": 53.645
+},
+{
+"word": "climb",
+"start": 53.645,
+"end": 53.973
+},
+{
+"word": "back",
+"start": 53.973,
+"end": 54.235
+},
+{
+"word": "on",
+"start": 54.235,
+"end": 54.366
+},
+{
+"word": "the",
+"start": 54.366,
+"end": 54.562
+},
+{
+"word": "ship\u2026",
+"start": 54.562,
+"end": 54.89
+},
+{
+"word": "and",
+"start": 55.09,
+"end": 55.332
+},
+{
+"word": "see",
+"start": 55.332,
+"end": 55.574
+},
+{
+"word": "another",
+"start": 55.574,
+"end": 56.138
+},
+{
+"word": "flash",
+"start": 56.138,
+"end": 56.542,
+"brk": true
+},
+{
+"word": "You've",
+"start": 56.742,
+"end": 57.059
+},
+{
+"word": "got",
+"start": 57.059,
+"end": 57.217
+},
+{
+"word": "three",
+"start": 57.217,
+"end": 57.481
+},
+{
+"word": "minutes",
+"start": 57.481,
+"end": 57.851,
+"brk": true
+},
+{
+"word": "What",
+"start": 58.051,
+"end": 58.232
+},
+{
+"word": "do",
+"start": 58.232,
+"end": 58.322
+},
+{
+"word": "you",
+"start": 58.322,
+"end": 58.457
+},
+{
+"word": "do",
+"start": 58.457,
+"end": 58.547,
+"brk": true
+}
+]
