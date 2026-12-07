@@ -9,9 +9,9 @@ Camera rule: drone camera that never stops; if it slows, the hero is mid-action.
 3. [6.5-10.5s] **Action:** the street below is packed with white stick men; every head snaps up at him, every phone lights up with his face; CCTV cameras swivel to lock on. Panel: "8 BILLION HUNTERS · 5 BILLION PHONES · 1 BILLION CAMERAS". | cam: fly off the roof edge down over the glowing screens | emotion: dread | VO: "Eight billion hunters. Five billion phones. A billion cameras."
 4. [10.5-14.5s] **Action:** SLOT 1 fills: invisibility cloak. He throws it on and shimmers away; the crowd walks right past him, confused; a camera pans past. | cam: orbit the spot where he vanished | emotion: desire | VO: "Item one: an invisibility cloak. No camera can see you."
 5. [14.5-18.5s] **Action:** a hovering police drone flips to THERMAL view: the scene goes blue, and he glows bright orange like a bulb; every head turns. Panel: "BODY HEAT 37°C · INFRARED". Slot 1 cracks. | cam: through the drone's view, push in on his glow | emotion: shock | VO: "But thermal cameras see body heat. You glow like a light bulb."
-6. [18.5-23s] **Action:** SLOT 2 fills: jetpack. He blasts off over the crowd, scarf snapping, past skyscrapers. Gauge: "FUEL ▮▮▮▮▮". | cam: chase beside him, banking between towers | emotion: thrill | VO: "Item two: a jetpack. You're faster than anyone on Earth."
-7. [23-27s] **Action:** the fuel gauge drains to red, engine coughs; he sputters down into a park pond, splash. Panel: "REAL JETPACKS: UNDER 10 MIN OF FUEL". Slot 2 cracks. | cam: fall with him, splash-in | emotion: pain/laugh | VO: "Real jetpacks run out of fuel in under ten minutes."
-8. [27-32s] **Action:** he crawls out dripping; the crowd jogs toward him, steady, endless, steam rising; blueprint inset: ancient hunters jogging an antelope until it drops. Panel: "ENDURANCE HUNTERS · HOURS". | cam: fly low along the jogging line toward him | emotion: dread | VO: "And humans are endurance hunters. They'll jog after you for hours."
+6. [18.5-23s] **Action:** SLOT 2 fills: a briefcase of cash. He kicks it open on a rooftop and flings a billion dollars into the air; bills rain over the street; the whole crowd stops and looks up. Panel: "$1,000,000,000". | cam: spiral down through the falling bills | emotion: desire | VO: "Item two: a billion dollars. Pay them all to stop."
+7. [23-27s] **Action:** calculator panel: $1,000,000,000 ÷ 8,000,000,000 = **$0.12 EACH**; a white stick man catches one coin, stares at it, shrugs, and keeps coming. Slot 2 cracks. | cam: push in on the coin, then pull back to the crowd moving again | emotion: shock/laugh | VO: "Split eight billion ways… that's twelve cents each."
+8. [27-32s] **Action:** he jumps off the roof and runs; the crowd jogs toward him, steady, endless, steam rising; blueprint inset: ancient hunters jogging an antelope until it drops. Panel: "ENDURANCE HUNTERS · HOURS". | cam: fly low along the jogging line toward him | emotion: dread | VO: "And humans are endurance hunters. They'll jog after you for hours."
 9. [32-37s] **Action:** SLOT 3 fills: a rocket. He sprints to a launch pad, jumps in, LIFT-OFF: flames, smoke, the crowd is blown back, the city shrinks. | cam: ride up beside the rocket, then look back down at the shrinking planet | emotion: hope/thrill | VO: "Item three: a rocket. The one place no one can follow."
 10. [37-41s] **Action:** silent orbit, Earth glowing below; he floats in the capsule, sighs, smiles. Panel: "PEOPLE IN SPACE: ~10". | cam: slow orbit around the capsule (he is floating, spinning slowly) | emotion: relief | VO: "Up here, there are only about ten people."
 11. [41-46s] **Action:** "BUT…" card; the space station glides alongside; one by one white stick-man astronauts float to its window, press their faces to the glass and POINT at him. Slot 3 cracks. | cam: push past his shoulder to the station window | emotion: shock | VO: "But… all ten of them are looking at you."
@@ -23,8 +23,8 @@ Ending (46-52s): **Action:** he turns to the camera; the 3 slots go empty and st
 [ominous] Eight billion hunters. Five billion phones. A billion cameras.
 [sly] Item one: an invisibility cloak. No camera can see you.
 [shocked] But thermal cameras see body heat. You glow like a light bulb.
-[excited] Item two: a jetpack. You're faster than anyone on Earth.
-[deadpan] Real jetpacks run out of fuel in under ten minutes.
+[smug] Item two: a billion dollars. Pay them all to stop.
+[deadpan] Split eight billion ways… that's twelve cents each.
 [ominous] And humans are endurance hunters. They'll jog after you for hours.
 [hopeful] Item three: a rocket. The one place no one can follow.
 [relieved] Up here, there are only about ten people.
@@ -32,7 +32,7 @@ Ending (46-52s): **Action:** he turns to the camera; the 3 slots go empty and st
 [whisper] So… which three items would YOU pick? Tell me, before they find you.
 
 ## Upload
-Title: The Whole World Is Hunting You. Pick 3 Items 🎯 | Description: 8 billion hunters, 5 billion phones and a billion cameras. A stick man survival short: can an invisibility cloak, a jetpack or a rocket save you? Comment your 3 items.
-Tags: whole world hunting you, manhunt, survival, pick 3 items, would you rather, invisibility cloak, jetpack, rocket, thermal camera, persistence hunting, stick man, animation, survival challenge, science shorts, scary facts
+Title: The Whole World Is Hunting You. Pick 3 Items 🎯 | Description: 8 billion hunters, 5 billion phones and a billion cameras. A stick man survival short: can an invisibility cloak, a billion dollars or a rocket save you? Comment your 3 items.
+Tags: whole world hunting you, manhunt, survival, pick 3 items, would you rather, invisibility cloak, billion dollars, rocket, thermal camera, persistence hunting, stick man, animation, survival challenge, science shorts, scary facts
 Hashtags: #shorts #manhunt #survival #pick3
-Keywords: whole world hunting you, pick 3 items to survive, what would you do if everyone hunted you, invisibility vs thermal camera, how long do jetpacks fly
+Keywords: whole world hunting you, pick 3 items to survive, what would you do if everyone hunted you, invisibility vs thermal camera, a billion dollars split between everyone
