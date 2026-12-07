@@ -27,17 +27,20 @@ else {
   page.on('pageerror', (e) => console.error('[page]', e.message));
   await page.goto(`http://localhost:${PORT}/`); await page.waitForFunction('window.ready', null, { timeout: 60000 });
   const { duration, fps, sfx } = await page.evaluate('window.short');
-  const out = path.join(proj, 'short.mp4'), silent = path.join(proj, '.video.mp4');
+  const out = path.join(proj, 'short.mp4'), silent = process.env.SEG || path.join(proj, '.video.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-maxrate', '10M', '-bufsize', '20M', '-profile:v', 'high', '-level', '4.1', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round(duration * fps);
-  for (let i = 0; i < n; i++) {
+  // parallel chunks: FRAMES=a:b SEG=file renders only frames [a,b) to SEG (no audio); see scripts/render_par.sh
+  const [fa, fb] = (process.env.FRAMES || `0:${n}`).split(':').map(Number);
+  for (let i = fa; i < Math.min(n, fb); i++) {
     await page.evaluate((t) => window.renderFrame(t), i / fps);
     const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (i % fps === 0) process.stdout.write(`\r${Math.round(100 * i / n)}%`);
+    if (i % fps === 0) process.stdout.write(`\r${Math.round(100 * (i - fa) / (Math.min(n, fb) - fa))}%`);
   }
   ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await browser.close(); server.close();
+  if (process.env.SEG) { console.log(`\nSegment done: ${silent}`); process.exit(0); }
   // audio: voice + a pink-noise whoosh at each swoosh/whip. Output is phone-safe: <=10 Mbps High@4.1, 48 kHz AAC, index up front
   // (a 22 Mbps file with the index at the end made phone players drop audio at ~8 s)
   const inputs = ['-i', silent], filters = [], labels = [];
