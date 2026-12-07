@@ -7,7 +7,7 @@ const [proj, voice] = args.filter((a) => !a.startsWith('--'));
 if (!proj) { console.log('usage: node scripts/render.mjs <projectDir> [voice.mp3] [--preview]'); process.exit(1); }
 const req = createRequire(import.meta.url);
 const THREE_DIR = path.dirname(path.dirname(req.resolve('three')));
-const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj) };
+const roots = { '/three/': THREE_DIR, '/engine/': path.join(ROOT, 'engine'), '/project/': path.resolve(proj), '/assets/': path.join(ROOT, 'assets') };
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
