@@ -1,40 +1,38 @@
-# The Whole World Is Hunting You. How Do You Escape?
-Hook (0–3s), emotion: SHOCK. New twist: **FREEZE-FRAME WANTED STAMP** (not growth, not erase-wave, not eruption). Hero mid-leap between two rooftops at sunset, scarf streaming → time FREEZES (desaturate, film-grain hiss), a red "YOU" tag snaps on him, then a giant **WANTED · 8,100,000,000 HUNTERS** stamp slams across the screen → time snaps back, dozens of white stick-man hands lunge over the roof edge grabbing at his feet. | VO: "The whole world is hunting you."
+# The Whole World Is Hunting You. Pick 3 Items to Survive.
+Hook (0–3s), emotion: SHOCK. New twist: **FREEZE-FRAME + INVENTORY** (not growth, not erase-wave, not eruption). Hero mid-leap between two rooftops at sunset, scarf streaming → time FREEZES (desaturate, grain hiss), red "YOU" tag snaps on him, **WANTED · 8,000,000,000 HUNTERS** stamp slams across the screen → time snaps back, dozens of white stick-man hands lunge over the roof edge at his feet. | VO: "The whole world is hunting you."
+Device: a game-style **3-slot inventory bar** (glass panel, top of screen) that fills one slot per item and stays on screen all video.
 Camera rule: drone camera that never stops; if it slows, the hero is mid-action.
 
 ## Scenes
-1. [0-3s] **Action:** rooftop leap → freeze + YOU tag + WANTED stamp → unfreeze, hands grab at his feet, he lands and rolls. | cam: drone arcs around him mid-air (keeps drifting during the freeze) → drops low as he rolls | emotion: shock | VO: "The whole world is hunting you."
-2. [3-6s] **Action:** he pops up, looks back; the street below is FULL of white stick men, and every head snaps up at him at once. | cam: fly off the roof edge and tilt down onto the crowd | emotion: dread | VO: "How do you escape?"
-3. [6-9.5s] **Action:** every phone in the crowd lights up with his face, buzzing; a sea of glowing screens turns toward him. Panel: "5.6 BILLION PHONES". | cam: skim low over the screens toward him | emotion: dread | VO: "Every phone on the planet just buzzed. With your face."
-4. [9.5-13s] **Action:** CCTV cameras on poles and walls swivel to lock on him, red lights blinking; spotlight sweeps catch him. Panel: "~1 BILLION CAMERAS · SPOTTED IN 4 SEC". | cam: whip from camera to camera, ending on his face | emotion: paranoia | VO: "Over a billion cameras. You're spotted in seconds."
-5. [13-17s] **Action:** he sprints down a street, scarf snapping, jumps a car hood; the crowd pours after him. Gauge: "YOU 24 KM/H · 30 SEC". He slows, gasping, hands on knees. | cam: chase beside him at knee height | emotion: panic | VO: "So you run. You can sprint for maybe thirty seconds."
-6. [17-23s] **Action:** blueprint panel: ancient hunter silhouettes jog after an antelope across a savanna until it collapses; cut back: the crowd jogs on, steady and endless, steam rising. Panel: "PERSISTENCE HUNTERS · 30+ KM". | cam: fly along the jogging line, past faces | emotion: ominous | VO: "But humans are endurance hunters. We chased antelope until they dropped. They'll jog for hours… and never stop."
-7. [23-27s] **Action:** pull-back up through the clouds: the crowd becomes a solid carpet of 8 billion people packed into one city-sized square; the hero is a single red dot in the middle. Panel: "8,100,000,000 = 1 CITY". | cam: rocket straight up, slow spin | emotion: shock | VO: "Eight billion people. Packed shoulder to shoulder, they'd fit inside one city."
-8. [27-31s] **Action:** he dives off a pier into a speedboat, guns it out to sea; globe map: a line races to the middle of the Pacific, pin "POINT NEMO · 2,700 KM FROM LAND". | cam: chase the boat → swoop up onto the globe | emotion: hope | VO: "So you hide. The loneliest spot on Earth: Point Nemo."
-9. [31-35s] **Action:** empty ocean at dusk, his little raft bobbing; he lies back, arms behind his head, smiles. Panel counter: "NEAREST HUMAN: 2,700 KM". | cam: slow drone circle low over the waves (he is waving his foot, bobbing) | emotion: relief | VO: "Two thousand seven hundred kilometres from anyone. Finally… alone."
-10. [35-37s] **Action:** "BUT…" card; his smile freezes, eyes flick up. | cam: push into his eyes | emotion: dread | VO: "But look up."
-11. [37-43s] **Action:** camera rockets up past clouds into space: the space station glides over; inside the window a white stick man presses his face to the glass and POINTS down at him. Counter flips: "NEAREST HUMAN: 400 KM". | cam: one continuous climb, then orbit the station | emotion: shock | VO: "The closest people are astronauts. Four hundred kilometres straight up… and they can see you."
-12. [43-49s] **Action:** back at sea: on the horizon, dozens of ship lights, then hundreds, a wall of boats closing in; searchlights cross his raft; he sits up slowly. Panel: "ETA: 3 DAYS". | cam: low over the water, sliding behind him toward the horizon | emotion: dread | VO: "The boats are already coming. Three days… and they're here."
-Ending (49-55s): **Action:** he grabs the raft's paddle, looks straight at the camera, searchlight hits his face, freeze-frame + WANTED stamp again (loops to the hook). | cam: push into his face as the searchlight lands | emotion: curiosity | VO: "So… where would you hide? Tell me before they find you."
+1. [0-3s] **Action:** rooftop leap → freeze + YOU tag + WANTED stamp → unfreeze, hands grab, he lands and rolls. | cam: drone arcs around him mid-air (keeps drifting in the freeze) → drops low as he rolls | emotion: shock | VO: "The whole world is hunting you."
+2. [3-6.5s] **Action:** he pops up; 3 empty glowing slots slam in above him; item icons spin like a slot machine. | cam: rise up past him to the slots | emotion: curiosity | VO: "But you get three items to defend yourself. Choose wisely."
+3. [6.5-10.5s] **Action:** the street below is packed with white stick men; every head snaps up at him, every phone lights up with his face; CCTV cameras swivel to lock on. Panel: "8 BILLION HUNTERS · 5 BILLION PHONES · 1 BILLION CAMERAS". | cam: fly off the roof edge down over the glowing screens | emotion: dread | VO: "Eight billion hunters. Five billion phones. A billion cameras."
+4. [10.5-14.5s] **Action:** SLOT 1 fills: invisibility cloak. He throws it on and shimmers away; the crowd walks right past him, confused; a camera pans past. | cam: orbit the spot where he vanished | emotion: desire | VO: "Item one: an invisibility cloak. No camera can see you."
+5. [14.5-18.5s] **Action:** a hovering police drone flips to THERMAL view: the scene goes blue, and he glows bright orange like a bulb; every head turns. Panel: "BODY HEAT 37°C · INFRARED". Slot 1 cracks. | cam: through the drone's view, push in on his glow | emotion: shock | VO: "But thermal cameras see body heat. You glow like a light bulb."
+6. [18.5-23s] **Action:** SLOT 2 fills: jetpack. He blasts off over the crowd, scarf snapping, past skyscrapers. Gauge: "FUEL ▮▮▮▮▮". | cam: chase beside him, banking between towers | emotion: thrill | VO: "Item two: a jetpack. You're faster than anyone on Earth."
+7. [23-27s] **Action:** the fuel gauge drains to red, engine coughs; he sputters down into a park pond, splash. Panel: "REAL JETPACKS: UNDER 10 MIN OF FUEL". Slot 2 cracks. | cam: fall with him, splash-in | emotion: pain/laugh | VO: "Real jetpacks run out of fuel in under ten minutes."
+8. [27-32s] **Action:** he crawls out dripping; the crowd jogs toward him, steady, endless, steam rising; blueprint inset: ancient hunters jogging an antelope until it drops. Panel: "ENDURANCE HUNTERS · HOURS". | cam: fly low along the jogging line toward him | emotion: dread | VO: "And humans are endurance hunters. They'll jog after you for hours."
+9. [32-37s] **Action:** SLOT 3 fills: a rocket. He sprints to a launch pad, jumps in, LIFT-OFF: flames, smoke, the crowd is blown back, the city shrinks. | cam: ride up beside the rocket, then look back down at the shrinking planet | emotion: hope/thrill | VO: "Item three: a rocket. The one place no one can follow."
+10. [37-41s] **Action:** silent orbit, Earth glowing below; he floats in the capsule, sighs, smiles. Panel: "PEOPLE IN SPACE: ~10". | cam: slow orbit around the capsule (he is floating, spinning slowly) | emotion: relief | VO: "Up here, there are only about ten people."
+11. [41-46s] **Action:** "BUT…" card; the space station glides alongside; one by one white stick-man astronauts float to its window, press their faces to the glass and POINT at him. Slot 3 cracks. | cam: push past his shoulder to the station window | emotion: shock | VO: "But… all ten of them are looking at you."
+Ending (46-52s): **Action:** he turns to the camera; the 3 slots go empty and start spinning again (loops to the hook). | cam: push into his face | emotion: curiosity | VO: "So… which three items would YOU pick? Tell me, before they find you."
 
 ## Voice script
 [tense] The whole world is hunting you.
-[urgent] How do you escape?
-[urgent] Every phone on the planet just buzzed. With your face.
-[uneasy] Over a billion cameras. You're spotted in seconds.
-[panicked] So you run. You can sprint for maybe thirty seconds.
-[ominous] But humans are endurance hunters. We chased antelope until they dropped.
-[ominous] They'll jog for hours… and never stop.
-[shocked] Eight billion people. Packed shoulder to shoulder, they'd fit inside one city.
-[hopeful] So you hide. The loneliest spot on Earth: Point Nemo.
-[relieved] Two thousand seven hundred kilometres from anyone. Finally… alone.
-[creeping] But look up.
-[shocked] The closest people are astronauts. Four hundred kilometres straight up… and they can see you.
-[dread] The boats are already coming. Three days… and they're here.
-[whisper] So… where would you hide? Tell me before they find you.
+[intrigued] But you get three items to defend yourself. Choose wisely.
+[ominous] Eight billion hunters. Five billion phones. A billion cameras.
+[sly] Item one: an invisibility cloak. No camera can see you.
+[shocked] But thermal cameras see body heat. You glow like a light bulb.
+[excited] Item two: a jetpack. You're faster than anyone on Earth.
+[deadpan] Real jetpacks run out of fuel in under ten minutes.
+[ominous] And humans are endurance hunters. They'll jog after you for hours.
+[hopeful] Item three: a rocket. The one place no one can follow.
+[relieved] Up here, there are only about ten people.
+[creeping] But… all ten of them are looking at you.
+[whisper] So… which three items would YOU pick? Tell me, before they find you.
 
 ## Upload
-Title: The Whole World Is Hunting You. How Do You Escape? 🎯 | Description: 8 billion people, 5.6 billion phones and a billion cameras are all looking for you. A stick man survival short: can you outrun humanity, and is Point Nemo far enough to hide?
-Tags: what if, what if everyone was hunting you, manhunt, point nemo, persistence hunting, survival, hide and seek, stick man, animation, what if scenario, science shorts, 8 billion people, cctv, loneliest place on earth, scary facts
-Hashtags: #shorts #whatif #manhunt #pointnemo
-Keywords: what if everyone was hunting you, point nemo, persistence hunting humans, where to hide from everyone, loneliest place on earth
+Title: The Whole World Is Hunting You. Pick 3 Items 🎯 | Description: 8 billion hunters, 5 billion phones and a billion cameras. A stick man survival short: can an invisibility cloak, a jetpack or a rocket save you? Comment your 3 items.
+Tags: whole world hunting you, manhunt, survival, pick 3 items, would you rather, invisibility cloak, jetpack, rocket, thermal camera, persistence hunting, stick man, animation, survival challenge, science shorts, scary facts
+Hashtags: #shorts #manhunt #survival #pick3
+Keywords: whole world hunting you, pick 3 items to survive, what would you do if everyone hunted you, invisibility vs thermal camera, how long do jetpacks fly
