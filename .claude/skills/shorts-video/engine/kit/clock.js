@@ -27,15 +27,17 @@ function handShape(T, len, wid, kind) { const s = new T.Shape(); const tail = -l
   if (kind === 'spade') { s.bezierCurveTo(-wid * 1.6, len * 0.7, -wid * 1.2, len * 0.9, 0, len); s.bezierCurveTo(wid * 1.2, len * 0.9, wid * 1.6, len * 0.7, wid * 0.32, len * 0.62); }
   else { s.lineTo(-wid * 1.3, len * 0.82); s.lineTo(0, len); s.lineTo(wid * 1.3, len * 0.82); s.lineTo(wid * 0.32, len * 0.62); }
   s.lineTo(wid * 0.5, 0); s.lineTo(wid * 0.35, tail); s.lineTo(-wid * 0.35, tail); return s; }
-export function makeClockFace(T, { r = 1, depth, mat, handCol = '#141416', frame = true, glow = 0 } = {}) {
+export function makeClockFace(T, { r = 1, depth, mat, handCol = '#141416', frame = true, glow = 0, handDepth } = {}) {
   const g = new T.Group(); const d = depth ?? r * 0.05;
   const face = new T.Mesh(new T.CircleGeometry(r, 72), mat ?? toon(T, '#ffffff', { map: faceTexture(T), emissive: '#fff3d8', emissiveIntensity: glow })); g.add(face);
   if (frame) { const ring = new T.Mesh(new T.TorusGeometry(r * 1.02, r * 0.055, 12, 96), toon(T, '#2a2622')); ring.position.z = d * 0.4; outline(T, ring, r * 0.012); g.add(ring);
     const ring2 = new T.Mesh(new T.TorusGeometry(r * 1.1, r * 0.03, 10, 96), toon(T, '#c99a3c')); ring2.position.z = d * 0.2; g.add(ring2); }
-  const hm = toon(T, handCol); const mk = (len, wid, kind, z) => { const geo = new T.ExtrudeGeometry(handShape(T, len, wid, kind), { depth: d * 0.6, bevelEnabled: false }); const p = new T.Group(); const m = new T.Mesh(geo, hm); m.castShadow = true; outline(T, m, r * 0.008, '#000'); p.add(m); p.position.z = z; g.add(p); return p; };
-  const hour = mk(r * 0.52, r * 0.07, 'spade', d * 0.5), minute = mk(r * 0.82, r * 0.045, 'arrow', d * 1.3);
-  const boss = new T.Mesh(new T.CylinderGeometry(r * 0.07, r * 0.07, d * 2.2, 24).rotateX(Math.PI / 2), toon(T, '#c99a3c')); boss.position.z = d * 1.2; outline(T, boss, r * 0.008); g.add(boss);
-  const st = { g, face, hour, minute,
+  const hm = toon(T, handCol); const hd = handDepth ?? d * 0.6; const mk = (len, wid, kind, z) => { const geo = new T.ExtrudeGeometry(handShape(T, len, wid, kind), { depth: hd, bevelEnabled: false }); const p = new T.Group(); const m = new T.Mesh(geo, hm); m.castShadow = true; outline(T, m, r * 0.008, '#000'); p.add(m); p.position.z = z; g.add(p); return p; };
+  const mz = handDepth ? d * 0.5 + hd + 0.03 : d * 1.3; const hour = mk(r * 0.52, r * 0.07, 'spade', d * 0.5), minute = mk(r * 0.82, r * 0.045, 'arrow', mz);
+  const boss = new T.Mesh(new T.CylinderGeometry(r * 0.07, r * 0.07, mz + hd + d * 0.4, 24).rotateX(Math.PI / 2), toon(T, '#c99a3c')); boss.position.z = (mz + hd + d * 0.4) / 2; outline(T, boss, r * 0.008); g.add(boss);
+  const st = { g, face, hour, minute, handDepth: hd, minuteZ: mz, minuteLen: r * 0.82, minuteWid: r * 0.045,
+    // point on the minute hand's upper edge at fraction f of its length (face-local), for things perching on it
+    perch(f = 0.6) { const a = minute.rotation.z, ux = -Math.sin(a), uy = Math.cos(a); let nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; } const L = r * 0.82 * f, hw = r * 0.045 * 0.36; return [ux * L + nx * hw, uy * L + ny * hw, mz + hd / 2]; },
     // h in 0..24 (or minutes since midnight when m omitted), m minutes (fractions ok)
     set(h, m) { if (m == null) { m = h % 60; h = Math.floor(h / 60); } const mm = m / 60; minute.rotation.z = -mm * Math.PI * 2; hour.rotation.z = -((h % 12) + mm) / 12 * Math.PI * 2; } };
   st.set(3, 7); return st;
@@ -75,7 +77,7 @@ export function makeClockTower(T, { w = 10, h = 58, faceR, stone = '#ffffff', ro
   // clock stage: wider block with a face on each side, ornate frame, ledge (walkable) + hatch on the front
   const cs = box(w * 1.12, w * 1.1, w * 1.12, clockY); box(w * 1.2, 0.6, w * 1.2, clockY - 0.3, trimM); box(w * 1.22, 0.7, w * 1.22, clockY + w * 1.1, trimM);
   const faceY = clockY + w * 0.55; const faces = [];
-  for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2; const f = makeClockFace(T, { r: fr, glow: 0.12 }); f.g.position.set(Math.sin(a) * (w * 0.56 + 0.06), faceY, Math.cos(a) * (w * 0.56 + 0.06)); f.g.rotation.y = a; g.add(f.g); faces.push(f);
+  for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2; const f = makeClockFace(T, { r: fr, glow: 0.12, handDepth: 0.34 }); f.g.position.set(Math.sin(a) * (w * 0.56 + 0.06), faceY, Math.cos(a) * (w * 0.56 + 0.06)); f.g.rotation.y = a; g.add(f.g); faces.push(f);
     const fr2 = new T.Mesh(new T.TorusGeometry(fr * 1.2, fr * 0.08, 8, 64), trimM); fr2.position.copy(f.g.position).multiplyScalar(1).addScaledVector(new T.Vector3(Math.sin(a), 0, Math.cos(a)), -0.02); fr2.rotation.y = a; outline(T, fr2, 0.04); g.add(fr2); }
   const ledgeY = clockY - 0.3, ledge = new T.Mesh(new T.BoxGeometry(w * 1.3, 0.35, 2.2), trimM); ledge.position.set(0, ledgeY + 0.6, w * 0.56 + 1.0); ledge.castShadow = ledge.receiveShadow = true; outline(T, ledge, 0.04); g.add(ledge);
   const rail = []; for (let i = 0; i <= 16; i++) { const b = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.9, 8), darkM); b.position.set(-w * 0.64 + i * w * 0.08, ledgeY + 1.2, w * 0.56 + 2.0); g.add(b); rail.push(b); }
