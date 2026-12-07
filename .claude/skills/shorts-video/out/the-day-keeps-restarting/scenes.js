@@ -14,6 +14,8 @@ import { loadModel, loadAnimated } from '/engine/kit/models.js';
 import { smooth } from '/engine/kit/smooth.js';
 import { makeClockTower, makeClockFace, makeTowerShaft } from '/engine/kit/clock.js';
 import { makeRewind } from '/engine/kit/rewind.js';
+import { gait, sitStand, climb, blendPose } from '/engine/kit/gait.js';
+import { makeFxOverlay } from '/engine/kit/fxoverlay.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // the animation is authored on the first voice take (DUR0); the final voice is mapped onto it per spoken line
@@ -100,7 +102,7 @@ const SHOTS = [
 export const shots = SHOTS.map((s) => ({ ...s, start: U(s.start), end: U(s.end) }));
 
 // ---------- helpers ----------
-let ctx, sets = {}, post, camB, D, dg = {}, fx = {}, hero, city = {}, apt = {}, lab = {}, shop = {}, plant = {}, shaft, tower, pig = {}, vhs, walkers = [], cars = [];
+let fxo, ctx, sets = {}, post, camB, D, dg = {}, fx = {}, hero, city = {}, apt = {}, lab = {}, shop = {}, plant = {}, shaft, tower, pig = {}, vhs, walkers = [], cars = [];
 const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SV = new THREE.Vector3();
 function canvasTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); t.anisotropy = 8; return t; }
 function lights(G, key = '#fff1d6', ki = 2.4, sky = '#d6ecff', grd = '#6f7b5c', hi = 1.25, at = [6, 10, 7]) {
@@ -145,7 +147,7 @@ export async function setup(c) {
   scene.fog = new THREE.Fog('#c9d6e4', 80, 520);
   for (const [k, x] of Object.entries(OFF)) { sets[k] = new THREE.Group(); sets[k].position.x = x; scene.add(sets[k]); }
   fx.sandGeo = sandwichGeo();
-  buildCity(); buildPlant(); buildApartment(); buildShaft(); buildLab(); buildShop(); buildHero(); buildDiagrams(); buildOverlays();
+  buildCity(); buildPlant(); buildApartment(); buildShaft(); buildLab(); buildShop(); buildHero(); buildDiagrams(); buildOverlays(); buildExtras();
   await addModels();
   post = makePost(THREE, renderer, { bloom: 0.16, threshold: 0.9 }); camB = new THREE.PerspectiveCamera(45, 1080 / 1920, 0.1, 2400);
   let sh; Object.defineProperty(window, 'short', { configurable: true, get: () => sh, set: (v) => { sh = v; v.sfx = []; } }); // SFX come from sfx.wav
@@ -168,8 +170,8 @@ function boxGeo(w, h, d) { const g = new THREE.BoxGeometry(w, h, d); const uv = 
   for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; const [fw, fh] = dims[f]; if (!fw) uv.setXY(i, 0.004, 0.996); else uv.setXY(i, uv.getX(i) * fw / 4, uv.getY(i) * fh / 4); } g.translate(0, h / 2, 0); return g; }
 const ni = (g) => (g.index ? g.toNonIndexed() : g);
 function buildCity() {
-  const G = sets.C; const lt = lights(G, '#fff0d8', 2.4, '#d0e2f6', '#7a7468', 1.25, [40, 70, 35]); city.sun = lt; const s = lt.d; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0005; s.shadow.normalBias = 0.05; Object.assign(s.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 5, far: 220 });
-  city.sky = makeSkyDome(THREE, { r: 1200, sun: [0.5, 0.35, -0.8], zenith: '#3f78c8', horizon: '#d2e2f0', warm: '#ffe0b0', cover: 0.45 }); G.add(city.sky);
+  const G = sets.C; const lt = lights(G, '#ffe4c0', 2.55, '#cfe2ff', '#8a7a64', 1.2, [40, 70, 35]); city.sun = lt; const s = lt.d; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0005; s.shadow.normalBias = 0.05; Object.assign(s.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 5, far: 220 });
+  city.sky = makeSkyDome(THREE, { r: 1200, sun: [0.5, 0.35, -0.8], zenith: '#2f6cd2', horizon: '#cfe4f6', warm: '#ffd6a0', cover: 0.5 }); G.add(city.sky);
   G.add(makeRidges(THREE, { cx: 0, cz: -40, r0: 260, r1: 700, h: 120, haze: '#c6d2de', seed: 7, na: 300, nr: 36, freq: 0.006 }));
   const asph = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#4c525c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(${H(i, 1) > 0.5 ? '255,255,255' : '0,0,0'},${0.04 + H(i, 2) * 0.06})`; x.fillRect(H(i, 3) * w, H(i, 4) * h, 2, 2); }
     x.fillStyle = '#f2d35a'; for (let i = 0; i < 4; i++) x.fillRect(i * 128 + 20, h / 2 - 5, 70, 10); x.fillStyle = '#e8ecf2'; x.fillRect(0, 26, w, 6); x.fillRect(0, h - 32, w, 6); }, [16, 1]);
@@ -336,12 +338,17 @@ function buildShop() {
 function buildHero() { hero = wrap(SM({ detail: true, seed: 1 }), sets.C); }
 const BASE = () => ({ ...POSE.stand, f: 1, y: 0.9, face: 'smile', look: [0, 0], yaw: 0, wind: [-0.4, -1, 0.3], flutter: 0.3, sag: 0.5 });
 const SIT = (seat) => ({ lean: 0.04, lL: [1.52, 1.52], lR: [1.42, 1.48], y: seat + 0.07 });
+const RUNPATH = new THREE.CatmullRomCurve3([V3(CHAIR.x + 0.42, 0, CHAIR.z), V3(CHAIR.x + 0.1, 0, CHAIR.z + 0.55), V3(-1.5, 0, -4.5), V3(-10.3, 0, -4.45), V3(-13.6, 0, -6.8), V3(-14, 0, -12), V3(-14, 0, -30)], false, 'centripetal');
 const walkLegs = (ph, a = 0.55) => { const c = Math.sin(ph); return { lL: [a * c, 0.3 + 0.6 * Math.max(0, c)], lR: [-a * c, 0.3 + 0.6 * Math.max(0, -c)], aL: [-0.5 * c, 0.35], aR: [0.5 * c, 0.35] }; };
 // café: hero local time u (runs backwards in the hook rewind): walks in, sits, eats, bites at 3:07
 const uHook = (t) => (t < 2.05 ? t : t < 2.6 ? 2.05 : 2.05 - (t - 2.6) * 3.2);
-function cafeState(u, t, face) { const b = BASE(); let x = CHAIR.x, z = CHAIR.z; const y = CHAIR.y, psi = Math.PI / 2;
-  if (u < -1.0) { const k = Math.min(1, (-1.0 - u) / 3); x = CHAIR.x - 0.4 - k * 4; z = CHAIR.z - 0.2; Object.assign(b, walkLegs(u * 9), { face: 'smile', yaw: -0.4, look: [0.1, 0], y: 0.9 + Math.abs(Math.sin(u * 9)) * 0.03, lean: 0.06 }); return { set: 'C', ph: 'walkin', x, y, z, psi, b, sand: 'hand' }; }
-  const sit = sm(-1.0, -0.4, u); Object.assign(b, SIT(0.46)); b.y = lerp(0.9, 0.53, sit); b.lL = [lerp(0.1, 1.52, sit), lerp(0.06, 1.52, sit)]; b.lR = [lerp(-0.1, 1.42, sit), lerp(0.06, 1.48, sit)]; x = lerp(CHAIR.x - 0.4, CHAIR.x, sit);
+function cafeState(u, t, face) { const b = BASE(); let x = CHAIR.x, z = CHAIR.z; const y = CHAIR.y; let psi = Math.PI / 2;
+  const STAND = CHAIR.x + 0.42;
+  if (u < -1.0) { // walking in beside the chair (path curves in for the last metre), sandwich in hand
+    const dist = Math.min(4, (-1.0 - u) * 1.25), kz = Math.min(1, dist / 1.1); x = STAND - dist; z = CHAIR.z - 0.6 * kz * kz * (3 - 2 * kz);
+    const dz = 0.6 * 6 * kz * (1 - kz) / 1.1; psi = Math.atan2(1, dz); const w = Math.min(1, dist / 0.35);
+    Object.assign(b, blendPose({ ...BASE(), lean: 0 }, gait(4 - dist), w), { face: 'smile', yaw: -0.4, look: [0.1, 0] }); return { set: 'C', ph: 'cafe', x, y, z, psi, b, sand: 'hand' }; }
+  const ss2 = sitStand(sm(-1.0, -0.35, u), { seat: 0.46 }); x = CHAIR.x + ss2.dx; b.y = ss2.y; b.lL = ss2.lL; b.lR = ss2.lR; b.lean = ss2.lean;
   const bite = sm(1.35, 1.85, u), mouth = { x: x + 0.17, y: y + b.y + 0.82 }; const st = { x, gy: y, z, psi, b };
   const rest = [0.9, 1.45], up = reach(st, mouth.x + 0.05, mouth.y - 0.03, z, -1); b.aR = [lerp(rest[0], up[0], bite), lerp(rest[1], up[1], bite)]; b.aL = [0.75, 1.2];
   b.face = face ?? (u < 1.4 ? 'smile' : u < 2.02 ? 'grin' : 'o'); b.yaw = -0.55; b.look = [0.15, 0.05]; if (u > 2.02) { b.look = [0, 0.4]; b.yaw = -0.35; }
@@ -364,7 +371,7 @@ function heroState(t) { const b = BASE(); let x = 0, y = 0, z = 0, psi = Math.PI
     const s = cafeState(3, t, 'flat'); const chew = Math.max(0, Math.sin(t * 2.6)) ** 2; const st = { x: s.x, gy: s.y, z: s.z, psi, b: s.b }; const up = reach(st, s.x + 0.22, s.y + s.b.y + 0.8, s.z, -1); s.b.aR = [lerp(0.9, up[0], chew), lerp(1.45, up[1], chew)];
     s.b.yaw = -0.7; s.b.look = [0.2, 0.0]; s.b.blink = (t % 1.7) < 0.25 ? 1 : undefined; s.ph = 'eat'; return s; }
   if (t < 17.45) { // just wanders around town, curious, looking at everything
-    const u = t - 15.9; x = 7.2 - u * 1.3; z = -4.6; y = 0.16; psi = -Math.PI / 2; Object.assign(b, walkLegs(u * 7.2, 0.45), { y: 0.9 + Math.abs(Math.sin(u * 7.2)) * 0.03, face: 'smile', lean: 0.03 });
+    const u = t - 15.9; x = 7.2 - u * 1.3; z = -4.6; y = 0.16; psi = -Math.PI / 2; Object.assign(b, gait(u * 1.3, { arms: 0.8 }), { face: 'smile' });
     b.yaw = Math.sin(u * 2.4) * 0.8; b.look = [Math.sin(u * 2.4) * 0.4, 0.15 + Math.sin(u * 1.7) * 0.15]; return { set: 'C', ph: 'wander', x, y, z, psi, b }; }
   if (t < 28.1) return { set: 'none', ph: 'off', x: 0, y: 0, z: 0, psi, b };
   if (t < 29.75) { // feather on his shoulder: sits in bed, picks it off, squints at it
@@ -374,17 +381,22 @@ function heroState(t) { const b = BASE(); let x = 0, y = 0, z = 0, psi = Math.PI
   if (t < 32.9) { // hears a sound: freezes, hand to ear, looks up
     const s = cafeState(1.0, t, 'o'); const st = { x: s.x, gy: s.y, z: s.z, psi, b: s.b }; const ear = sm(30.0, 30.3, t); const e = reach(st, s.x - 0.05, s.y + s.b.y + 0.88, s.z, -1); s.b.aL = [lerp(0.75, e[0], ear), lerp(1.2, e[1], ear)];
     s.b.yaw = -0.1; s.b.look = [-0.3, 0.6 + 0.3 * sm(31.0, 31.6, t)]; s.b.face = t < 31.0 ? 'o' : 'worry'; s.ph = 'listen'; return s; }
-  if (t < 35.45) { // skips the sandwich: stands, drops it, runs for the tower
-    if (t < 33.45) { const s = cafeState(1.0, t, t < 33.0 ? 'worry' : 'grin'); s.ph = 'skip'; s.sand = t < 33.35 ? 'hand' : 'plate'; return s; }
-    const run = sm(33.45, 33.75, t), u = Math.max(0, t - 33.7); x = CHAIR.x - 0.3 * run - u * 5.4; z = CHAIR.z + 0.25 * run; y = CHAIR.y; if (x < -10.5) { z += (x + 10.5) * 0.8; }
-    const c = Math.sin(t * 12); Object.assign(b, { lean: 0.32 * run, lL: [0.85 * c * run, 0.4 + 1.0 * Math.max(0, c) * run], lR: [-0.85 * c * run, 0.4 + 1.0 * Math.max(0, -c) * run], aL: [-1.1 * c * run, 1.5], aR: [1.1 * c * run, 1.5], y: 0.86 + Math.abs(c) * 0.06 * run, face: 'grin', yaw: 0.6, look: [0, 0.2], wind: [1, 0.2, 0], flutter: 1 });
-    psi = x < -10.5 ? Math.PI * 0.85 : -Math.PI / 2; return { set: 'C', ph: 'run', x, y, z, psi, b, sand: 'plate' }; }
+  if (t < 35.45) { // skips the sandwich: stands up, turns, sprints for the tower
+    const s0 = cafeState(1.0, t, t < 33.0 ? 'worry' : 'grin'); s0.ph = 'skip'; s0.sand = t < 33.3 ? 'hand' : 'plate'; if (t < 33.0) return s0;
+    const up = sitStand(1 - sm(33.0, 33.5, t), { seat: 0.46 }); const u = Math.max(0, t - 33.42), d = u < 0.45 ? 5.4 * u * u / 0.9 : 5.4 * (u - 0.225);
+    const L = RUNPATH.getLength(), k = Math.min(1, d / L), p = RUNPATH.getPointAt(k), tg = RUNPATH.getTangentAt(k); x = p.x; z = p.z; y = CHAIR.y;
+    if (u <= 0) { x = CHAIR.x + up.dx; z = CHAIR.z; }
+    const head = Math.atan2(tg.x, tg.z), turn = sm(33.42, 33.8, t); psi = Math.PI / 2 + (((head - Math.PI / 2 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * turn;
+    const standP = { ...s0.b, y: up.y, lL: up.lL, lR: up.lR, lean: up.lean, aL: [0.3, 0.4], aR: [0.25, 0.4] };
+    const runP = gait(d, { run: Math.min(1, u / 0.5) }); Object.assign(b, blendPose(standP, runP, Math.min(1, u / 0.18)), { face: 'grin', yaw: 0.25, look: [0, 0.2], wind: [1, 0.2, 0], flutter: 0.4 + 0.6 * Math.min(1, u / 0.5) });
+    return { set: 'C', ph: 'skip', x, y, z, psi, b, sand: 'plate' }; }
   if (t < 38.4) { // climbing the ladder inside the tower
-    const u = (t - 35.45) / 2.95; x = 1.6; z = -3.0; y = 12.0 + u * 4.6; psi = Math.PI; const c = Math.sin(t * 7); Object.assign(b, { y: 0.9, lean: -0.05, aL: [2.6 + 0.35 * c, 0.5 - 0.3 * c], aR: [2.6 - 0.35 * c, 0.5 + 0.3 * c], lL: [0.7 + 0.5 * c, 1.2 + 0.4 * c], lR: [0.7 - 0.5 * c, 1.2 - 0.4 * c], face: 'grin', yaw: 1.2, look: [0, 0.6], wind: [0, -1, 0.3], flutter: 0.4 });
+    const u = (t - 35.45) / 2.95, c = climb(u * 4.6, { p0: 13.09, reach: 0.34 }); x = 1.6; z = -3.0; y = c.pelvis - 0.9; psi = Math.PI;
+    Object.assign(b, { y: 0.9, lean: c.lean, aL: c.aL, aR: c.aR, lL: c.lL, lR: c.lR, face: 'grin', yaw: 0.55, look: [0, 0.7], wind: [0, -1, 0.3], flutter: 0.4 });
     return { set: 'T', ph: 'climb', x, y, z, psi, b }; }
   if (t < 41.5 || (t > 43.95 && t < 48.6)) { // the ledge: out of the hatch, looks up, crumbs, celebrates
-    const walk = sm(38.85, 39.7, t); x = lerp(-17.9, -13.6, walk); y = LEDGE_Y; z = LEDGE_Z; psi = Math.PI / 2;
-    if (t < 39.75) Object.assign(b, walkLegs(t * 8.5), { y: 0.9 + Math.abs(Math.sin(t * 8.5)) * 0.03 * (walk < 1 ? 1 : 0), face: 'grin', yaw: -0.5, look: [0.2, 0.1] });
+    const LX = (tt) => lerp(-17.6, -15.0, sm(38.5, 40.0, tt)); x = LX(t); y = LEDGE_Y; z = LEDGE_Z; psi = Math.PI / 2; const v = (LX(t + 0.02) - LX(t)) / 0.02;
+    if (t < 40.05) Object.assign(b, blendPose({ ...BASE() }, gait(x + 17.6, { run: Math.min(1, Math.max(0, (v - 1.2) / 1.6)) }), 1 - sm(39.75, 40.05, t)), { face: 'grin', yaw: -0.5, look: [0.2, 0.1] });
     else if (t < 41.5) Object.assign(b, { face: 'o', yaw: -0.3, look: [0.25, 0.95], lean: -0.12, aL: [0.35, 0.3], aR: [0.25, 0.4] });
     else { const throwK = sm(44.1, 44.35, t) * (1 - sm(44.55, 44.8, t)); b.aR = [lerp(0.6, 2.2, throwK), lerp(1.2, 0.2, throwK)]; b.aL = [0.5, 1.2]; b.face = t < 45.6 ? 'flat' : 'grin'; b.yaw = -0.4; b.look = t < 45.0 ? [0.5, 0.5] : [0.5, -0.2];
       if (t > 45.85) { const hop = Math.abs(Math.sin((t - 45.85) * 7)) * (1 - sm(47.8, 48.4, t)); b.aL = [2.8, 0.2 + hop * 0.3]; b.aR = [2.7, 0.2]; b.y = 0.9 + hop * 0.12; b.lL = [hop * 0.5, hop * 0.9]; b.lR = [hop * 0.3, hop * 0.7]; b.yaw = -0.6; b.look = [0, 0.3]; } }
@@ -451,7 +463,7 @@ function updateC(t, cam) {
   // cars + walkers on ambient time
   cars.forEach((c) => { let x = c.x0 + c.v * a; x = ((x + 110) % 220 + 220) % 220 - 110; c.g.position.set(x, 0, c.lane * 2.0); c.g.rotation.y = c.v > 0 ? 0 : Math.PI; });
   walkers.forEach((r, i) => { const v = r.v; let x = r.x0 + v * a; x = ((x + 60) % 120 + 120) % 120 - 60; if (Math.abs(x - TABLE.x) < 1.6 && r.z0 < -6) x += 3.2; place(r, x, 0.16, r.z0, v > 0 ? Math.PI / 2 : -Math.PI / 2);
-    r.pose({ ...BASE(), ...walkLegs(a * 7.5 * Math.sign(v) + r.ph), y: 0.9 + Math.abs(Math.sin(a * 7.5 + r.ph)) * 0.03, face: i % 3 ? 'smile' : 'flat', yaw: -0.3, look: [0, 0], lean: 0.05 }, t); });
+    r.pose({ ...BASE(), ...gait(Math.abs(v) * a + r.ph), face: i % 3 ? 'smile' : 'flat', yaw: -0.3, look: [0, 0] }, t); });
   { const r = city.patron; const sip = Math.max(0, Math.sin(a * 0.9)) ** 4; place(r, 2.62, 0.16, -5.3, Math.PI / 2); r.pose({ ...BASE(), ...SIT(0.46), aR: [lerp(0.9, 2.0, sip), lerp(1.4, 2.3, sip)], aL: [0.8, 1.3], face: 'smile', yaw: -0.8, look: [0.2, 0] }, t); }
   // hero sandwich: in his hand, on the plate when skipped; the 200-stack grows beside the table
   poseHeroIn('C', t); const s = heroCur; city.sand.visible = !!s && s.set === 'C' && !!s.sand && t < 36;
@@ -465,17 +477,19 @@ function updateC(t, cam) {
     const onHand = t >= 40.0 && t < 45.05, onLedge = t >= 45.55 && t < 48.6, flyIn = t > 38.4 && t < 40.0, hopDown = t >= 45.05 && t < 45.55;
     sit.g.visible = onHand || onLedge; fly.g.visible = flyIn || hopDown;
     if (onHand) { const p = perchPoint('C', 0.6); sit.g.position.copy(p); sit.g.rotation.set(0, 0.25 + Math.sin(t * 0.8) * 0.25, 0); sit.g.scale.setScalar(1 + (t > 42.95 && t < 43.5 ? 0.06 * Math.sin((t - 42.95) * 11) : 0)); sit.play(0, t); }
-    if (onLedge) { const k = sm(45.55, 48.4, t); sit.g.position.set(lerp(-12.7, -9.9, k), LEDGE_Y, LEDGE_Z + 0.35); sit.g.rotation.set(0, Math.PI / 2 - 0.2, 0); sit.g.scale.setScalar(1); sit.play(0, t * 1.4); }
+    if (onLedge) { const k = sm(45.55, 48.4, t); const pk = Math.max(0, Math.sin(t * 5.2)) ** 6; sit.g.position.set(lerp(-13.9, -9.8, k), LEDGE_Y + Math.abs(Math.sin(t * 10.4)) * 0.025 * (1 - pk), LEDGE_Z + 0.35); sit.g.rotation.set(0, Math.PI / 2 - 0.2, 0); sit.g.rotateX(0.55 * pk); sit.g.scale.setScalar(1); sit.play(0, t * 1.4); }
     if (flyIn) { const k = sm(38.4, 40.0, t); const p1 = perchPoint('C', 0.6); const p0 = V3(-1, 57, -30); const pos = p0.clone().lerp(p1, k); pos.y += Math.sin(k * Math.PI) * 1.5; fly.g.position.copy(pos); fly.g.scale.setScalar(1); fly.g.rotation.set(0, Math.atan2(p1.x - p0.x, p1.z - p0.z) + FLYYAW, 0); fly.play(0, t); }
-    if (hopDown) { const k = sm(45.05, 45.55, t); const p0 = perchPoint('C', 0.6), p1 = V3(-12.7, LEDGE_Y, LEDGE_Z + 0.35); const pos = p0.clone().lerp(p1, k); pos.y += Math.sin(k * Math.PI) * 0.6; fly.g.position.copy(pos); fly.g.scale.setScalar(1); fly.g.rotation.set(0, Math.atan2(p1.x - p0.x, p1.z - p0.z) + FLYYAW, 0); fly.play(0, t); } }
+    if (hopDown) { const k = sm(45.05, 45.55, t); const p0 = perchPoint('C', 0.6), p1 = V3(-13.9, LEDGE_Y, LEDGE_Z + 0.35); const pos = p0.clone().lerp(p1, k); pos.y += Math.sin(k * Math.PI) * 0.6; fly.g.position.copy(pos); fly.g.scale.setScalar(1); fly.g.rotation.set(0, Math.atan2(p1.x - p0.x, p1.z - p0.z) + FLYYAW, 0); fly.play(0, t); } }
   // breadcrumbs: arc from his hand to a trail along the ledge, eaten as the pigeon passes
-  city.crumbs.forEach((c, i) => { const t0 = 44.3 + i * 0.012, k = sm(t0, t0 + 0.45, t); const dst = V3(-12.6 + i * 0.13, LEDGE_Y + 0.02, LEDGE_Z + 0.32 + (H(i, 4) - 0.5) * 0.12); const src = V3(-13.3, LEDGE_Y + 1.2, LEDGE_Z);
-    const eaten = t > 45.6 && lerp(-12.7, -9.9, sm(45.55, 48.4, t)) > dst.x + 0.05; c.visible = t > t0 && !eaten && t < 48.6; c.position.copy(src).lerp(dst, k); c.position.y += Math.sin(k * Math.PI) * 0.5; });
+  city.crumbs.forEach((c, i) => { const t0 = 44.3 + i * 0.012, k = sm(t0, t0 + 0.45, t); const dst = V3(-14.1 + i * 0.19, LEDGE_Y + 0.02, LEDGE_Z + 0.32 + (H(i, 4) - 0.5) * 0.12); const src = V3(-14.7, LEDGE_Y + 1.2, LEDGE_Z);
+    const eaten = t > 45.6 && lerp(-13.9, -9.8, sm(45.55, 48.4, t)) > dst.x + 0.05; c.visible = t > t0 && !eaten && t < 48.6; c.position.copy(src).lerp(dst, k); c.position.y += Math.sin(k * Math.PI) * 0.5; });
+  updateExtrasC(t, a);
   // power plant: gate rattles in the wind, sign swings, tumbleweed rolls through
   plant.gate.forEach((g, i) => (g.rotation.y = (i ? -1 : 1) * (0.03 + Math.sin(t * 5 + i) * 0.02))); plant.sign.rotation.x = Math.sin(t * 3.2) * 0.12; plant.sign.rotation.z = Math.sin(t * 2.1) * 0.05; plant.lock.rotation.z = Math.sin(t * 3.2) * 0.3;
   { const u = (t - 21.85) / 2.75; plant.tumble.position.set(lerp(14, -10, u), 0.45 + Math.abs(Math.sin(u * 14)) * 0.5, 18); plant.tumble.rotation.set(0, 0, u * 18); }
 }
 function updateA(t) {
+  updateExtrasA(t);
   const morning = t > 48.6 ? 1 : 0; apt.sun.intensity = morning ? 2.8 : 2.0; apt.hemi.intensity = morning ? 1.5 : 1.3; apt.beams.forEach((b) => (b.material.opacity = morning ? 0.16 : 0.09));
   poseHeroIn('A', t);
   // palm ink: "3:07" written stroke by stroke, gone after the glitch
@@ -500,7 +514,7 @@ function updateI(t) {
     const kn = V3(lab.m.position.x + lab.lever.position.x - 0.1, lab.lever.position.y + Math.cos(lab.lever.rotation.z) * 0.5, lab.m.position.z + 0.5); const ar = reach(st, kn.x, kn.y, kn.z, -1);
     r.pose({ ...BASE(), aR: t < 18.4 ? [lerp(0.3, ar[0], pull), lerp(0.3, ar[1], pull)] : [0.6, 1.6], aL: t > BT.toast ? [2.6, 0.4] : [0.4, 0.5], face: t < 18.0 ? 'grin' : t < BT.toast ? 'o' : 'smile', yaw: -0.6, look: [0.4, t > BT.toast ? 0.4 : 0], lean: 0.05 }, t);
     lab.lever.rotation.z = -0.9 * pull; }
-  const buzz = sm(17.9, 18.0, t) * (1 - sm(18.5, 18.6, t)); lab.m.position.x = 0.3 + Math.sin(t * 60) * 0.015 * buzz; lab.glow.intensity = buzz * 25 * (0.6 + 0.4 * Math.sin(t * 40));
+  const buzz = sm(17.9, 18.0, t) * (1 - sm(18.5, 18.6, t)); lab.m.position.x = 0.3 + Math.sin(t * 60) * 0.015 * buzz; lab.glow.intensity = buzz * 2.2 * (0.6 + 0.4 * Math.sin(t * 40));
   lab.sparks.forEach((l, i) => { l.visible = buzz > 0.1 && H(Math.floor(t * 20), i) > 0.3; if (!l.visible) return; const pts = []; const s = i % 2 ? 1 : -1; let p = V3(s * 1.65, 2.0, 0); for (let k = 0; k < 8; k++) { pts.push(p.clone()); p = p.clone().add(V3(-s * 0.21 + (H(i * 9 + k, Math.floor(t * 20)) - 0.5) * 0.15, (H(k, i + Math.floor(t * 20)) - 0.5) * 0.3, (H(i, k * 3) - 0.5) * 0.2)); } l.geometry.setFromPoints(pts); });
   lab.flasks.forEach((f, i) => f.scale.setScalar(1 + Math.sin(t * 8 + i) * 0.04)); lab.bub.forEach((b, i) => { const f = lab.flasks[i % 3]; const ph = (t * 0.9 + H(i, 1)) % 1; b.position.copy(f.position).add(V3((H(i, 2) - 0.5) * 0.06, 0.08 + ph * 0.35, (H(i, 3) - 0.5) * 0.06)); b.material.opacity = 0.8 * (1 - ph); });
   lab.toasts.forEach((tt, i) => { const u = t - BT.toast; const base = lab.toaster ? lab.toaster.position : V3(-0.2, 1.4, -2.05); const up = u > 0 ? Math.max(0, 3.2 * u - 4.9 * u * u) : 0; tt.position.set(base.x - 0.05 + i * 0.1, base.y + 0.3 + up, base.z); tt.rotation.set(0, 0, u > 0 ? u * (i ? 6 : -5) : 0); });
@@ -560,15 +574,16 @@ function showSet(s) { const { scene } = ctx; for (const [k, g] of Object.entries
 const TD = 0.6;
 function trans(t) { let i = SHOTS.findIndex((x) => t >= x.start && t < x.end); if (i < 0) i = SHOTS.length - 1; const cur = SHOTS[i], prev = SHOTS[i - 1]; const on = !!prev && !cur.noT && t - cur.start < TD; return { cur, prev, on, mix: on ? sm(0, TD, t - cur.start) : 1, i }; }
 export function update(tn) { const t = W(tn); const tr = trans(t); const { camera } = ctx; setCam(camera, tr.cur, t); updateHero(t); updateSet(tr.cur.set, t, camera); showSet(tr.cur.set); updateDiagrams(t);
+  fxo.update(t, (at) => { const v = typeof at === 'function' ? at() : at; if (!v) return null; camera.updateMatrixWorld(); const p = toPx(camera, v); return p; });
   const v = VHS(t); const mm = clk(t); vhs.update(t, v, { label: t > 8 && t < 10 ? '⏮ GLITCH' : '◀◀ REWIND', time: t < 5 ? `15:0${Math.max(0, Math.floor(mm) % 10)}:${String(Math.floor((((mm % 1) + 1) % 1) * 60)).padStart(2, '0')}` : t > 50 ? '07:00:00' : '' });
   fx.flash.style.opacity = Math.max(sm(BT.bong, BT.bong + 0.04, t) * (1 - sm(BT.bong + 0.04, BT.bong + 0.3, t)) * 0.45, sm(BT.toast, BT.toast + 0.03, t) * (1 - sm(BT.toast + 0.03, BT.toast + 0.25, t)) * 0.25, sm(BT.eight, BT.eight + 0.04, t) * (1 - sm(BT.eight + 0.04, BT.eight + 0.4, t)) * 0.35); }
 function postFx(t, s, cam) {
-  const o = { shock: [0, 0, 0, 0], blur: 0, ca: 0, bloom: 0.16, threshold: 0.9, vig: 0.26, sat: 1.1 };
+  const o = { shock: [0, 0, 0, 0], blur: 0, ca: 0, bloom: 0.2, threshold: 0.9, vig: 0.24, sat: 1.24 };
   const hit = (t0, d, amp, ca) => { if (t > t0 && t < t0 + d) { const u = (t - t0) / d; o.shock = [0.5, 0.5, u * 1.1, amp * (1 - u)]; o.ca = Math.max(o.ca, ca * (1 - u)); } };
-  const v = VHS(t); o.ca = Math.max(o.ca, v * 0.012); o.blur = v * 0.25; o.sat = lerp(1.1, 0.75, v);
+  const v = VHS(t); o.ca = Math.max(o.ca, v * 0.012); o.blur = v * 0.25; o.sat = lerp(1.24, 0.75, v);
   if (s === 'C') { hit(BT.bong, 0.7, 0.04, 0.014); hit(BT.eight, 0.7, 0.035, 0.01); if (t > 2.05 && t < 2.6) o.sat = 0.6; }
-  else if (s === 'A') { hit(BT.wake, 0.5, 0.025, 0.008); if (t > 48.6) { o.bloom = 0.24; o.sat = lerp(1.15, 0.75, v); } }
-  else if (s === 'I') { hit(BT.toast, 0.5, 0.03, 0.01); if (t > 17.9 && t < 18.6) { o.bloom = 0.35; o.threshold = 0.75; } }
+  else if (s === 'A') { hit(BT.wake, 0.5, 0.025, 0.008); if (t > 48.6) { o.bloom = 0.24; o.sat = lerp(1.28, 0.75, v); } }
+  else if (s === 'I') { hit(BT.toast, 0.5, 0.03, 0.01); o.sat = Math.min(o.sat, 1.12); if (t > 17.9 && t < 18.6) { o.bloom = 0.24; o.threshold = 0.92; } }
   else if (s === 'T') { o.vig = 0.4; o.bloom = 0.22; o.threshold = 0.8; }
   void cam; void screenOf; return o; }
 export function render(c, tn) {
@@ -577,4 +592,84 @@ export function render(c, tn) {
     drawB = () => { updateHero(tp); updateSet(tr.prev.set, tp, camB); showSet(tr.prev.set); renderer.render(scene, camB); updateHero(t); updateSet(tr.cur.set, t, camera); }; }
   const o = postFx(t, tr.cur.set, camera);
   post.frame({ drawA: () => { showSet(tr.cur.set); renderer.render(scene, camera); }, drawB, mix: tr.mix, ...o });
+}
+
+// ---------- extras: colour, life and energy (bunting, planters, steam, flocks, confetti, feather puffs, dust, comic bursts) ----------
+const RAINBOW = ['#ff3d4d', '#ffb02a', '#ffe14d', '#5fd068', '#3aa0ff', '#9b5de5', '#ff6fb5'];
+function buildExtras() {
+  const C = sets.C, A = sets.A; const col = new THREE.Color();
+  // bunting strung across the street (catenary strings of little flags)
+  const flagG = new THREE.BufferGeometry().setFromPoints([V3(-0.16, 0, 0), V3(0.16, 0, 0), V3(0, -0.34, 0)]); flagG.computeVertexNormals();
+  const spans = [[-44, -6.9, -40, 6.9], [-27, -6.9, -24, 6.9], [-6.5, -6.9, -3.5, 6.9], [7, -6.9, 10, 6.9], [24, -6.9, 27, 6.9]]; const fl = [];
+  const lineM = new THREE.MeshBasicMaterial({ color: '#333' });
+  for (const [x0, z0, x1, z1] of spans) { const a = V3(x0, 5.6, z0), b = V3(x1, 5.6, z1), mid = a.clone().lerp(b, 0.5).add(V3(0, -1.0, 0)); const cv = new THREE.QuadraticBezierCurve3(a, mid, b);
+    C.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 24, 0.018, 4), lineM)); const n = Math.floor(cv.getLength() / 0.55); for (let i = 1; i < n; i++) fl.push({ p: cv.getPointAt(i / n), d: cv.getTangentAt(i / n), c: RAINBOW[(i + fl.length) % RAINBOW.length], ph: i * 0.7 }); }
+  city.flags = new THREE.InstancedMesh(flagG, toon(THREE, '#ffffff', { side: THREE.DoubleSide }), fl.length); city.flagData = fl;
+  fl.forEach((f, i) => city.flags.setColorAt(i, col.set(f.c))); city.flags.castShadow = true; C.add(city.flags);
+  // café planters bursting with flowers + window boxes
+  const box = toon(THREE, '#6a4a32'); const petals = [];
+  for (const px of [-3.55, 3.55]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.45).translate(0, 0.225, 0), box); b.position.set(px, 0.16, -6.65); outline(THREE, b, 0.015); b.castShadow = true; C.add(b);
+    for (let k = 0; k < 26; k++) petals.push([px + (H(k, px) - 0.5) * 0.8, 0.16 + 0.48 + H(k, 3) * 0.22, -6.65 + (H(k, 5) - 0.5) * 0.36, RAINBOW[k % RAINBOW.length], 0.05 + H(k, 7) * 0.035]); }
+  const pm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), toon(THREE, '#ffffff'), petals.length); petals.forEach(([x, y, z, c, r], i) => { M4.compose(V1.set(x, y, z), QQ.identity(), SV.set(r, r * 0.8, r)); pm.setMatrixAt(i, M4); pm.setColorAt(i, col.set(c)); }); C.add(pm);
+  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), toon(THREE, '#4f9a3a')); for (const px of [-3.55, 3.55]) { const lv = leaves.clone(); lv.scale.set(0.42, 0.14, 0.2); lv.position.set(px, 0.66, -6.65); C.add(lv); }
+  // coffee steam
+  const steamT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  fx.steamT = steamT; city.steam = Array.from({ length: 7 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamT, transparent: true, depthWrite: false, opacity: 0.5 })); C.add(sp); return sp; });
+  // bird flocks: around the clock tower + over the street (they fly backwards in the rewinds)
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.25, -0.55, 0.12, -0.05, 0, 0, -0.1, 0, 0, 0.25, 0, 0, -0.1, 0.55, 0.12, -0.05, 0, 0, -0.1, -0.08, 0, -0.35, 0.08, 0, -0.35], 3)); bg.computeVertexNormals();
+  city.flock = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ color: '#2b2b33', side: THREE.DoubleSide }), 46); city.flock.frustumCulled = false; C.add(city.flock);
+  // confetti for 3:08
+  const cg = new THREE.PlaneGeometry(0.07, 0.11); city.conf = new THREE.InstancedMesh(cg, toon(THREE, '#ffffff', { side: THREE.DoubleSide }), 260); city.conf.frustumCulled = false; for (let i = 0; i < 260; i++) city.conf.setColorAt(i, col.set(RAINBOW[i % RAINBOW.length])); C.add(city.conf);
+  // feather puffs when the pigeon lands (tower hand + alarm clock)
+  const mkPuff = (G) => Array.from({ length: 7 }, () => { const f = new THREE.Mesh(apt.feather.geometry, apt.feather.material); f.scale.setScalar(1.6); f.visible = false; G.add(f); return f; });
+  city.puff = mkPuff(C); apt.puff = mkPuff(A);
+  // warm dust motes floating in the apartment sunbeams
+  const n = 260, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([-2.8 + H(i, 1) * 5.6, 0.3 + H(i, 2) * 2.4, -2.4 + H(i, 3) * 4.6], i * 3);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); apt.motes0 = pos.slice();
+  apt.motes = new THREE.Points(pg, new THREE.PointsMaterial({ map: steamT, color: '#ffe2a8', size: 0.035, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 })); A.add(apt.motes);
+  // screen-space comic energy (authored on the scene clock)
+  fxo = makeFxOverlay(document.getElementById('stage'));
+  const headAt = (dy = 0.75) => () => (hero.w.visible ? hero.head.getWorldPosition(V3(0, 0, 0)).add(V3(0, dy * 0.7, 0)) : null);
+  fxo.burst('BONG!', BT.bong, { y: 700, color: '#ffe14d', star: '#ff5a3d', rot: -7, size: 150, dur: 0.75 });
+  fxo.burst('RIIING!', 4.66, { y: 760, color: '#ffffff', star: '#3a8bff', rot: 6, size: 120, dur: 0.6 });
+  fxo.burst('POOF!', BT.gone + 0.02, { y: 820, color: '#ffffff', star: '#9b5de5', rot: -5, size: 130, dur: 0.7 });
+  fxo.burst('NOM', 12.7, { x: 330, y: 980, color: '#ffe14d', star: '#ff6fb5', rot: -10, size: 90, dur: 0.6, points: 10 });
+  fxo.burst('NOM', 13.35, { x: 380, y: 930, color: '#ffe14d', star: '#ff6fb5', rot: 8, size: 80, dur: 0.55, points: 10 });
+  fxo.burst('POP!', BT.toast, { at: () => lab.toaster?.getWorldPosition(V3(0, 0, 0)).add(V3(0, 0.55, 0)), color: '#ffe14d', star: '#ff3d4d', rot: -8, size: 140, dur: 0.85 });
+  fxo.burst('CUCKOO!', BT.cuckoo + 0.03, { y: 720, color: '#ffe14d', star: '#2a9d8f', rot: 5, size: 120, dur: 0.9 });
+  fxo.burst('WOMP WOMP', BT.tues + 0.15, { y: 1060, color: '#dfe6f0', star: '#56607a', rot: -4, size: 80, dur: 1.0, points: 12 });
+  fxo.burst('!GNOB', BT.chime + 0.05, { y: 760, color: '#ffe14d', star: '#5ad1ff', rot: 8, size: 140, dur: 0.9 });
+  fxo.burst('?!', 30.05, { at: headAt(), color: '#ffffff', star: '#3a8bff', rot: -6, size: 110, dur: 0.9, points: 10 });
+  fxo.burst('ZOOM!', 33.5, { y: 760, color: '#ffffff', star: '#e23038', rot: -10, size: 140, dur: 0.7 });
+  fxo.burst('!', BT.sees + 0.05, { at: headAt(), color: '#ffe14d', star: '#e23038', rot: 0, size: 130, dur: 0.9, points: 9 });
+  fxo.burst('COO.', BT.pigeon + 0.2, { y: 640, color: '#ffffff', star: '#7a6a9a', rot: -5, size: 110, dur: 0.9 });
+  fxo.burst('DING!', BT.eight, { y: 680, color: '#ffe14d', star: '#5fd068', rot: -6, size: 150, dur: 0.9 });
+  fxo.burst('COO', BT.coo, { y: 720, color: '#ffffff', star: '#ff3d4d', rot: 5, size: 180, dur: 0.75, shake: 2 });
+  fxo.speed(2.65, 4.5, { amt: 0.6 }); fxo.speed(33.55, 35.4, { amt: 1 }); fxo.speed(35.5, 38.35, { mode: 'up', amt: 0.8 }); fxo.speed(40.2, 41.45, { amt: 0.45 }); fxo.speed(53.35, 54.4, { amt: 0.7 });
+  const hue = { C: 32, A: 18, I: 330, T: 40 }; SHOTS.forEach((sh, i) => { if (i && !sh.noT) fxo.leak(sh.start - 0.15, { dur: 0.75, hue: hue[sh.set] }); });
+}
+function updateExtrasC(t, a) {
+  const col = new THREE.Color();
+  // bunting flutters in the breeze
+  city.flagData.forEach((f, i) => { const sw = Math.sin(t * 3.1 + f.ph) * 0.35; QQ.setFromEuler(EE.set(sw, Math.atan2(f.d.x, f.d.z) + Math.PI / 2, 0)); M4.compose(f.p, QQ, SV.set(1, 1, 1)); city.flags.setMatrixAt(i, M4); }); city.flags.instanceMatrix.needsUpdate = true;
+  // steam curling up from the cup
+  const cup = V3(TABLE.x - 0.2, TABLE.y + 0.86, TABLE.z + 0.15); city.steam.forEach((sp, i) => { const ph = (a * 0.45 + i / city.steam.length) % 1; sp.position.copy(cup).add(V3(Math.sin(ph * 6 + i) * 0.04, ph * 0.45, Math.cos(ph * 5 + i) * 0.03)); sp.scale.setScalar(0.05 + ph * 0.16); sp.material.opacity = 0.45 * Math.sin(Math.PI * ph); });
+  // flocks (ambient time: they reverse in the rewinds)
+  for (let i = 0; i < 46; i++) { const tower = i < 28, r = tower ? 14 + H(i, 1) * 14 : 18 + H(i, 2) * 14, w = (tower ? 0.22 : 0.3) * (H(i, 3) > 0.5 ? 1 : -1) * (0.8 + H(i, 4) * 0.4), ang = a * w + H(i, 5) * 6.28;
+    const cx = tower ? TW.x : -2, cz = tower ? TW.z + 4 : 10, cy = tower ? 52 + H(i, 6) * 12 + Math.sin(a * 0.7 + i) * 1.2 : 24 + H(i, 7) * 6;
+    V1.set(cx + Math.cos(ang) * r, cy, cz + Math.sin(ang) * r * 0.7); const head = Math.atan2(-Math.sin(ang) * Math.sign(w), Math.cos(ang) * 0.7 * Math.sign(w));
+    const flap = 0.25 + 0.75 * Math.abs(Math.sin(t * 11 + i * 1.7)); QQ.setFromEuler(EE.set(0, head, Math.sin(ang) * 0.3 * Math.sign(w))); M4.compose(V1, QQ, SV.set(tower ? 1.1 : 0.7, flap * (tower ? 1.1 : 0.7), tower ? 1.1 : 0.7)); city.flock.setMatrixAt(i, M4); }
+  city.flock.instanceMatrix.needsUpdate = true;
+  // confetti at 3:08: bursts from the ledge, flutters down
+  const cu = t - BT.eight; city.conf.visible = cu > 0 && cu < 3.4;
+  if (city.conf.visible) { const o = V3(-14.6, LEDGE_Y + 1.6, LEDGE_Z + 0.4); for (let i = 0; i < 260; i++) { const vx = (H(i, 1) - 0.5) * 7, vy = 3 + H(i, 2) * 5, vz = (H(i, 3) - 0.2) * 5, d = (1 - Math.exp(-2.2 * cu)) / 2.2;
+      V1.set(o.x + vx * d + Math.sin(cu * 3 + i) * 0.15 * cu, o.y + vy * d - 1.1 * cu * cu * 0.5 - 0.6 * cu, o.z + vz * d); QQ.setFromEuler(EE.set(cu * (5 + H(i, 4) * 8), cu * 3 + i, cu * (4 + H(i, 5) * 6))); M4.compose(V1, QQ, SV.set(1, 1, 1)); city.conf.setMatrixAt(i, M4); } city.conf.instanceMatrix.needsUpdate = true; }
+  // feather puff where the pigeon lands on the minute hand
+  puff(city.puff, t - 40.0, tower ? perchPoint('C', 0.6) : V3(0, 0, 0)); void col;
+}
+function puff(list, u, at) { list.forEach((f, i) => { f.visible = u > 0 && u < 2.2; if (!f.visible) return; const a = i / list.length * 6.28; f.position.copy(at).add(V3(Math.cos(a) * 0.5 * (1 - Math.exp(-u * 3)) + Math.sin(u * 3 + i) * 0.08, 0.15 + 0.35 * (1 - Math.exp(-u * 4)) - u * 0.32, Math.sin(a) * 0.3 * (1 - Math.exp(-u * 3))));
+  f.rotation.set(Math.sin(u * 4 + i) * 0.8, u * 2 + i, Math.cos(u * 3 + i) * 0.9); f.material.opacity = 1; }); }
+function updateExtrasA(t) {
+  const p = apt.motes.geometry.attributes.position, o = apt.motes0; for (let i = 0; i < p.count; i++) p.setXYZ(i, o[i * 3] + Math.sin(t * 0.3 + i) * 0.12, o[i * 3 + 1] + ((t * 0.05 + H(i, 9)) % 1) * 0.3 - 0.15, o[i * 3 + 2] + Math.cos(t * 0.25 + i * 1.3) * 0.12); p.needsUpdate = true;
+  puff(apt.puff, t - 51.95, V3(NSTAND.x + 0.05, (apt.alarmTop ?? 0.85) + 0.1, NSTAND.z + 0.02)); apt.puff.forEach((f) => f.scale.setScalar(0.9));
 }
