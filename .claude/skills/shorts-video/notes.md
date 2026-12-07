@@ -17,3 +17,4 @@
 - Hook: subject on screen from frame 1 with big motion in the first seconds, and a NEW twist every video tied to the topic (growth is just one option; never reuse the last video's hook idea).
 - Backgrounds: realistic (sky dome with sun + clouds, ridged mountains, realistic trees/forest, dense grass); cast stays toon. Check layering on every frame and transition before rendering.
 
+- Every script.md gets a "Voice read" section: per-line emotion + delivery (tone, CAPS emphasis, ... holds, / breaths) following the video's emotional arc, and VO lines written to be felt (second person, short punchy lines), so the user can voice it with emotion.
