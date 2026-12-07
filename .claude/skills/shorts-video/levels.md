@@ -66,3 +66,11 @@ Flat 2D ink-on-paper canvas planes, capsule/plane stick limbs, orthographic-feel
 - Lighting: per-set key + fill + hemisphere, 4096 shadow maps with tight frustums, sun direction roughly matching the sky sun; bloom 0.2 / threshold 0.9; keep shock/CA gentle (≤0.02 / 0.006) so buildings never smear.
 - Review checklist each pass: snap key frames + every transition, check layering (nothing poking through, panels above captions, no blank/grey backgrounds, characters never behind walls), sky/sun/clouds/mountains/trees visible and realistic in every outdoor shot.
 
+
+## L10 — What If: All Animals Attacked Humans At Once (L9 stick man + real animated animals)
+- Cast = rigged Sketchfab GLBs via `models.js loadAnimated(... {fitClip})` (size measured on the POSED skinned box, never the bind pose) + `inkSkinned` outline hull; per-model YAW table + clip-name table in the video's `cast.js`. Deterministic: `mixer.setTime` per frame, procedural bone twists after the clip (cat hiss: arch spine, pin ears, puff tail; slit pupils as spheres at the eye bones).
+- Rule: every verb in the script is a visible animation (dogs turn → Bark/Jump clips → leash snaps → Run; doors burst; bull charges + rails fly; lions run → skid (slow clip + dust) → back off; crowd cheer; scale pans drop + beam tips; ants stream + climb; rat gnaws + sparks + cable half swings down; termites climb, house sags, collapses; windows switch off in waves; hatch slams; mosquito circles + lands).
+- Crowds: `engine/kit/crowd.js` (one posed template rig → InstancedMesh per part, looks attached) for 1,000+ white people; far crowd low-poly instanced to the horizon.
+- City windows: `city.js` facade glow maps (`fx.facadeMats[].emissiveIntensity`) for night + staggered "go dark".
+- Vertical framing lesson: horizontal half-FOV is only ~14° at fov 48 → keep the subject within ±0.25 × distance of the look line; check every shot in snaps (hero dropped out of frame twice).
+- Audio: per-video `sfx.py` synths creature sounds on the Bed (purr, hiss, growl, bark, cluck, moo, lion, squeak, whine, crawl, creak) + whoosh on every cut; `music_bed.py --mood eerie`; `mix_final.sh` → 0 silence hits.

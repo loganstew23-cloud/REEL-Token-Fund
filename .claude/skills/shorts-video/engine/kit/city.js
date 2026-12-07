@@ -16,12 +16,13 @@ export const gnd = (x, z) => (z > 64 ? 0.02 : Math.abs(x) > 5 ? SW : 0);
 
 // ---------- textures ----------
 // facade tile = 8 x 8 units (2 floors x 4 bays); kinds: 0 brick sash, 1 glass curtain, 2 stucco balconies, 3 storefront (podium)
-function facadeTex(kind, seed = 0) {
-  return canvasTex(512, 512, (x) => {
+function facadeTex(kind, seed = 0) { // map + tex.userData.glow (lit windows only, for emissiveMap night lighting)
+  let g2 = null; const glow = canvasTex(512, 512, (x) => { g2 = x; x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); });
+  const tex = canvasTex(512, 512, (x) => {
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512);
     const win = (gx, gy, w, h, lit, s) => { const g = x.createLinearGradient(gx, gy, gx + w * 0.7, gy + h);
       if (lit) { g.addColorStop(0, '#fff3c4'); g.addColorStop(0.5, '#ffd27a'); g.addColorStop(1, '#e99a46'); } else { g.addColorStop(0, '#c6dcf2'); g.addColorStop(0.5, '#6f8fb8'); g.addColorStop(1, '#2e4468'); }
-      x.fillStyle = g; x.fillRect(gx, gy, w, h);
+      x.fillStyle = g; x.fillRect(gx, gy, w, h); if (lit && g2) { g2.fillStyle = '#ffd48a'; g2.fillRect(gx, gy, w, h); }
       if (!lit) { x.fillStyle = 'rgba(255,255,255,0.28)'; x.beginPath(); x.moveTo(gx + w * 0.1, gy + h); x.lineTo(gx + w * 0.45, gy); x.lineTo(gx + w * 0.62, gy); x.lineTo(gx + w * 0.27, gy + h); x.fill(); }
       if (H(s, 3) > 0.55) { x.fillStyle = lit ? 'rgba(255,236,200,0.85)' : 'rgba(236,230,214,0.85)'; x.fillRect(gx, gy, w, h * (0.18 + H(s, 4) * 0.35)); } };
     if (kind === 0) { // red brick, sash windows, stone sills and lintels
@@ -46,7 +47,7 @@ function facadeTex(kind, seed = 0) {
         x.fillStyle = '#1a1c22'; x.fillRect(ox + 10, 16, 236, 76); x.fillStyle = '#ffe9b0'; x.font = 'bold 50px sans-serif'; x.fillText(['CAFE', 'DELI', 'BANK', 'PIZZA', 'BOOKS', 'SHOES', 'TOYS', 'NEWS'][Math.floor(H(q, seed + 12) * 8)], ox + 26, 72); }
     }
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, 4, 4);
-  }, [1, 1]);
+  }, [1, 1]); glow.needsUpdate = true; tex.userData.glow = glow; return tex;
 }
 function roadTex() { return canvasTex(512, 1024, (x, w, h) => { x.fillStyle = '#4b4e55'; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 26000; i++) { const v = 60 + H(i, 1) * 40; x.fillStyle = `rgba(${v},${v},${v + 4},0.5)`; x.fillRect(H(i, 2) * w, H(i, 3) * h, 2, 2); }
@@ -100,8 +101,8 @@ export function buildCity(G, fx, o = {}) {
   const building = (x0, x1, z0, z1, h, k, v, side) => { // side: +1 east block (street face at x0), -1 west block (street face at x1)
     (fx.blds ??= []).push({ x0, x1, z0, z1, h, side }); // footprints for overlays (window lights, etc.)
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, P0 = 4.6; const tint = tints[Math.floor(H(v, k + 3) * tints.length)];
-    const shaft = boxGeo(w, h - P0, d, 8, 8); shaft.translate(cx, P0, cz); add('f' + k + v + tint, null, shaft); groups.get('f' + k + v + tint).mat ??= toon(THREE, tint, { map: kinds[k][v] });
-    const pod = boxGeo(w + 0.2, P0, d + 0.2, 8, P0); pod.translate(cx, 0, cz); add('s' + (v % 4), toon(THREE, '#ffffff', { map: shop[v % 4] }), pod);
+    const shaft = boxGeo(w, h - P0, d, 8, 8); shaft.translate(cx, P0, cz); add('f' + k + v + tint, null, shaft); groups.get('f' + k + v + tint).mat ??= toon(THREE, tint, { map: kinds[k][v], emissive: '#ffffff', emissiveMap: kinds[k][v].userData.glow, emissiveIntensity: 0 });
+    const pod = boxGeo(w + 0.2, P0, d + 0.2, 8, P0); pod.translate(cx, 0, cz); add('s' + (v % 4), toon(THREE, '#ffffff', { map: shop[v % 4], emissive: '#ffffff', emissiveMap: shop[v % 4].userData.glow, emissiveIntensity: 0 }), pod);
     trimG.push(bx(w + 0.5, 0.35, d + 0.5, cx, P0 - 0.05, cz)); for (let y = P0 + 8; y < h - 1; y += 8) trimG.push(bx(w + 0.22, 0.22, d + 0.22, cx, y, cz));
     trimG.push(bx(w + 0.6, 0.55, d + 0.6, cx, h - 0.2, cz)); for (const [ox, oz, sx, sz] of [[0, d / 2, w, 0.3], [0, -d / 2, w, 0.3], [w / 2, 0, 0.3, d], [-w / 2, 0, 0.3, d]]) trimG.push(bx(sx + 0.3, 0.9, sz + 0.3, cx + ox, h, cz + oz));
     const rf = new THREE.BoxGeometry(w - 0.3, 0.06, d - 0.3); rf.translate(cx, h + 0.03, cz); roofG.push(rf);
@@ -122,6 +123,7 @@ export function buildCity(G, fx, o = {}) {
   for (const side of [-1, 1]) for (let z = -180; z < 60; z += 14) { const h = 20 + H(z, side + 30) * 50; const x0 = side > 0 ? 30 : -46, x1 = x0 + 16; building(x0, x1, z, z + 13.6, h, Math.floor(H(z, side + 31) * 3), (v++) % 4, side); }
   // plaza ring of towers
   for (let i = 0; i < 16; i++) { const a = Math.PI * (0.06 + i / 15 * 0.88), r = 70; const cx = Math.cos(a) * r, cz = 100 + Math.sin(a) * r * 0.75; if (Math.abs(cx) < 12 && cz < 110) continue; const h = 26 + H(i, 50) * 60; building(cx - 8, cx + 8, cz - 8, cz + 8, h, i % 3, i % 4, 1); }
+  fx.facadeMats = [...groups.values()].map((q) => q.mat); // set emissiveIntensity > 0 for lit windows at night
   for (const { mat, geos } of groups.values()) { const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = m.receiveShadow = true; outline(THREE, m, 0.08); G.add(m); }
   const addM = (gs, mat, o = 0) => { const m = new THREE.Mesh(mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g))), mat); m.castShadow = m.receiveShadow = true; if (o) outline(THREE, m, o); G.add(m); return m; };
   addM(trimG, toon(THREE, '#efe8dc'), 0.04); addM(roofG, toon(THREE, '#ffffff', { map: gravel })); addM(gearG, toon(THREE, '#c4cad4'), 0.03); addM(darkG, toon(THREE, '#3c4048')); addM(tankG, toon(THREE, '#8a5a3a'), 0.03); addM(fireG, toon(THREE, '#2a2c30'));
