@@ -13,3 +13,11 @@ User ask (2026-12-08): more detailed stick man models (like the realistic animal
 - [ ] `engine/kit/build.js` — canvas textures w/ bump (brick, siding, plaster, stone, roof tiles, shingles, planks, asphalt, paving), windows (frame, sill, mullions, glass, fake interior, curtains, night glow), doors, makeHouse (gable/hip roof w/ overhang, fascia, gutters, chimney, porch, fence, garden), makeApartment (cornices, balconies, AC units, storefronts w/ awnings + signs, rooftop tank/vents), makeStreet (lanes, crosswalk, curbs, tiles, lamps, benches, hydrants), buildTown/buildVillage presets.
 - [ ] `out/l11-showcase/` — ~14 s demo: face emotion montage → village walk + wave → town street jump/celebrate → golden-hour drone pull-back. Snap review, render.
 - [ ] Docs: levels.md L11, SKILL.md step 3 pointer, styles/stick-man.md, notes.md; memory note stick-man-standard → L11.
+
+## Detail rules (user, 2026-12-08): hunt the little things in every topic
+- Nothing floats: every character, prop, tree, rock, building and fence sits on the ground it stands on (sample the terrain height at the base; sink bases a few cm; buildings get a foundation that reaches below the lowest corner on slopes; shoe soles touch the ground when planted).
+- Keep a "details found + fixed" list below while building; check each snap for floating, clipping, z-fighting, seams, mismatched materials, popping, sliding feet.
+
+### Details found + fixed
+- Old rig: spherical feet sank ~2 cm or hovered depending on pose → HD shoes put the sole bottom exactly at ankle − 0.06 (motion.js ANK) and lie flat when planted.
+- moveAlong: speed now ramps in/out (no instant start/stop slide); gait phase locked to distance (no foot skate).
