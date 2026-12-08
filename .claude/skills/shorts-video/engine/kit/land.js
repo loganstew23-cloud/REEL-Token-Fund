@@ -63,13 +63,14 @@ export function makeLand(T, o = {}) {
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = bumpN(-vViewPosition, normal, terrainH * 0.06);');
   };
   const terrain = new T.Mesh(geo, mat); terrain.receiveShadow = true;
-  const U = { time: { value: 0 }, push: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -1, 0)) } };
+  const U = { time: { value: 0 }, push: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -1, 0)) }, burn: { value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, -1, 0)) } };
   const L = { terrain, h, path, lakes, U, normal: (x, z) => { const e = 0.3; return new T.Vector3(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize(); },
+    burn(list) { U.burn.value.forEach((v, i) => { const q = list[i]; if (q) v.set(q[0], q[1], q[2], q[3]); else v.set(0, 0, -1, 0); }); }, // blast zones [[x, z, r, t0]]: grass flattens + chars, leaves char, as the shock front arrives
     tick(t, pushers = []) { U.time.value = t; U.push.value.forEach((v, i) => { const q = pushers[i]; if (q) v.set(q[0], q[1], q[2] ?? 0.6, q[3] ?? 1); else v.set(0, 0, -1, 0); }); } };
   return L;
 }
 // wind + push-away vertex code shared by grass, flowers and leaves (k = bend strength, uses position.y as height)
-const windVS = (k, pushK = 1) => `#include <begin_vertex>
+const windVS = (k, pushK = 1, flat = 1) => `#include <begin_vertex>
   #ifdef USE_INSTANCING
     vec3 ip = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
   #else
@@ -87,9 +88,14 @@ const windVS = (k, pushK = 1) => `#include <begin_vertex>
     IM = mat3(modelMatrix * instanceMatrix);
   #endif
   float hw = max((IM * vec3(0., hk, 0.)).y, 0.05);
-  transformed += inverse(IM) * vec3(bend.x, -dot(bend, bend) * 0.5 / hw, bend.y);`;
-const addWind = (mat, U, k, pushK) => { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { prev?.call(mat, sh, r); sh.uniforms.uTime = U.time; sh.uniforms.uPush = U.push;
-  sh.vertexShader = 'uniform float uTime; uniform vec4 uPush[6];\n' + sh.vertexShader.replace('#include <begin_vertex>', windVS(k, pushK)); }; mat.customProgramCacheKey = () => 'wind' + k + pushK; return mat; };
+  transformed += inverse(IM) * vec3(bend.x, -dot(bend, bend) * 0.5 / hw, bend.y);
+  float bk = 0.; for (int i = 0; i < 8; i++) { vec4 B = uBurn[i]; if (B.z > 0.) { float dl = length(ip.xz - B.xy); float arr = B.w + dl / (B.z * 3.);
+    bk = max(bk, (1. - smoothstep(B.z * 0.75, B.z * 1.05, dl)) * smoothstep(arr, arr + 0.2, uTime)); } }
+  vBurn = bk; transformed.y *= 1. - ${(0.82).toFixed(2)} * bk * ${flat.toFixed(1)};`;
+const addWind = (mat, U, k, pushK, flat = pushK > 0 ? 1 : 0) => { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { prev?.call(mat, sh, r); sh.uniforms.uTime = U.time; sh.uniforms.uPush = U.push; sh.uniforms.uBurn = U.burn;
+  sh.vertexShader = 'uniform float uTime; uniform vec4 uPush[6]; uniform vec4 uBurn[8]; varying float vBurn;\n' + sh.vertexShader.replace('#include <begin_vertex>', windVS(k, pushK, flat));
+  sh.fragmentShader = 'varying float vBurn;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.026, 0.022), vBurn);'); };
+  mat.customProgramCacheKey = () => 'wind' + k + pushK + flat; return mat; };
 // ---------- grass: individual curved blades ----------
 function bladeGeo(T) { const g = new T.PlaneGeometry(0.034, 1, 1, 5); g.translate(0, 0.5, 0); const p = g.attributes.position, c = [];
   for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y) ** 0.9); p.setZ(i, y * y * 0.18); const k = y; c.push(0.35 + 0.65 * k, 0.4 + 0.6 * k, 0.3 + 0.7 * k); }
