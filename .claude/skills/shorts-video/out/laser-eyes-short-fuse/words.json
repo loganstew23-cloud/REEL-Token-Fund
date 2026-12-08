@@ -1,0 +1,534 @@
+[
+{
+"word": "This",
+"start": 0.0,
+"end": 0.347
+},
+{
+"word": "is",
+"start": 0.347,
+"end": 0.521
+},
+{
+"word": "Dale",
+"start": 0.521,
+"end": 0.868,
+"brk": true
+},
+{
+"word": "Dale",
+"start": 1.324,
+"end": 1.703
+},
+{
+"word": "has",
+"start": 1.703,
+"end": 1.988
+},
+{
+"word": "laser",
+"start": 1.988,
+"end": 2.462
+},
+{
+"word": "eyes\u2026",
+"start": 2.462,
+"end": 2.935
+},
+{
+"word": "and",
+"start": 3.369,
+"end": 3.571
+},
+{
+"word": "the",
+"start": 3.571,
+"end": 3.774
+},
+{
+"word": "patience",
+"start": 3.774,
+"end": 4.313
+},
+{
+"word": "of",
+"start": 4.313,
+"end": 4.448
+},
+{
+"word": "a",
+"start": 4.448,
+"end": 4.582
+},
+{
+"word": "toaster",
+"start": 4.582,
+"end": 5.054,
+"brk": true
+},
+{
+"word": "A",
+"start": 5.72,
+"end": 5.888
+},
+{
+"word": "seagull",
+"start": 5.888,
+"end": 6.478
+},
+{
+"word": "steals",
+"start": 6.478,
+"end": 6.983
+},
+{
+"word": "his",
+"start": 6.983,
+"end": 7.236
+},
+{
+"word": "very",
+"start": 7.236,
+"end": 7.572
+},
+{
+"word": "last",
+"start": 7.572,
+"end": 7.909
+},
+{
+"word": "fry",
+"start": 7.909,
+"end": 8.162,
+"brk": true
+},
+{
+"word": "Dale",
+"start": 8.647,
+"end": 9.158
+},
+{
+"word": "is\u2026",
+"start": 9.158,
+"end": 9.54
+},
+{
+"word": "miffed",
+"start": 9.798,
+"end": 10.373,
+"brk": true
+},
+{
+"word": "The",
+"start": 11.201,
+"end": 11.349
+},
+{
+"word": "vending",
+"start": 11.349,
+"end": 11.696
+},
+{
+"word": "machine",
+"start": 11.696,
+"end": 12.042
+},
+{
+"word": "eats",
+"start": 12.168,
+"end": 12.451
+},
+{
+"word": "his",
+"start": 12.451,
+"end": 12.664
+},
+{
+"word": "dollar",
+"start": 12.664,
+"end": 13.089,
+"brk": true
+},
+{
+"word": "The",
+"start": 13.581,
+"end": 13.797
+},
+{
+"word": "chips",
+"start": 13.797,
+"end": 14.157
+},
+{
+"word": "hang\u2026",
+"start": 14.157,
+"end": 14.517
+},
+{
+"word": "by",
+"start": 14.85,
+"end": 15.036
+},
+{
+"word": "one",
+"start": 15.036,
+"end": 15.315
+},
+{
+"word": "corner",
+"start": 15.315,
+"end": 15.872,
+"brk": true
+},
+{
+"word": "Fuming",
+"start": 16.32,
+"end": 17.086,
+"brk": true
+},
+{
+"word": "A",
+"start": 17.749,
+"end": 17.888
+},
+{
+"word": "slow",
+"start": 17.888,
+"end": 18.167
+},
+{
+"word": "walker",
+"start": 18.167,
+"end": 18.585
+},
+{
+"word": "on",
+"start": 18.585,
+"end": 18.724
+},
+{
+"word": "a",
+"start": 18.724,
+"end": 18.864
+},
+{
+"word": "narrow",
+"start": 18.864,
+"end": 19.282
+},
+{
+"word": "sidewalk\u2026",
+"start": 19.282,
+"end": 19.909
+},
+{
+"word": "stops",
+"start": 20.163,
+"end": 20.722
+},
+{
+"word": "dead",
+"start": 20.722,
+"end": 21.169,
+"brk": true
+},
+{
+"word": "Livid",
+"start": 21.624,
+"end": 22.246,
+"brk": true
+},
+{
+"word": "Three",
+"start": 23.903,
+"end": 24.363
+},
+{
+"word": "a.m",
+"start": 24.363,
+"end": 24.639,
+"brk": true
+},
+{
+"word": "A",
+"start": 24.996,
+"end": 25.153
+},
+{
+"word": "car",
+"start": 25.153,
+"end": 25.39
+},
+{
+"word": "alarm",
+"start": 25.39,
+"end": 25.783,
+"brk": true
+},
+{
+"word": "Forty",
+"start": 26.164,
+"end": 26.558
+},
+{
+"word": "minutes",
+"start": 26.558,
+"end": 27.11,
+"brk": true
+},
+{
+"word": "Apoplectic",
+"start": 27.463,
+"end": 28.437,
+"brk": true
+},
+{
+"word": "Then\u2026",
+"start": 31.499,
+"end": 31.911
+},
+{
+"word": "silence",
+"start": 32.363,
+"end": 33.025,
+"brk": true
+},
+{
+"word": "In",
+"start": 33.582,
+"end": 33.709
+},
+{
+"word": "a",
+"start": 33.709,
+"end": 33.835
+},
+{
+"word": "broken",
+"start": 33.835,
+"end": 34.213
+},
+{
+"word": "mirror",
+"start": 34.213,
+"end": 34.592,
+"brk": true
+},
+{
+"word": "he",
+"start": 34.787,
+"end": 34.936
+},
+{
+"word": "finally",
+"start": 34.936,
+"end": 35.455
+},
+{
+"word": "sees",
+"start": 35.455,
+"end": 35.752
+},
+{
+"word": "the",
+"start": 35.752,
+"end": 35.974
+},
+{
+"word": "most",
+"start": 35.974,
+"end": 36.271
+},
+{
+"word": "annoying",
+"start": 36.271,
+"end": 36.864
+},
+{
+"word": "thing",
+"start": 36.864,
+"end": 37.235
+},
+{
+"word": "in",
+"start": 37.235,
+"end": 37.384
+},
+{
+"word": "town",
+"start": 37.384,
+"end": 37.68,
+"brk": true
+},
+{
+"word": "Him",
+"start": 38.324,
+"end": 38.716,
+"brk": true
+},
+{
+"word": "The",
+"start": 39.7,
+"end": 39.937
+},
+{
+"word": "guilt",
+"start": 39.937,
+"end": 40.331
+},
+{
+"word": "hits\u2026",
+"start": 40.331,
+"end": 40.725
+},
+{
+"word": "and",
+"start": 41.082,
+"end": 41.356
+},
+{
+"word": "Dale",
+"start": 41.356,
+"end": 41.721
+},
+{
+"word": "gets",
+"start": 41.721,
+"end": 42.087
+},
+{
+"word": "mad",
+"start": 42.087,
+"end": 42.361
+},
+{
+"word": "at",
+"start": 42.361,
+"end": 42.543
+},
+{
+"word": "Dale",
+"start": 42.543,
+"end": 42.909,
+"brk": true
+},
+{
+"word": "Full\u2026",
+"start": 43.414,
+"end": 43.961
+},
+{
+"word": "supernova",
+"start": 43.961,
+"end": 44.947,
+"brk": true
+},
+{
+"word": "He",
+"start": 46.202,
+"end": 46.321
+},
+{
+"word": "looks",
+"start": 46.321,
+"end": 46.62
+},
+{
+"word": "down",
+"start": 46.62,
+"end": 46.859
+},
+{
+"word": "at",
+"start": 47.056,
+"end": 47.161
+},
+{
+"word": "everything",
+"start": 47.161,
+"end": 47.687
+},
+{
+"word": "he's",
+"start": 47.687,
+"end": 47.897
+},
+{
+"word": "ruined\u2026",
+"start": 47.897,
+"end": 48.265
+},
+{
+"word": "and",
+"start": 48.603,
+"end": 48.794
+},
+{
+"word": "lets",
+"start": 48.794,
+"end": 49.048
+},
+{
+"word": "it",
+"start": 49.048,
+"end": 49.175
+},
+{
+"word": "all",
+"start": 49.37,
+"end": 49.655
+},
+{
+"word": "out",
+"start": 49.655,
+"end": 49.939,
+"brk": true
+},
+{
+"word": "So",
+"start": 51.505,
+"end": 51.696
+},
+{
+"word": "Earth\u2026",
+"start": 51.696,
+"end": 52.268
+},
+{
+"word": "went",
+"start": 52.511,
+"end": 52.837
+},
+{
+"word": "pop",
+"start": 52.837,
+"end": 53.082,
+"brk": true
+},
+{
+"word": "And",
+"start": 54.203,
+"end": 54.419
+},
+{
+"word": "somehow\u2026",
+"start": 54.419,
+"end": 54.996
+},
+{
+"word": "the",
+"start": 55.249,
+"end": 55.498
+},
+{
+"word": "fry",
+"start": 55.498,
+"end": 55.748
+},
+{
+"word": "survived",
+"start": 55.748,
+"end": 56.413,
+"brk": true
+}
+]

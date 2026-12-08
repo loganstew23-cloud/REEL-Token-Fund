@@ -93,3 +93,30 @@ Flat 2D ink-on-paper canvas planes, capsule/plane stick limbs, orthographic-feel
 - **Buildings** `engine/kit/build.js`: canvas textures with bump (brick, siding, plaster, stone, tile, shingle, planks, asphalt, pavers, concrete), interior-mapped windows (fake rooms, curtains, night glow; shop windows show the store, no curtains), `makeHouse` (gable/hip, overhang, fascia, U gutters + downspouts to the ground, chimney, porch, shutters, foundation below grade), `makeApartment` (cornices, balconies, AC units, storefronts + awnings + signs, rooftop tank), `makeStreet` (lanes, crosswalk, curbs, pavers, lamps with real point lights near the focus at night, tree spots). `setNight(k)` on each.
 - Rules: nothing floats (sample `L.h`, sink bases, foundations/curbs/steps go below grade); vertical framing: subject within ±0.25 × distance of the look line; only lamps/sun glints bloom (threshold 1.0); short 0.24 s swoosh windows only at cuts.
 
+
+## L12 — Laser Eyes: Short Fuse (L11 standard + destruction kit, current for anything with blasts)
+- Template: `out/laser-eyes-short-fuse/` — `scenes.js` (4 escalating triggers → beam kill + splash → mirror → supernova → space → Earth pops → loop), `props.js` (vending machine with hanging chips bag, bicycle, fry/carton, cracked hand mirror (Reflector), shader Earth with impact cracks, planet burst), `hud.js` (anger meter: spring fill, label slam, shatters), `sfx.py` (smooth SFX bed: soft attacks, low-passed rounded booms, nothing harsh).
+- **Laser kit** `engine/kit/laser.js`: eye beams (`eyes.set(t, target, k, {w})`), `fx.blast({pos, t0, r, power, fires, smoke, dust, crater, spare:[x,z,rad]})` = fireball lobes + flash + shock ring + scorch + real bowl crater (rim lip, clods, cut into terrain/street via `L.burn(fx.burnZones())` + `craterCut(mat)`); `spare` keeps a dirt pillar standing (hero survives his own blast). `fx.prop(obj, {kind, mode})` shatters/topples anything in the radius at the shock front (debris thrown ≤ ~r, sizes varied = rubble); `fx.char(obj, {t, center})` burns a victim to ash. `fx.update(t, cam)`, `fx.craterAt(x,z,t)` for placing things in craters, `fx.shakeCam`.
+- `makeStreet({ clear: [[x,z,r]] })` keeps lamps/furniture out of zones (sets, blast centres).
+- Lessons: portrait 9:16 = stack subjects in depth (over-the-shoulder, camera on the line through both); mirror shots angle the glass halfway to the camera (film cheat) and route the camera around heads, never through; debris must land in ~2 s (no floating chunks); night presets need hemi ≥ 1 to read.
+
+## L13 — Viral polish + Toon story template (current standard; stacks on L11/L12)
+Research (2026-12-08): top stick shorts (Alan Becker's *Animation vs. Math*, 84M+ views, no dialogue; stickman comedy/
+"Overthinker vs Doer" formats, 10M+) win on **readable silhouettes, pose-to-pose acting, setup→payoff density and
+fast scene changes**, not detail. Applied as structure:
+- **Impact kit** `engine/kit/impact.js`: `strike(u)` timing (wind-up 0.2 s / strike 0.06 / hold 0.14 / recovery 0.3 —
+  the hit is a blink), `hitStop(t, hits)` (freeze + catch-up, keeps voice sync; drive poses/props with it, not the
+  camera), `shake(cam, t, [[t, strength]])` (≤12 Hz so subframes don't ghost), `makeFlash` (1–2 frame contact flash,
+  camera child — `scene.add(camera)`), `makeRing` (ground shock ring on landings/hits).
+- **Pacing check** `engine/pace.js`, run automatically after setup: `[pace]` errors in snap output when the first event is
+  later than 1.5 s or any gap between cuts / voice lines / `export const beats = [...]` exceeds 3 s. Fix every one
+  (add a cut, an action or a payoff), or `export const pace = false` to silence on purpose.
+- **Toon FX** `engine/kit/toonfx.js` (port of three.js `webgl_materials_toon`): `toonMat(T, color, {bands, outline})`
+  (MeshToonMaterial + n-band Nearest `gradientMap`), `makeOutline(renderer)` (OutlineEffect; r187 bug fixed:
+  `autoClear` was undefined → blank frames), `noOutline(obj)` (HD rigs, sea, sky, glows), `toonLights` (hemi + orbiting
+  key, shadows). Scene owns the pipeline: `export function render({scene, camera}) { fx.render(scene, camera); }`.
+- **Template** `out/toon-story-template/` — 15 s, 3 beats: HOOK close-up on the want (apple) → TRY/FAIL (small jump,
+  land ring + shake, shrug to camera) → PAYOFF (big jump, hit-stop + flash on the grab, celebrate, orbit pull-back).
+  The apple is placed at the hand's apex by evaluating the pose once in setup (contact always lands exactly).
+- Viral checklist per short: no-dialogue-readable (mute test on the snap sheet), one want per character, escalate
+  every 3 s, a mini-payoff before the 50% mark, end on a loopable frame.

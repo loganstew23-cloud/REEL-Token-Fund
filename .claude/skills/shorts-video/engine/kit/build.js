@@ -200,29 +200,29 @@ export function makeStreet(T, o = {}) {
   const len = o.len ?? 80, w = o.w ?? 8, sw = o.sidewalk ?? 3.2, r = R((o.seed ?? 3) * 71 + 1);
   const M = { road: mat(T, 'asphalt'), walk: mat(T, 'pavers'), curb: mat(T, 'concrete'), line: mat(T, 'paint', '#f2f0e8', { rough: 0.7 }), yel: mat(T, 'paint', '#f2c230', { rough: 0.7 }), iron: mat(T, 'paint', '#2a2b2e', { rough: 0.5, metal: 0.7 }),
     pole: mat(T, 'paint', '#2d3a34', { rough: 0.4, metal: 0.5 }), red: mat(T, 'paint', '#c8262e', { rough: 0.45 }), wood: mat(T, 'planks', '#8a6040'), bin: mat(T, 'paint', '#2f5a3a', { rough: 0.5 }), lamp: mat(T, 'paint', '#fff6dc', { emissive: '#ffd89a', ei: 0 }), soil: mat(T, 'paint', '#3a2a1c', { rough: 1 }) };
-  M.road.userData.s = 6; const B = builder(T);
+  M.road.userData.s = 6; const B = builder(T); const clr = o.clear ?? [], ok = (x, z) => !clr.some(([cx2, cz2, cr]) => Math.hypot(x - cx2, z - cz2) < cr); // clear: [[x, z, r]] local zones left free of furniture (destructible props go there)
   B.box(M.road, len, 1, w, 0, -1, 0, { uvS: 6 });
   for (let x = -len / 2 + 1; x < len / 2 - 3; x += 6) if (Math.abs(x - (o.cross ?? 6)) > 4) B.box(M.yel, 3, 0.012, 0.14, x + 1.5, 0, 0);                    // centre dashes
   for (const s of [-1, 1]) B.box(M.line, len, 0.012, 0.12, 0, 0, s * (w / 2 - 0.35));                                                                     // edge lines
   const cx = o.cross ?? 6; for (let k = -w / 2 + 0.6; k < w / 2 - 0.4; k += 0.9) B.box(M.line, 2.8, 0.014, 0.5, cx, 0, k + 0.25);                           // zebra
   for (const s of [-1, 1]) { B.box(M.curb, len, 0.15 + 0.6, 0.22, 0, -0.6, s * (w / 2 + 0.11)); B.box(M.walk, len, 0.15 + 0.8, sw, 0, -0.8, s * (w / 2 + 0.22 + sw / 2), { uvS: 2.4 }); }
-  for (let x = -len / 2 + 8; x < len / 2; x += 23) B.add(M.iron, new T.CylinderGeometry(0.33, 0.33, 0.03, 24), { pos: [x, 0.006, w * 0.18] });              // manholes
-  for (let x = -len / 2 + 5; x < len / 2; x += 17) for (const s of [-1, 1]) B.box(M.iron, 0.9, 0.02, 0.35, x, 0, s * (w / 2 - 0.2));                      // drains
+  for (let x = -len / 2 + 8; x < len / 2; x += 23) if (ok(x, w * 0.18)) B.add(M.iron, new T.CylinderGeometry(0.33, 0.33, 0.03, 24), { pos: [x, 0.006, w * 0.18] });              // manholes
+  for (let x = -len / 2 + 5; x < len / 2; x += 17) for (const s of [-1, 1]) if (ok(x, s * (w / 2 - 0.2))) B.box(M.iron, 0.9, 0.02, 0.35, x, 0, s * (w / 2 - 0.2));                      // drains
   // lamps (both sides, staggered): base, tapered pole, curved arm, lantern with glowing glass
   const lamps = [];
-  for (let x = -len / 2 + 4, i = 0; x < len / 2; x += 14, i++) { const s = i % 2 ? 1 : -1, z = s * (w / 2 + 0.6), y0 = 0.15;
+  for (let x = -len / 2 + 4, i = 0; x < len / 2; x += 14, i++) { const s = i % 2 ? 1 : -1, z = s * (w / 2 + 0.6), y0 = 0.15; if (!ok(x, z)) continue;
     B.add(M.pole, new T.CylinderGeometry(0.16, 0.2, 0.5, 12), { pos: [x, y0 + 0.25 - 0.1, z] }); B.add(M.pole, new T.CylinderGeometry(0.06, 0.09, 5.2, 10), { pos: [x, y0 + 2.6, z] });
     const arm = new T.TorusGeometry(0.6, 0.04, 6, 14, Math.PI / 2); B.add(M.pole, arm, { pos: [x, y0 + 5.2, z - s * 0.6], rot: [0, Math.PI / 2 * (s > 0 ? 1 : -1), 0] });
     B.add(M.pole, new T.CylinderGeometry(0.12, 0.3, 0.3, 10), { pos: [x, y0 + 5.65, z - s * 1.2] }); B.add(M.lamp, new T.CylinderGeometry(0.2, 0.14, 0.25, 10), { pos: [x, y0 + 5.38, z - s * 1.2] }); lamps.push([x, y0 + 5.3, z - s * 1.2]); }
   // street furniture on the sidewalks (all standing on y = 0.15)
-  for (let x = -len / 2 + 10, i = 0; x < len / 2 - 4; x += 9 + r() * 6, i++) { const s = i % 2 ? 1 : -1, z = s * (w / 2 + 0.9), y0 = 0.15, kind = i % 4;
+  for (let x = -len / 2 + 10, i = 0; x < len / 2 - 4; x += 9 + r() * 6, i++) { const s = i % 2 ? 1 : -1, z = s * (w / 2 + 0.9), y0 = 0.15, kind = i % 4; if (!ok(x, s * (w / 2 + sw / 2))) continue;
     if (kind === 0) { B.add(M.red, new T.CylinderGeometry(0.13, 0.15, 0.6, 14), { pos: [x, y0 + 0.3, z] }); B.add(M.red, new T.SphereGeometry(0.14, 12, 8, 0, 6.28, 0, 1.6), { pos: [x, y0 + 0.6, z] }); B.add(M.red, new T.CylinderGeometry(0.17, 0.17, 0.06, 14), { pos: [x, y0 + 0.08, z] });
       for (const a of [0, Math.PI]) B.add(M.red, new T.CylinderGeometry(0.05, 0.05, 0.14, 8), { pos: [x + Math.cos(a) * 0.15, y0 + 0.42, z + Math.sin(a) * 0.15], rot: [0, 0, Math.PI / 2] }); B.add(M.iron, new T.CylinderGeometry(0.03, 0.03, 0.06, 6), { pos: [x, y0 + 0.75, z] }); }
     else if (kind === 1) { const zz = s * (w / 2 + sw - 0.4); B.box(M.wood, 1.7, 0.06, 0.45, x, y0 + 0.45, zz); B.box(M.wood, 1.7, 0.4, 0.06, x, y0 + 0.55, zz + s * 0.22, { rot: [s * 0.15, 0, 0] }); for (const k of [-0.75, 0.75]) B.box(M.iron, 0.06, 0.48, 0.45, x + k, y0, zz); }
     else if (kind === 2) { B.add(M.bin, new T.CylinderGeometry(0.28, 0.24, 0.9, 16), { pos: [x, y0 + 0.45, z] }); B.add(M.bin, new T.CylinderGeometry(0.31, 0.31, 0.08, 16), { pos: [x, y0 + 0.93, z] }); }
     else { const zz = s * (w / 2 + sw * 0.55); B.box(M.iron, 1.3, 0.04, 1.3, x, y0, zz); B.box(M.soil, 1.2, 0.03, 1.2, x, y0 - 0.005, zz); (o.treeSpots ??= []).push([x, zz]); } }
   // bollards at the crosswalk
-  for (const s of [-1, 1]) for (const k of [-1.8, 1.8]) B.add(M.iron, new T.CylinderGeometry(0.07, 0.08, 0.9, 10), { pos: [cx + k, 0.6, s * (w / 2 + 0.45)] });
+  for (const s of [-1, 1]) for (const k of [-1.8, 1.8]) if (ok(cx + k, s * (w / 2 + 0.45))) B.add(M.iron, new T.CylinderGeometry(0.07, 0.08, 0.9, 10), { pos: [cx + k, 0.6, s * (w / 2 + 0.45)] });
   const g = B.build();
   const lights = Array.from({ length: o.lights ?? 0 }, () => { const l = new T.PointLight('#ffc77a', 0, 16, 1.6); g.add(l); return l; });
   // night: glowing lamp heads + real light pools from the `lights` lamps nearest to `focus`
