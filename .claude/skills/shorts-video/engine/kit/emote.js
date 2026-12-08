@@ -58,7 +58,10 @@ export function emoTrack(keys, t, { w = 14, z = 0.62 } = {}) {
 // weights may be slightly negative during overshoot: blend params linearly (extrapolation = overshoot)
 export function mixToParams(mix) { const o = {}; for (const k of KEYS) o[k] = 0; let W = 0;
   for (const [n, w] of Object.entries(mix)) { const e = EMO[n] ?? NEUTRAL; W += w; for (const k of KEYS) o[k] += e[k] * w; }
-  if (Math.abs(W) > 1e-6) for (const k of KEYS) o[k] /= W; return o; }
+  if (Math.abs(W) > 1e-6) for (const k of KEYS) o[k] /= W;
+  for (const k of POS) o[k] = Math.max(0, Math.min(1.2, o[k])); // overshoot may bend brows/lids, but never makes a negative opacity (black blush/sweat blob) or an inside-out mouth
+  return o; }
+const POS = ['open', 'round', 'teeth', 'teethLo', 'tongue', 'blush', 'sweat', 'tears', 'vein', 'pale', 'heart', 'pupil'];
 // Lip-sync from word stamps [{word,start,end}]: one open-close beat per syllable, vowels set the shape.
 const syl = (w) => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, '').match(/[aeiouy]+/g) ?? []).length);
 export function speak(t, words, { gain = 1 } = {}) {

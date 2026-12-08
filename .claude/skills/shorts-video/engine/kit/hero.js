@@ -142,12 +142,12 @@ export function makeStickManHD(T, o = {}) {
   const blushM = new T.MeshBasicMaterial({ color: '#ff7a96', transparent: true, opacity: 0, depthWrite: false });
   const onSurf = (m, x, y, off) => { const c = surf(x, y, off); m.position.set(...c); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(...c).normalize()); head.add(m); return m; };
   const blush = [-1, 1].map((s) => { const b = onSurf(new T.Mesh(new T.CircleGeometry(0.036, 20), blushM), s * 0.135, -0.05, 0.003); b.scale.y = 0.58; return b; });
-  const waterM = softToon(T, '#8fd8ff', { rim: '#ffffff', rimK: 0.6, transparent: true, opacity: 0.9 });
-  const dropGeo = (() => { const pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; pts.push(new T.Vector2(Math.sin(a) * (1 - Math.cos(a)) * 0.5 * 0.9 + 1e-3, -Math.cos(a))); } return new T.LatheGeometry(pts, 14); })();
+  const waterM = softToon(T, '#8fd8ff', { rim: '#ffffff', rimK: 0.6, transparent: true, opacity: 0.9 }); const tearM = softToon(T, '#8fd8ff', { rim: '#ffffff', rimK: 0.6, transparent: true, opacity: 0.9, depthWrite: false }); // own material: tears fade without hiding sweat
+  const dropGeo = (() => { const pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; pts.push(new T.Vector2(Math.sin(a) * (1 - Math.cos(a)) * 0.5 * 0.9 + 1e-3, -Math.cos(a))); } return new T.LatheGeometry(pts, 14).rotateZ(Math.PI); })(); // round belly at the bottom, point on top (a real drop)
   const sweat = [0, 1].map((i) => { const d = new T.Mesh(dropGeo, waterM); d.scale.setScalar(0.03); head.add(d); return d; });
   const tears = [-1, 1].map((s) => { const pts = []; for (let i = 0; i < 8; i++) { const k = i / 7; pts.push(surf(s * (0.1 + 0.03 * k), -0.03 - 0.16 * k, 0.004)); }
-    const m = new T.Mesh(tubeGeo(T, 8, 6), waterM); tubeSet(m.geometry, pts, (k) => 0.008 + 0.006 * k, outN); m.frustumCulled = false; head.add(m);
-    const drop = new T.Mesh(dropGeo, waterM); drop.scale.setScalar(0.022); head.add(drop); return { m, drop, s, pts }; });
+    const m = new T.Mesh(tubeGeo(T, 8, 6), tearM); tubeSet(m.geometry, pts, (k) => 0.008 + 0.006 * k, outN); m.frustumCulled = false; head.add(m);
+    const drop = new T.Mesh(dropGeo, tearM); drop.scale.setScalar(0.022); head.add(drop); return { m, drop, s, pts }; });
   const vein = new T.Group(); { const vm = new T.MeshBasicMaterial({ color: '#ff2a3a' }); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; const arc = new T.Mesh(new T.TorusGeometry(0.018, 0.0045, 5, 12, Math.PI * 0.62), vm);
     arc.position.set(Math.cos(a) * 0.022, Math.sin(a) * 0.022, 0); arc.rotation.z = a + Math.PI * 0.69; vein.add(arc); } onSurf(vein, 0.12, 0.15, 0.004); }
   const gloom = new T.Group(); { const gm = new T.MeshBasicMaterial({ color: '#6f7dff', transparent: true, opacity: 0.8, depthWrite: false });
