@@ -2,7 +2,7 @@
 # Parallel render: splits the frames into N chunks (one browser each), joins them and adds the audio.
 # usage: scripts/render_par.sh out/<slug> [audio.wav] [N=nproc]   -> out/<slug>/short.mp4
 set -e; P=$1; A=$2; N=${3:-$(nproc)}; cd "$(dirname "$0")/.."
-D=$(grep -oP 'export const duration = \K[0-9.]+' "$P/scenes.js"); F=$(python3 -c "print(round($D*30))"); C=$(( (F + N - 1) / N ))
+D=$(grep -oP 'export const duration = \K[0-9.]+' "$P/scenes.js"); FPS=$(grep -oP 'export const fps = \K[0-9]+' "$P/scenes.js" || echo 30); F=$(python3 -c "print(round($D*$FPS))"); C=$(( (F + N - 1) / N ))
 rm -f "$P"/.seg_*.mp4 "$P/.segs.txt"; pids=()
 for i in $(seq 0 $((N-1))); do a=$((i*C)); b=$(((i+1)*C));
   PORT=$((5180+i)) FRAMES=$a:$b SEG="$P/.seg_$i.mp4" node scripts/render.mjs "$P" > "/tmp/render_seg_$i.log" 2>&1 & pids+=($!); echo "file '.seg_$i.mp4'" >> "$P/.segs.txt"; done
