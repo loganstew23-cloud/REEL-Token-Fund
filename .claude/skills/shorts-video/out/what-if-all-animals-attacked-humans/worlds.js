@@ -101,6 +101,57 @@ function plankTex(base = '#b8322a', trim = '#f2ece0', vertical = true) { return 
   for (let i = 0; i < n; i++) { const v = H(i, 3) * 26 - 13; const c = new THREE.Color(base).offsetHSL(0, 0, v / 255); x.fillStyle = '#' + c.getHexString(); if (vertical) x.fillRect(i * w / n + 2, 0, w / n - 4, w); else x.fillRect(0, i * w / n + 2, w, w / n - 4);
     for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(0,0,0,${0.05 + H(i, k) * 0.07})`; if (vertical) x.fillRect(i * w / n + 4 + H(k, i) * (w / n - 8), H(k + 3, i) * w, 1.5, 20 + H(k, i + 9) * 50); else x.fillRect(H(k + 3, i) * w, i * w / n + 4 + H(k, i) * (w / n - 8), 20 + H(k, i + 9) * 50, 1.5); }
     x.fillStyle = 'rgba(0,0,0,0.35)'; if (vertical) x.fillRect(i * w / n, 0, 2, w); else x.fillRect(0, i * w / n, w, 2); } }, [1, 1]); }
+// Barn interior (barn-local: opening at z=+6, inside x ±4.76, z ±5.76): weathered inner planks, straw floor with loose straws,
+// timber posts + tie beams, hay loft over the back half with stacked bales, ladder, stalls with gates, nesting boxes, feed sacks,
+// a hanging lantern (warm point light) and sun shafts through the loft door. Dim warm palette so it reads as a dark interior.
+function buildBarnInside(B) {
+  const inT = plankTex('#5e3f27', '#fff', true); inT.wrapS = inT.wrapT = THREE.RepeatWrapping; const inner = toon(THREE, '#ffffff', { map: inT });
+  const timber = toon(THREE, '#5a3c22'), dark = toon(THREE, '#3a2616');
+  const strawT = canvasTex(512, 512, (x, w) => { x.fillStyle = '#9c7a3a'; x.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { const a = H(i, 1) * 6.283, l = 6 + H(i, 2) * 22, px = H(i, 3) * w, py = H(i, 4) * w; x.strokeStyle = `hsl(${40 + H(i, 5) * 12},${45 + H(i, 6) * 25}%,${38 + H(i, 7) * 30}%)`; x.lineWidth = 1 + H(i, 8) * 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } }, [3, 3]);
+  const hayT = canvasTex(256, 256, (x, w) => { x.fillStyle = '#c9a24c'; x.fillRect(0, 0, w, w); for (let i = 0; i < 1400; i++) { const px = H(i, 11) * w, py = H(i, 12) * w, l = 8 + H(i, 13) * 18, a = (H(i, 14) - 0.5) * 0.6; x.strokeStyle = `hsl(${42 + H(i, 15) * 10},${50 + H(i, 16) * 20}%,${42 + H(i, 17) * 28}%)`; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } x.fillStyle = 'rgba(80,50,20,0.5)'; x.fillRect(0, w * 0.3, w, 3); x.fillRect(0, w * 0.7, w, 3); });
+  const hay = toon(THREE, '#ffffff', { map: hayT }), straw = toon(THREE, '#ffffff', { map: strawT });
+  // inner lining (sits 1 cm inside the red shell, faces inward) + straw floor
+  const lin = (w, h, x, y, z, ry) => { const m = mesh(boxUV(new THREE.BoxGeometry(w, h, 0.02), 3), inner, B, 0, false); m.position.set(x, y, z); m.rotation.y = ry; };
+  lin(9.52, 6, 0, 3, -5.75, 0); lin(11.5, 6, -4.75, 3, 0, Math.PI / 2); lin(11.5, 6, 4.75, 3, 0, Math.PI / 2); lin(2.36, 6, -3.58, 3, 5.75, 0); lin(2.36, 6, 3.58, 3, 5.75, 0); lin(4.8, 1.6, 0, 5.2, 5.75, 0);
+  const fl = mesh(new THREE.PlaneGeometry(9.5, 11.5), straw, B, 0, false); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.02;
+  // loose straws scattered on the floor, thickest in the aisle and spilling out the door
+  const st = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.006, 0.006, 0.28, 3).rotateZ(Math.PI / 2), toon(THREE, '#d8b45a'), 1400); const D = new THREE.Object3D();
+  for (let i = 0; i < 1400; i++) { const z = -5.5 + H(i, 31) * 13.5, x = (H(i, 32) - 0.5) * (z > 5.8 ? 4 + (z - 5.8) * 1.2 : 9.2); D.position.set(x, 0.03 + H(i, 33) * 0.03, z); D.rotation.set(0, H(i, 34) * 6.283, (H(i, 35) - 0.5) * 0.3); D.scale.setScalar(0.6 + H(i, 36) * 0.8); D.updateMatrix(); st.setMatrixAt(i, D.matrix); st.setColorAt(i, new THREE.Color().setHSL(0.11 + H(i, 37) * 0.03, 0.55, 0.45 + H(i, 38) * 0.25)); }
+  B.add(st);
+  // posts + tie beams + loft floor over the back half
+  const post = (x, z, h = 6) => mesh(new THREE.BoxGeometry(0.26, h, 0.26).translate(x, h / 2, z), timber, B, 0.015);
+  for (const x of [-2.4, 2.4]) for (const z of [4.6, 1.2, -2.2, -5.5]) post(x, z);
+  for (const z of [4.6, 1.2, -2.2]) mesh(new THREE.BoxGeometry(9.5, 0.28, 0.26).translate(0, 4.2, z), timber, B, 0.015);
+  for (const x of [-2.4, 2.4]) mesh(new THREE.BoxGeometry(0.26, 0.28, 11.4).translate(x, 4.2, 0), timber, B, 0.015);
+  const loftT = plankTex('#6a4628', '#fff', false); loftT.wrapS = loftT.wrapT = THREE.RepeatWrapping; mesh(boxUV(new THREE.BoxGeometry(9.5, 0.14, 4.9).translate(0, 4.42, -3.3), 2.5), toon(THREE, '#ffffff', { map: loftT }), B, 0.012);
+  for (let i = 0; i < 26; i++) { const g = new THREE.BoxGeometry(0.06, 0.16 + H(i, 41) * 0.22, 0.012).translate(-4.6 + i * 0.36 + H(i, 42) * 0.1, 4.3 - H(i, 43) * 0.12, -0.84); mesh(g, toon(THREE, '#d2ac50'), B, 0, false); } // straw hanging off the loft edge
+  // hay bales: stacked on the loft and in the front stalls
+  const bale = (x, y, z, r = 0) => { const m = mesh(new THREE.BoxGeometry(1.1, 0.48, 0.55, 3, 2, 2), hay, B, 0.012); m.position.set(x, y + 0.24, z); m.rotation.y = r; return m; };
+  for (let k = 0; k < 14; k++) bale(-4.0 + (k % 7) * 1.15, 4.49 + Math.floor(k / 7) * 0.48, -5.1 + (k % 2) * 0.1, (H(k, 51) - 0.5) * 0.1);
+  for (let k = 0; k < 6; k++) bale(3.2 + (k % 2) * 0.9, 4.49, -3.6 + Math.floor(k / 2) * 0.62, 1.57);
+  for (const [x, y, z, r] of [[-4.1, 0, 3.4, 0.1], [-4.1, 0.48, 3.5, -0.05], [-4.0, 0, 2.6, 1.6], [4.0, 0, -0.6, 0.2], [3.9, 0.48, -0.5, 1.5], [4.1, 0, 0.3, -0.1]]) bale(x, y, z, r);
+  // ladder to the loft
+  const lad = new THREE.Group(); lad.position.set(1.7, 0, -0.95); lad.rotation.x = -0.18; B.add(lad); for (const x of [-0.25, 0.25]) mesh(new THREE.BoxGeometry(0.07, 4.6, 0.07).translate(x, 2.3, 0), timber, lad, 0.008); for (let y = 0.35; y < 4.5; y += 0.4) mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 6).rotateZ(Math.PI / 2).translate(0, y, 0), timber, lad, 0);
+  // stalls along both side walls: plank partitions + half gates
+  const stall = toon(THREE, '#ffffff', { map: inT });
+  for (const s of [-1, 1]) for (const z of [3.0, -0.4, -3.8]) { mesh(boxUV(new THREE.BoxGeometry(2.3, 1.45, 0.08).translate(s * 3.6, 0.73, z), 2), stall, B, 0.012); mesh(new THREE.BoxGeometry(2.3, 0.1, 0.12).translate(s * 3.6, 1.5, z), timber, B, 0.01); }
+  for (const s of [-1, 1]) for (const z of [1.3, -2.1]) { const g = new THREE.Group(); g.position.set(s * 2.45, 0, z + 0.9); g.rotation.y = s * 0.5; B.add(g); for (const y of [0.35, 0.75, 1.15]) mesh(new THREE.BoxGeometry(0.06, 0.12, 1.6).translate(0, y, -0.8), timber, g, 0.008); mesh(new THREE.BoxGeometry(0.06, 1.2, 0.1).translate(0, 0.65, -1.6), timber, g, 0.008); }
+  // nesting boxes on the back wall (where the hens live), straw spilling out
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const x = -2.0 + c * 1.0, y = 0.7 + r * 0.7, z = -5.45; mesh(new THREE.BoxGeometry(0.92, 0.62, 0.6).translate(x, y, z), dark, B, 0.01); const hole = mesh(new THREE.PlaneGeometry(0.74, 0.46), toon(THREE, '#20140c'), B, 0, false); hole.position.set(x, y + 0.02, z + 0.31); const sp = mesh(new THREE.SphereGeometry(0.3, 10, 6, 0, 6.283, 0, 1.2).scale(1.1, 0.35, 0.6), straw, B, 0, false); sp.position.set(x, y - 0.24, z + 0.22); }
+  mesh(new THREE.BoxGeometry(5.2, 0.08, 0.3).translate(0, 0.38, -5.0), timber, B, 0.008); // perch board
+  // feed sacks, trough, bucket, pitchfork against a post
+  for (const [x, z, r] of [[2.0, 4.9, 0.3], [2.5, 5.0, -0.4], [2.25, 4.7, 1.2]]) { const m = mesh(new THREE.SphereGeometry(0.32, 14, 10).scale(1, 1.35, 0.8), toon(THREE, '#cdb88e'), B, 0.01); m.position.set(x, 0.4, z); m.rotation.y = r; }
+  mesh(new THREE.BoxGeometry(2.0, 0.35, 0.5).translate(-3.6, 0.35, 0.9), timber, B, 0.01); mesh(new THREE.BoxGeometry(1.86, 0.06, 0.38).translate(-3.6, 0.5, 0.9), toon(THREE, '#c9a24c'), B, 0, false);
+  mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 18).translate(-1.9, 0.17, 4.6), toon(THREE, '#8a8e96'), B, 0.008);
+  const pf = new THREE.Group(); pf.position.set(2.55, 0, 1.45); pf.rotation.z = 0.12; B.add(pf); mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 6).translate(0, 0.95, 0), timber, pf, 0); for (const x of [-0.08, 0, 0.08]) mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.32, 5).translate(x, 1.92, 0), toon(THREE, '#6a6e76'), pf, 0);
+  // hanging lantern + warm light, sun shafts from the loft door and wall gaps, floating dust
+  const lan = new THREE.Group(); lan.position.set(0, 3.2, 1.2); B.add(lan); mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.0, 4).translate(0, 0.5, 0), dark, lan, 0); mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.26, 10), new THREE.MeshBasicMaterial({ color: '#ffd27a' }), lan, 0.006); mesh(new THREE.ConeGeometry(0.16, 0.1, 10).translate(0, 0.18, 0), dark, lan, 0.004);
+  const pl = new THREE.PointLight('#ffb35a', 22, 13, 1.6); pl.position.set(0, 3.0, 1.2); B.add(pl);
+  const shaftM = new THREE.MeshBasicMaterial({ color: '#ffe3a6', transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  for (const [x, w, rz] of [[-3.2, 0.5, 0.5], [-1.0, 0.35, 0.45], [1.8, 0.45, 0.55]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 7), shaftM); m.position.set(x, 2.6, -1.2 + x * 0.3); m.rotation.set(0.25, 0.3, rz); B.add(m); }
+  const mp = []; for (let i = 0; i < 420; i++) mp.push((H(i, 61) - 0.5) * 9, 0.3 + H(i, 62) * 4, (H(i, 63) - 0.5) * 11);
+  B.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)), new THREE.PointsMaterial({ color: '#ffe6b0', size: 0.03, transparent: true, opacity: 0.6, depthWrite: false })));
+}
 export function buildFarm(G, fx) {
   fx.sky = makeSkyDome(THREE, { sun: [0.45, 0.42, -0.78], zenith: '#2c6fd8', horizon: '#d8ecfa', cover: 0.45 }); G.add(fx.sky);
   G.add(makeRidges(THREE, { cx: 0, cz: 0, r0: 140, r1: 420, h: 110, haze: '#d4e8f8', seed: 5, na: 600, nr: 70 }));
@@ -111,7 +162,10 @@ export function buildFarm(G, fx) {
   ground(G, { size: 420, h: fx.h, dirt: (x, z) => Math.max(path(x, z), Math.hypot(x - FARM.barn[0], z - FARM.barn[1] - 6) < 5 ? 0.9 : 0) });
   // barn: red planks, white trim X doors, gambrel roof, hay loft
   const B = new THREE.Group(); B.position.set(FARM.barn[0], 0, FARM.barn[1]); G.add(B); fx.barn = B; const redT = plankTex(); redT.wrapS = redT.wrapT = THREE.RepeatWrapping; const red = toon(THREE, '#ffffff', { map: redT }), white = toon(THREE, '#f4efe4'), roofM = toon(THREE, '#5a5e66');
-  mesh(boxUV(new THREE.BoxGeometry(10, 6, 12).translate(0, 3, 0), 4), red, B, 0.05);
+  // hollow shell (0.24 m plank walls) with a real door opening, so the doors open INTO the barn, not onto a painted wall
+  const wall = (w, h, d, x, y, z) => boxUV(new THREE.BoxGeometry(w, h, d).translate(x, y, z), 4);
+  mesh(mergeGeometries([wall(10, 6, 0.24, 0, 3, -5.88), wall(0.24, 6, 12, -4.88, 3, 0), wall(0.24, 6, 12, 4.88, 3, 0), wall(2.6, 6, 0.24, -3.7, 3, 5.88), wall(2.6, 6, 0.24, 3.7, 3, 5.88), wall(4.8, 1.6, 0.24, 0, 5.2, 5.88)]), red, B, 0.05);
+  buildBarnInside(B);
   const gab = new THREE.Shape(); gab.moveTo(-5.2, 0); gab.lineTo(-4.2, 2.2); gab.lineTo(0, 3.6); gab.lineTo(4.2, 2.2); gab.lineTo(5.2, 0); gab.lineTo(-5.2, 0);
   for (const z of [6, -6]) { const g = boxUV(new THREE.ShapeGeometry(gab).translate(0, 6, 0), 4); g.translate(0, -6, 0); const m = mesh(g, red, B, 0.04); m.position.set(0, 6, z); m.rotation.y = z > 0 ? 0 : Math.PI; }
   const roofSide = (a0, a1, len) => { const g = new THREE.BoxGeometry(Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) + 0.2, 0.2, len); const m = mesh(g, roofM, B, 0.05); m.position.set((a0[0] + a1[0]) / 2, 6 + (a0[1] + a1[1]) / 2 + 0.1, 0); m.rotation.z = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]); return m; };
@@ -119,7 +173,6 @@ export function buildFarm(G, fx) {
   fx.doors = [-1, 1].map((s) => { const hinge = new THREE.Group(); hinge.position.set(s * 2.4, 0, 6.05); B.add(hinge); const d = new THREE.Group(); d.position.x = -s * 1.2; hinge.add(d);
     mesh(boxUV(new THREE.BoxGeometry(2.4, 4.4, 0.16).translate(0, 2.2, 0), 4, (s * 2.4 - s * 1.2) / 4), red, d, 0.03); for (const fz of [0.1, -0.1]) for (const [w, h, y, rz, x] of [[2.4, 0.22, 0.11, 0, 0], [2.4, 0.22, 4.29, 0, 0], [0.22, 4.4, 2.2, 0, 1.09], [0.22, 4.4, 2.2, 0, -1.09], [4.6, 0.2, 2.2, 1.07, 0], [4.6, 0.2, 2.2, -1.07, 0]]) { const m = mesh(new THREE.BoxGeometry(w, h, 0.06), white, d, 0, false); m.position.set(x, y, fz); m.rotation.z = rz; if (rz) m.scale.x = 0.96; }
     return { hinge, s }; });
-  const inside = mesh(new THREE.PlaneGeometry(4.8, 4.4), new THREE.MeshBasicMaterial({ color: '#2a1810' }), B, 0, false); inside.position.set(0, 2.2, 5.99);
   mesh(new THREE.BoxGeometry(2.2, 1.8, 0.12).translate(0, 7.3, 6.06), white, B, 0.02); const loft = mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: '#3a2414' }), B, 0, false); loft.position.set(0, 7.3, 6.13);
   for (const z of [6.1]) for (const y of [0.05, 6.0]) mesh(new THREE.BoxGeometry(10.3, 0.25, 0.1).translate(0, y, z), white, B, 0);
   // silo

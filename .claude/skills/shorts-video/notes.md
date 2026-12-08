@@ -34,3 +34,4 @@
 - Real scale (user, 2026-12-07): an animal bigger than a person in real life (lion, bull, bear…) must be clearly bigger than the hero on screen; check it side by side in a preview.
 - People must move realistically (user, 2026-12-07): every person uses engine/kit/motion.js gaits/acting, never a frozen STAND; crowds split into motion slots so nobody moves in lockstep.
 - Same realism everywhere (user, 2026-12-07): every animal in every scene, the hook included, is a realistic textured rigged model with its own acting clips, ink outline and real scale; vet with scripts/clipsheet.mjs, fix with scripts/fixmodel.py.
+- Openings need insides (user, 2026-12-08): doors/hatches open onto a modelled interior that the animals or people actually come out of; and every animal clip used is checked standing on the ground (no sunk or sideways clips; fix rigs with scripts/fixtrack.mjs).
