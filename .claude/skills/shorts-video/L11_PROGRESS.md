@@ -1,0 +1,15 @@
+# L11 upgrade — work in progress (branch claude/serene-hypatia-36od93)
+User ask (2026-12-08): more detailed stick man models (like the realistic animals), emotion + face animation, 10x smoother movement, 10x better landscapes/backgrounds/buildings. Save as reusable kit structure (not story).
+
+## Plan / status
+- [x] Synced .claude from main (L10 kits) onto the branch.
+- [x] `engine/kit/emote.js` — emotion presets (24), faceParams blend, emoTrack (spring crossfade), speak() lip-sync from words.json, chatter().
+- [x] `stickman.js` — `clothScarf` now exported for reuse.
+- [ ] `engine/kit/anim.js` — springStep (analytic, parallel-render safe), track(), poseTrack() spring crossfade of poses, secondary() overlap/drag, actions (wave, point, jump w/ anticipation+squash, shrug, facepalm, think, laugh, cry, nod, shake, punch, fall, getUp, celebrate, sneak, skip, tiredWalk, lookAround, talkGesture), moveAlong() path locomotion (phase locked to distance, accel/decel, smooth yaw).
+- [ ] `engine/kit/hero.js` — makeStickManHD: same pose API as makeStickMan (+ hand shapes, palm roll, emo, talk, squash). Lathe-tapered limbs w/ calf/biceps bulge, shaped torso, hands with 5 two-segment fingers (relax/open/fist/point/thumb/grip/peace/claw), sneakers (planted = flat), soft-toon ramp + rim light, shader eyes (iris fibres, limbal ring, dilating pupil, catchlights, heart pupils), upper+lower lids, dynamic surface-hugging brows, dynamic mouth (lip line, interior, upper/lower teeth, tongue), nose, blush, tears, sweat, anger vein, neck-wrapped scarf. Keeps rig.head (skull r 0.23) + bones.torso anchor so looks.js / outfits.js still work. Hero = black + red scarf; extras white with ink features.
+- [ ] `engine/main.js` — `export const fps` (30/60) + `export const subframes` motion blur (accumulate); render_par.sh reads fps.
+- [ ] `engine/kit/sky.js` — shader sky dome (gradient, sun disc + mie glow, 2 lit cloud layers, stars), presets day/golden/dusk/night, hemi + sun with soft shadows, PMREM env, fog = horizon colour.
+- [ ] `engine/kit/land.js` — splat terrain (grass/dry/dirt path/rock/snow by slope+height+noise, bump), distant ridge layers, instanced blade grass w/ gust wind + bends away from feet, flowers, rocks, branching trees w/ leaf cards + spherical normals (oak/pine/birch/bush), lake shader (fresnel sky reflection, ripples, glint, shore foam), fences.
+- [ ] `engine/kit/build.js` — canvas textures w/ bump (brick, siding, plaster, stone, roof tiles, shingles, planks, asphalt, paving), windows (frame, sill, mullions, glass, fake interior, curtains, night glow), doors, makeHouse (gable/hip roof w/ overhang, fascia, gutters, chimney, porch, fence, garden), makeApartment (cornices, balconies, AC units, storefronts w/ awnings + signs, rooftop tank/vents), makeStreet (lanes, crosswalk, curbs, tiles, lamps, benches, hydrants), buildTown/buildVillage presets.
+- [ ] `out/l11-showcase/` — ~14 s demo: face emotion montage → village walk + wave → town street jump/celebrate → golden-hour drone pull-back. Snap review, render.
+- [ ] Docs: levels.md L11, SKILL.md step 3 pointer, styles/stick-man.md, notes.md; memory note stick-man-standard → L11.

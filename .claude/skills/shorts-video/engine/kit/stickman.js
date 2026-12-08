@@ -190,7 +190,7 @@ export function makeStickMan(T, o = {}) {
   return st;
 }
 
-function clothScarf(st, neck, p, t) {
+export function clothScarf(st, neck, p, t) {
   const { N, tails, knot } = st.scarf;
   const w = p.wind ?? [-1, 0.15, 0], fl = p.flutter ?? 1, sag = p.sag ?? 0.15;
   const wl = Math.hypot(w[0], w[1], w[2] ?? 0) || 1; const wd = [w[0] / wl, w[1] / wl, (w[2] ?? 0) / wl];
