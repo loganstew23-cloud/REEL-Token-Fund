@@ -24,8 +24,8 @@ export function valley({ flat = 30, hills = 3, mount = 90, cx = 0, cz = 0, seed 
 // craters: every burn zone [x, z, r, t0] also digs a bowl of radius CRATER * r (laser.js draws the bowl); surfaces drawn over the ground
 // (terrain, roads, sidewalks: craterCut(T, material, L.U)) open a hole there once the blast has happened, grass inside is gone.
 export const CRATER = 0.5;
-const CUT_GLSL = `uniform vec4 uBurn[8]; uniform float uTime; bool inCrater(vec2 p){ for (int i = 0; i < 8; i++){ vec4 B = uBurn[i]; if (B.z > 0. && uTime >= B.w && length(p - B.xy) < B.z * ${CRATER.toFixed(2)} * 0.985) return true; } return false; }`;
-export function craterCut(T, mat, U) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { prev?.call(mat, sh, r); sh.uniforms.uBurn = U.burn; sh.uniforms.uTime = U.time;
+const CUT_GLSL = `uniform vec4 uBurn[8]; uniform vec4 uSpare[8]; uniform float uTime; bool inCrater(vec2 p){ for (int i = 0; i < 8; i++){ vec4 B = uBurn[i]; if (B.z > 0. && uTime >= B.w && length(p - B.xy) < B.z * ${CRATER.toFixed(2)} * 0.985 && !(uSpare[i].z > 0. && length(p - uSpare[i].xy) < uSpare[i].z)) return true; } return false; }`;  // uSpare: a pillar of ground that survives (the shooter's footing)
+export function craterCut(T, mat, U) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { prev?.call(mat, sh, r); sh.uniforms.uBurn = U.burn; sh.uniforms.uSpare = U.spare; sh.uniforms.uTime = U.time;
     if (!sh.vertexShader.includes('varying vec3 vCutW')) sh.vertexShader = 'varying vec3 vCutW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCutW = (modelMatrix * vec4(transformed, 1.)).xyz;');
     sh.fragmentShader = 'varying vec3 vCutW;\n' + CUT_GLSL + '\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (inCrater(vCutW.xz)) discard;'); };
   const k = mat.customProgramCacheKey?.() ?? ''; mat.customProgramCacheKey = () => k + 'cut'; return mat; }
@@ -46,7 +46,7 @@ export function makeLand(T, o = {}) {
   const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }); // less blue sky bounce on dirt
   const snow = o.snow ?? 70;
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.snowY = { value: snow }; sh.uniforms.uBurn = U.burn; sh.uniforms.uTime = U.time;
+    sh.uniforms.snowY = { value: snow }; sh.uniforms.uBurn = U.burn; sh.uniforms.uSpare = U.spare; sh.uniforms.uTime = U.time;
     sh.vertexShader = 'attribute float aPath, aWet; varying float vPath, vWet, vUp; varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPath = aPath; vWet = aWet; vUp = normal.y; vW = (modelMatrix * vec4(position, 1.)).xyz;');
     sh.fragmentShader = 'uniform float snowY; varying float vPath, vWet, vUp; varying vec3 vW;\n' + NOISE_GLSL + `
       vec3 bumpN(vec3 sp, vec3 sn, float hgt){ vec3 sx = dFdx(sp), sy = dFdy(sp), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1);
@@ -71,9 +71,9 @@ export function makeLand(T, o = {}) {
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = bumpN(-vViewPosition, normal, terrainH * 0.06);');
   };
   const terrain = new T.Mesh(geo, mat); terrain.receiveShadow = true;
-  const U = { time: { value: 0 }, push: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -1, 0)) }, burn: { value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, -1, 0)) } };
+  const U = { time: { value: 0 }, push: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -1, 0)) }, burn: { value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, -1, 0)) }, spare: { value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, -1, 0)) } };
   const L = { terrain, h, path, lakes, U, normal: (x, z) => { const e = 0.3; return new T.Vector3(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize(); },
-    burn(list) { U.burn.value.forEach((v, i) => { const q = list[i]; if (q) v.set(q[0], q[1], q[2], q[3]); else v.set(0, 0, -1, 0); }); }, // blast zones [[x, z, r, t0]]: grass flattens + chars, leaves char, as the shock front arrives
+    burn(list) { U.burn.value.forEach((v, i) => { const q = list[i]; if (q) v.set(q[0], q[1], q[2], q[3]); else v.set(0, 0, -1, 0); U.spare.value[i].set(q?.[4] ?? 0, q?.[5] ?? 0, q?.[6] ?? -1, 0); }); }, // blast zones [[x, z, r, t0]]: grass flattens + chars, leaves char, as the shock front arrives
     tick(t, pushers = []) { U.time.value = t; U.push.value.forEach((v, i) => { const q = pushers[i]; if (q) v.set(q[0], q[1], q[2] ?? 0.6, q[3] ?? 1); else v.set(0, 0, -1, 0); }); } };
   return L;
 }
