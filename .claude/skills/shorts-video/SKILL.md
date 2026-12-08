@@ -6,7 +6,7 @@ argument-hint: "<topic> [style] [length] | ops"
 
 # Shorts Video
 
-Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always) and `levels.md` (quality bar reached so far). Do not read other style files.
+Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always) and `levels.md` (quality bar reached so far). **Always** also load `PROMPTS.md` and write each stage's self-prompt in full (filled-in blanks) into `out/<slug>/prompts.md` before doing that stage; run its self-review prompt after every snap. Do not read other style files.
 
 ## Workflow
 1. **Brief.** Topic, style (ask once if missing: list `styles/` filenames), length (default 30–45s), voiceover file or none. Check `notes.md` first and apply it.
