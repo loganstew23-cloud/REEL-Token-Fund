@@ -61,10 +61,11 @@ export function repaint(T, root, match, { color = '#1f56c8', metalness = 0.55, r
 }
 const cache = new Map();
 let loader; const getLoader = () => { if (!loader) { const d = new DRACOLoader(); d.setDecoderPath('/three/examples/jsm/libs/draco/'); loader = new GLTFLoader(); loader.setDRACOLoader(d); } return loader; }; // Draco-squeezed .glb (scripts/blender_squeeze.py)
-export async function loadModel(T, name, { toonify = true, edge = 0.02, size, castShadow = true, tint, upgrade = true } = {}) {
+export async function loadModel(T, name, { toonify = true, edge = 0.02, size, castShadow = true, tint, upgrade = true, drop } = {}) { // drop: RegExp of node names to remove (e.g. /aged|rust/ variants packed in one file)
   const url = name.includes('/') ? name : `/assets/models/${name}.glb`;
   if (!cache.has(url)) cache.set(url, getLoader().loadAsync(url));
   const root = (await cache.get(url)).scene.clone(true);
+  if (drop) { const kill = []; root.traverse((o) => o !== root && drop.test(o.name) && kill.push(o)); kill.forEach((o) => o.parent?.remove(o)); }
   const meshes = [], inked = []; root.traverse((o) => o.isMesh && meshes.push(o)); // collect first: outline() adds child meshes
   if (tint) meshes.forEach((o) => { if (o.material.color) { o.material = o.material.clone(); o.material.color.set(tint); } });
   if (upgrade) upgradeModel(T, root, { toonify, castShadow, ...(typeof upgrade === 'object' ? upgrade : {}) }); // user rule: auto-upgrade every loaded model
