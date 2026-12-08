@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { shotCamera, sfxTimes } from '/engine/camera.js';
 import { captionAt, buildWords } from '/engine/captions.js';
 import * as S from '/project/scenes.js';
+import { paceCheck } from '/engine/pace.js';
 
 const W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -19,6 +20,7 @@ const ctx = { THREE, scene, camera, renderer };
 // caption/HUD font (Montserrat 900) shipped with the engine
 try { const ff = new FontFace('Montserrat', await (await fetch('/engine/fonts/montserrat-900.woff2')).arrayBuffer(), { weight: '900' }); await ff.load(); document.fonts.add(ff); } catch (e) { console.warn('font', e); }
 await S.setup?.(ctx);
+if (S.pace !== false) paceCheck(S);
 const words = await buildWords(S);
 let lastKey = '';
 
