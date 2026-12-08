@@ -171,11 +171,14 @@ export function update(t, { camera, scene }) {
   let eyeK = 0, eyeTgt = V2.set(0, 0, 0), eyeW = 1, push = [];
   // ===== HOOK (0 - 3.4): calm close-up, eye twitch, irises flare, twin beams straight into the lens =====
   if (t < CUT[0]) { const [x, z] = D1, R0 = 0.95;
-    const glow = sm(1.7, 2.3, t) * 1.4; const tw = t > 1.25 && t < 1.65 ? Math.abs(Math.sin((t - 1.25) * 40)) * 0.55 : 0;
-    const emo = emoTrack([[0, 'neutral'], [0.5, 'smile'], [1.2, 'determined'], [1.7, 'angry'], [2.25, 'rage']], t);
-    const p = { ...ACT.idleHD(t, { seed: 1 }), emo, talk: t < 1.1 ? chatter(t, 2, 0.35) : 0, blink: tw, eyeGlow: glow, aL: [0.55, 1.35, 0.1] };
-    camT(camera, [[0, [x + 0.6, 0, z - 1.7], [x, 0, z], 34], [1.6, [x + 0.5, 0, z - 1.48], [x, 0, z], 33], [2.4, [x + 0.42, 0, z - 1.3], [x, 0, z], 32], [3.4, [x + 0.38, 0, z - 1.18], [x, 0, z], 32]].map((k) => [k[0], [k[1][0], gy(x, z) + 1.83, k[1][2]], [k[2][0], gy(x, z) + 1.76, k[2][2]], k[3]]), t, 'hook');
+    /* hook: frame 1 = extreme eye close-up, eyes already pulsing like a fuse; fast pull-back reveal; forced-calm fry bite; twitch; charge; beams into the lens */
+    const pulse = 0.35 + 0.35 * Math.sin(t * 9) ** 2, glow = pulse * (1 - sm(1.7, 2.0, t)) + sm(1.7, 2.3, t) * 1.4; const tw = t > 1.25 && t < 1.65 ? Math.abs(Math.sin((t - 1.25) * 40)) * 0.55 : 0;
+    const emo = emoTrack([[0, 'angry'], [0.35, 'smile'], [1.2, 'determined'], [1.7, 'angry'], [2.25, 'rage']], t);
+    const sh = t > 1.25 && t < 2.3 ? Math.sin(t * 17) * 0.025 * sm(1.25, 1.5, t) : 0;
+    const p0 = ACT.idleHD(t, { seed: 1 }); const p = { ...p0, emo, talk: t < 1.1 ? chatter(t, 2, 0.3) : 0, blink: tw, eyeGlow: glow, aL: [0.55, 1.35, 0.1], handR: HAND.grip, tilt: (p0.tilt ?? 0) + sh };
+    camT(camera, [[0, [x + 0.3, 0, z - 0.95], [x, 0, z], 26], [0.85, [x + 0.62, 0, z - 1.75], [x, 0, z], 34], [1.6, [x + 0.5, 0, z - 1.48], [x, 0, z], 33], [2.4, [x + 0.42, 0, z - 1.3], [x, 0, z], 32], [3.4, [x + 0.38, 0, z - 1.18], [x, 0, z], 32]].map((k) => [k[0], [k[1][0], gy(x, z) + 1.83, k[1][2]], [k[2][0], gy(x, z) + 1.76, k[2][2]], k[3]]), t, 'hook');
     placeHero({ ...p, yaw: faceYaw(x, z, R0, camera.position.x, camera.position.z) }, x, z, R0, t); push.push([x, z, 0.6]);
+    fryM.visible = true; hero.g.updateMatrixWorld(true); hero.handRigs.R.g.getWorldPosition(fryM.position); fryM.position.y += 0.06; fryM.rotation.set(0.2, 0, 0.15); fryM.scale.setScalar(1);
     if (t > 2.35) { eyeK = win(t, 2.35, CUT[0] + 0.2, 0.05, 0.01); camera.getWorldDirection(V); eyeTgt.copy(camera.position).addScaledVector(V, -1.2); eyeW = 0.3; }   // aimed past the lens: the beams come straight at the viewer
     fx.shakeCam(camera, t); if (t > 2.4) { const a = 0.025 * Math.exp(-(t - 2.4) * 2); camera.position.x += Math.sin(t * 83) * a; camera.position.y += Math.sin(t * 67) * a; }
   }
@@ -183,19 +186,20 @@ export function update(t, { camera, scene }) {
   else if (t < CUT[1]) { const [x, z] = D1, R0 = 0.95, g0 = gy(x, z), tg = gy(...TABLE);
     const tGrab = 6.6, tLand = 7.6; const k1 = win(t, 4.6, tGrab + 0.5, 0.5, 0.35), shock = springStep(t - tGrab, 14, 0.5);
     const emo = emoTrack([[0, 'happy'], [4.6, 'love'], [tGrab, 'shock'], [7.25, 'angry'], [7.9, 'rage'], [B1 + 0.6, 'smug'], [10.2, 'determined']], t);
-    let p = ACT.idleHD(t, { seed: 1 }); p = { ...p, aL: [0.55, 1.35, 0.1], aR: wsum([p.aR, [2.25, 0.75, 0.1]], [1 - k1, k1]), handR: wsum([HAND.relax, HAND.grip], [1 - k1, k1]) };
+    let p = ACT.idleHD(t, { seed: 1 }); const mo = sm(5.7, 6.35, t) * (1 - sm(tGrab, tGrab + 0.25, t)); /* about to eat it: fry up to the open mouth, head back a touch */
+    p = { ...p, aL: [0.55, 1.35, 0.1], aR: wsum([p.aR, [1.2, 2.15, 0.3]], [1 - k1, k1]), handR: wsum([HAND.relax, HAND.grip], [1 - k1, k1]), talk: mo * 0.95, tilt: (p.tilt ?? 0) - 0.08 * mo };
     if (t > tGrab) p = { ...p, aR: wsum([p.aR, [1.6, 0.3, 0.2]], [1 - shock * 0.5, shock * 0.5]), handR: HAND.open, squash: 0.06 * Math.exp(-(t - tGrab) * 5) * Math.sin((t - tGrab) * 30) };
     const fk = sm(7.7, 8.2, t) * (1 - sm(B1 + 0.8, B1 + 1.6, t)); if (fk > 0) p = firePose(t, fk, {});
     const glow = sm(7.6, 8.3, t) * 1.6 * (1 - sm(B1 + 0.4, 10.4, t) * 0.85); const look = t < tGrab ? [x + 0.6, z - 1.6] : [TABLE[0], TABLE[1]];
-    const ry = R0 + sm(7.4, 8.2, t) * (aimRy(x, z, ...TABLE) - R0); placeHero({ ...p, emo, eyeGlow: glow, yaw: t > 7.65 && t < 8.3 ? faceYaw(x, z, ry, 22.0, 7.2) * (1 - sm(8.15, 8.3, t)) + faceYaw(x, z, ry, ...look) * sm(8.15, 8.3, t) : faceYaw(x, z, ry, ...look) + (t < tGrab - 0.3 ? 0.15 * Math.sin(t * 0.8) : 0), /* glares at us, then turns to fire */ gaze: [0, t > tGrab && t < 7.6 ? 0.4 : 0] }, x, z, ry, t);
+    const ryE = Math.atan2(0.6, -1.6) - 0.75, ry = lerp(R0, ryE, mo * 0.85) + sm(7.4, 8.2, t) * (aimRy(x, z, ...TABLE) - R0); /* squares up to the fry while eating */ placeHero({ ...p, emo, eyeGlow: glow, yaw: t > 7.65 && t < 8.3 ? faceYaw(x, z, ry, 22.0, 7.2) * (1 - sm(8.15, 8.3, t)) + faceYaw(x, z, ry, ...look) * sm(8.15, 8.3, t) : faceYaw(x, z, ry, ...look) + (t < tGrab - 0.3 ? 0.15 * Math.sin(t * 0.8) * (1 - mo) : 0), /* glares at us, then turns to fire */ gaze: [0, t > tGrab && t < 7.6 ? 0.4 : 0] }, x, z, ry, t);
     push.push([x, z, 0.6]);
     // gull: glide in over the lake, snatch, hover over the table gloating (flapping), beams -> char
-    gull.play(0, t * 1.15); const gp = [[5.2, [31, 6.5, 25]], [6.0, [24.5, 3.4, 14.5]], [tGrab, [x + 0.2, g0 + 1.95, z - 0.1]], [7.1, [23.6, 3.0, 7.2]], [tLand, [TABLE[0], tg + 1.7, TABLE[1]]], [11, [TABLE[0] + 0.1, tg + 1.75, TABLE[1]]]];
+    hero.g.updateMatrixWorld(true); const FH = hero.handRigs.R.g.getWorldPosition(V3); gull.play(0, t * 1.15); const gp = [[5.2, [31, 6.5, 25]], [6.0, [24.5, 3.4, 14.5]], [tGrab, [FH.x, FH.y + 0.05, FH.z]], [7.1, [23.6, 3.0, 7.2]], [tLand, [TABLE[0], tg + 1.7, TABLE[1]]], [11, [TABLE[0] + 0.1, tg + 1.75, TABLE[1]]]];
     let i = 0; while (i < gp.length - 2 && t >= gp[i + 1][0]) i++; const u = sm(0, 1, (t - gp[i][0]) / (gp[i + 1][0] - gp[i][0])) * 0.4 + Math.min(1, Math.max(0, (t - gp[i][0]) / (gp[i + 1][0] - gp[i][0]))) * 0.6;
     const A = gp[i][1], Bp = gp[i + 1][1]; const hov = t > tLand ? Math.sin(t * 5) * 0.06 : 0; gull.g.position.set(lerp(A[0], Bp[0], u), lerp(A[1], Bp[1], u) + hov, lerp(A[2], Bp[2], u));
     const head = t < tLand ? Math.atan2(Bp[0] - A[0], Bp[2] - A[2]) : Math.atan2(x - TABLE[0], z - TABLE[1]); gull.g.rotation.set(t < tLand ? -0.15 : 0.1, head, t < tLand ? 0.25 * Math.sin(t * 2) : 0);
     // the last fry: in his hand -> in the beak -> blasted skyward (it comes back at the end)
-    fryM.visible = true; hero.g.updateMatrixWorld(true); gull.g.updateMatrixWorld(true);
+    fryM.visible = true; fryM.scale.setScalar(1); hero.g.updateMatrixWorld(true); gull.g.updateMatrixWorld(true);
     if (t < tGrab) { hero.handRigs.R.g.getWorldPosition(fryM.position); fryM.position.y += 0.06; fryM.rotation.set(0.2, 0, 0.15); }
     else if (t < B1 - 0.25) { V.set(0, 0.1, 0.42).applyMatrix4(gull.g.matrixWorld); fryM.position.copy(V); fryM.rotation.set(Math.PI / 2, head, 0); }
     else { const a = t - (B1 - 0.25); fryM.position.set(TABLE[0] - 0.6 * a, tg + 1.8 + 11 * a - 4.9 * a * a, TABLE[1] + 1.4 * a); fryM.rotation.set(a * 9, a * 4, a * 7); }
@@ -294,13 +298,22 @@ export function update(t, { camera, scene }) {
   else if (t < CUT[6]) { const rise = Math.exp(-(t - CUT[5]) * 2.2) * 9; const x = SP.x, z = SP.z, y = SP.y - rise + Math.sin(t * 1.3) * 0.08;
     const pk = sm(POP, POP + 0.4, t); const emo = emoTrack([[0, 'scream'], [46.6, 'sad'], [47.8, 'cry'], [48.8, 'rage'], [POP, 'shock']], t);
     const p = { ...ACT.idleHD(t, { seed: 1 }), aL: [-0.6 - 0.2 * Math.sin(t), 0.6, 0.55], aR: [-0.5 - 0.2 * Math.sin(t + 1), 0.6, 0.55], lL: [0.25, 0.5, 0.1], lR: [-0.05, 0.65, 0.1], handL: HAND.fist, handR: HAND.fist, lean: 0.25, y: 0.9 };
-    const glow = 2 + sm(47, 49.6, t) * 3 - pk * 3; hero.pose({ ...p, emo, eyeGlow: glow, tears: t < 49 ? 1 : 0, yaw: 0.35, gaze: [0, -0.8], tilt: 0.35 }, t); hero.g.position.set(x, y, z); hero.g.rotation.y = -0.4;
+    const glow = 2 + sm(47, 49.6, t) * 3 - pk * 3; const ePx = planet.position.x + SP.x, ePz = planet.position.z + SP.z; /* turns to face the planet, leans over it */
+    const tk = sm(45.9, 46.9, t), ryF = aimRy(x, z, ePx, ePz), ry = lerp(-0.4, ryF, tk), yaw = lerp(0.35, faceYaw(x, z, ryF, ePx, ePz), tk);
+    hero.pose({ ...p, emo, eyeGlow: glow, tears: t < 49 ? 1 : 0, yaw, gaze: [0, -0.8 * tk], tilt: 0.35 * (1 - tk) }, t); hero.g.position.set(x, y, z); hero.g.rotation.set(0, ry, 0);
+    const fd = V3.set(ePx - x, 0, ePz - z).normalize(); hero.g.rotateOnWorldAxis(V4.set(-fd.z, 0, fd.x).normalize(), 0.7 * tk); /* pitch the face down toward Earth */
     const ep = V.copy(planet.position).add(SP); const hitN = Y0.subVectors(V2.set(x, y + 1.6, z), ep).normalize();
     const crack = sm(49.9, POP, t); planet.userData.U.uCrack.value = crack; planet.userData.U.uHit.value.copy(hitN); planet.userData.U.uTime.value = t; planet.visible = t < POP + 0.08;
     burst.userData.set(t - POP, t); spaceLights[2].intensity = (t > POP ? 4000 * Math.exp(-(t - POP) * 0.8) : crack * 400);
     if (t > 49.6 && t < POP + 0.05) { eyeK = win(t, 49.6, POP + 0.05, 0.1, 0.05); eyeTgt.copy(ep).addScaledVector(hitN, 26); eyeW = 2.6; }
-    camT(camera, [[CUT[5], [x + 2.6, y + 1.2, z + 5.4], [x, SP.y + 0.6, z], 48], [47.2, [x + 2.0, SP.y + 2.4, z + 4.4], [x, SP.y - 8, z - 8], 50], [49.6, [x + 3.2, SP.y + 3.2, z + 7.6], [x, SP.y - 18, z - 14], 52],
-      [POP, [x + 5.5, SP.y + 4.6, z + 12.5], [x, SP.y - 22, z - 18], 56], [CUT[6], [x + 6.4, SP.y + 5.2, z + 14], [x, SP.y - 24, z - 20], 58]], t, 'c6');
+    camT(camera, [[CUT[5], [x + 2.6, y + 1.2, z + 5.4], [x, SP.y + 0.6, z], 48], [46.6, [x + 2.4, SP.y + 0.9, z + 1.6], [x, SP.y + 0.7, z - 1], 46], [47.4, [x + 0.55, SP.y - 1.0, z - 1.75], [x, SP.y + 0.7, z - 0.65], 40],
+      [48.7, [x + 0.45, SP.y - 0.75, z - 1.45], [x, SP.y + 0.72, z - 0.62], 36], [49.3, [x + 2.2, SP.y + 1.4, z + 0.4], [x, SP.y - 2, z - 2], 44], [50.0, [x + 0.35, SP.y + 2.6, z + 1.3], [x, SP.y - 22.5, z - 13.2], 50],
+      [POP, [x + 1.4, SP.y + 4.2, z + 4.5], [x, SP.y - 22, z - 14], 56], [CUT[6], [x + 3.5, SP.y + 5.2, z + 8], [x, SP.y - 24, z - 18], 58]], t, 'c6');
+    { const w = sm(46.3, 47.0, t) * (1 - sm(POP + 0.1, POP + 0.9, t)); if (w > 0) { hero.g.updateMatrixWorld(true); const H = hero.head.getWorldPosition(new THREE.Vector3()), E = planet.position.clone().add(SP);
+      const dP = E.clone().sub(H).normalize(), sd = new THREE.Vector3().crossVectors(dP, new THREE.Vector3(0, 1, 0)).normalize(), hit = E.clone().addScaledVector(dP, -26);
+      const fH = new THREE.Vector3(dP.x, 0, dP.z).normalize(), PA = H.clone().addScaledVector(fH, 1.7).add(new THREE.Vector3(0, -0.45, 0)).addScaledVector(sd, 0.35), PB = H.clone().addScaledVector(dP, -2.3).add(new THREE.Vector3(0, 0.6, 0)).addScaledVector(sd, 0.3);
+      const u = sm(48.9, 49.9, t); const tgt = PA.lerp(PB, u).add(new THREE.Vector3(0, 1.6 * Math.sin(Math.PI * u), 0)), lk = H.clone().lerp(hit, u * u * u); /* over the top of his head, never through the body */ /* face from below while he looks down -> swing round the side -> over the shoulder as the beams go in */
+      camera.position.lerp(tgt, w); const q0 = camera.quaternion.clone(); camera.lookAt(lk); const q1 = camera.quaternion.clone(); camera.quaternion.copy(q0).slerp(q1, w); camera.fov = lerp(camera.fov, lerp(38, 52, u), w); camera.updateProjectionMatrix(); } }
     const a = t > POP ? 0.3 * Math.exp(-(t - POP) * 1.8) : crack * 0.05; camera.position.x += Math.sin(t * 71) * a; camera.position.y += Math.sin(t * 57) * a;
   }
   // ===== 7: the fry survived (53.6 - end): debris drifts, the fry spins past, Dale's eye twitches (loops to the hook) =====
