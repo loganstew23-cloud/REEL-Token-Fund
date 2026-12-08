@@ -17,6 +17,11 @@ export const KIND = { wood: ['#7a5232', '#9a6a42', '#5a3a22'], metal: ['#8a9096'
   glass: ['#cfe8f4', '#a8d4ea', '#e8f6ff'], dirt: ['#5a4632', '#6e5a42', '#463626'], plant: ['#3a5a22', '#2a4418', '#4a6a2a'], ash: ['#2a2622', '#3a3632', '#1a1816'], red: ['#b8282a', '#8a1a1c', '#d83a3a'] };
 export function makeFX(T, scene, o = {}) {
   const ground = o.ground ?? (() => 0), G = 9.8, root = new T.Group(); root.name = 'fx'; scene.add(root);
+  // craters: bowl (radius CR * r, depth D) + raised rough rim; craterAt adds every crater formed by time t (debris, fires and props use it)
+  const CR = o.crater ?? 0.5; const prof = (u, B) => (u < 1 ? -B.D * (1 - u * u) : 0) + B.Hr * ss(0.75, 1.1, u) * (1 - ss(1.1, 1.6, u));
+  const rough = (x, z) => (Math.sin(x * 1.7 + Math.sin(z * 2.3)) * Math.sin(z * 1.9 + Math.sin(x * 1.1)) + Math.sin(x * 4.1 + z * 3.7) * 0.4);
+  const blastsC = []; const craterAt = (x, z, t) => { let y = 0; for (const B of blastsC) { if (t < B.t0) continue; const u = Math.hypot(x - B.pos.x, z - B.pos.z) / B.rc; if (u < 1.6) y += prof(u, B) + rough(x, z) * B.rc * 0.025 * Math.sin(Math.min(1, u / 1.6) * Math.PI); } return y; };
+  const groundT = (x, z, t = 1e9) => ground(x, z) + craterAt(x, z, t);
   const blasts = [], props = [], chars = [], pieces = [], flames = [], puffs = [], beams = [];
   const C = (h) => new T.Color(h);
   const FOG = () => T.UniformsUtils.clone(T.UniformsLib.fog); // scene fog for custom shaders (needs fog_* chunks + fog: true)
@@ -90,15 +95,33 @@ export function makeFX(T, scene, o = {}) {
       float m = 1. - smoothstep(edge - 0.18, edge + 0.08, d); if (m < 0.01) discard;
       vec3 c = mix(vec3(0.1, 0.085, 0.07), vec3(0.025, 0.02, 0.018), smoothstep(0.1, 0.7, 1. - d / edge));
       float cr = smoothstep(0.47, 0.5, ln(vec3(q * 9., uSeed + 4.))) * (1. - smoothstep(0.5, 0.53, ln(vec3(q * 9., uSeed + 4.))));
-      c += vec3(3.2, 0.9, 0.15) * cr * exp(-uAge * 0.35) * smoothstep(0.9, 0.2, d);
-      gl_FragColor = vec4(c, m * 0.93 * smoothstep(0., 0.15, uAge));
+      c += vec3(3.2, 0.9, 0.15) * cr * exp(-uAge * 0.5) * smoothstep(0.45, 0.05, d) * 0.45;   // glowing cracks only on the crater floor
+      gl_FragColor = vec4(c, m * mix(0.28, 0.88, smoothstep(0.5, 0.72, d)) * smoothstep(0., 0.15, uAge));
       #include <fog_fragment>
     }`;
-  function scorch(x, z, r, seed) { const n = 28, g = new T.PlaneGeometry(2 * r, 2 * r, n, n).rotateX(-Math.PI / 2); const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, ground(x + p.getX(i), z + p.getZ(i)) + 0.035);
+  function scorch(x, z, r, seed, gfn = ground) { const n = 28, g = new T.PlaneGeometry(2 * r, 2 * r, n, n).rotateX(-Math.PI / 2); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, gfn(x + p.getX(i), z + p.getZ(i)) + 0.035);
     const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { ...FOG(), uAge: { value: 0 }, uSeed: { value: seed }, uR: { value: r } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: true,
       vertexShader: `varying vec2 vUv;\n#include <fog_pars_vertex>\nvoid main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}`, fragmentShader: SC_FS }));
     m.position.set(x, 0, z); m.renderOrder = 2; m.visible = false; root.add(m); return m; }
+  // ---------- CRATER mesh (bowl + rim, lit, shadowed; surfaces above are cut open by land.js craterCut) ----------
+  function craterMesh(B, seed) { const NR = 40, NS = 96, pos = [], col = [], idx = [], c = new T.Color(), cA = C('#0e0a08'), cB = C('#33251a'), cR = C('#4e3824'), cR2 = C('#6a5034'), cE = C('#5c4a30');
+    for (let i = 0; i <= NR; i++) { const k = i / NR, u = k < 0.62 ? k / 0.62 : 1 + (k - 0.62) / 0.38 * 0.6;
+      for (let j = 0; j < NS; j++) { const a = (j / NS) * 6.2832, wob = ss(1.0, 1.25, u), ww = 1 + wob * (0.1 * Math.sin(a * 5 + seed) + 0.06 * Math.sin(a * 11 + seed * 2) + 0.05 * (hs(j, seed + 3) - 0.5)); // bowl stays round (matches the ground cut), rim + ejecta go ragged
+        const x = B.pos.x + Math.cos(a) * u * B.rc * ww, z = B.pos.z + Math.sin(a) * u * B.rc * ww; const uu = Math.min(1.6, u);
+        let y = ground(x, z) + craterAt(x, z, B.t0 - 1e-4) + prof(uu, B) + rough(x, z) * B.rc * 0.03 * Math.sin(Math.min(1, uu / 1.6) * Math.PI) + (u > 0.85 && u < 1.4 ? (hs(i * 131 + j, seed + 5) - 0.5) * B.Hr * 0.5 : 0);
+        if (u >= 1.58) y -= 0.02; pos.push(x - B.pos.x, y, z - B.pos.z); const n = hs(i * 97 + j, seed);
+        if (u < 1) c.copy(cA).lerp(cB, ss(0.25, 1, u) * 0.85 + n * 0.2); else c.copy(cR).lerp(cR2, n * 0.6).lerp(cE, ss(1.2, 1.6, u) * 0.7);
+        col.push(c.r, c.g, c.b, u < 1.3 ? 1 : 1 - ss(1.3, 1.6, u) * (0.75 + 0.25 * n)); } }   // ejecta thins out into the grass
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) { const a = i * NS + j, b = i * NS + (j + 1) % NS, cc2 = (i + 1) * NS + j, d = (i + 1) * NS + (j + 1) % NS; idx.push(a, b, cc2, b, d, cc2); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 4)); g.setIndex(idx); g.computeVertexNormals();
+    const mat = new T.MeshLambertMaterial({ vertexColors: true, transparent: true });
+    mat.onBeforeCompile = (sh) => { sh.vertexShader = 'varying vec3 vCw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCw = (modelMatrix * vec4(position, 1.)).xyz;');
+      sh.fragmentShader = 'varying vec3 vCw;\n' + N3 + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float cn = lf(vCw * 1.7), cf = ln(vCw * 9.), cs = ln(vCw * 0.45 + 7.);
+        diffuseColor.rgb *= 0.62 + 0.55 * cn + 0.22 * (cf - 0.5) + 0.2 * (cs - 0.5);          // clods, grit and patches
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.5, 0.48), smoothstep(0.6, 0.75, cf) * 0.6);`); };
+    const m = new T.Mesh(g, mat); m.position.set(B.pos.x, 0, B.pos.z); m.receiveShadow = true; m.castShadow = false; m.renderOrder = 1; m.visible = false; root.add(m); return m; }
   // ---------- BLAST ----------
   function blast(b) { const B = { power: 1, life: 2.2, fires: true, smoke: true, dust: true, ...b }; B.pos = new T.Vector3(...b.pos); const r = B.r, seed = blasts.length * 7.3 + 1;
     B.lobes = []; const nl = 8; for (let i = 0; i < nl; i++) { const m = new T.Mesh(fbGeo, new T.ShaderMaterial({ uniforms: { ...FOG(), uAge: { value: 0 }, uLife: { value: B.life }, uSeed: { value: seed + i * 3.1 }, uOp: { value: 1 } },
@@ -107,14 +130,15 @@ export function makeFX(T, scene, o = {}) {
       m.renderOrder = 10; m.visible = false; m.frustumCulled = false; root.add(m); B.lobes.push(m); }
     B.flash = sprite('#fff1d0'); B.flash2 = sprite('#ff7a3a');
     B.ring = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), ringMat()); B.ring.renderOrder = 11; B.ring.visible = false; root.add(B.ring);
-    B.scorch = scorch(B.pos.x, B.pos.z, r * 0.8, seed);
+    if (B.crater !== false) { B.rc = r * CR; B.D = Math.min(B.rc * 0.42, 9); B.Hr = B.rc * 0.11; blastsC.push(B); B.crMesh = craterMesh(B, seed); }
+    B.scorch = scorch(B.pos.x, B.pos.z, r * 0.8, seed, (x, z) => groundT(x, z, B.t0));
     // ground debris + dirt
-    const gy = ground(B.pos.x, B.pos.z); const nd = Math.round(18 + r * 14);
+    const gy = groundT(B.pos.x, B.pos.z, B.t0) + (B.crater !== false ? B.D * 0.5 : 0); const nd = Math.round(18 + r * 14);
     for (let i = 0; i < nd; i++) { const a = hs(i, seed + 9) * 6.283, d = hs(i, seed + 10) * r * 0.45, up = 0.55 + hs(i, seed + 11) * 0.9, sp = Math.min(r * 1.3 + 3, (5 + r * 0.9) * (0.4 + hs(i, seed + 12)) * B.power);
       pieces.push({ t0: B.t0 + d / (r * 3), p: [B.pos.x + Math.cos(a) * d, gy + 0.1, B.pos.z + Math.sin(a) * d], v: [Math.cos(a) * sp, sp * up, Math.sin(a) * sp], s: (0.06 + hs(i, seed + 13) * 0.16) * (0.7 + r * 0.03), kind: 'dirt', hot: hs(i, seed + 14) < 0.12, seed: seed * 31 + i }); }
     // fires that keep burning, smoke column, dust ring
     if (B.fires) { const nf = Math.round(3 + r * 0.7); for (let i = 0; i < nf; i++) { const a = hs(i, seed + 20) * 6.283, d = Math.sqrt(hs(i, seed + 21)) * r * 0.75, x = B.pos.x + Math.cos(a) * d, z = B.pos.z + Math.sin(a) * d;
-      flames.push({ p: [x, ground(x, z), z], s: (0.45 + hs(i, seed + 22) * 0.7) * (0.8 + r * 0.03), t0: B.t0 + 0.15 + d / (r * 3) + hs(i, seed + 23) * 0.3, t1: B.fireEnd ?? 1e9, seed: hs(i, seed + 24) * 100 }); } }
+      flames.push({ p: [x, groundT(x, z, B.t0), z], s: (0.45 + hs(i, seed + 22) * 0.7) * (0.8 + r * 0.03), t0: B.t0 + 0.15 + d / (r * 3) + hs(i, seed + 23) * 0.3, t1: B.fireEnd ?? 1e9, seed: hs(i, seed + 24) * 100 }); } }
     if (B.smoke) { const np = Math.round(10 + r * 0.8); for (let i = 0; i < np; i++) puffs.push({ p: [B.pos.x + (hs(i, seed + 30) - 0.5) * r * 0.5, gy, B.pos.z + (hs(i, seed + 31) - 0.5) * r * 0.5], t0: B.t0 + 0.4, per: 4 + hs(i, seed + 32) * 2, ph: hs(i, seed + 33),
       s: 1.2 + r * 0.22, rise: 6 + r * 0.6, drift: [0.6, 0.15], mode: 0, dark: 0.12 + hs(i, seed + 34) * 0.08 }); }
     if (B.dust) { const nq = Math.round(12 + r * 1.2); for (let i = 0; i < nq; i++) { const a = (i / nq) * 6.283 + hs(i, seed + 40) * 0.3; puffs.push({ p: [B.pos.x, gy, B.pos.z], t0: B.t0 + 0.02, per: 2.6, ph: 0, s: 0.8 + r * 0.12, rise: 0.9,
@@ -136,14 +160,14 @@ export function makeFX(T, scene, o = {}) {
         pieces.push({ t0: P.tHit, p: [x, y, z], v: [dx / dl * sp + (hs(i, s0 + 5) - 0.5) * 2, sp * (0.45 + hs(i, s0 + 6) * 0.8) + 2, dz / dl * sp + (hs(i, s0 + 7) - 0.5) * 2], kind,
           s: Math.min(0.55, (0.05 + hs(i, s0 + 8) * 0.12) * Math.cbrt(vol) * 1.4 + 0.03), col: cols[i % cols.length], hot: hs(i, s0 + 10) < 0.1, seed: s0 * 17 + i }); }
       if (P.fire) { const nf = Math.max(1, Math.round(Math.min(6, vol * 0.8))); for (let i = 0; i < nf; i++) { const x = c.x + (hs(i, 91 + P.c.x) - 0.5) * sz.x, z = c.z + (hs(i, 93 + P.c.z) - 0.5) * sz.z;
-        flames.push({ p: [x, ground(x, z), z], s: 0.5 + Math.min(1.4, Math.cbrt(vol) * 0.6), t0: P.tHit + 0.2, t1: B.fireEnd ?? 1e9, seed: hs(i, P.c.x) * 100 }); } } }
+        flames.push({ p: [x, groundT(x, z, P.tHit), z], s: 0.5 + Math.min(1.4, Math.cbrt(vol) * 0.6), t0: P.tHit + 0.2, t1: B.fireEnd ?? 1e9, seed: hs(i, P.c.x) * 100 }); } } }
     // char victims -> ash
     for (const Ch of chars) { const n = Ch.ash; for (let i = 0; i < n; i++) { const s0 = Ch.center.x * 3.1 + i; const p = [Ch.center.x + (hs(i, s0) - 0.5) * Ch.size[0], Ch.center.y + (hs(i, s0 + 1) - 0.5) * Ch.size[1], Ch.center.z + (hs(i, s0 + 2) - 0.5) * Ch.size[2]];
       const bd = Ch.blowDir; pieces.push({ t0: Ch.t + Ch.crumble, p, v: [(hs(i, s0 + 3) - 0.5) * 1.6 + bd[0] * (0.5 + hs(i, s0 + 6)), hs(i, s0 + 4) * 1.2 + bd[1], (hs(i, s0 + 5) - 0.5) * 1.6 + bd[2] * (0.5 + hs(i, s0 + 6))], kind: 'chunk', s: 0.025 + hs(i, s0 + 7) * 0.05, col: KIND.ash[i % 3], hot: i % 5 === 0, seed: s0, ash: true }); }
       puffs.push({ p: [Ch.center.x, Ch.center.y - Ch.size[1] * 0.3, Ch.center.z], t0: Ch.t + Ch.crumble, per: 2.2, ph: 0, s: 0.9, rise: 1.6, v: [Ch.blowDir[0], Ch.blowDir[2]], mode: 1, dark: 0.18 }); }
     // ballistic landing solve (2 passes so the landing height uses the ground where it lands)
-    for (const p of pieces) { let yg = ground(p.p[0], p.p[2]); for (let k = 0; k < 3; k++) { const a = 0.5 * G, b = -p.v[1], c = yg + p.s * 0.35 - p.p[1]; const disc = b * b - 4 * a * c; let tl = disc > 0 ? (-b + Math.sqrt(disc)) / (2 * a) : 0.5; tl = Math.max(0.05, tl);
-        p.tl = tl; p.xl = p.p[0] + p.v[0] * tl; p.zl = p.p[2] + p.v[2] * tl; yg = ground(p.xl, p.zl); }
+    for (const p of pieces) { let yg = groundT(p.p[0], p.p[2], p.t0); for (let k = 0; k < 3; k++) { const a = 0.5 * G, b = -p.v[1], c = yg + p.s * 0.35 - p.p[1]; const disc = b * b - 4 * a * c; let tl = disc > 0 ? (-b + Math.sqrt(disc)) / (2 * a) : 0.5; tl = Math.max(0.05, tl);
+        p.tl = tl; p.xl = p.p[0] + p.v[0] * tl; p.zl = p.p[2] + p.v[2] * tl; yg = groundT(p.xl, p.zl, p.t0 + tl); }
       p.yl = yg + p.s * 0.32; p.ax = new T.Vector3(hs(p.seed, 1) - 0.5, hs(p.seed, 2) - 0.5, hs(p.seed, 3) - 0.5).normalize(); p.w = 4 + hs(p.seed, 4) * 12; }
     const mk = (geo, mat, list) => { const m = new T.InstancedMesh(geo, mat, Math.max(1, list.length)); m.count = list.length; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; root.add(m);
       list.forEach((p, i) => m.setColorAt(i, cc.set(p.col ?? KIND.dirt[i % 3]))); if (m.instanceColor) m.instanceColor.needsUpdate = true; m.userData.list = list; return m; };
@@ -202,7 +226,7 @@ export function makeFX(T, scene, o = {}) {
       const fk = on ? Math.exp(-age * 9) : 0; B.flash.visible = B.flash2.visible = fk > 0.01; B.flash.position.copy(B.pos).setY(B.pos.y + r * 0.2); B.flash.scale.setScalar(r * 1.6 * (0.6 + 0.4 * fk)); B.flash.material.opacity = fk * 0.85;
       B.flash2.position.copy(B.flash.position); B.flash2.scale.setScalar(r * 2.6 * (1.2 - fk * 0.4)); B.flash2.material.opacity = fk * 0.4;
       const rk = on ? Math.min(1, age / (0.35 + r * 0.012)) : 0; B.ring.visible = on && rk < 1; B.ring.position.set(B.pos.x, ground(B.pos.x, B.pos.z) + 0.25, B.pos.z); B.ring.scale.setScalar(r * 1.5 * (1 - (1 - rk) ** 3)); B.ring.material.uniforms.uK.value = (1 - rk) ** 1.5;
-      B.scorch.visible = on; B.scorch.material.uniforms.uAge.value = Math.max(0, age); }
+      B.scorch.visible = on; B.scorch.material.uniforms.uAge.value = Math.max(0, age); if (B.crMesh) B.crMesh.visible = on; }
     // lights: the two most recent active blasts, then lingering fire glow
     const act = blasts.filter((B) => t > B.t0).sort((a, b) => b.t0 - a.t0).slice(0, 2);
     lights.forEach((l, i) => { const B = act[i]; if (!B) { l.intensity = 0; return; } const age = t - B.t0; l.position.copy(B.pos).setY(B.pos.y + B.r * 0.35 + 1);
@@ -231,7 +255,7 @@ export function makeFX(T, scene, o = {}) {
       s += B.r * 0.05 * B.power * Math.exp(-age * 4.5) * Math.min(1.5, (B.r * 3) / (d + 1)); } return Math.min(0.6, s); }
   // camera helper: add shake to a camera that was just placed (deterministic noise)
   function shakeCam(cam, t) { const a = shake(t, cam.position); if (a <= 1e-4) return; cam.position.x += Math.sin(t * 71) * Math.sin(t * 23) * a; cam.position.y += Math.sin(t * 59 + 1) * Math.sin(t * 31) * a * 0.8; cam.rotation.z += Math.sin(t * 47) * a * 0.06; }
-  const api = { root, beam, eyeBeams, blast, prop, char, build, update, shake, shakeCam, blasts, props, flames, pieces, puffs,
+  const api = { root, groundT, craterAt, beam, eyeBeams, blast, prop, char, build, update, shake, shakeCam, blasts, props, flames, pieces, puffs,
     burnZones: () => blasts.map((B) => [B.pos.x, B.pos.z, B.r, B.t0]), fire: (p, s, t0, t1 = 1e9) => flames.push({ p, s, t0, t1, seed: hs(flames.length, 77) * 100 }) };
   return api;
 }
