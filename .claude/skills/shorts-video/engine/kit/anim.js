@@ -9,6 +9,9 @@
 import { STAND, walk, run, plant, ease, walkStride } from './motion.js';
 import { POSE } from './stickman.js';
 const TAU = Math.PI * 2;
+// hand shapes: [index, middle, ring, pinky curl 0..1, thumb (-1 out/up .. 1 tucked), spread] — numeric so they spring-blend
+export const HAND = { relax: [0.32, 0.4, 0.46, 0.52, 0.15, 0.06], open: [0.04, 0.03, 0.05, 0.08, -0.25, 0.35], fist: [1, 1, 1, 1, 0.9, 0], point: [0, 1, 1, 1, 0.75, 0],
+  thumb: [1, 1, 1, 1, -1, 0], grip: [0.68, 0.74, 0.8, 0.86, 0.55, 0.02], peace: [0, 0, 1, 1, 0.9, 0.32], claw: [0.55, 0.6, 0.62, 0.66, 0.3, 0.4] };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 // ---------- springs ----------
@@ -33,7 +36,7 @@ export function wsum(list, ws) {
     return o; }
   return a;
 }
-const DEF = { lean: 0, twist: 0, hip: 0, roll: 0, turn: 0, cock: 0, tilt: 0, rot: 0, squash: 0, x: 0, z: 0 };
+const DEF = { palmL: 0, palmR: 0, curlL: 0.35, curlR: 0.35, lean: 0, twist: 0, hip: 0, roll: 0, turn: 0, cock: 0, tilt: 0, rot: 0, squash: 0, x: 0, z: 0 };
 // value track: v0 + sum (v_i - v_{i-1}) * spring(t - t_i). Keys: [t, value, {w, z}?]
 export function track(keys, t, { w = 10, z = 0.72 } = {}) {
   const c = keys.map((k, i) => (i === 0 ? 1 : springStep(t - k[0], k[2]?.w ?? w, k[2]?.z ?? z)));
@@ -68,54 +71,54 @@ export const E = {
 // envelope: 0 -> 1 (spring in at t0) -> 0 (spring out at t1)
 export const env = (u, a = 0, b = 1e9, w = 11, z = 0.75) => springStep(u - a, w, z) - springStep(u - b, w, z);
 // ---------- acting library (u = seconds since the action started; pure) ----------
-const S = () => ({ ...STAND, handL: 'relax', handR: 'relax' });
+const S = () => ({ ...STAND, handL: HAND.relax, handR: HAND.relax });
 export const ACT = {
   idleHD(t, o = {}) { const s = o.seed ?? 0, br = Math.sin(t * 1.9 + s), sh = Math.sin(t * 0.37 + s * 3) * 0.6 + Math.sin(t * 0.23 + s) * 0.4;
     return plant({ ...S(), lL: [0.05 + 0.04 * sh, 0.05 + 0.12 * Math.max(0, sh), 0.05], lR: [-0.05 + 0.04 * sh, 0.05 + 0.12 * Math.max(0, -sh), 0.05],
       aL: [0.06 + 0.02 * br, 0.16 + 0.03 * br, 0.08], aR: [-0.05 + 0.02 * br, 0.15 + 0.03 * br, 0.08], roll: 0.05 * sh, hip: 0.05 * sh, lean: 0.02 + 0.012 * br,
       tilt: -0.012 * br, turn: 0.15 * Math.sin(t * 0.31 + s * 9), squash: 0.006 * br, curlL: 0.35, curlR: 0.35 }, 0.003 * br); },
   wave(u, o = {}) { const k = env(u, 0, o.dur ?? 2.2, 10, 0.7), w = Math.sin((u - 0.35) * 9) * cl((u - 0.3) * 4);
-    const p = ACT.idleHD(u, o); p.aR = [2.45 * k + 0.05, (0.55 + 0.45 * w) * k + 0.15, 0.55 * k + 0.08, 0.2 * k]; p.handR = 'open'; p.palmR = 1.5 * k;
+    const p = ACT.idleHD(u, o); const A = o.side === 'L' ? 'L' : 'R'; p['a' + A] = [1.85 * k + 0.05, (0.8 + 0.3 * w) * k + 0.15, 0.5 * k + 0.08, 0.35 * k]; p['hand' + A] = HAND.open; p['palm' + A] = 1.5 * k;
     p.roll = -0.06 * k; p.tilt = -0.06 * k + 0.04 * w * k; p.cock = 0.08 * k; return p; },
   point(u, o = {}) { const k = springStep(u, 13, 0.6) - springStep(u - (o.dur ?? 1e9), 10, 0.8); const up = o.up ?? 0.2;
-    const p = ACT.idleHD(u, o); p.aR = [lerp(-0.05, 1.5 + up, k), lerp(0.15, 0.05, k), 0.08, 0.08]; p.handR = k > 0.3 ? 'point' : 'relax'; p.lean = 0.02 + 0.1 * k; p.tilt = -up * 0.4 * k; return p; },
+    const p = ACT.idleHD(u, o); p.aR = [lerp(-0.05, 1.5 + up, k), lerp(0.15, 0.05, k), 0.08, 0.08]; p.handR = k > 0.3 ? HAND.point : HAND.relax; p.lean = 0.02 + 0.1 * k; p.tilt = -up * 0.4 * k; return p; },
   // jump: crouch (anticipation) -> launch -> tuck in air -> land with squash -> settle. h = height (m), dur air time
   jump(u, o = {}) { const h = o.h ?? 0.6, A = 0.28, air = o.air ?? 0.55, L = A + air;
-    const p = { ...S(), handL: 'open', handR: 'open' }; let lift = 0, sq = 0;
+    const p = { ...S(), handL: HAND.open, handR: HAND.open }; let lift = 0, sq = 0;
     if (u < A) { const k = E.inOut(u / A); sq = -0.12 * k; Object.assign(p, { lean: 0.35 * k, aL: [-0.9 * k, 0.4 * k, 0.15], aR: [-1.0 * k, 0.45 * k, 0.15], lL: [0.9 * k, 1.6 * k, 0.06], lR: [0.85 * k, 1.55 * k, 0.06], tilt: 0.15 * k }); }
     else if (u < L) { const k = (u - A) / air; lift = h * 4 * k * (1 - k); const st = cl(1 - k * 4); sq = 0.12 * st - 0.04 * (1 - st);
       const tk = Math.sin(Math.PI * k); Object.assign(p, { lean: -0.05 + 0.1 * tk, aL: [2.7 - 0.6 * k, 0.25 + 0.3 * tk, 0.45], aR: [2.8 - 0.6 * k, 0.25 + 0.3 * tk, 0.45], lL: [0.3 + 0.6 * tk, 0.4 + 1.2 * tk, 0.08], lR: [0.2 + 0.5 * tk, 0.3 + 1.1 * tk, 0.08], tilt: -0.2 * tk }); }
     else { const v = u - L, k = Math.exp(-v * 7) * Math.cos(v * 9); const d = cl(k); sq = -0.16 * k; Object.assign(p, { lean: 0.3 * d, aL: [0.6 * d + 0.06, 0.4 * d + 0.15, 0.3 * d + 0.06], aR: [0.7 * d - 0.05, 0.45 * d + 0.15, 0.3 * d + 0.06], lL: [0.75 * d + 0.05, 1.4 * d + 0.05, 0.05], lR: [0.7 * d - 0.05, 1.35 * d + 0.05, 0.05], tilt: 0.1 * d }); }
     p.squash = sq; return plant(p, lift); },
   shrug(u, o = {}) { const k = env(u, 0, o.dur ?? 1.2, 12, 0.6); const p = ACT.idleHD(u, o);
-    p.aL = [0.35 * k + 0.06, 1.9 * k + 0.15, 0.55 * k + 0.08, 0.1]; p.aR = [0.35 * k - 0.05, 1.9 * k + 0.15, 0.55 * k + 0.08, 0.1]; p.palmL = p.palmR = 1.6 * k; p.handL = p.handR = 'open'; p.cock = 0.16 * k; p.squash = -0.02 * k; p.tilt = 0.05 * k; return p; },
+    p.aL = [0.35 * k + 0.06, 1.9 * k + 0.15, 0.55 * k + 0.08, 0.1]; p.aR = [0.35 * k - 0.05, 1.9 * k + 0.15, 0.55 * k + 0.08, 0.1]; p.palmL = p.palmR = 1.6 * k; p.handL = p.handR = HAND.open; p.cock = 0.16 * k; p.squash = -0.02 * k; p.tilt = 0.05 * k; return p; },
   facepalm(u, o = {}) { const k = springStep(u, 9, 0.8) - springStep(u - (o.dur ?? 1e9), 9, 0.8); const p = ACT.idleHD(u, o);
-    p.aR = [2.15 * k, 2.35 * k + 0.15, 0.05, -0.12 * k]; p.handR = 'open'; p.palmR = -0.3 * k; p.tilt = 0.32 * k; p.lean = 0.12 * k; p.roll = 0.05 * Math.sin(u * 3) * k; return p; },
+    p.aR = [2.15 * k, 2.35 * k + 0.15, 0.05, -0.12 * k]; p.handR = HAND.open; p.palmR = -0.3 * k; p.tilt = 0.32 * k; p.lean = 0.12 * k; p.roll = 0.05 * Math.sin(u * 3) * k; return p; },
   think(t, o = {}) { const p = ACT.idleHD(t, o); const tap = Math.max(0, Math.sin(t * 7)) ** 4 * 0.12;
-    p.aR = [1.85, 2.35 + tap, 0.04, -0.15]; p.handR = 'point'; p.palmR = 0.4; p.aL = [0.55, 1.65, 0.12, 0.12]; p.handL = 'grip'; p.tilt = -0.1; p.cock = 0.12; return p; },
+    p.aR = [1.85, 2.35 + tap, 0.04, -0.15]; p.handR = HAND.point; p.palmR = 0.4; p.aL = [0.55, 1.65, 0.12, 0.12]; p.handL = HAND.grip; p.tilt = -0.1; p.cock = 0.12; return p; },
   laugh(t, o = {}) { const b = Math.abs(Math.sin(t * 11 + (o.seed ?? 0))); const p = ACT.idleHD(t, o);
-    p.lean = -0.18 + 0.06 * b; p.tilt = -0.3 + 0.08 * b; p.squash = 0.02 * b; p.aL = [0.55 + 0.1 * b, 1.7, 0.2, 0.05]; p.aR = [0.5 + 0.1 * b, 1.7, 0.2, 0.05]; p.handL = p.handR = 'fist'; p.roll = 0.03 * Math.sin(t * 5); return p; },
+    p.lean = -0.18 + 0.06 * b; p.tilt = -0.3 + 0.08 * b; p.squash = 0.02 * b; p.aL = [0.55 + 0.1 * b, 1.7, 0.2, 0.05]; p.aR = [0.5 + 0.1 * b, 1.7, 0.2, 0.05]; p.handL = p.handR = HAND.fist; p.roll = 0.03 * Math.sin(t * 5); return p; },
   cry(t, o = {}) { const sob = Math.max(0, Math.sin(t * 6.5)) ** 3; const p = ACT.idleHD(t, o);
-    p.lean = 0.2 + 0.04 * sob; p.tilt = 0.32 + 0.05 * sob; p.squash = -0.025 * sob; p.aL = [1.85, 2.45, 0.08, -0.25]; p.aR = [1.85, 2.45, 0.08, -0.25]; p.handL = p.handR = 'open'; p.palmL = p.palmR = -0.4; return p; },
+    p.lean = 0.2 + 0.04 * sob; p.tilt = 0.32 + 0.05 * sob; p.squash = -0.025 * sob; p.aL = [1.85, 2.45, 0.08, -0.25]; p.aR = [1.85, 2.45, 0.08, -0.25]; p.handL = p.handR = HAND.open; p.palmL = p.palmR = -0.4; return p; },
   nod(u, n = 2) { const k = u < n * 0.4 ? Math.sin(u / 0.4 * Math.PI) ** 2 : 0; return { tilt: 0.18 * k }; },
   shake(u, n = 2) { const k = u < n * 0.35 ? Math.sin(u / 0.35 * Math.PI) : 0; return { turn: 0.35 * k * Math.exp(-u * 0.8) }; },
-  punch(u, o = {}) { const A = 0.22, H = 0.12; const p = ACT.idleHD(u, o); p.handR = p.handL = 'fist'; p.lean = 0.05; p.aL = [1.2, 2.0, 0.1, 0.1];
+  punch(u, o = {}) { const A = 0.22, H = 0.12; const p = ACT.idleHD(u, o); p.handR = p.handL = HAND.fist; p.lean = 0.05; p.aL = [1.2, 2.0, 0.1, 0.1];
     if (u < A) { const k = E.inOut(u / A); p.aR = [0.6 - 0.4 * k, 1.9 + 0.5 * k, 0.1, 0.1]; p.twist = 0.35 * k; p.lean = -0.05 * k; }
     else if (u < A + H) { const k = E.outBack((u - A) / H, 2); p.aR = [0.2 + 1.35 * k, 2.4 - 2.35 * k, 0.1, 0.1]; p.twist = 0.35 - 0.8 * k; p.lean = 0.2 * k; p.lL = [0.35 * k, 0.2, 0.06]; p.lR = [-0.3 * k, 0.1, 0.06]; }
     else { const k = Math.exp(-(u - A - H) * 5); p.aR = [lerp(0.8, 1.55, k), lerp(1.8, 0.05, k), 0.1, 0.1]; p.twist = -0.45 * k; p.lean = 0.2 * k + 0.04; p.lL = [0.35 * k, 0.2, 0.06]; p.lR = [-0.3 * k, 0.1, 0.06]; }
     return plant(p); },
   celebrate(t, o = {}) { const b = Math.sin(t * 8 + (o.seed ?? 0)), up = Math.max(0, b); const q = Math.sin(t * 10);
-    return plant({ ...S(), handL: 'fist', handR: 'fist', aR: [2.55 + 0.35 * q, 0.55 - 0.45 * q, 0.25], aL: [2.45 - 0.3 * q, 0.5 + 0.4 * q, 0.3], lL: [0.12, 0.2 + 0.5 * up, 0.06], lR: [-0.08, 0.2 + 0.5 * up, 0.06], lean: -0.06, tilt: -0.2 - 0.08 * up, squash: 0.05 * up - 0.03 * (1 - up) }, 0.16 * up * up); },
-  fall(u) { const k = E.inOut(u / 0.55), g = cl((u - 0.45) / 0.2); const p = { ...S(), handL: 'open', handR: 'open' };
+    return plant({ ...S(), handL: HAND.fist, handR: HAND.fist, aR: [2.55 + 0.35 * q, 0.55 - 0.45 * q, 0.25], aL: [2.45 - 0.3 * q, 0.5 + 0.4 * q, 0.3], lL: [0.12, 0.2 + 0.5 * up, 0.06], lR: [-0.08, 0.2 + 0.5 * up, 0.06], lean: -0.06, tilt: -0.2 - 0.08 * up, squash: 0.05 * up - 0.03 * (1 - up) }, 0.16 * up * up); },
+  fall(u) { const k = E.inOut(u / 0.55), g = cl((u - 0.45) / 0.2); const p = { ...S(), handL: HAND.open, handR: HAND.open };
     Object.assign(p, { rot: 1.45 * k, lean: -0.2 * k, aL: [1.8 * k, 0.4, 0.6 * k], aR: [2.1 * k, 0.3, 0.6 * k], lL: [0.6 * k, 0.3 * k, 0.1], lR: [0.9 * k, 0.6 * k, 0.1], tilt: -0.4 * k + 0.25 * g, squash: -0.08 * g * Math.exp(-(u - 0.6) * 8) });
     p.y = lerp(0.9, 0.14, k); return p; },
-  sneak(ph, o = {}) { const p = walk(ph, 0.55, o); p.lean = 0.32; p.aL = [0.9 + 0.2 * Math.sin(ph), 1.5, 0.15]; p.aR = [0.8 - 0.2 * Math.sin(ph), 1.6, 0.15]; p.lL[1] += 0.45; p.lR[1] += 0.45; p.handL = p.handR = 'claw'; p.tilt = -0.2; return plant(p); },
-  skip(ph, o = {}) { const p = walk(ph, 1.1, o); const hop = Math.max(0, Math.sin(ph * 2)) ** 2 * 0.1; p.aL = p.aL.map((v, i) => (i === 0 ? v * 2.2 + 0.3 : v)); p.aR = p.aR.map((v, i) => (i === 0 ? v * 2.2 + 0.3 : v)); p.tilt = -0.1; p.handL = p.handR = 'open'; return plant(p, hop); },
+  sneak(ph, o = {}) { const p = walk(ph, 0.55, o); p.lean = 0.32; p.aL = [0.9 + 0.2 * Math.sin(ph), 1.5, 0.15]; p.aR = [0.8 - 0.2 * Math.sin(ph), 1.6, 0.15]; p.lL[1] += 0.45; p.lR[1] += 0.45; p.handL = p.handR = HAND.claw; p.tilt = -0.2; return plant(p); },
+  skip(ph, o = {}) { const p = walk(ph, 1.1, o); const hop = Math.max(0, Math.sin(ph * 2)) ** 2 * 0.1; p.aL = p.aL.map((v, i) => (i === 0 ? v * 2.2 + 0.3 : v)); p.aR = p.aR.map((v, i) => (i === 0 ? v * 2.2 + 0.3 : v)); p.tilt = -0.1; p.handL = p.handR = HAND.open; return plant(p, hop); },
   tiredWalk(ph, o = {}) { const p = walk(ph, 0.6, { ...o, sw: 0.4 }); p.lean = 0.25; p.tilt = 0.35; p.aL[1] = 0.05; p.aR[1] = 0.05; p.roll = 0.08 * Math.sin(ph); p.squash = -0.02; return plant(p); },
   lookAround(t, o = {}) { const p = ACT.idleHD(t, o); const k = Math.sin(t * 1.6), j = Math.sign(k) * Math.abs(k) ** 0.4; p.turn = 0.7 * j; p.twist = 0.15 * j; p.tilt = -0.05; return p; },
   // beat gestures while talking: hands lift and drop on stressed words (beat from emote.speak)
   talkGesture(t, beat = 0, o = {}) { const p = ACT.idleHD(t, o); const g = 0.5 + 0.5 * Math.sin(t * 2.3 + (o.seed ?? 0));
-    p.aR = [0.7 + 0.25 * g + 0.25 * beat, 1.35 - 0.3 * beat, 0.2, 0.12]; p.aL = [0.5 + 0.2 * (1 - g), 1.25, 0.18, 0.12]; p.handR = 'open'; p.handL = 'relax'; p.palmR = 1.1; p.palmL = 0.8; p.cock = 0.06 * Math.sin(t * 1.7); p.tilt = -0.05 * beat; return p; },
+    p.aR = [0.7 + 0.25 * g + 0.25 * beat, 1.35 - 0.3 * beat, 0.2, 0.12]; p.aL = [0.5 + 0.2 * (1 - g), 1.25, 0.18, 0.12]; p.handR = HAND.open; p.handL = HAND.relax; p.palmR = 1.1; p.palmL = 0.8; p.cock = 0.06 * Math.sin(t * 1.7); p.tilt = -0.05 * beat; return p; },
 };
 // ---------- path locomotion ----------
 // pts: [[x,z],...] polyline. Distance follows an accel/decel profile; gait phase is locked to distance (no foot skate);
@@ -131,7 +134,7 @@ export function moveAlong(t, pts, { speed = 1.25, t0 = 0, acc = 0.6, gait = 'wal
   const [x, z] = at(s); const ahead = at(s + 0.45), behind = at(s - 0.45); const yaw = Math.atan2(ahead[0] - behind[0], ahead[1] - behind[1]);
   const isRun = gait === 'run', stride = isRun ? 2.3 : walkStride(1); const ph = (s / stride) * TAU;
   const a = cl(v / speed); const moving = isRun ? run(ph, Math.max(0.35, a), { seed }) : walk(ph, Math.max(0.3, a), { seed });
-  const still = ACT.idleHD(t, { seed }); const pose = wsum([still, moving], [1 - a, a]); pose.handL = pose.handR = 'relax'; pose.curlL = pose.curlR = 0.35;
+  const still = ACT.idleHD(t, { seed }); const pose = wsum([still, moving], [1 - a, a]); pose.handL = pose.handR = HAND.relax; pose.curlL = pose.curlR = 0.35;
   return { x, z, yaw, pose: plant(pose), speed: v, done: s >= tot - 1e-3 };
 }
 export { STAND, POSE, plant };
