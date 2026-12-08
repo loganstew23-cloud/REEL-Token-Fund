@@ -36,14 +36,14 @@ const GRAB = J2 + 0.28 + 0.55 * 0.5;            // apex of jump 2 (anticipation 
 const LAND = [J1 + 0.83, J2 + 0.83];             // touch-downs (jump: 0.28 crouch + 0.55 air)
 const FP = 5.5;                                   // shrug after the miss
 export const beats = [J1, LAND[0], FP + 0.3, GRAB, B3 + 1.5]; // pacing check: payoffs inside long shots
-let hero, pal, bird, apple, stem, fx, flash, post, sky, L, rings = [];
+let palXZ = [0, 0], hero, pal, bird, apple, stem, fx, flash, post, sky, L, rings = [];
 const STEM_TOP = 3.08;
 const BIRD_YAW = 0;   // model forward-axis offset
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), APPLE0 = new THREE.Vector3();
 
 // ---------- set: L11 world (sky dome + sun, terrain, 70k bending grass, flowers, rocks, forest, lake) + toon hero props ----------
 const LAKE = { x: -5, z: -17, r: 9, rx: 12, rz: 6.5, y: -1.0, depth: 2.2 };
-const PAL = [-1.3, -1.2], BIRD0 = [-0.55, 1.25], BIRD1 = [-4.5, 4.5];   // white extra + cat (licks a paw, bolts at the first landing)
+const PAL_IN = [-4.8, -4.0], PAL = [-1.3, -1.2], BIRD0 = [-0.25, 1.05], BIRD1 = [-4.5, 4.5];   // white extra + cat (licks a paw, bolts at the first landing)
 const base = valley({ flat: 26, hills: 2.0, mount: 110 });
 function buildWorld(scene, renderer) {
   sky = makeSky(THREE, scene, renderer, { preset: 'day', shadowSize: 12 }); noOutline(sky.dome);
@@ -120,13 +120,13 @@ export function update(t, { camera }) {
   if (ta < GRAB) apple.position.copy(APPLE0); else { hero.handRigs.R.g.getWorldPosition(apple.position); apple.position.y += 0.1; }
   stem.visible = ta < GRAB; if (stem.visible) { const top = V2.set(APPLE0.x, STEM_TOP, APPLE0.z); V.copy(top).add(APPLE0).multiplyScalar(0.5); stem.position.copy(V); stem.scale.y = top.y - APPLE0.y - 0.1; }
   const A = APPLE0;
-  if (t < B1) camKeys(camera, [[[A.x + 0.5, A.y - 0.1, A.z + 1.4], [A.x, A.y, A.z]], [[A.x + 1.6, A.y - 0.9, A.z + 3.0], [A.x - 0.1, A.y - 0.7, A.z]], [[HX + 2.6, 1.3, HZ + 4.6], [HX + 0.3, 1.6, HZ]]], t / B1, 40);
+  if (t < B1) camKeys(camera, [[[A.x + 0.6, A.y - 0.3, A.z + 1.3], [A.x, A.y + 0.12, A.z]], [[A.x + 1.3, A.y - 0.8, A.z + 3.0], [A.x - 0.3, A.y - 0.6, A.z - 0.2]], [[HX + 1.0, 1.05, HZ + 5.0], [HX - 0.6, 1.5, HZ - 0.4]]], t / B1, 40);   // low angle up at the apple (extra stays out), ends with hero + extra side by side
   else if (t < B2) camKeys(camera, [[[HX - 0.4, 0.9, HZ + 5.4], [HX - 0.5, 1.35, HZ - 0.4]], [[HX - 1.3, 1.05, HZ + 4.8], [HX - 0.6, 1.5, HZ - 0.4]]], (t - B1) / (B2 - B1), 42);   // hero + laughing extra stacked in depth, pigeon in front
   else if (t < B3) camKeys(camera, [[[HX - 1.8, 0.6, HZ + 3.6], [HX + 0.4, 1.9, HZ]], [[HX - 0.8, 0.5, HZ + 3.0], [HX + 0.5, 2.3, HZ]], [[HX + 0.6, 0.9, HZ + 3.4], [HX + 0.3, 1.7, HZ]]], (t - B2) / (B3 - B2), 46);
-  else { const u = (t - B3) / (duration - B3), a = 0.9 + u * 1.3, r = 3.6 + u * 6;   // payoff orbit + pull-back to reveal the island
-    camKeys(camera, [[[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX, 1.3, HZ]], [[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX, 1.3, HZ]]], 0.5, 44); }
+  else { const u = (t - B3) / (duration - B3), a = 1.75 + u * 1.0, r = 4.6 + u * 6, lx = -0.65 * (1 - u), lz = -0.6 * (1 - u);   // payoff orbit from the side that separates hero + extra, then pull-back
+    camKeys(camera, [[[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX + lx, 1.3, HZ + lz]], [[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX + lx, 1.3, HZ + lz]]], 0.5, 44); }
   shakeCam(t, camera);
-  L.tick(t, [[HX, HZ, 0.6], [PAL[0], PAL[1], 0.55], [bird.g.position.x, bird.g.position.z, 0.25]]);
+  L.tick(t, [[HX, HZ, 0.6], [palXZ[0], palXZ[1], 0.55], [bird.g.position.x, bird.g.position.z, 0.25]]);
   sky.update(t, camera, V.set(HX, 0, HZ));
 }
 
@@ -136,7 +136,11 @@ function palPose(t) {
     [GRAB + 0.15, (tt) => ACT.celebrate(tt, { seed: 3 })]], t, { w: 12, z: 0.8 });
   const emo = emoTrack([[0, 'smile'], [LAND[0], 'laugh'], [FP + 1.4, 'worried'], [GRAB + 0.1, 'excited']], t);
   pal.pose({ ...p, x: 0, z: 0, emo, talk: t > LAND[0] && t < FP + 1.2 ? chatter(t, 5, 0.8) : 0, yaw: 0.3, gaze: [0.3, t < B3 ? 0.35 : 0] }, t);
-  pal.g.position.set(PAL[0], (p.y ?? 0) * pal.h, PAL[1]); pal.g.rotation.y = 0.1; pal.g.scale.multiplyScalar(pal.h);
+  // walks in during the hook (off frame at first), then turns to watch
+  const mm = moveAlong(t, [PAL_IN, PAL], { speed: 1.3, t0: 0, seed: 4 }), k = springStep(t - 3.3, 6, 1), w = 1 - k;
+  const q = w > 0.01 ? { ...p, ...Object.fromEntries(['lL', 'lR', 'aL', 'aR', 'lean', 'hip', 'roll', 'y'].map((n) => [n, mm.pose[n] ?? p[n]])) } : p;
+  if (w > 0.01) pal.pose({ ...q, x: 0, z: 0, emo, yaw: 0.3 * k, gaze: [0.3 * k, 0.2] }, t);
+  pal.g.position.set(mm.x, (q.y ?? 0) * pal.h, mm.z); pal.g.rotation.y = (mm.yaw - Math.PI / 2) * w + 0.1 * k; pal.g.scale.multiplyScalar(pal.h); palXZ = [mm.x, mm.z];
 }
 // cat: licks a paw by his feet, startles at the first landing and gallops off (always on the ground)
 function birdPose(t) {
