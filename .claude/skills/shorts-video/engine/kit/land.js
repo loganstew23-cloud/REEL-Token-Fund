@@ -35,7 +35,7 @@ export function makeLand(T, o = {}) {
   for (let i = 0; i < p.count; i++) { const x = warp(p.getX(i) * 2) + (o.cx ?? 0), z = warp(p.getZ(i) * 2) + (o.cz ?? 0); p.setXYZ(i, x, h(x, z), z);
     if (path) pathA[i] = 1 - sm(pathW * 0.45, pathW, distPath(x, z, path)); for (const l of lakes) wetA[i] = Math.max(wetA[i], 1 - sm(1.0, 1.35, Math.hypot((x - l.x) / (l.rx ?? l.r), (z - l.z) / (l.rz ?? l.r)))); }
   geo.setAttribute('aPath', new T.BufferAttribute(pathA, 1)); geo.setAttribute('aWet', new T.BufferAttribute(wetA, 1)); geo.computeVertexNormals();
-  const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0 });
+  const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }); // less blue sky bounce on dirt
   const snow = o.snow ?? 70;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.snowY = { value: snow };
@@ -44,21 +44,21 @@ export function makeLand(T, o = {}) {
       vec3 bumpN(vec3 sp, vec3 sn, float hgt){ vec3 sx = dFdx(sp), sy = dFdy(sp), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1);
         vec2 dh = vec2(dFdx(hgt), dFdy(hgt)); vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * sn - g); }
       float terrainH; vec3 terrainCol(){ vec2 q = vW.xz; float n1 = fbm(q * 0.045), n2 = vn(q * 0.6), n3 = vn(q * 5.5), n4 = vn(q * 23.);
-        float slope = 1. - vUp;
+        float slope = 1. - vUp; float far = smoothstep(25., 140., distance(cameraPosition, vW)); n4 = mix(n4, 0.5, far); n3 = mix(n3, 0.5, far * 0.7);
         vec3 g = mix(vec3(0.20, 0.34, 0.09), vec3(0.42, 0.56, 0.17), smoothstep(0.3, 0.7, n1));          // lush grass, two tones
         g = mix(g, vec3(0.56, 0.52, 0.25), smoothstep(0.62, 0.78, fbm(q * 0.02 + 7.)) * 0.7);              // dry patches
         g *= 0.82 + 0.3 * n3; g = mix(g, g * vec3(1.1, 1.08, 0.8), smoothstep(0.7, 0.95, n2) * 0.5);
-        vec3 dirt = mix(vec3(0.36, 0.27, 0.17), vec3(0.5, 0.41, 0.29), n3) * (0.85 + 0.25 * n4);
+        vec3 dirt = mix(vec3(0.42, 0.29, 0.15), vec3(0.58, 0.43, 0.26), n3) * (0.85 + 0.25 * n4);
         float peb = smoothstep(0.78, 0.86, n4); dirt = mix(dirt, vec3(0.62, 0.58, 0.52), peb * 0.7);           // pebbles on the path
         float pth = smoothstep(0.15, 0.6, vPath + (n2 - 0.5) * 0.35);
-        vec3 rock = mix(vec3(0.33, 0.31, 0.29), vec3(0.55, 0.52, 0.48), n3) * (0.8 + 0.3 * sin(vW.y * 3.1 + n2 * 4.)); // strata
+        vec3 rock = mix(vec3(0.33, 0.31, 0.29), vec3(0.55, 0.52, 0.48), n3) * (0.8 + 0.3 * mix(sin(vW.y * 3.1 + n2 * 4.), 0., far)); // strata (faded with distance: no moire)
         float rk = smoothstep(0.32, 0.5, slope + (n2 - 0.5) * 0.18);
         vec3 c = mix(g, dirt, pth); c = mix(c, rock, rk);
         c = mix(c, mix(vec3(0.6, 0.53, 0.38), vec3(0.32, 0.28, 0.2), smoothstep(0.5, 1., vWet)), smoothstep(0.05, 0.4, vWet));       // shore sand -> wet mud
         float sn = smoothstep(snowY, snowY + 14., vW.y + n1 * 18.) * (1. - smoothstep(0.45, 0.7, slope)); c = mix(c, vec3(0.93, 0.95, 0.98), sn);
         terrainH = n3 * 0.5 + n4 * 0.25 * (1. - pth * 0.5) + peb * pth * 0.4 + rk * vn(q * 2.) * 0.8;
         return c; }
-      `;
+      ` + sh.fragmentShader;
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = terrainCol();')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = bumpN(-vViewPosition, normal, terrainH * 0.06);');
   };
@@ -91,7 +91,7 @@ const windVS = (k, pushK = 1) => `#include <begin_vertex>
 const addWind = (mat, U, k, pushK) => { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { prev?.call(mat, sh, r); sh.uniforms.uTime = U.time; sh.uniforms.uPush = U.push;
   sh.vertexShader = 'uniform float uTime; uniform vec4 uPush[6];\n' + sh.vertexShader.replace('#include <begin_vertex>', windVS(k, pushK)); }; mat.customProgramCacheKey = () => 'wind' + k + pushK; return mat; };
 // ---------- grass: individual curved blades ----------
-function bladeGeo(T) { const g = new T.PlaneGeometry(0.05, 1, 1, 5); g.translate(0, 0.5, 0); const p = g.attributes.position, c = [];
+function bladeGeo(T) { const g = new T.PlaneGeometry(0.034, 1, 1, 5); g.translate(0, 0.5, 0); const p = g.attributes.position, c = [];
   for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y) ** 0.9); p.setZ(i, y * y * 0.18); const k = y; c.push(0.35 + 0.65 * k, 0.4 + 0.6 * k, 0.3 + 0.7 * k); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.3, 1, n.getZ(i) * 0.3); g.normalizeNormals?.(); return g; }
 export function grass(T, L, { n = 50000, area = [-20, 20, -20, 20], seed = 7, hMin = 0.22, hMax = 0.55, keep = (x, z) => true, density = () => 1, tint = ['#4c7a22', '#7aa83a', '#93b04a'] } = {}) {
@@ -122,8 +122,8 @@ export function rockGeo(T, seed = 1) { const g = new T.IcosahedronGeometry(1, 3)
   for (let i = 0; i < p.count; i++) { const v = new T.Vector3().fromBufferAttribute(p, i); const n = fbm(v.x * 1.3 + seed, v.y * 1.3 + v.z * 0.7, 4), f = 0.72 + 0.55 * n + 0.06 * vn(v.x * 7 + seed, v.z * 7);
     v.multiplyScalar(f); v.y *= 0.62; if (v.y < -0.2) v.y = -0.2 + (v.y + 0.2) * 0.3; p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); const nn = g.attributes.normal;
-  for (let i = 0; i < p.count; i++) { const moss = sm(0.55, 0.85, nn.getY(i)) * sm(0.4, 0.7, fbm(p.getX(i) * 2 + seed, p.getZ(i) * 2)); const sh = 0.42 + 0.22 * vn(p.getX(i) * 5, p.getZ(i) * 5 + seed);
-    c.push(sh * (1 - moss) + 0.26 * moss, sh * 0.97 * (1 - moss) + 0.4 * moss, sh * 0.92 * (1 - moss) + 0.12 * moss); }
+  for (let i = 0; i < p.count; i++) { const moss = sm(0.55, 0.85, nn.getY(i)) * sm(0.4, 0.7, fbm(p.getX(i) * 2 + seed, p.getZ(i) * 2)); const sh = 0.5 + 0.25 * vn(p.getX(i) * 5, p.getZ(i) * 5 + seed);
+    const lin = (v) => v * v; c.push(lin(sh * (1 - moss) + 0.26 * moss), lin(sh * 0.97 * (1 - moss) + 0.4 * moss), lin(sh * 0.92 * (1 - moss) + 0.12 * moss)); } // sRGB-ish -> linear
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g; }
 export function rocks(T, L, { n = 120, area = [-30, 30, -30, 30], seed = 11, sMin = 0.15, sMax = 0.9, keep = () => true } = {}) {
   const G = new T.Group(), r = R(seed * 13 + 3), geos = [0, 1, 2].map((i) => rockGeo(T, seed + i * 3.1)); const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: false });
