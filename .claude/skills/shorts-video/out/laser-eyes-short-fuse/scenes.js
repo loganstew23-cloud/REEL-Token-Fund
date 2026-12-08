@@ -23,8 +23,8 @@ export const subframes = 2;
 const CUT = [3.4, 11.0, 17.6, 23.6, 31.0, 45.6, 53.6];
 const B1 = 8.95, B2 = 16.0, B3 = 21.55, B4 = 27.6, SN = 44.6, POP = 52.5;
 export const vo = [
-  { t: 0.25, text: 'This is Dale. Dale has laser eyes… and the patience of a toaster.' },
-  { t: 5.45, text: 'A seagull steals his very last fry. Dale is… miffed.' },
+  { t: 0.0, text: 'This is Dale. Dale has laser eyes… and the patience of a toaster.' },
+  { t: 5.72, text: 'A seagull steals his very last fry. Dale is… miffed.' },
   { t: 11.2, text: 'The vending machine eats his dollar. The chips hang… by one corner. Fuming.' },
   { t: 17.75, text: 'A slow walker on a narrow sidewalk… stops dead. Livid.' },
   { t: 23.9, text: 'Three a.m. A car alarm. Forty minutes. Apoplectic.', wps: 2.2 },
@@ -33,7 +33,7 @@ export const vo = [
   { t: 39.7, text: 'The guilt hits… and Dale gets mad at Dale.' },
   { t: 43.4, text: 'Full… supernova.', wps: 1.4 },
   { t: 46.2, text: "He looks down at everything he's ruined… and lets it all out." },
-  { t: 51.0, text: 'So Earth… went pop.', wps: 2 },
+  { t: 51.5, text: 'So Earth… went pop.', wps: 2 },
   { t: 54.2, text: 'And somehow… the fry survived.', wps: 2.2 },
 ];
 const D = (a, b) => ({ start: a, end: b, move: 'drone', from: { pos: [0, 2, 3], look: [0, 1.6, 0] }, to: { pos: [0, 2.1, 3], look: [0, 1.6, 0] } });
