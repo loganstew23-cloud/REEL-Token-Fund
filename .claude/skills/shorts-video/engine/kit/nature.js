@@ -3,7 +3,7 @@
 //     drifting lit fbm cumulus with self-shadow and horizon fade). Call dome.update(t). fog-free, renderOrder -10.
 //   makeRidges(T, { cx, cz, r0, r1, h, haze, seed, arc }) -> mesh (ridged-noise mountain ring, grass->rock->snow by height
 //     and slope, atmospheric perspective baked into vertex colours, fog-free).
-//   grassClumps(T, u, pts, { n, h, k }) -> InstancedMesh of 9-blade curved clumps, root-to-tip colour gradient, wind sway.
+//   grassClumps(T, u, pts, { n, h, k, root, tipA, tipB }) -> InstancedMesh of 9-blade curved clumps, root-to-tip colour gradient (colours: savanna gold etc.), wind sway.
 //   groundDetailTex(T) -> tiling grass/soil detail map (multiply over vertex colours).
 import { fbm } from './terrain.js';
 import { sway } from './toon.js';
@@ -52,7 +52,7 @@ export function grassClumps(T, u, pts, o = {}) {
   const parts = [], hgt = o.h ?? 0.28;
   for (let b = 0; b < 9; b++) { const a = b / 9 * Math.PI * 2 + H(b, 1), lean = 0.25 + H(b, 2) * 0.35, h = hgt * (0.6 + H(b, 3) * 0.6), w = 0.022 + H(b, 4) * 0.012; const SEG = 5;
     const geo = new T.PlaneGeometry(w, h, 1, SEG); geo.translate(0, h / 2, 0); const p = geo.attributes.position; const cl = [];
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y / h; p.setX(i, p.getX(i) * (1 - k * 0.92)); p.setZ(i, k * k * lean * h * 1.4); const cc = new T.Color('#2f6a1e').lerp(new T.Color(H(b, 5) > 0.5 ? '#b8e06a' : '#8fcf4a'), k); cl.push(cc.r, cc.g, cc.b); }
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y / h; p.setX(i, p.getX(i) * (1 - k * 0.92)); p.setZ(i, k * k * lean * h * 1.4); const cc = new T.Color(o.root ?? '#2f6a1e').lerp(new T.Color(H(b, 5) > 0.5 ? (o.tipA ?? '#b8e06a') : (o.tipB ?? '#8fcf4a')), k); cl.push(cc.r, cc.g, cc.b); }
     geo.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); geo.rotateY(a); geo.translate(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03); parts.push(geo); }
   const merged = mergeAll(T, parts); merged.computeVertexNormals();
   const mat = sway(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), u, o.k ?? 1.1);

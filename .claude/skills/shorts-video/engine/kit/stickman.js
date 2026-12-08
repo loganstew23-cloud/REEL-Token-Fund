@@ -6,7 +6,7 @@ const CYL = (T) => new T.CylinderGeometry(1, 1, 1, 20, 1, true);
 const SPH = (T) => new T.SphereGeometry(1, 24, 16);
 
 export function makeStickMan(T, o = {}) {
-  const g = new T.Group(); g.scale.setScalar(o.scale ?? 1);
+  const g = new T.Group(); g.scale.setScalar(o.scale ?? 1); const st0 = {};
   const lw = o.lw ?? 0.045;
   const body = toon(T, '#2a2a31');
   const cyl = CYL(T), sph = SPH(T);
@@ -36,7 +36,7 @@ export function makeStickMan(T, o = {}) {
     o: new T.Mesh(new T.TorusGeometry(0.035, 0.014, 8, 20), white), flat: new T.Mesh(new T.CapsuleGeometry(0.013, 0.08, 4, 8), white),
   };
   mouths.smile.rotation.z = Math.PI + Math.PI * 0.1; mouths.smile.position.set(0, -0.02, 0.2);
-  mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.15, 0.19);
+  mouths.worry.rotation.z = Math.PI * 0.15; mouths.worry.position.set(0, -0.13, 0.212);
   mouths.o.position.set(0, -0.1, 0.205); mouths.flat.rotation.z = Math.PI / 2; mouths.flat.position.set(0, -0.1, 0.205);
   // expressive extras (L9): scream (open mouth + tongue), grin (D mouth + teeth), disgust (wavy), blush, pupil size
   const scream = new T.Group(); { const hole = new T.Mesh(sph, new T.MeshBasicMaterial({ color: '#1a0508' })); hole.scale.set(0.07, 0.085, 0.02); scream.add(hole);
@@ -49,6 +49,28 @@ export function makeStickMan(T, o = {}) {
   grin.position.set(0, -0.06, 0.212); mouths.grin = grin;
   { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new T.Vector3((u - 0.5) * 0.15, Math.sin(u * Math.PI * 3) * 0.014, 0)); } mouths.disgust = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, 0.012, 6), white); mouths.disgust.position.set(0, -0.11, 0.205); }
   Object.values(mouths).forEach((m) => head.add(m));
+  const det = !!o.detail, lids = [], bags = [];
+  if (det) {
+    const ew = new T.MeshBasicMaterial({ color: o.eyeWhite ?? '#f3efe6' }), iris = new T.MeshBasicMaterial({ color: o.iris ?? '#6b4a2e' }), cap = new T.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    eyes.forEach(({ e, pu, gl }) => { const ball = e.children[0]; ball.material = ew; ball.scale.set(0.062, 0.072, 0.042); pu.material = iris;
+      const pp = new T.Mesh(sph, pupilM); pp.scale.set(0.5, 0.5, 0.6); pp.position.z = 0.55; pu.add(pp);
+      const g2 = new T.Mesh(sph, white); g2.scale.setScalar(0.006); g2.position.set(-0.012, -0.012, 0.058); e.add(g2); e.userData.g2 = g2;
+      const lid = new T.Mesh(cap, body); lid.scale.set(0.069, 0.079, 0.052); lid.castShadow = false; e.add(lid); outline(T, lid, 0.16); lids.push(lid); });
+    const bagM = new T.MeshBasicMaterial({ color: o.lineColor ?? '#ffffff', transparent: true, opacity: 0.55 });
+    [-1, 1].forEach((s) => { const b = new T.Mesh(new T.TorusGeometry(0.05, 0.0045, 6, 18, Math.PI * 0.55), bagM); b.position.set(s * 0.085, -0.035, 0.205); b.rotation.set(-0.15, s * 0.35, Math.PI + Math.PI * 0.225); head.add(b); bags.push(b); });
+    // curved, tapered brows (built along y so the pose code's rotation.z = PI/2 lays them flat)
+    const browGeo = (() => { const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12 - 0.5; pts.push(new T.Vector3(0.012 * (1 - 4 * u * u), u * 0.095, 0)); } const g = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.013, 8); const pa = g.attributes.position;
+      for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = 1 - 0.55 * Math.abs(y) / 0.05; const cx = 0.012 * (1 - 4 * (y / 0.095) ** 2); pa.setX(i, cx + (pa.getX(i) - cx) * k); pa.setZ(i, pa.getZ(i) * k); } g.computeVertexNormals(); return g; })();
+    head.children.forEach((c) => { if (c.geometry?.type === 'CapsuleGeometry' && c !== mouths.flat) c.geometry = browGeo; });
+    const nose = new T.Mesh(sph, body); nose.scale.set(0.026, 0.034, 0.03); nose.position.set(0, -0.035, 0.222); head.add(nose); outline(T, nose, 0.12); st0.nose = nose;
+    const tooth = new T.MeshBasicMaterial({ color: '#f6f3ea' });
+    const t1 = new T.Mesh(new T.BoxGeometry(0.1, 0.022, 0.01), tooth); t1.position.set(0, 0.055, 0.012); mouths.scream.add(t1);
+    const t2 = new T.Mesh(new T.BoxGeometry(0.075, 0.016, 0.01), tooth); t2.position.set(0, -0.06, 0.012); mouths.scream.add(t2);
+    const t3 = new T.Mesh(new T.BoxGeometry(0.13, 0.02, 0.006), tooth); t3.position.set(0, -0.011, 0.004); mouths.grin.add(t3);
+    // flat = slight frown arc; smile gets dimple corners
+    mouths.flat.geometry = new T.TorusGeometry(0.09, 0.012, 8, 24, Math.PI * 0.32); mouths.flat.rotation.set(0, 0, Math.PI * 0.34); mouths.flat.position.set(0, -0.19, 0.198);
+    for (const s of [-1, 1]) { const d = new T.Mesh(new T.CapsuleGeometry(0.008, 0.02, 3, 6), white); d.position.set(s * 0.066, -0.03, 0.005); d.rotation.z = s * 0.9; mouths.smile.add(d); }
+  }
   const blushM = new T.MeshBasicMaterial({ color: '#ff7a9a', transparent: true, opacity: 0.75 });
   const blush = [-1, 1].map((s) => { const b = new T.Mesh(new T.CircleGeometry(0.035, 16), blushM); b.scale.y = 0.6; b.position.set(s * 0.14, -0.04, 0.195); b.rotation.y = s * 0.55; head.add(b); return b; });
   // sweat drops
@@ -93,7 +115,7 @@ export function makeStickMan(T, o = {}) {
     scarf = { N, tails: [mk(), mk()], knot };
   }
 
-  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf };
+  const st = { o, g, head, eyes, mouths, sweat, helmet, tank, glasses, hat, scarf, lids, bags, nose: st0.nose, brows };
   const v3 = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   function bone(m, a, b, r) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz);
@@ -101,22 +123,29 @@ export function makeStickMan(T, o = {}) {
     m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(r, L, r);
     m.quaternion.setFromUnitVectors(up, v3.set(dx / L, dy / L, dz / L));
   }
-  // p: {x,y,z,rot,f,lean,aL,aR,lL,lR,face,look,wind,flutter,sag,sweat,thumb,helmet,glassesUp,tilt,yaw}
+  // p: {x,y,z,rot,f,lean,aL,aR,lL,lR,face,look,wind,flutter,sag,sweat,thumb,helmet,glassesUp,tilt,yaw,twist,hip,roll,turn,cock}  (arm [swing,elbow,abUp,abFore], leg [swing,knee,spread])
   st.pose = (p, t = 0) => {
     const f = p.f ?? 1, lean = p.lean ?? 0, rot = p.rot ?? 0, cr = Math.cos(rot), sr = Math.sin(rot);
     const cl = Math.cos(-lean * f), sl = Math.sin(-lean * f);
+    // twist: shoulders turn about the spine (counter-swing); hip: pelvis turn; roll: upper-body side bend (weight shift)
+    const tw = p.twist ?? 0, ct = Math.cos(tw), stw = Math.sin(tw), hp = p.hip ?? 0, ch = Math.cos(hp), shp = Math.sin(hp), ro = p.roll ?? 0, cro = Math.cos(ro), sro = Math.sin(ro);
+    const TW = ([x, y, z]) => [x * ct - z * stw * f, y, z * ct + x * stw * f], HP = ([x, y, z]) => [x * ch - z * shp * f, y, z * ch + x * shp * f], RO = ([x, y, z]) => [x, y * cro - z * sro, z * cro + y * sro];
     const R = ([x, y, z]) => [x * cr - y * sr, x * sr + y * cr, z];
     const RL = ([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z];
     const TU = (q) => R(RL(q)), TL = (q) => R(q);
     const dir = (a) => [f * Math.sin(a), -Math.cos(a)];
     const step = (q, a, l) => { const d = dir(a); return [q[0] + d[0] * l, q[1] + d[1] * l, q[2]]; };
+    // 3D limb step: a = swing angle in the body plane, ab = abduction out to the side (side = -1 left, +1 right); ab=0 matches step()
+    const step3 = (q, a, ab, side, l) => { if (!ab) return step(q, a, l); const c = Math.cos(ab); return [q[0] + f * Math.sin(a) * c * l, q[1] - Math.cos(a) * c * l, q[2] + side * Math.sin(ab) * l]; };
     const pel = [0, 0, 0], chest = [0, 0.6, 0], headC = [0, 0.6 + 0.07 + 0.23, 0];
-    const arm = (a, z) => { const s = [0, 0.56, z]; const e = step(s, a[0], 0.31); const h = step(e, a[0] + (a[1] ?? 0), 0.3); return [s, e, h]; };
-    const leg = (a, z) => { const h = [0, 0, z]; const k = step(h, a[0], 0.42); const an = step(k, a[0] - (a[1] ?? 0), 0.42); return [h, k, an]; };
-    const [sL, eL, hL] = arm(p.aL ?? [0.18, 0.25], -0.09).map(TU), [sR, eR, hR] = arm(p.aR ?? [-0.12, 0.2], 0.09).map(TU);
-    const [pL, kL, aL] = leg(p.lL ?? [0.1, 0.06], -0.07).map(TL), [pR, kR, aR] = leg(p.lR ?? [-0.1, 0.06], 0.07).map(TL);
-    const c = TU(chest);
-    bone(bones.torso, pel, c, lw * 1.25); bone(bones.neck, c, TU([0, 0.74, 0]), lw);
+    // arm a = [swing, elbow, abUpper, abFore(absolute, defaults to abUpper)]; leg a = [swing, knee, spread]
+    const arm = (a, z) => { const sd = Math.sign(z); const s = [0, 0.56, z]; const e = step3(s, a[0], a[2] ?? 0, sd, 0.31); const h = step3(e, a[0] + (a[1] ?? 0), a[3] ?? a[2] ?? 0, sd, 0.3); return [s, e, h]; };
+    const leg = (a, z) => { const sd = Math.sign(z); const h = [0, 0, z]; const k = step3(h, a[0], a[2] ?? 0, sd, 0.42); const an = step3(k, a[0] - (a[1] ?? 0), a[2] ?? 0, sd, 0.42); return [h, k, an]; };
+    const TUA = (q) => TU(RO(TW(q)));
+    const [sL, eL, hL] = arm(p.aL ?? [0.18, 0.25], -0.09).map(TUA), [sR, eR, hR] = arm(p.aR ?? [-0.12, 0.2], 0.09).map(TUA);
+    const [pL, kL, aL] = leg(p.lL ?? [0.1, 0.06], -0.07).map((q) => TL(HP(q))), [pR, kR, aR] = leg(p.lR ?? [-0.1, 0.06], 0.07).map((q) => TL(HP(q)));
+    const c = TU(RO(chest));
+    bone(bones.torso, pel, c, lw * 1.25); bone(bones.neck, c, TU(RO([0, 0.74, 0])), lw);
     bone(bones.uaL, sL, eL, lw); bone(bones.faL, eL, hL, lw); bone(bones.uaR, sR, eR, lw); bone(bones.faR, eR, hR, lw);
     bone(bones.thL, pL, kL, lw); bone(bones.shL, kL, aL, lw); bone(bones.thR, pR, kR, lw); bone(bones.shR, kR, aR, lw);
     const put = (m, q) => m.position.set(q[0], q[1], q[2]);
@@ -131,8 +160,8 @@ export function makeStickMan(T, o = {}) {
     if (p.thumb) { const u = R(RL([0, 1, 0])); const tip = [hR[0] + u[0] * 0.1, hR[1] + u[1] * 0.1, hR[2] + 0.03]; bone(thumb, hR, tip, lw * 0.8); put(thumbTip, tip); }
     st.hands = { L: hL, R: hR };
     // head
-    const hc = TU(headC); head.position.set(hc[0], hc[1], hc[2]);
-    head.rotation.set(0, p.yaw ?? f * 0.45, rot - lean * f + (p.tilt ?? 0));
+    const hc = TU(RO(headC)); head.position.set(hc[0], hc[1], hc[2]);
+    head.rotation.set(-ro * 0.6 + (p.cock ?? 0), (p.yaw ?? f * 0.45) + (p.turn ?? 0), rot - lean * f + (p.tilt ?? 0));
     const lk = p.look ?? [0, 0];
     const face = p.face ?? 'smile';
     // alive: auto-blink, tiny pupil darts, shocked pupils shrink, worried eyes tilt
@@ -140,7 +169,10 @@ export function makeStickMan(T, o = {}) {
     const dart = [Math.sin(Math.floor((t + seed) * 1.3) * 12.9) * 0.25, Math.sin(Math.floor((t + seed) * 1.3) * 7.3) * 0.15];
     const pz = face === 'o' || face === 'scream' ? 0.62 : face === 'worry' ? 0.9 : 1.0;
     eyes.forEach(({ e, pu, gl }, i) => { const lx = lk[0] + dart[0] * 0.4, ly = lk[1] + dart[1] * 0.4; pu.position.set(lx * 0.022, ly * 0.026, 0.038); pu.scale.set(0.032 * pz, 0.04 * pz, 0.02); gl.position.set(0.012 + lx * 0.02, 0.018 + ly * 0.02, 0.056);
-      e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1); e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; });
+      if (det) { e.scale.set(1, 1, 1); const open = p.lid ?? ({ smile: -0.85, grin: -0.5, worry: -1.15, o: -1.3, scream: -1.35, flat: -0.3, disgust: -0.15 }[face] ?? -0.8); lids[i].rotation.set(open + (0.55 - open) * bl, 0, 0); }
+      else e.scale.set(1, Math.max(0.08, 1 - bl) * (face === 'disgust' ? 0.55 : face === 'grin' ? 0.85 : 1), 1);
+      e.rotation.z = face === 'worry' ? (i ? -0.18 : 0.18) : face === 'disgust' ? (i ? 0.25 : -0.25) : 0; if (e.userData.g2) e.userData.g2.position.set(-0.012 + lx * 0.02, -0.012 + ly * 0.02, 0.058); });
+    bags.forEach((b) => (b.visible = false)); // under-eye arcs read as closed eyes on the toon head
     blush.forEach((b) => (b.visible = face === 'smile' || face === 'grin' || !!p.blush));
     const wob = 1 + Math.sin(t * 17) * 0.07; if (face === 'scream') mouths.scream.scale.set(1 / wob, wob, 1); if (face === 'o') mouths.o.scale.set(wob, 1 / wob, 1);
     if (face === 'disgust') mouths.disgust.position.x = Math.sin(t * 6) * 0.01;
@@ -196,7 +228,9 @@ export const POSE = {
 export function mixPose(a, b, k) {
   const lerp = (x, y) => x + (y - x) * k;
   const o = { ...a, ...(k > 0.5 ? b : {}) };
-  for (const key of ['lean', 'x', 'y', 'z', 'rot', 'tilt', 'yaw', 'flutter', 'sag']) if (key in a || key in b) o[key] = lerp(a[key] ?? 0, b[key] ?? 0);
-  for (const key of ['aL', 'aR', 'lL', 'lR', 'look', 'wind']) if (a[key] && b[key]) o[key] = a[key].map((v, i) => lerp(v, b[key][i] ?? 0));
+  for (const key of ['lean', 'x', 'y', 'z', 'rot', 'tilt', 'yaw', 'flutter', 'sag', 'twist', 'hip', 'roll', 'turn', 'cock']) if (key in a || key in b) o[key] = lerp(a[key] ?? 0, b[key] ?? 0);
+  // limb arrays may differ in length (abduction terms): a missing abFore follows abUpper, other gaps read as 0
+  const at = (arr, i) => arr[i] ?? (i === 3 ? arr[2] ?? 0 : 0);
+  for (const key of ['aL', 'aR', 'lL', 'lR', 'look', 'wind']) if (a[key] && b[key]) { const n = Math.max(a[key].length, b[key].length); o[key] = Array.from({ length: n }, (_, i) => lerp(at(a[key], i), at(b[key], i))); }
   return o;
 }
