@@ -28,7 +28,7 @@ export function softToon(T, color, { rim = '#9fb4ff', rimK = 0.35, ...extra } = 
   m.customProgramCacheKey = () => 'softToon'; return m; }
 const EYE_VS = `varying vec3 vObjN, vViewN, vViewPos; void main(){ vObjN = normalize(position); vViewN = normalize(normalMatrix * normal);
   vec4 mv = modelViewMatrix * vec4(position, 1.); vViewPos = mv.xyz; gl_Position = projectionMatrix * mv; }`;
-const EYE_FS = `uniform vec3 gaze, sclera, irisA, irisB, ink, heartCol; uniform float irisR, pupilR, heart; varying vec3 vObjN, vViewN, vViewPos;
+const EYE_FS = `uniform vec3 gaze, sclera, irisA, irisB, ink, heartCol; uniform float irisR, pupilR, heart, glow; varying vec3 vObjN, vViewN, vViewPos;
   void main(){ vec3 n = normalize(vObjN), g = normalize(gaze); float ang = acos(clamp(dot(n, g), -1., 1.));
     vec3 tx = normalize(cross(vec3(0., 1., 0.), g)), ty = cross(g, tx); vec2 q = vec2(dot(n, tx), dot(n, ty)); float phi = atan(q.y, q.x);
     vec3 N = normalize(vViewN); vec3 col = sclera; float edge = 1. - clamp(N.z, 0., 1.);
@@ -37,6 +37,8 @@ const EYE_FS = `uniform vec3 gaze, sclera, irisA, irisB, ink, heartCol; uniform 
     vec3 ic = mix(irisB, irisA, smoothstep(0.15, 0.9, r)); float fib = 0.5 + 0.5 * sin(phi * 41. + sin(phi * 6. + r * 9.) * 2.4);
     ic *= 0.82 + 0.3 * fib * smoothstep(0.35, 0.9, r); ic = mix(ic, ink, smoothstep(0.8, 1.0, r) * 0.9); col = mix(col, ic, iris);
     float pr = pupilR / irisR; col = mix(col, vec3(0.008), 1. - smoothstep(pr * 0.9, pr * 1.05, r));
+    if (glow > 0.) { float hotI = 1. - smoothstep(0.55, 1.25, r) * (1. - 0.55 * glow); vec3 hot = mix(vec3(3.2, 0.22, 0.1), vec3(7., 5.5, 4.2), (1. - smoothstep(0., 0.7, r)) * glow);  // laser charge: iris -> red-hot, white core, whole eye flushes
+      col = mix(col, hot, clamp(glow * 1.3, 0., 1.) * hotI); col += vec3(0.9, 0.06, 0.03) * glow * glow; }
     if (heart > 0.) { vec2 h = q / sin(irisR) * 1.25; h.y = -h.y + 0.25; float x = h.x, y = h.y; float f = pow(x * x + y * y - 1., 3.) - x * x * y * y * y;
       float hm = (1. - smoothstep(-0.02, 0.02, f)) * heart; col = mix(col, heartCol, hm); }
     vec3 V = normalize(-vViewPos); float s1 = pow(max(dot(reflect(-normalize(vec3(-0.45, 0.6, 0.75)), N), V), 0.), 70.);
@@ -118,7 +120,7 @@ export function makeStickManHD(T, o = {}) {
   const head = new T.Group(); head.rotation.order = 'ZYX'; g.add(head);
   const skull = new T.Mesh(new T.SphereGeometry(R, 48, 36), body); skull.castShadow = true; head.add(skull); outline(T, skull, 0.012, lineC);
   const nose = new T.Mesh(sph, body); nose.scale.set(0.024, 0.03, 0.026); nose.position.set(...surf(0, -0.048, -0.008)); head.add(nose); outline(T, nose, 0.16, lineC);
-  const eyeMat = () => new T.ShaderMaterial({ vertexShader: EYE_VS, fragmentShader: EYE_FS, uniforms: { gaze: { value: new T.Vector3(0, 0, 1) }, irisR: { value: 0.52 }, pupilR: { value: 0.25 }, heart: { value: 0 },
+  const eyeMat = () => new T.ShaderMaterial({ vertexShader: EYE_VS, fragmentShader: EYE_FS, uniforms: { gaze: { value: new T.Vector3(0, 0, 1) }, irisR: { value: 0.52 }, pupilR: { value: 0.25 }, heart: { value: 0 }, glow: { value: 0 },
     sclera: { value: new T.Color(o.eyeWhite ?? '#f4f1ea') }, irisA: { value: new T.Color(o.iris ?? '#4a2f1c') }, irisB: { value: new T.Color(o.iris2 ?? '#b07a42') }, ink: { value: new T.Color('#120c08') }, heartCol: { value: new T.Color('#ff2f6b') } } });
   const capTop = new T.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), capBot = new T.SphereGeometry(1, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
   const lidM = softToon(T, skinC, { rimK: 0.1, side: T.DoubleSide });
@@ -221,7 +223,7 @@ export function makeStickManHD(T, o = {}) {
     const blink = p.blink ?? Math.max(b1, b2);
     const dart = [Math.sin(Math.floor((t + seed) * 1.3) * 12.9) * 0.12, Math.sin(Math.floor((t + seed) * 1.3) * 7.3) * 0.08];
     const lk = p.gaze ?? p.look ?? [0, 0], gx = lk[0] + P.gazeX + dart[0], gy = lk[1] + P.gazeY + dart[1];
-    eyes.forEach(({ ball, up: lu, lo, s, qi }) => { const u = ball.material.uniforms; v3.set(gx * 0.55 - s * 0.05, gy * 0.5, 1).normalize().applyQuaternion(qi); u.gaze.value.copy(v3);
+    eyes.forEach(({ ball, up: lu, lo, s, qi }) => { const u = ball.material.uniforms; u.glow.value = Math.max(0, p.eyeGlow ?? 0); v3.set(gx * 0.55 - s * 0.05, gy * 0.5, 1).normalize().applyQuaternion(qi); u.gaze.value.copy(v3);
       u.pupilR.value = 0.25 * Math.max(0.3, P.pupil); u.heart.value = P.heart;
       let eu = P.lidUp - (P.browKnit > 0.6 ? 0.05 : 0), el = P.lidLo; if (eu < el + 0.04) eu = el = (eu + el) / 2; eu = eu + (el + 0.02 - eu) * blink;
       lu.rotation.x = -Math.asin(Math.max(-1, Math.min(1, eu))); lo.rotation.x = -Math.asin(Math.max(-1, Math.min(1, el))); });
