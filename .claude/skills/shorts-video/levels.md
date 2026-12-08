@@ -115,7 +115,14 @@ fast scene changes**, not detail. Applied as structure:
   (MeshToonMaterial + n-band Nearest `gradientMap`), `makeOutline(renderer)` (OutlineEffect; r187 bug fixed:
   `autoClear` was undefined → blank frames), `noOutline(obj)` (HD rigs, sea, sky, glows), `toonLights` (hemi + orbiting
   key, shadows). Scene owns the pipeline: `export function render({scene, camera}) { fx.render(scene, camera); }`.
-- **Template** `out/toon-story-template/` — 15 s, 3 beats: HOOK close-up on the want (apple) → TRY/FAIL (small jump,
+- **All-in-one toon template (current top level)** `out/toon-story-template/` runs every level at once: L11 world
+  (`makeSky` dome + sun, `makeLand` terrain, 70k bending grass via `L.tick`, flowers, rocks, forest, lake), L11 HD hero
+  + a white extra with a `looks.js` detail acting via `poseTrack`/`emoTrack`, an L10 real animated animal
+  (`cat_sphynx`: Cat_Lick_Paw → Cat_Gallop_Run along `moveAlong`), toon story props (toonMat + OutlineEffect) that pop
+  off the realistic world, L11 post (`post.frame({ drawA: () => fx.render(scene, camera) })`: bloom, cut zoom-blur,
+  grade) and the L13 impact kit + pacing check. `noOutline()` everything that isn't a toon prop (world group, sky dome,
+  HD rigs, skinned animals). Note: `pigeon_anim` only has a flying clip — never use it on the ground.
+- **Template beats** `out/toon-story-template/` — 15 s, 3 beats: HOOK close-up on the want (apple) → TRY/FAIL (small jump,
   land ring + shake, shrug to camera) → PAYOFF (big jump, hit-stop + flash on the grab, celebrate, orbit pull-back).
   The apple is placed at the hand's apex by evaluating the pose once in setup (contact always lands exactly).
 - Viral checklist per short: no-dialogue-readable (mute test on the snap sheet), one want per character, escalate

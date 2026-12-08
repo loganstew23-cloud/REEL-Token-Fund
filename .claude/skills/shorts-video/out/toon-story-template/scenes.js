@@ -1,12 +1,18 @@
-// TOON STORY TEMPLATE — three.js official `webgl_materials_toon` look (MeshToonMaterial + banded gradientMap +
-// OutlineEffect ink) wrapped in a reusable 3-beat short: HOOK (0-3) -> TRY/FAIL (3-8) -> PAYOFF (8-15).
-// Copy this folder, swap the set (buildIsland), the prop (apple) and the beat keys. Story here: "The last apple".
+// TOON STORY TEMPLATE @ L13 (all levels in one): three.js `webgl_materials_toon` look (MeshToonMaterial + banded gradientMap +
+// OutlineEffect ink) on the story props, inside the L11 world (sky dome + sun, terrain, bending grass, forest, lake) with
+// the L11 HD hero + a white extra with a look, an L10 real animated animal, L11 post (bloom, cut blur, grade) and the
+// L13 impact kit (hit-stop, flash, shake, ground rings) + pacing check. 3 beats: HOOK (0-3) -> TRY/FAIL (3-8) -> PAYOFF (8-15).
+// Copy this folder, swap buildWorld's props, the story object (apple) and the beat keys. Story here: "The last apple".
 import * as THREE from 'three';
-import { toonMat, makeOutline, noOutline, toonLights } from '/engine/kit/toonfx.js';
-import { skyGradient } from '/engine/kit/toon.js';
+import { toonMat, makeOutline, noOutline } from '/engine/kit/toonfx.js';
+import { makeSky } from '/engine/kit/sky.js';
+import { makeLand, valley, grass, flowers, rocks, forest, lake, distPath } from '/engine/kit/land.js';
 import { makeStickManHD } from '/engine/kit/hero.js';
-import { emoTrack } from '/engine/kit/emote.js';
-import { ACT, springStep } from '/engine/kit/anim.js';
+import { emoTrack, chatter } from '/engine/kit/emote.js';
+import { ACT, moveAlong, poseTrack, springStep } from '/engine/kit/anim.js';
+import { addLooks, pickLook, applyLook } from '/engine/kit/looks.js';
+import { loadAnimated } from '/engine/kit/models.js';
+import { makePost } from '/engine/kit/post.js';
 import { hitStop, shake, makeFlash, makeRing } from '/engine/kit/impact.js';
 
 export const duration = 15;
@@ -30,43 +36,46 @@ const GRAB = J2 + 0.28 + 0.55 * 0.5;            // apex of jump 2 (anticipation 
 const LAND = [J1 + 0.83, J2 + 0.83];             // touch-downs (jump: 0.28 crouch + 0.55 air)
 const FP = 5.5;                                   // shrug after the miss
 export const beats = [J1, LAND[0], FP + 0.3, GRAB, B3 + 1.5]; // pacing check: payoffs inside long shots
-let hero, apple, stem, fx, lights, flash, rings = [];
+let hero, pal, bird, apple, stem, fx, flash, post, sky, L, rings = [];
 const STEM_TOP = 3.08;
+const BIRD_YAW = 0;   // model forward-axis offset
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), APPLE0 = new THREE.Vector3();
 
-// ---------- set: toon island (every mesh uses the example's gradient-map material) ----------
-function hs(i, s = 0) { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
-function buildIsland(scene) {
-  const M = (c, o) => toonMat(THREE, c, o);
-  const ground = new THREE.Mesh(new THREE.CylinderGeometry(14, 15.5, 1.2, 48), [M('#7cc95a'), M('#7cc95a'), M('#c9a36a')]);
-  ground.position.y = -0.6; ground.receiveShadow = true; scene.add(ground);
-  const sand = new THREE.Mesh(new THREE.CylinderGeometry(15.6, 16.4, 0.9, 48), M('#f0d79a', { outline: false })); sand.position.y = -0.75; sand.receiveShadow = true; scene.add(sand);
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(400, 64), M('#3fa9dd', { bands: 2, outline: false })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.95; scene.add(sea);
-  const tree = (x, z, s, appleTree = false) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); const lift = appleTree ? 1.25 : 0;
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.2 + lift, 10), M('#8a5a36')); tr.position.y = (2.2 + lift) / 2; tr.castShadow = true; g.add(tr);
-    const crown = [[0, 3.0, 0, 1.25], [-0.75, 2.6, 0.2, 0.85], [0.7, 2.7, -0.2, 0.9], [0.1, 3.7, 0.1, 0.8]];
-    for (const [cx, cy, cz, r] of crown) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), M(appleTree ? '#4fae3c' : '#5cb848')); b.position.set(cx, cy + lift, cz); b.castShadow = true; g.add(b); }
-    scene.add(g); return g; };
-  tree(TREE[0], TREE[1], 1, true);
-  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.4, r = 7 + hs(i, 1) * 5; tree(Math.cos(a) * r, Math.sin(a) * r - 2, 0.8 + hs(i, 2) * 0.5); }
-  for (let i = 0; i < 12; i++) { const a = hs(i, 5) * Math.PI * 2, r = 3 + hs(i, 6) * 9, s = 0.2 + hs(i, 7) * 0.45;
-    const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), M('#9aa3ad')); rk.position.set(Math.cos(a) * r, s * 0.55, Math.sin(a) * r); rk.rotation.set(hs(i, 8) * 3, hs(i, 9) * 3, 0); rk.castShadow = rk.receiveShadow = true; scene.add(rk); }
-  for (let i = 0; i < 26; i++) { const a = hs(i, 11) * Math.PI * 2, r = 2 + hs(i, 12) * 11;   // flowers sit on the grass (stem + head)
-    const f = new THREE.Group(); f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 5), M('#3e8a2e', { outline: false })); st.position.y = 0.125; f.add(st);
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(['#ff6b8b', '#ffd34d', '#ffffff', '#b57cff'][i % 4])); hd.position.y = 0.27; f.add(hd); scene.add(f); }
-  for (let i = 0; i < 5; i++) { const c = new THREE.Group(); c.position.set(-30 + i * 15, 18 + hs(i, 21) * 6, -45 - hs(i, 22) * 20);   // sky clouds (far, no outline)
-    for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(2.2 + hs(k, i) * 1.4, 14, 10), M('#ffffff', { bands: 2, outline: false })); b.position.set(k * 2.6 - 4, hs(k, i + 3) * 1.2, 0); c.add(b); }
-    scene.add(c); }
+// ---------- set: L11 world (sky dome + sun, terrain, 70k bending grass, flowers, rocks, forest, lake) + toon hero props ----------
+const LAKE = { x: -5, z: -17, r: 9, rx: 12, rz: 6.5, y: -1.0, depth: 2.2 };
+const PAL = [-1.3, -1.2], BIRD0 = [-0.55, 1.25], BIRD1 = [-4.5, 4.5];   // white extra + cat (licks a paw, bolts at the first landing)
+const base = valley({ flat: 26, hills: 2.0, mount: 110 });
+function buildWorld(scene, renderer) {
+  sky = makeSky(THREE, scene, renderer, { preset: 'day', shadowSize: 12 }); noOutline(sky.dome);
+  L = makeLand(THREE, { height: base, lakes: [LAKE], flats: [{ x: 0, z: 0, r: 8, y: 0, blend: 7 }] });
+  const wg = new THREE.Group(); wg.add(L.terrain);
+  const inLake = (x, z) => Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) < 1.15;
+  const open = (x, z) => !inLake(x, z) && Math.hypot(x - TREE[0], z - TREE[1]) > 0.45;
+  const lawn = (x, z) => distPath(x, z, [[-0.6, 0.6], [-0.6, 7]]) < 2.4 || distPath(x, z, [BIRD0, BIRD1]) < 0.6;   // cleared patch: feet + cat stay visible
+  wg.add(grass(THREE, L, { n: 70000, area: [-22, 22, -24, 16], keep: (x, z) => open(x, z) && !lawn(x, z) }).mesh);
+  wg.add(flowers(THREE, L, { n: 1800, area: [-22, 22, -24, 16], keep: (x, z) => open(x, z) && !lawn(x, z) }));
+  wg.add(rocks(THREE, L, { n: 45, area: [-30, 30, -30, 30], keep: (x, z) => open(x, z) && Math.hypot(x, z) > 3 }));
+  const trees = []; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 320; i++) { const a = r() * 6.28, d = 11 + r() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z) || Math.hypot(x - 3, z - 5) < 9) continue;
+    trees.push([x, z, d > 55 ? 'pine' : ['oak', 'birch', 'oak', 'bush', 'pine'][i % 5], 0.8 + r() * 0.5]); }
+  wg.add(forest(THREE, L, trees)); wg.add(lake(THREE, L, sky, LAKE));
+  scene.add(wg); noOutline(wg);                                     // realistic world: no OutlineEffect (instanced/shader meshes)
+  // hero prop: toon apple tree (gradient-map toon + OutlineEffect ink) so the story object pops off the realistic world
+  const M = (c, o) => toonMat(THREE, c, o), g = new THREE.Group(); g.position.set(TREE[0], 0, TREE[1]); const lift = 1.25;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 2.2 + lift, 12), M('#8a5a36')); tr.position.y = (2.2 + lift) / 2; tr.castShadow = true; g.add(tr);
+  for (const [cx, cy, cz, rr] of [[0, 3.0, 0, 1.25], [-0.75, 2.6, 0.2, 0.85], [0.7, 2.7, -0.2, 0.9], [0.1, 3.7, 0.1, 0.8]]) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rr, 2), M('#4fae3c')); b.position.set(cx, cy + lift, cz); b.castShadow = true; g.add(b); }
+  scene.add(g);
 }
 
-export function setup({ scene, renderer, camera }) {
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping;
-  scene.background = skyGradient(THREE, '#3d9cf0', '#9ad6ff', '#fff3d6');
-  lights = toonLights(THREE, scene, { ambient: 1.1, key: 2.4, r: 10, h: 9, speed: 0.04, target: [HX, 1, HZ] });
-  buildIsland(scene);
-  hero = makeStickManHD(THREE); scene.add(hero.g); noOutline(hero.g);            // HD rig draws its own ink
-  hero.g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+export async function setup({ scene, renderer, camera }) {
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  camera.near = 0.05; camera.far = 6000; camera.updateProjectionMatrix();
+  buildWorld(scene, renderer);
+  hero = makeStickManHD(THREE, { seed: 1 }); scene.add(hero.g); noOutline(hero.g);            // HD rig draws its own ink
+  pal = makeStickManHD(THREE, { skin: '#f3f1ec', seed: 5, iris: '#3a5a2a', iris2: '#7a9a4a' }); const lk = pickLook(22); applyLook(addLooks(THREE, pal), lk); pal.h = lk.h; scene.add(pal.g); noOutline(pal.g);
+  for (const c of [hero, pal]) c.g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  bird = await loadAnimated(THREE, 'cat_sphynx', { size: 0.62, edge: 0.005, fitClip: 'Cat_Idle' }); scene.add(bird.g); noOutline(bird.g);   // L10: real animated animal
   apple = new THREE.Group(); const ap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), toonMat(THREE, '#e5322d'));
   ap.scale.set(1, 0.92, 1); ap.castShadow = true; apple.add(ap);
   const lf = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), toonMat(THREE, '#4caf3a')); lf.scale.set(1, 0.3, 0.55); lf.position.set(0.05, 0.14, 0); apple.add(lf);
@@ -81,7 +90,7 @@ export function setup({ scene, renderer, camera }) {
   fx = makeOutline(renderer, { thickness: 0.0045 });
   scene.add(camera); flash = makeFlash(THREE, camera, { max: 0.35 });
   rings = LAND.map((tl) => makeRing(THREE, scene, HX, 0, HZ, tl, { r: 1.2 }));
-  camera.near = 0.05; camera.far = 600;
+  post = makePost(THREE, renderer, { bloom: 0.2, threshold: 1.0, radius: 0.5 });
 }
 
 function pose(t) {
@@ -106,19 +115,39 @@ function camKeys(cam, keys, u, fov = 45) { const pts = keys.map((k) => new THREE
 
 export function update(t, { camera }) {
   const ta = hitStop(t, [GRAB], { hold: 0.09, catchUp: 0.3 });    // freeze on the grab, catch up (sync kept)
-  lights.update(t); pose(ta); hero.g.updateMatrixWorld(true); rings.forEach((r) => r.update(t)); flash.update(t, [GRAB]);
+  pose(ta); hero.g.updateMatrixWorld(true); palPose(ta); birdPose(ta); rings.forEach((r) => r.update(t)); flash.update(t, [GRAB]);
   // apple: hangs from the branch on a stem until grabbed, then rides the right hand (nothing floats)
   if (ta < GRAB) apple.position.copy(APPLE0); else { hero.handRigs.R.g.getWorldPosition(apple.position); apple.position.y += 0.1; }
   stem.visible = ta < GRAB; if (stem.visible) { const top = V2.set(APPLE0.x, STEM_TOP, APPLE0.z); V.copy(top).add(APPLE0).multiplyScalar(0.5); stem.position.copy(V); stem.scale.y = top.y - APPLE0.y - 0.1; }
   const A = APPLE0;
   if (t < B1) camKeys(camera, [[[A.x + 0.5, A.y - 0.1, A.z + 1.4], [A.x, A.y, A.z]], [[A.x + 1.6, A.y - 0.9, A.z + 3.0], [A.x - 0.1, A.y - 0.7, A.z]], [[HX + 2.6, 1.3, HZ + 4.6], [HX + 0.3, 1.6, HZ]]], t / B1, 40);
-  else if (t < B2) camKeys(camera, [[[HX + 3.4, 1.0, HZ + 4.2], [HX + 0.3, 1.5, HZ]], [[HX + 2.2, 0.9, HZ + 4.8], [HX + 0.3, 1.7, HZ]]], (t - B1) / (B2 - B1), 42);
+  else if (t < B2) camKeys(camera, [[[HX - 0.4, 0.9, HZ + 5.4], [HX - 0.5, 1.35, HZ - 0.4]], [[HX - 1.3, 1.05, HZ + 4.8], [HX - 0.6, 1.5, HZ - 0.4]]], (t - B1) / (B2 - B1), 42);   // hero + laughing extra stacked in depth, pigeon in front
   else if (t < B3) camKeys(camera, [[[HX - 1.8, 0.6, HZ + 3.6], [HX + 0.4, 1.9, HZ]], [[HX - 0.8, 0.5, HZ + 3.0], [HX + 0.5, 2.3, HZ]], [[HX + 0.6, 0.9, HZ + 3.4], [HX + 0.3, 1.7, HZ]]], (t - B2) / (B3 - B2), 46);
   else { const u = (t - B3) / (duration - B3), a = 0.9 + u * 1.3, r = 3.6 + u * 6;   // payoff orbit + pull-back to reveal the island
     camKeys(camera, [[[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX, 1.3, HZ]], [[HX + Math.cos(a) * r, 1.2 + u * 4, HZ + Math.sin(a) * r], [HX, 1.3, HZ]]], 0.5, 44); }
   shakeCam(t, camera);
+  L.tick(t, [[HX, HZ, 0.6], [PAL[0], PAL[1], 0.55], [bird.g.position.x, bird.g.position.z, 0.25]]);
+  sky.update(t, camera, V.set(HX, 0, HZ));
+}
+
+// white extra: watches, laughs at the miss, holds breath on the big jump, cheers the grab (spring-blended acting)
+function palPose(t) {
+  const p = poseTrack([[0, (tt) => ACT.idleHD(tt, { seed: 6 })], [LAND[0] - 0.1, (tt) => ACT.laugh(tt, { seed: 2 })], [FP + 1.4, (tt) => ACT.idleHD(tt, { seed: 6 })],
+    [GRAB + 0.15, (tt) => ACT.celebrate(tt, { seed: 3 })]], t, { w: 12, z: 0.8 });
+  const emo = emoTrack([[0, 'smile'], [LAND[0], 'laugh'], [FP + 1.4, 'worried'], [GRAB + 0.1, 'excited']], t);
+  pal.pose({ ...p, x: 0, z: 0, emo, talk: t > LAND[0] && t < FP + 1.2 ? chatter(t, 5, 0.8) : 0, yaw: 0.3, gaze: [0.3, t < B3 ? 0.35 : 0] }, t);
+  pal.g.position.set(PAL[0], (p.y ?? 0) * pal.h, PAL[1]); pal.g.rotation.y = 0.1; pal.g.scale.multiplyScalar(pal.h);
+}
+// cat: licks a paw by his feet, startles at the first landing and gallops off (always on the ground)
+function birdPose(t) {
+  const m = moveAlong(t, [BIRD0, BIRD1], { speed: 3.2, t0: LAND[0] + 0.05, acc: 0.25 });
+  bird.g.position.set(m.x, 0, m.z); bird.g.rotation.y = t < LAND[0] ? Math.atan2(HX - BIRD0[0], HZ - BIRD0[1]) + BIRD_YAW : Math.atan2(BIRD1[0] - BIRD0[0], BIRD1[1] - BIRD0[1]) + BIRD_YAW;
+  if (t < LAND[0]) bird.play('Cat_Lick_Paw', t); else if (!m.done) bird.play('Cat_Gallop_Run', t, { speed: 1.2 }); else bird.play('Cat_Idle', t);
 }
 
 // low-frequency shake on touch-downs and the grab (after the camera is placed)
 function shakeCam(t, camera) { shake(camera, t, [[LAND[0], 0.6], [LAND[1], 1], [GRAB, 0.5]], { amp: 0.04 }); }
-export function render({ scene, camera, renderer }) { renderer.render(scene, camera); fx.renderOutline(scene, camera); }
+export function render(ctx, t) {
+  const cutB = [B1, B2, B3].reduce((b, c) => Math.max(b, Math.exp(-Math.abs(t - c) * 14) * 0.09), 0);   // zoom-blur through each cut
+  post.frame({ drawA: () => fx.render(ctx.scene, ctx.camera), blur: cutB, vig: 0.28, sat: 1.1 });
+}
