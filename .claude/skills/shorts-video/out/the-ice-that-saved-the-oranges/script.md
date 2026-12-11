@@ -14,7 +14,7 @@ A farmer sprayed water on 400 orange trees on the coldest night of the year. Acr
 [calm] The farmer just smiles and drags his hose down the row.
 [smug] Meanwhile, the rival lights 87 fire pots under his trees.
 [sarcastic] At midnight, the rival points at the iced trees: "Hope the factory wants ice!"
-[whispers] But a thermometer frozen inside the ice reads exactly 32 degrees.
+[serious] But a thermometer frozen inside the ice reads exactly 32 degrees.
 [shocked] Then at 3 a.m., the wind blows out all 87 fire pots.
 [dramatic] The rival's oranges freeze solid.
 [confident] You see, freezing water gives off heat, keeping the fruit at 32 degrees.
