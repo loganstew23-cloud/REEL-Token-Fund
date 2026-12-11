@@ -303,6 +303,7 @@ export async function setup({ scene, renderer, camera }) {
   scene.add(camera); flash = makeFlash(THREE, camera, { max: 0.35 });
   rings = [makeRing(THREE, scene, 3.45, 1.0, 2.2, T[8] + 1.25, { r: 0.6 })];
   post = makePost(THREE, renderer, { bloom: 0.45, threshold: 0.85, radius: 0.55 });
+  if (typeof window !== 'undefined') window.__audit = (t) => { update(t, { camera, renderer }); return audit(); };   // self-review: scene logic only, no draw
 }
 const walk5 = () => ({ pts: [[AISLE_R - 0.15, 0.4], [AISLE_R - 0.15, 9.6]], o: { speed: 2.15, t0: T[4] + 0.05, acc: 0.35, seed: 7 } });
 function farmerTapPose(t) { const u = t - T[6]; const k = springStep(u - 0.3, 7, 0.85); const tap = u > 1.9 ? Math.max(0, Math.sin((u - 1.9) * 9)) ** 6 * Math.exp(-(u - 1.9) * 0.6) : 0;
@@ -343,7 +344,7 @@ function act(t, s) {
     place(rival, pr, 0.85, 6.6, -Math.PI / 2, t, look ? fac : [-0.75, 6.6], { gaze: look ? [0, 0.55] : [0, -0.05], emo: emoTrack([[0, 'smug'], [T[1] + 2.0, 'angry']], t) });
   } else if (s === 2) {   // DOUBT: rival laughs over the fence, points, mimes licking an orange popsicle; farmer keeps spraying
     const ph = u < 1.5 ? 0 : u < 2.75 ? 1 : 2; let p;
-    if (ph === 0) p = ACT.laugh(t, { seed: 2 }); else if (ph === 1) p = ACT.point(u - 1.5, { seed: 5, up: 0.05 }); else { p = ACT.idleHD(t, { seed: 5 }); const k = springStep(u - 2.75, 10, 0.75); arm(p, 'R', [lerp(0.2, 1.85, k), lerp(0.15, 2.3, k), 0.05, -0.15], HAND.fist); p.tilt = -0.08 * k; }
+    if (ph === 0) p = ACT.laugh(t, { seed: 2 }); else if (ph === 1) p = ACT.point(u - 1.5, { seed: 5, up: 0.05 }); else { p = ACT.idleHD(t, { seed: 5 }); const k = springStep(u - 2.75, 10, 0.75); arm(p, 'R', [lerp(0.2, 1.3, k), lerp(0.15, 1.45, k), 0.15, -0.15], HAND.fist); p.tilt = -0.08 * k; }
     place(rival, p, 0.6, 8.3, -Math.PI / 2 - 0.35, t, [-5.7, 0], { gaze: [0.1, 0], emo: emoTrack([[0, 'laugh'], [T[2] + 1.5, 'smug'], [T[2] + 2.8, 'laugh']], t), talk: ph === 2 ? chatter(t, 3, 0.8) : ph === 0 ? 0.5 + 0.4 * Math.abs(Math.sin(t * 11)) : 0 });
     if (ph === 2) { rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); popsicle.position.copy(V).add(V2.set(0, 0.06, 0)); popsicle.rotation.set(0, 0, 0.3); popsicle.visible = true; }
     const pf = ACT.idleHD(t, { seed: 2 }); const sw = 0.7 * Math.sin(t * 1.5); arm(pf, 'R', [1.05, 0.55, 0.2, 0.15], HAND.fist); arm(pf, 'L', [0.55, 1.2, 0.25, 0.1], HAND.fist); pf.twist = sw * 0.3;
@@ -363,7 +364,7 @@ function act(t, s) {
     place(rival, p, m.x, m.z, m.yaw, t, null, { yaw: 1.1 - dip * 0.5, gaze: [dip * 0.3, -0.1 - dip * 0.2], emo: emoTrack([[0, 'smug']], t) });
     rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); torch.position.copy(V); torch.rotation.set(0.25, 0, -0.35 - dip * 0.4); torch.visible = true; torch.fl.scale.set(0.22, 0.42 + 0.05 * Math.sin(t * 19), 1);
   } else if (s === 5) {   // midnight: iced trees; rival steps to the fence, points at them, shouts with a hand cupped
-    const m = moveAlong(t, [[2.6, 10.6], [0.75, 9.3]], { speed: 1.3, t0: T[5], acc: 0.4, seed: 4 }); let p;
+    const m = moveAlong(t, [[1.75, 12.0], [0.75, 9.3]], { speed: 1.3, t0: T[5], acc: 0.4, seed: 4 }); let p;
     if (u < 1.0) p = m.pose; else if (u < 2.6) p = ACT.point(u - 1.0, { seed: 4, up: 0.1 }); else { p = ACT.laugh(t, { seed: 3 }); const k = springStep(u - 2.6, 10, 0.8); arm(p, 'R', [lerp(0.5, 1.95, k), lerp(1.7, 2.45, k), 0.05, -0.2], HAND.open); }
     place(rival, p, m.x, m.z, u < 1.0 ? m.yaw : -Math.PI / 2 - 0.25, t, [-4, 4], { gaze: [0.1, 0.05], emo: emoTrack([[0, 'smug'], [T[5] + 2.6, 'laugh']], t), talk: u > 2.7 ? 0.55 + 0.35 * Math.abs(Math.sin(t * 9)) : 0 });
     const pf = ACT.idleHD(t, { seed: 2 }); const sw = 0.6 * Math.sin(t * 1.4); arm(pf, 'R', [1.05, 0.55, 0.2, 0.15], HAND.fist); arm(pf, 'L', [0.55, 1.2, 0.25, 0.1], HAND.fist);
@@ -372,7 +373,7 @@ function act(t, s) {
     hero.g.visible = true;
     if (s === 6) farmerTapPose(t); else { farmerTapPose(T[6]); farmer.g.visible = false; }
   } else if (s === 7) {   // 3 a.m.: the gust blows every pot out; rival runs out of the barn with a lantern
-    const m = moveAlong(t, [[BARN[0], BARN[1] + 4.2], [10.75, BARN[1] + 12.5]], { speed: 3.2, t0: T[7] + 1.4, acc: 0.3, gait: 'run', seed: 6 });
+    const m = moveAlong(t, [[BARN[0], BARN[1] + 4.2], [10.2, BARN[1] + 5.4], [10.2, BARN[1] + 12.5]], { speed: 3.2, t0: T[7] + 1.4, acc: 0.3, gait: 'run', seed: 6 });
     const p = m.pose; arm(p, 'R', [0.35, 0.9, 0.3, 0.1], HAND.fist);
     place(rival, p, m.x, m.z, m.done || u < 1.4 ? 0.3 : m.yaw, t, null, { yaw: 1.2, gaze: [-0.2, 0], emo: emoTrack([[0, 'shock'], [T[7] + 2.2, 'scream']], t), talk: 0.7 });
     rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); lantern.position.copy(V); lantern.visible = true;
@@ -472,4 +473,3 @@ function audit() {
     for (const [pn, o] of [['handOrange', handOrange], ['popsicle', popsicle], ['lantern', lantern], ['torch', torch]]) if (o.visible && o.getWorldPosition(V).distanceTo(hp[n]) < 0.26 * (c.h ?? 1)) out.push(n + ' head~' + pn); }
   if (hero.g.visible && inCanopy(hero.g.position)) out.push('hero~canopy');
   return [...new Set(out)]; }
-if (typeof window !== 'undefined') window.__audit = audit;
