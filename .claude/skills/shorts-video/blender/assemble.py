@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble the Short: renders/tmp/shotNN/f_####.jpg (12 fps, on twos) -> 1080x1920 30 fps clips cut to each shot's exact
+"""Assemble the Short: renders/tmp/shotNN/f_####.jpg (12 fps, on twos) -> 1080x1920 24 fps clips (each frame held exactly 2x: no 2/3 judder; env FPS overrides) cut to each shot's exact
 voice span (shots.json cut_in..cut_out) -> one MP4 with voice.mp3. Missing shots become a black placeholder (reported).
 usage: python3 assemble.py out/<slug> [out.mp4]"""
 import json, os, subprocess, sys, glob
+FPS = int(os.environ.get('FPS', 24))   # must be a multiple of the 12 fps keying, or motion judders
 
 D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.getcwd()     # out/<slug>
 shots = json.load(open(os.path.join(D, 'shots.json')))
@@ -16,12 +17,12 @@ for i, s in enumerate(shots, 1):
     clip = os.path.join(tmp, f'clip{i:02d}.mp4')
     if frames:
         first = int(os.path.basename(frames[0])[2:6])
-        vf = f"scale=1080:1920:flags=lanczos,fps=30,tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS"
+        vf = f"scale=1080:1920:flags=lanczos,fps={FPS},tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS"
         cmd = ['ffmpeg', '-v', 'error', '-y', '-framerate', '12', '-start_number', str(first), '-i', os.path.join(tmp, f'shot{i:02d}', 'f_%04d.jpg'),
                '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', clip]
     else:
         missing.append(i)
-        cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r=30:d={dur:.3f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', clip]
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}:d={dur:.3f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', clip]
     subprocess.run(cmd, check=True); clips.append(clip)
 lst = os.path.join(tmp, 'clips.txt'); open(lst, 'w').write(''.join(f"file '{c}'\n" for c in clips))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', os.path.join(D, 'voice.mp3'),
