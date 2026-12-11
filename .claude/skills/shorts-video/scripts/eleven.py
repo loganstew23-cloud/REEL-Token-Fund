@@ -95,20 +95,23 @@ def voice(script_md, out, target):
     lines = section(pathlib.Path(script_md).read_text(), "Voice script")
     text = " ".join(l.strip() for l in lines.splitlines() if l.strip())  # v3 reads [emotion] tags
     audio = client().text_to_speech.convert(voice_id=VOICE_ID, text=text, model_id="eleven_v3", output_format="mp3_44100_192")
-    raw = out + ".raw.mp3"
+    raw, tight = out + ".raw.mp3", out + ".tight.wav"
     with open(raw, "wb") as f:
         for chunk in audio:
             f.write(chunk)
-    d = duration(raw)
+    # fast-narrator pacing: trim the start, cap every pause at 0.22 s (v3 leaves 0.6-1.0 s between lines)
+    gaps = "silenceremove=start_periods=1:start_threshold=-50dB,silenceremove=stop_periods=-1:stop_duration=0.22:stop_threshold=-40dB:stop_silence=0.22"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", gaps, tight], check=True)
+    d0, d = duration(raw), duration(tight)
     tempo = 1.0
-    if target and abs(d - target) / target > 0.03:
-        tempo = max(0.9, min(1.12, d / target))  # beyond this range speech sounds off: rewrite instead
-    # tempo fit + trim edges + -14 LUFS for Shorts
-    af = f"silenceremove=start_periods=1:start_threshold=-50dB,atempo={tempo:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=0.5"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
-    os.remove(raw)
+    if target and abs(d - target) / target > 0.02:
+        tempo = max(0.92, min(1.1, d / target))  # beyond this range speech sounds off: rewrite instead
+    af = f"atempo={tempo:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=0.5"  # -14 LUFS for Shorts, 0.5 s tail
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tight, "-af", af, "-ar", "48000", "-b:a", "192k", out], check=True)
+    os.remove(raw); os.remove(tight)
+    print(f"raw {d0:.1f} s, pauses capped {d:.1f} s, tempo x{tempo:.2f}")
     nd = duration(out)
-    print(f"raw {d:.1f} s, tempo x{tempo:.2f}, final {nd:.1f} s" + (f" (target {target} s)" if target else ""))
+    print(f"final {nd:.1f} s" + (f" (target {target} s)" if target else ""))
     if target and abs(nd - 0.5 - target) / target > 0.05:
         words = len(norm(section(pathlib.Path(script_md).read_text(), "Narration")))
         print(f"still off target: about {round(words * target / (nd - 0.5))} words would fit {target} s")
