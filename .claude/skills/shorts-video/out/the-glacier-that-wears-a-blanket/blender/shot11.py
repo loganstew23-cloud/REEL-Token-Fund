@@ -177,12 +177,12 @@ cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.0
 KEYS = [
     (1,  PR + Vector((-2.4, -3.0, 0.75)), PR + Vector((-0.35, 0.05, 0.62)), 32, PR + Vector((-0.3, 0, 0.6))),
     (14, PR + Vector((-5.2, -4.6, 1.9)), PR + Vector((-0.5, 0.0, 0.6)), 30, PR + Vector((-0.3, 0, 0.6))),
-    (34, Vector((0.0, -36.0, 27.0)), Vector((0.0, 4.0, 5.0)), 20, Vector((0.0, 0.0, 6.0))),
-    (FRAMES, Vector((-30.0, -15.5, 3.4)), Vector((6.0, 10.0, 5.6)), 26, Vector((OX, OY, OZ + 1.0))),
+    (36, Vector((-2.0, -24.0, 21.5)), Vector((2.0, 4.0, 7.0)), 24, Vector((0.0, 0.0, 7.0))),
+    (FRAMES, Vector((-14.0, -34.0, 22.0)), Vector((-1.0, 3.0, 5.5)), 24, Vector((-6.0, -2.0, 5.0))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)
-cam.data.dof.aperture_fstop = 7.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=34)
+cam.data.dof.aperture_fstop = 7.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=36)
 cam.data.dof.aperture_fstop = 6.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=FRAMES)
 T.smooth_keys()
 
@@ -190,7 +190,7 @@ D = os.path.dirname(HERE); NN = '11'
 if mode == 'proj':
     from bpy_extras.object_utils import world_to_camera_view as w2c
     print('RZ', RZ, 'ice', W.ice_z(RX, RY), 'bed', W.bed(RX, RY), 'OZ', OZ, 'glac', W.surf_z(RX, RY, names=('Glacier',)))
-    for f in (1, 14, 24, 34, 48, FRAMES):
+    for f in (1, 14, 24, 36, 48, FRAMES):
         s.frame_set(f)
         pts = dict(rival_head=T.hand_world(r, (0, 0, r.head_z)), owner_head=T.hand_world(o, (0, 0, o.head_z)), owner_feet=Vector((OX, OY, OZ)),
                    her_cave=Vector((W.HER_CAVE_X, W.SNOUT_Y - 1.5, OZ + 1.5)), his_cave=Vector((W.HIS_CAVE_X, W.SNOUT_Y - 1.5, W.bed(18, -1.5) + 1.5)),

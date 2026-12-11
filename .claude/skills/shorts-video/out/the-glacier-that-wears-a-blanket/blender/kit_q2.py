@@ -171,3 +171,21 @@ def laugh_face(t):
 def to_local_dir(t, d):
     """World direction -> root-space direction (honours lean and turn)."""
     return (t.root.rotation_euler.to_matrix().inverted() @ Vector(d)).normalized()
+
+
+def walk_end_posts(walk='her_walk', every=1):
+    """world.boardwalk() only puts posts under every 3rd plank, so the planks near the cave end hang in the air:
+    add the missing posts under the planks that have none (same wood, same size)."""
+    planks = sorted([o for o in bpy.data.objects if o.name.startswith(walk + '_p')], key=lambda o: int(o.name.split('_p')[-1]))
+    have = {int(o.name.split('_l')[-1][:-2] if o.name.endswith('-1') else o.name.split('_l')[-1][:-1]) for o in bpy.data.objects if o.name.startswith(walk + '_l')}
+    wood = bpy.data.materials.get('walk_wood'); out = []
+    for pl in planks:
+        i = int(pl.name.split('_p')[-1])
+        if i in have: continue
+        rz = pl.rotation_euler.z; ax = Vector((math.cos(rz), math.sin(rz), 0))
+        for sx in (-1, 1):
+            q = pl.location + ax * sx * 0.72
+            z0 = W.bed(q.x, q.y)
+            h = pl.location.z - 0.04 - z0 + 0.15
+            out.append(T.box(f'{walk}_xpost{i}{sx}', (0.12, 0.12, h), (q.x, q.y, z0 - 0.15 + h / 2), wood))
+    return out

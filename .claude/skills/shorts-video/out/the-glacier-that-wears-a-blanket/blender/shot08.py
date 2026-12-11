@@ -52,14 +52,14 @@ for f, a in [(1, 0), (9, 0), (11, -60), (13, -104), (15, -98), (FRAMES, -100)]: 
     piv.rotation_euler = (0, 0, rad(a)); piv.keyframe_insert('rotation_euler', frame=f)
 
 # ---- the rival steps out, sweating, and fans himself
-r = W.rival(); T.neck_rig(r)
+r = W.rival()
 Yin, Yout = -5.5 + 0.7, -6.75
 def riv_y(f):
     u = (f - 11) / 9.0; return Yin + (Yout - Yin) * T.ease(u) if f > 11 else Yin
 beads = []
 for k, (u, v) in enumerate([(0.42, 0.42), (-0.38, 0.5)]):    # sweat beads on his forehead (ride with the head)
     b = K.sweat_drop(f'rival_hair_bead{k}', r=0.03); b.parent = r.root; b.location = r.surf(u, v, 0.02); beads.append(b)
-T.neck_rig(r)
+T.neck_rig(r)                                                # after the beads, so they ride with the head
 for f in range(1, FRAMES + 1):
     y = riv_y(f); x = DX + 0.15 * T.ease((f - 14) / 8.0)
     P = HW(x, y, 0); P.z = ZS
@@ -75,7 +75,7 @@ for f in range(1, FRAMES + 1):
     if f >= 16:                                              # fanning: right hand flaps fast beside his face
         ph = 1 if (f // 2) % 2 == 0 else -1
         hand = Vector((-0.42, -0.2 - 0.06 * ph, r.head_z - 0.02 + 0.07 * ph)); armR = T.arm_to(r, 'R', hand, bend=(-1, 0.3, -1))
-        hL = Vector((0.36, 0.05, r.hip_z + 0.08)); armL = ((0.5, 0.08, r.hip_z + 0.32), hL)    # other hand on the hip
+        armL = T.hand_on_hip(r, 'L')                         # other hand on the hip
     else:
         armR, armL = aR, aL
     T.pose_true(r, armL=armL, armR=armR, legL=legL, legR=legR)

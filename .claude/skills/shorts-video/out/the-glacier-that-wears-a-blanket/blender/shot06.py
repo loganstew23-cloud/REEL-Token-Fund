@@ -24,6 +24,7 @@ sb = W.sandbags([(W.SEAM_X - 0.5, y) for y in (2, 9, 16, 24, 33, 44, 56, 70, 86)
 bpy.context.view_layer.update()
 for o in sb:                                                    # sit the bags ON the lumpy fleece (analytic height buries them)
     o.location.z = W.surf_z(o.location.x, o.location.y, names=('Fleece', 'Terrain')) + 0.1
+K.walk_end_posts('her_walk'); K.walk_end_posts('his_walk')
 T.anim_setup(FRAMES)
 
 _c = {}

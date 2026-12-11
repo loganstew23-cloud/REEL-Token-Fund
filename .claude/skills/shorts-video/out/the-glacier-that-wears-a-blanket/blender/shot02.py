@@ -112,7 +112,9 @@ for f in range(1, FRAMES + 1):
 for P in (PH, PR):
     T.key_light(P + Vector((0, 0, 1.0)), (0.2, -1.0, 0.55), dist=16, size=10, energy=1800)
 T.key_light(Vector((0, -4.6, 1.2)), (0.25, -1.0, 0.6), dist=16, size=10, energy=1500)
-CH = PH + Vector((0.25, -0.1, 1.0)); CR = PR + Vector((-0.25, -0.1, 1.15))
+def mid_look(P, hit, up):     # frame the digger AND the spot the pick bites (chips fly from there)
+    m = P.lerp(Vector((hit.x, hit.y, P.z)), 0.42); return m + Vector((0, 0, up))
+CH = mid_look(PH, HITH, 1.0); CR = mid_look(PR, HITR, 1.15)
 CT = Vector((0.05, -4.7, K.floor_z(0.05, -4.7) + 1.1))
 X0 = 17.7
 def smoother(u): u = max(0.0, min(1.0, u)); return u * u * u * (u * (6 * u - 15) + 10)
@@ -125,7 +127,7 @@ for f in range(1, FRAMES + 1):
     loc = Vector((x, y, K.floor_z(x, y) + 1.75 + 0.5 * mid))
     wh = 1 - blend(f, 9, 21); wr = blend(f, 35, 47); wt = 1 - wh - wr
     look = CH * wh + CT * wt + CR * wr
-    T.cam_key_rig(cam, tgt, f, loc, look, lens=54 - 24 * mid, fo=fo, focus=look)
+    T.cam_key_rig(cam, tgt, f, loc, look, lens=48 - 18 * mid, fo=fo, focus=look)
 T.smooth_keys()
 
 D = os.path.dirname(HERE); NN = '02'
