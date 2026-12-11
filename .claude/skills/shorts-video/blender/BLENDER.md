@@ -15,7 +15,7 @@ video's own `out/<slug>/blender/` and move anything reusable back into `toolkit.
 - No captions, subtitles, logos or words ever; only numbers written on props.
 
 ## Format (fixed)
-- 1080x1920, assembled at 30 fps; animation keyed at 12 fps "on twos" (`anim_setup(frames)`), frames = round(shot length * 12).
+- 1080x1920, assembled at 24 fps (never 30: 12 -> 30 holds frames 2,3,2,3 and judders); animation keyed at 12 fps "on twos" (`anim_setup(frames)`), frames = round(shot length * 12).
 - Each shot = one script `shotNN.py` with modes `a|b|c` (key frames -> `renders/shotNN-x.jpg`), `<frame>` (single test frame),
   `anim` (all frames -> `renders/tmp/shotNN/f_####.jpg`). Args: `-- mode pct spp`. Copy `shot_template.py`.
 - Final anim settings: `-- anim 60 12` (60% res, 12 spp + OpenImageDenoise), lean bounces (inside `render_anim`).

@@ -793,7 +793,7 @@ def smooth_keys(ease='BEZIER'):
             for k in fc.keyframe_points: k.interpolation = ease; k.easing = 'AUTO'
 
 def anim_setup(frames, fps=12):
-    """Cartoon motion on twos: render at 12 fps; assemble at 30 fps (each frame held 2-3 times)."""
+    """Cartoon motion on twos: render at 12 fps; assemble at 24 fps (each frame held exactly 2 times)."""
     s = bpy.context.scene; s.render.fps = fps; s.frame_start = 1; s.frame_end = frames
     s.render.use_persistent_data = True
     return s
