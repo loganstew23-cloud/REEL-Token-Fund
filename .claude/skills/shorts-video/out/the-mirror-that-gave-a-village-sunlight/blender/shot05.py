@@ -7,7 +7,7 @@ usage: /opt/bpy/bin/python shot05.py -- <a|b|c|anim|N> [pct] [samples]"""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Euler
 import lib as L, kit_q2 as Q
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -27,9 +27,10 @@ L.ledge()
 mroot, pivot = L.mirror(rot_z=math.pi, tilt=rad(26))
 Q.bare_frame(pivot)                                   # the panels are only now being flown up
 M = Vector((35.0, -72.0, 0.0)); M.z = L.height(M.x, M.y)
-L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26), ((M.x, M.y - 60), 230)])
-_r = random.Random(21)                                 # near the camera: proper upright spruces on the foot of the wall
-Q.spruces([(M.x + _r.uniform(-120, 120), M.y - _r.uniform(24, 150)) for _ in range(140)], seed=3)
+L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26)])
+Q.fix_forest(ter)
+_r = random.Random(21)                                 # a few spruces round the meadow (the forest keeps out of the village)
+Q.spruces([(M.x + _r.uniform(-60, 60), M.y - _r.uniform(14, 40)) for _ in range(30)], seed=3)
 Q.clear_near(M, 16, ('house',))
 gz = lambda x, y: L.height(x, y)
 
@@ -115,29 +116,36 @@ for f in range(1, FRAMES + 1):
 print('panel lifts at frame', lift_f)
 
 # rotor wash: snow blasting out from under the helicopter (two waves) and drifting past the mayor
-Q.snow_puffs('puffA', H0 + Vector((0, 0, 0.3)), n=60, seed=2, r0=2.0, r1=16.0, f0=4, f1=24, rise=3.5, size=(0.5, 1.5))
-Q.snow_puffs('puffB', H0 + Vector((0, -2, 0.3)), n=50, seed=9, r0=3.0, r1=20.0, f0=12, f1=41, rise=5.0, size=(0.6, 1.8))
-Q.snow_puffs('puffM', M + Vector((-1.5, -3.0, 0.1)), n=18, seed=4, r0=1.0, r1=4.0, f0=9, f1=36, rise=0.5, size=(0.12, 0.3))
+Q.snow_puffs('puffA', H0 + Vector((0, 0, 0.2)), n=70, seed=2, r0=2.0, r1=9.0, f0=4, f1=26, rise=1.4, size=(0.25, 0.8))
+Q.snow_puffs('puffB', H0 + Vector((0, -2, 0.2)), n=50, seed=9, r0=3.0, r1=10.0, f0=12, f1=41, rise=2.2, size=(0.3, 0.9))
+Q.snow_flakes('flk', H0 + Vector((0, 0, 0.3)), n=160, seed=3, r1=15.0, f0=6, f1=41)
 
 # ---- the mayor: arms crossed, silent, facing the mountain (his back to the sunny town); clamps his hat in the wind
 m = L.mayor(); Q.neck_rig(m)
 hat = Q.hat('mayor_hat', size=m.r / 0.26)
 Q.parent_keep(hat, m.neck_off, Q.hat_on_head(m))
-ROT = rad(30)                                          # facing the mountain (SSE), his back to the sunny town
+ROT = rad(100)                                         # side-on to the camera, facing up the valley / the mountain: his back to the sunny town
 tt = m.torso_top
 CROSS_L = ((0.2, -0.2, tt - 0.2), (-0.12, -0.24, tt - 0.17))     # left forearm across the chest
 CROSS_R = ((-0.2, -0.22, tt - 0.24), (0.12, -0.26, tt - 0.13))
-HOLD_R = ((-0.3, -0.1, tt + 0.12), (-0.08, -0.02, m.head_z + m.r * 0.92))   # right hand up on the hat crown
+HAT_TOP = Q.hat_on_head(m) + Vector((-0.05, 0.0, 0.2))           # on the crown of the hat (head space)
+def hold_r(look):
+    """Right hand pressed on the hat crown, following the head tilt (the neck pivot is at the top of the torso)."""
+    piv = Vector((0, 0, tt)); R = Euler((rad(-look[0]), 0, rad(look[1]))).to_matrix()
+    hand = piv + R @ (HAT_TOP - piv)
+    return ((-0.34, -0.06, tt + 0.2), tuple(hand))
+HOLD_R = 'hold'
 def mkey(f, armL, armR, lean=0.0, look=(0, 0), expr='neutral', hat_lift=0.0, hat_tilt=0.0):
+    if armR == 'hold': armR = hold_r(look)
     m.place(M, ROT); m.root.rotation_euler.x = rad(lean)
     lL, lR = Q.stand_legs(m, 1.15); m.pose(armL=armL, armR=armR, legL=lL, legR=lR); m.expr(expr); m.key(f)
     Q.key_head(m, f, back=look[0], turn=look[1])
     hat.location = Q.hat_on_head(m) + Vector((0, 0.02, hat_lift)); hat.rotation_euler = (rad(-8 + hat_tilt), 0, 0)
     hat.keyframe_insert('location', frame=f); hat.keyframe_insert('rotation_euler', frame=f)
-mkey(1, CROSS_L, CROSS_R, look=(6, -14), expr='neutral')
-mkey(6, CROSS_L, CROSS_R, look=(8, -16), expr='neutral')
-mkey(9, CROSS_L, CROSS_R, lean=3, look=(4, -16), expr='squint', hat_lift=0.06, hat_tilt=-14)       # the wash hits: the hat lifts
-mkey(12, CROSS_L, HOLD_R, lean=5, look=(6, -16), expr='squint', hat_lift=0.0, hat_tilt=-3)         # ... he clamps it down
+mkey(1, CROSS_L, CROSS_R, look=(6, -10), expr='neutral')
+mkey(6, CROSS_L, CROSS_R, look=(8, -12), expr='neutral')
+mkey(9, CROSS_L, CROSS_R, lean=3, look=(4, -12), expr='squint', hat_lift=0.06, hat_tilt=-14)       # the wash hits: the hat lifts
+mkey(12, CROSS_L, HOLD_R, lean=5, look=(6, -12), expr='squint', hat_lift=0.0, hat_tilt=-3)         # ... he clamps it down
 for f in range(15, FRAMES + 1, 4):
     mkey(f, CROSS_L, HOLD_R, lean=5 + (f % 8 == 3) * 1.5, look=(10 + 18 * Q.ease((f - 12) / 26), -14), expr='squint' if f < 26 else 'neutral')
 mkey(FRAMES, CROSS_L, HOLD_R, lean=4, look=(28, -12), expr='neutral')
@@ -153,7 +161,7 @@ for f in range(1, FRAMES + 1):
     loc = M + Vector((1.5 - 0.5 * u, 2.9 - 0.7 * u, 0.36 + 0.2 * u))
     pos, _, _ = heli_at(f)
     tgt = (pos + Vector((0, 0, -1.0))) if f > 7 else H0 + Vector((0, 0, 1.6))
-    look = (M + Vector((-1.5, -9.0, 1.6))).lerp(tgt, 0.25 + 0.45 * u)
+    look = (M + Vector((-1.5, -9.0, 2.6))).lerp(tgt, 0.25 + 0.45 * u) + Vector((-2.5 * u, 0, 0))
     d = look - loc; hz_ = Vector((d.x, d.y, 0)).length
     pitch = min(math.atan2(d.z, hz_), rad(34))
     look = loc + Vector((d.x, d.y, 0)).normalized() * 10 + Vector((0, 0, 10 * math.tan(pitch)))

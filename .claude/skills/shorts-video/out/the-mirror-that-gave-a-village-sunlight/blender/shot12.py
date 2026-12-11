@@ -26,49 +26,45 @@ R0 = rv.root.location.copy()
 kl = L.key_light(R0 + V((0, 0, 1.3)), (0.08, -1.0, 0.7), energy=6000); kl.visible_glossy = False
 
 # ---------------------------------------------------------------- the rival
+# (shot 9 continuity: his own joke shades are already pushed up on his head; he pulls them down over his eyes)
 h = rv.h
-SHIELD = ((-0.56, -0.36, 1.44), (-0.07, -0.5, 1.69))                # forearm flat over the brows like a visor (eyes stay visible)
+SHIELD = ((-0.56, -0.36, 1.44), (-0.07, -0.5, 1.69))            # forearm flat over the brows like a visor (eyes stay visible)
 SHIELD2 = ((-0.55, -0.37, 1.42), (-0.09, -0.5, 1.67))
 HIP_L = ((0.33, 0.02, 0.98), (0.19, -0.11, 0.78))
-POCKET = ((-0.31, -0.06, 0.93), (-0.17, -0.17, 0.76))
-G = Q.glasses_on_face(rv)                                       # bridge over the eyes (root space)
-HOLD = V((0.21, 0, 0))                                          # hand holds the right lens edge
-hands = {28: V((-0.30, -0.36, 1.00)), 34: V((-0.30, -0.50, 1.36)), 40: G - HOLD + V((-0.03, 0.02, 0)), 44: G - HOLD + V((-0.03, 0.03, 0))}
+HIP_R = ((-0.33, 0.02, 0.98), (-0.19, -0.11, 0.78))
+G = Q.glasses_on_face(rv); GH = Q.glasses_on_head(rv)          # on the eyes / pushed up on the head (head space)
+HOLD = V((0.24, 0.02, 0))                                       # a hand holds each outer lens edge
 flat = (1.9, 1.0, 0.5)
+Q2.neck_rig(rv)
+sh = cast['rival_shades']; Q2.parent_keep(sh, rv.neck_off, GH); sh.rotation_euler = Q.HEAD_ROT
 
 def rkey(f, armL=None, armR=None, face='squint', slump=0.0, visor=False):
     Q.pose_true(rv, armL=armL, armR=armR); rv.expr(face)
-    rv.root.rotation_euler = (rad(slump), 0, rad(4)); rv.root.location = R0 + V((0, 0, -0.012 * slump / 6))
+    rv.root.rotation_euler = (rad(slump), 0, Q.RIVAL_ROT); rv.root.location = R0 + V((0, 0, -0.012 * slump / 6))
     rv.limb['handR'].scale = flat if visor else (1, 1, 1)
     rv.key(f)
 
+def gkey(f, loc, rot):
+    sh.location = loc; sh.rotation_euler = rot
+    sh.keyframe_insert('location', frame=f); sh.keyframe_insert('rotation_euler', frame=f)
+
+up_l = GH + V((-0.03, -0.02, 0.02))                             # where the hand grabs the shades on his head
+mid = G.lerp(GH, 0.45) + V((0, -0.1, 0.0)); mid_rot = (rad(-16), 0, 0)
 rkey(1, HIP_L, SHIELD, visor=True)
 rkey(6, HIP_L, SHIELD2, visor=True)
-rkey(10, HIP_L, SHIELD, visor=True)
-rkey(14, None, ((-0.3, -0.12, 0.95), (-0.22, -0.16, 0.7)), slump=6)        # sigh: shoulders and arm drop, body sags
-rkey(19, None, None, slump=7)
-rkey(24, None, POCKET, slump=2)                                              # hand into the pocket
-rkey(28, None, ((-0.42, -0.2, 0.95), tuple(hands[28])))                      # ... and out with the shades
-rkey(34, ((0.36, -0.12, 1.02), (0.3, -0.3, 1.2)), ((-0.44, -0.28, 1.2), tuple(hands[34])))
-rkey(40, ((0.5, -0.26, 1.3), tuple(G + HOLD + V((0.03, 0.02, 0)))), ((-0.5, -0.26, 1.3), tuple(hands[40])))
-rkey(44, ((0.5, -0.26, 1.3), tuple(G + HOLD + V((0.03, 0.03, 0)))), ((-0.5, -0.26, 1.3), tuple(hands[44])), face='neutral')
-rkey(49, HIP_L, ((-0.33, 0.02, 0.98), (-0.19, -0.11, 0.78)), face='neutral')  # hands on hips: too cool for the sun
-rkey(FR, HIP_L, ((-0.33, 0.02, 0.98), (-0.19, -0.11, 0.78)), face='smile')
-Q2.key_head(rv, 1, back=-10); Q2.key_head(rv, 12, back=-12); Q2.key_head(rv, 19, back=-4, side=4); Q2.key_head(rv, 24, back=0)
-Q2.key_head(rv, FR, back=0)
-
-sh = Q.sunglasses('rival_shades', s=1.0); sh.parent = rv.root
-def gkey(f, loc, rot=(0, 0, 0), sc=1.0):
-    sh.location = loc; sh.rotation_euler = tuple(rad(a) for a in rot); sh.scale = (sc,) * 3
-    for p in ('location', 'rotation_euler', 'scale'): sh.keyframe_insert(p, frame=f)
-gkey(1, V((-0.1, -0.04, 0.8)), (90, 0, 0), 0.0)
-gkey(24, V((-0.1, -0.04, 0.8)), (90, 0, 0), 0.0)
-gkey(25, V((-0.1, -0.04, 0.8)), (90, 0, 0), 0.35)               # still inside the coat
-gkey(28, hands[28] + HOLD, (25, 0, -15))
-gkey(34, hands[34] + HOLD, (10, 0, -6))
-gkey(40, G + V((0, -0.06, 0.0)), (0, 0, 0))
-gkey(44, G, (0, 0, 0))
-gkey(FR, G, (0, 0, 0))
+rkey(11, HIP_L, SHIELD, visor=True)
+rkey(15, None, ((-0.34, -0.16, 0.95), (-0.24, -0.2, 0.72)), slump=6)       # sigh: arm drops, body sags
+rkey(20, None, None, slump=7)
+rkey(24, HIP_L, ((-0.62, -0.34, 1.62), tuple(up_l - HOLD)), slump=1)       # reaches up for the shades on his head
+rkey(29, HIP_L, ((-0.6, -0.36, 1.5), tuple(mid - HOLD)))                     # pulls them down ...
+rkey(33, ((0.58, -0.3, 1.32), tuple(G + V((0.24, 0.03, 0)))), ((-0.58, -0.3, 1.32), tuple(G - HOLD + V((0, 0.03, 0)))), face='neutral')
+rkey(37, ((0.58, -0.3, 1.34), tuple(G + V((0.24, 0.02, 0.01)))), ((-0.58, -0.3, 1.34), tuple(G - HOLD + V((0, 0.02, 0.01)))), face='neutral')
+rkey(43, HIP_L, HIP_R, face='neutral')                                       # ... and puts his hands on his hips: too cool
+rkey(50, HIP_L, HIP_R, face='smile')
+rkey(FR, HIP_L, HIP_R, face='smile')
+Q2.key_head(rv, 1, back=-10); Q2.key_head(rv, 12, back=-12); Q2.key_head(rv, 20, back=-5, side=4); Q2.key_head(rv, 24, back=0)
+Q2.key_head(rv, 43, back=0); Q2.key_head(rv, 50, back=6, side=-3); Q2.key_head(rv, FR, back=6, side=-3)
+gkey(1, GH, Q.HEAD_ROT); gkey(24, GH, Q.HEAD_ROT); gkey(29, mid, mid_rot); gkey(33, G + V((0, -0.02, 0)), (0, 0, 0)); gkey(37, G, (0, 0, 0)); gkey(FR, G, (0, 0, 0))
 
 # ---------------------------------------------------------------- the mayor: smiles, then tips his hat
 hat = Q2.hat('mayor_hat'); hat.parent = my.root
@@ -107,12 +103,13 @@ for k, (t, g) in enumerate(zip(cast['towns'], cast['town_shades'])):
         g.keyframe_insert('location', frame=f); g.keyframe_insert('rotation_euler', frame=f)
 
 # ---------------------------------------------------------------- snow sparkles twinkling in the light
-cam, tgt, fo = Q.cam_rig(R0 + V((1.3, -5.6, 1.45)), R0 + V((-0.5, 0, 1.25)), lens=36, fstop=2.8, focus=R0 + V((0, -0.3, 1.55)))
+FW, RT = Q.VIEW_F, Q.VIEW_R
+def cpos(d, l, z): return R0 - FW * d + RT * l + V((0, 0, z))
+cam, tgt, fo = Q.cam_rig(cpos(5.7, 0.3, 1.45), R0 + RT * -0.55 + V((0, 0, 1.2)), lens=36, fstop=2.8, focus=R0 + V((0, 0, 1.55)) - FW * 0.3)
 spm = Q.flare_mat('Sparkle', (1.0, 0.93, 0.75), strength=9, star=1.0)
 rnd = random.Random(12)
 for k in range(70):
-    p = R0 + V((rnd.uniform(-5, 6), rnd.uniform(-1.2, 9), 0))      # never right under the lens; p.z = Q.sq_z() + 0.03
-    if (p.xy - V((0, -30))).length < 3.0: continue                 # not on the fountain
+    p = R0 + FW * rnd.uniform(-2.0, 9.0) + RT * rnd.uniform(-4.5, 4.5)      # in view, never right under the lens; p.z = Q.sq_z() + 0.03
     sp = Q.flare(f'sparkle{k}', 0.05, p, cam=cam, mat=spm)
     ph = rnd.randrange(0, 8)
     for f in range(1 + ph, FR + 1, 8):
@@ -120,9 +117,9 @@ for k in range(70):
             if f + df <= FR: sp.scale = (sc,) * 3; sp.keyframe_insert('scale', frame=f + df)
 
 # ---------------------------------------------------------------- camera: slow push in on the rival (and the mayor beside him)
-Q.cam_key(cam, tgt, 1, R0 + V((1.3, -5.6, 1.45)), R0 + V((-0.55, 0, 1.2)), lens=36)
-Q.cam_key(cam, tgt, 30, R0 + V((0.85, -4.1, 1.5)), R0 + V((-0.6, 0, 1.3)), lens=33)
-Q.cam_key(cam, tgt, FR, R0 + V((0.45, -3.0, 1.55)), R0 + V((-0.68, 0, 1.36)), lens=31)
+Q.cam_key(cam, tgt, 1, cpos(5.7, 0.3, 1.45), R0 + RT * -0.55 + V((0, 0, 1.2)), lens=36)
+Q.cam_key(cam, tgt, 30, cpos(4.2, 0.1, 1.5), R0 + RT * -0.6 + V((0, 0, 1.3)), lens=33)
+Q.cam_key(cam, tgt, FR, cpos(3.0, -0.2, 1.55), R0 + RT * -0.68 + V((0, 0, 1.36)), lens=31)
 
 L.smooth_keys()
 

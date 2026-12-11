@@ -50,7 +50,7 @@ may = L.mayor()
 v0 = L.villager(0)          # red knit hat: stamps her feet
 v2 = L.villager(2)          # mustard scarf: rubs his hands
 v4 = L.villager(4)          # blue hat + red scarf: hugs himself and shivers
-vill = [(v0, (5.8, -35.0), -0.9), (v2, (7.4, -39.2), -2.3), (v4, (2.4, -40.8), 0.35)]
+vill = [(v0, (1.6, -37.6), -0.4), (v2, (7.4, -39.2), -2.3), (v4, (1.8, -42.5), 0.5)]
 roots = {}                  # per-toon list of (loc, rot_z) by frame for the breath puffs
 
 def M(loc, rz): return Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rz, 4, 'Z')
@@ -135,10 +135,10 @@ for k, t in enumerate([v0, v2, v4, may]):
 
 # ---------------------------------------------------------------- camera: from the sunlit peaks, crane down into the dark square
 cam = L.camera((-3.5, -24.5, 12.0), (30, -150, 70), lens=30, focus=300.0, fstop=8)
-Q.key_cam(cam, 1, (-4.5, -23.0, 13.5), (40.0, 60.0, 34.0), focus=(250, 250, 150), lens=30)
-Q.key_cam(cam, 8, (-4.4, -23.4, 12.0), (50.0, 40.0, 27.0), focus=(250, 200, 120), lens=30)
+Q.key_cam(cam, 1, (-6.0, -26.0, 14.5), (42.0, 58.0, 40.0), focus=(250, 250, 150), lens=30)
+Q.key_cam(cam, 8, (-5.6, -25.8, 12.6), (58.0, 30.0, 18.0), focus=(250, 200, 120), lens=30)
 Q.key_cam(cam, 24, (-4.2, -25.5, 4.7), (12.0, -50.0, 2.2), focus=(5.5, -38.5, 1.0), lens=30)
-Q.key_cam(cam, 50, (10.6, -45.6, 1.85), (15.4, -52.3, 1.45), focus=(BX + 0.6, fy - 0.8, 1.2), lens=35)
+Q.key_cam(cam, 50, (10.6, -45.6, 1.85), (16.0, -52.0, 1.45), focus=(BX + 0.6, fy - 0.8, 1.2), lens=35)
 cam.data.dof.aperture_fstop = 5.6
 L.smooth_keys()
 L.anim_setup(FR)

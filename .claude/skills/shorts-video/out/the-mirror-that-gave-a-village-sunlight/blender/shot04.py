@@ -27,6 +27,7 @@ mroot, pivot = L.mirror(rot_z=math.pi, tilt=rad(26))
 Q.bare_frame(pivot)                                   # continuity: the frame stands empty until shot 7
 C = Q.cafe()
 L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26), (Q.CAFE_LOC, 40)])
+Q.fix_forest(ter)
 W = C['world']; z0 = C['z']
 T0 = C['table'][0]; T1 = C['table'][1]; T2 = C['table'][2]
 
@@ -131,7 +132,7 @@ s.frame_set(KEYF['b']); bpy.context.view_layer.update()
 lb = lampo.matrix_world.translation + Vector((0, 0, 0.25)); cb, _, _ = cam_at(KEYF['b'])
 d = (lb - cb).normalized(); az = math.atan2(d.x, -d.y); el = math.asin(d.z)
 maz = math.degrees(az) - 3.0; mel = max(math.degrees(el) + 4.0, horizon(cb, maz) + 3.5)
-moon = Q.moon_from(cb, maz, mel, dist=9000, size_deg=4.0, strength=1.25)
+moon = Q.moon_from(cb, maz, mel, dist=9000, size_deg=4.2, strength=1.7, alpha=0.97)
 print('moon az/el', round(maz, 1), round(mel, 1), 'lamp el', round(math.degrees(el), 1), 'horizon', round(horizon(cb, maz), 1))
 
 cam = L.camera((0, 0, 0), (0, 1, 0), lens=22)

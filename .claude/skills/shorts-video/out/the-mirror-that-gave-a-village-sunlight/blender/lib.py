@@ -167,12 +167,12 @@ def pbr(name, tex=None, rgb=(0.8, 0.8, 0.8), scale=1.0, rough=0.7, metal=0.0, ti
         if ro: L.new(ro.outputs['Color'], p.inputs['Roughness'])
     if snow > 0:
         g = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sep.inputs[0])
-        nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6 / snow_scale
+        nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6 / snow_scale; nz.inputs['Detail'].default_value = 8.0; nz.inputs['Roughness'].default_value = 0.62
         tc2 = N.new('ShaderNodeTexCoord'); L.new(tc2.outputs['Object'], nz.inputs['Vector'])
         add = N.new('ShaderNodeMath'); add.operation = 'ADD'; L.new(sep.outputs['Z'], add.inputs[0])
         sc = N.new('ShaderNodeMath'); sc.operation = 'MULTIPLY'; L.new(nz.outputs['Fac'], sc.inputs[0]); sc.inputs[1].default_value = 0.35
         L.new(sc.outputs[0], add.inputs[1])
-        ramp = N.new('ShaderNodeMapRange'); ramp.inputs['From Min'].default_value = 1.2 - snow * 0.55; ramp.inputs['From Max'].default_value = 1.28 - snow * 0.5
+        ramp = N.new('ShaderNodeMapRange'); mid = 1.24 - snow * 0.525; ramp.inputs['From Min'].default_value = mid - 0.025; ramp.inputs['From Max'].default_value = mid + 0.025   # crisp snow edge (a wide blend read as grey fog)
         L.new(add.outputs[0], ramp.inputs['Value'])
         mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'
         L.new(ramp.outputs[0], mix.inputs['Factor'])
@@ -362,7 +362,7 @@ class Toon:
             mu.data.bevel_resolution = 6
         if look.get('hair'):
             hm = toon(n + '_hair', look['hair'])
-            hr = sphere(n + '_hair', r * 1.03, (0, r * 0.08, self.head_z + r * 0.18), hm, scale=(1.0, 0.98, 0.62))
+            hr = sphere(n + '_hair', r * 1.04, (0, r * 0.12, self.head_z + r * 0.3), hm, scale=(1.0, 0.98, 0.75))   # covers the crown; hairline above the brows
             hr.rotation_euler = (rad(-14), 0, 0); hr.parent = self.root; outline(hr, t * 0.8)
         if look.get('chain'):
             cm = pbr(n + '_gold', rgb=look['chain'], rough=0.25, metal=1.0)
@@ -499,6 +499,9 @@ def pine_proto():
         s = cyl(f'pine_s{i}', r * 0.5, 0, 1.6, (0, 0, z + 3.6), snowm, seg=10, smooth=False); parts.append(s)
     for p in parts:
         bpy.context.scene.collection.objects.unlink(p); col.objects.link(p)
+        # whole-collection hair instances with rotation_mode GLOB_Z point local +X up: build the tree along +X so it stands
+        # upright (particles ignore the object's own rotation, so turn the mesh itself)
+        x, y, z = p.location; p.location = (z, y, -x); p.data.transform(Matrix.Rotation(math.pi / 2, 4, 'Y'))
     return col
 
 def forest(terrain_obj, count=45000, seed=3, zmin=6, zmax=330, keep_out=()):
@@ -515,7 +518,7 @@ def forest(terrain_obj, count=45000, seed=3, zmin=6, zmax=330, keep_out=()):
         if ok and dens > -0.1: vg.add([v.index], 1.0, 'REPLACE')
     ps = terrain_obj.modifiers.new('forest', 'PARTICLE_SYSTEM').particle_system
     st = ps.settings; st.type = 'HAIR'; st.use_advanced_hair = True; st.count = count; st.hair_length = 1.0
-    st.render_type = 'COLLECTION'; st.instance_collection = col; st.use_collection_pick_random = False
+    st.render_type = 'COLLECTION'; st.instance_collection = col; st.use_whole_collection = True; st.use_collection_pick_random = False   # whole tree per particle (one part each read as confetti)
     st.particle_size = 1.5; st.size_random = 0.5; st.use_rotations = True; st.rotation_mode = 'GLOB_Z'; st.phase_factor_random = 2.0
     st.emit_from = 'FACE'; st.use_emit_random = True
     ps.vertex_group_density = 'trees'; ps.seed = seed

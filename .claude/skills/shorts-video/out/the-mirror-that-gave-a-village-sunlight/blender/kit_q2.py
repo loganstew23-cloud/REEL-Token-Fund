@@ -386,19 +386,27 @@ def cafe(loc=CAFE_LOC, rot=0.0, clear=True):
     return dict(root=root, z=z, table=[world(t) for t in tables], seats=[[(world(p), r + rot) for p, r in ss] for ss in seats],
                 lamp=lp, world=world, front_y=fy, W=W, D=D)
 
-def moon(direction, dist=9000.0, size_deg=3.2, rgb=(0.86, 0.89, 0.96), strength=1.0, alpha=0.82):
-    """Pale daytime moon (bigger than life so it reads in a vertical frame); visible to the camera only."""
+def moon(direction, dist=9000.0, size_deg=3.2, rgb=(0.86, 0.89, 0.96), strength=1.0, alpha=0.82, sun_dir=None):
+    """Pale daytime moon (bigger than life so it reads in a vertical frame); visible to the camera only. It is a gibbous
+    moon lit from the sun's side with a soft terminator, so it never reads as a second sun."""
     d = Vector(direction).normalized(); r = dist * math.tan(rad(size_deg) / 2)
+    S = Vector(sun_dir) if sun_dir else Vector((0, -math.cos(rad(34)), math.sin(rad(34))))
+    side = (S - d * S.dot(d)); side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
+    Ldir = (side * 0.8 - d * 0.45).normalized()
     m, nt = L._nt('Moon'); nt.nodes.clear(); N, Ln = nt.nodes, nt.links
     o = N.new('ShaderNodeOutputMaterial'); e = N.new('ShaderNodeEmission'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2; nz.inputs['Detail'].default_value = 4
     Ln.new(tc.outputs['Object'], nz.inputs['Vector'])
     cr = N.new('ShaderNodeMapRange'); cr.inputs['From Min'].default_value = 0.42; cr.inputs['From Max'].default_value = 0.6
-    cr.inputs['To Min'].default_value = 0.72; cr.inputs['To Max'].default_value = 1.0; Ln.new(nz.outputs['Fac'], cr.inputs['Value'])
+    cr.inputs['To Min'].default_value = 0.6; cr.inputs['To Max'].default_value = 1.0; Ln.new(nz.outputs['Fac'], cr.inputs['Value'])
     cm = N.new('ShaderNodeMix'); cm.data_type = 'RGBA'; cm.blend_type = 'MULTIPLY'; cm.inputs['Factor'].default_value = 1.0
     cm.inputs[6].default_value = (*rgb, 1); Ln.new(cr.outputs[0], cm.inputs[7])
     Ln.new(cm.outputs[2], e.inputs['Color']); e.inputs['Strength'].default_value = strength * L.gain()
-    mx.inputs['Fac'].default_value = alpha; Ln.new(tr.outputs[0], mx.inputs[1]); Ln.new(e.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], o.inputs['Surface'])
+    g = N.new('ShaderNodeNewGeometry'); dt = N.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'
+    dt.inputs[1].default_value = tuple(Ldir); Ln.new(g.outputs['Normal'], dt.inputs[0])
+    lit = N.new('ShaderNodeMapRange'); lit.inputs['From Min'].default_value = -0.12; lit.inputs['From Max'].default_value = 0.12
+    lit.inputs['To Max'].default_value = alpha; Ln.new(dt.outputs['Value'], lit.inputs['Value'])
+    Ln.new(lit.outputs[0], mx.inputs['Fac']); Ln.new(tr.outputs[0], mx.inputs[1]); Ln.new(e.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], o.inputs['Surface'])
     s = L.sphere('moon', r, tuple(d * dist), m, seg=32, ring=16)
     for a in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
         setattr(s, a, False)
@@ -575,30 +583,71 @@ def puff_mat():
     o = N.new('ShaderNodeOutputMaterial'); d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (0.88, 0.92, 1.0, 1)
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
     lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.45
-    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.35; mr.inputs['To Max'].default_value = 1.0
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.05; mr.inputs['To Max'].default_value = 0.8
     Ln.new(lw.outputs['Facing'], mr.inputs['Value']); Ln.new(mr.outputs[0], mx.inputs['Fac'])
     Ln.new(d.outputs[0], mx.inputs[1]); Ln.new(tr.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], o.inputs['Surface'])
     L._M[key] = m; return m
 
+def spruce_mesh(name='spruce_mesh', up_y=False):
+    """One snowy spruce (about 10 m): trunk, four needle tiers, a snow cap on each tier. up_y=True builds it along +Y,
+    which is what lib's hair particles (rotation GLOB_Z) turn to world +Z (tested)."""
+    if name in bpy.data.meshes: return bpy.data.meshes[name]
+    bm = bmesh.new(); mats = []
+    def cone(r1, r2, d, z, segs, mi):
+        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r1, radius2=r2, depth=d)
+        bmesh.ops.translate(bm, vec=(0, 0, z), verts=g['verts'])
+        for f in {f for v in g['verts'] for f in v.link_faces}: f.material_index = mi
+    cone(0.3, 0.2, 2.4, 1.0, 8, 0)
+    for r, z in [(2.5, 3.2), (2.0, 5.2), (1.4, 7.0), (0.75, 8.5)]:
+        cone(r, 0.0, 3.2, z, 10, 1)
+        cone(r * 0.62, 0.0, 1.3, z + 1.05, 10, 2)
+    if up_y: bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(rad(-90), 3, 'X'))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(L.pbr('bark', rgb=(0.25, 0.16, 0.1)))
+    me.materials.append(L.pbr('spruce', rgb=(0.06, 0.2, 0.12), rough=0.85))
+    me.materials.append(L.pbr('snowcap', rgb=(0.93, 0.95, 1.0), rough=0.6))
+    return me
+
+def fix_forest(terrain_obj):
+    """lib.forest() bug: its collection instancing picks ONE part per particle and lays it on its side, so the forest renders
+    as scattered green shards. Re-point the same particle system (same density map, count, sizes) at a whole spruce built
+    along +X so it stands upright."""
+    mod = terrain_obj.modifiers.get('forest')
+    if mod is None: return None
+    st = mod.particle_system.settings
+    proto = bpy.data.objects.new('spruce_proto', spruce_mesh('spruce_mesh_y', up_y=True)); L.link(proto)
+    proto.location = (0, 0, -2000)
+    st.render_type = 'OBJECT'; st.instance_object = proto; st.particle_size = 1.3; st.size_random = 0.45
+    st.phase_factor_random = 0.0; st.rotation_factor_random = 0.0
+    return st
+
 def spruces(points, seed=1, name='spr'):
     """Upright snowy spruces at world (x, y[, scale]) points, sitting on the terrain (one shared mesh, linked copies).
     Use instead of lib.forest() near the camera: up close lib's particle pines read as flat green shards."""
-    bm = bmesh.new()
-    def cone(r1, r2, d, z, segs=10):
-        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r1, radius2=r2, depth=d)
-        bmesh.ops.translate(bm, vec=(0, 0, z), verts=g['verts'])
-    cone(0.3, 0.2, 2.4, 1.0, 8)
-    for r, z in [(2.5, 3.2), (2.0, 5.2), (1.4, 7.0), (0.75, 8.5)]:
-        cone(r, 0.0, 3.2, z, 10)
-    me = bpy.data.meshes.new(name + '_mesh'); bm.to_mesh(me); bm.free()
-    for poly in me.polygons: poly.material_index = 0 if poly.center.z < 1.9 else 1
-    me.materials.append(L.pbr('bark', rgb=(0.25, 0.16, 0.1)))
-    me.materials.append(L.pbr('spruce', rgb=(0.06, 0.2, 0.12), rough=0.85, snow=0.9, snow_scale=0.6))
+    me = spruce_mesh()
     rnd = random.Random(seed); out = []
     for k, p in enumerate(points):
         sc = p[2] if len(p) > 2 else rnd.uniform(0.7, 1.4)
         o = bpy.data.objects.new(f'{name}{k}', me); L.link(o)
         o.location = (p[0], p[1], L.height(p[0], p[1]) - 0.3); o.scale = (sc, sc, sc * rnd.uniform(0.9, 1.2)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.3))
+        out.append(o)
+    return out
+
+def snow_flakes(name, centre, n=140, seed=3, r1=14.0, f0=6, f1=41, height=(0.1, 3.2), size=(0.025, 0.06)):
+    """Fine snow whipped outwards by rotor wash: small flakes racing from centre past everything, tumbling up and down."""
+    rnd = random.Random(seed); out = []
+    mat = L.pbr('flake', rgb=(0.92, 0.95, 1.0), rough=0.7); c = Vector(centre)
+    for k in range(n):
+        a = rnd.uniform(0, math.tau); st = rnd.randint(f0, max(f0, f1 - 8)); life = rnd.randint(6, 14); en = min(f1, st + life)
+        z0 = rnd.uniform(*height) * 0.3; z1 = rnd.uniform(*height)
+        d0 = rnd.uniform(1.0, 4.0); d1 = d0 + rnd.uniform(0.5, 1.0) * r1
+        o = L.sphere(f'{name}{k}', rnd.uniform(*size), c, mat, seg=8, ring=6); o.visible_shadow = False
+        dv = Vector((math.cos(a), math.sin(a), 0))
+        for f, p, sc in ((f0, c + dv * d0 + Vector((0, 0, z0)), 0.001), (st, c + dv * d0 + Vector((0, 0, z0)), 1.0),
+                         (en, c + dv * d1 + Vector((0, 0, z1)), 1.0), (min(f1, en + 1), c + dv * d1 + Vector((0, 0, z1)), 0.001)):
+            o.location = p; o.scale = (sc,) * 3; o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+        if st > f0:
+            o.scale = (0.001,) * 3; o.keyframe_insert('scale', frame=st - 1)
         out.append(o)
     return out
 

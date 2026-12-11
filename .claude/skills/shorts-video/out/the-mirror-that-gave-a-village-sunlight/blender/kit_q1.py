@@ -260,7 +260,7 @@ def tower_door(church_xy=(14.0, -64.0), z=0.0):
     # half-round top of the door leaf (a flat disc whose lower half hides inside the leaf)
     out.append(L.cyl('tdoor_top', 0.75, 0.75, 0.08, (x, fy + 0.03, z + 2.4), oak, rot=(rad(90), 0, 0), seg=40))   # set back 1 cm: no coplanar faces
     for sx in (-1, 1):
-        out.append(L.box(f'tjamb{sx}', (0.32, 0.3, 2.42), (x + sx * 0.91, fy + 0.1, z + 1.21), stone, bevel=0.03))
+        out.append(L.box(f'tjamb{sx}', (0.32, 0.3, 2.5), (x + sx * 0.91, fy + 0.1, z + 1.25), stone, bevel=0.03))
     for k in range(9):                                   # arch voussoirs round the half circle
         a = math.pi * k / 8; r = 0.91
         v = L.box(f'tvous{k}', (0.32, 0.3, 0.3), (x + math.cos(a) * r, fy + 0.1, z + 2.42 + math.sin(a) * r), stone, bevel=0.025)
@@ -275,6 +275,7 @@ def tower_door(church_xy=(14.0, -64.0), z=0.0):
     out.append(L.box('tlamp_cap', (0.3, 0.3, 0.06), (lx, fy + 0.4, z + 2.96), iron))
     out.append(L.box('tlamp_plate', (0.14, 0.04, 0.22), (lx, fy + 0.02, z + 3.0), iron))
     pl = bpy.data.lights.new('tlamp_light', 'POINT'); pl.energy = 45; pl.color = (1.0, 0.62, 0.3); pl.shadow_soft_size = 0.15
+    pl.use_shadow = False   # grazing wall light: its shadows streaked a dark band across the door
     plo = bpy.data.objects.new('tlamp_light', pl); L.link(plo); plo.location = (lx, fy + 0.55, z + 2.6)
     return fy, out
 

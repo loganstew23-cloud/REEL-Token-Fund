@@ -237,8 +237,11 @@ def glasses_on_face(t):
 
 
 def glasses_on_head(t):
-    """Pushed up onto the head (on the hair/hat line)."""
-    return Vector((0, -t.r * 0.55, t.head_z + t.r * 0.86))
+    """Pushed up onto the head, exactly where kit_q3.shades_on(..., 'head') puts them in shot 9 (use rotation HEAD_ROT)."""
+    hat = '_hat' in ''.join(c.name for c in t.root.children_recursive)
+    top = t.head_z + t.r * (1.02 if hat else 0.96)
+    return Vector((0, -t.r * 0.42, top - t.r * 0.06))
+HEAD_ROT = (rad(-38), 0, 0)
 
 
 # ---------------------------------------------------------------- extra people
@@ -246,8 +249,9 @@ BRIGHT = [(0.15, 0.55, 0.85), (0.9, 0.3, 0.45), (0.35, 0.75, 0.35), (0.95, 0.75,
 
 
 def townsperson(i):
-    rnd = random.Random(i * 17 + 5)
-    return L.Toon(f'towns{i}', h=rnd.uniform(1.5, 1.85), body=BRIGHT[i % len(BRIGHT)], **L.LOOKS[(i + 2) % len(L.LOOKS)])
+    """The same townspeople as shots 2-9 (kit_q2.townsperson)."""
+    import kit_q2
+    return kit_q2.townsperson(i)
 
 
 def child(i):
@@ -379,25 +383,31 @@ def sq_z(x=None, y=None):
 def at(dx, dy):
     return Vector((SQ.x + dx, SQ.y + dy, sq_z()))
 
-RIVAL_AT, MAYOR_AT = (3.6, -7.0), (2.45, -7.35)
-TOWNS_AT = [(6.2, -3.6), (7.9, -4.4), (9.6, -3.2), (11.0, -4.8)]
-DANCERS_AT = [(-0.6, -4.7), (5.0, -3.4), (-2.7, -3.7), (-1.9, 5.0), (2.7, 4.5), (6.3, 1.9), (-4.6, 3.0), (7.4, -6.4),
-              (-5.2, -7.2), (9.6, -1.2), (-7.8, 0.4), (0.6, 8.4)]
+# shot 9 (kit_q3) leaves the rival and his 5 townspeople in a line NE of the fountain, facing the mountain: keep them there
+RIVAL_AT = (7.41, 12.01)                                        # where shot 9 left him; he turns SE (towards the light / camera)
+RIVAL_ROT = rad(55)
+VIEW_F, VIEW_R = Vector((-0.819, 0.574, 0)), Vector((0.574, 0.819, 0))   # shot-12 camera: looking NW (forward), screen right
+MAYOR_AT, MAYOR_ROT = (6.72, 11.03), rad(47)                    # the mayor has walked over to stand at his right
+TOWNS_AT = [(9.44, 11.3), (11.47, 10.6), (13.5, 9.9), (15.5, 9.2), (17.55, 8.5)]
+KIDS_C = (1.15, 17.01)                                          # the children run round this dancer
+DANCERS_AT = [KIDS_C, (3.27, 13.08), (4.46, 16.52), (-0.04, 13.57), (0.94, 20.21), (-2.22, 15.7), (-2.13, 19.31), (-5.54, 16.19),
+              (-4.02, 21.85), (-6.84, 19.55), (12.4, 19.0), (15.0, 15.6)]           # in the shot-12 view, all inside the square
 def kid_path(i):
     """Children run round the fountain inside the bright patch."""
-    r = 3.15 + i * 0.45; a0 = -2.6 + i * 1.1
-    return [at(math.cos(a0 + k * 0.32) * r, math.sin(a0 + k * 0.32) * r) for k in range(12)]
+    r = 1.6 + i * 0.4; a0 = -1.2 + i * 2.1
+    return [at(KIDS_C[0] + math.cos(a0 + k * 0.34) * r, KIDS_C[1] + math.sin(a0 + k * 0.34) * r) for k in range(12)]
 
-def square_cast(n_dancers=12, n_kids=3, n_towns=4):
+def square_cast(n_dancers=12, n_kids=3, n_towns=5):
     cast = dict(rival=L.rival(), mayor=L.mayor(), dancers=[L.villager(i) for i in range(n_dancers)],
                 kids=[child(i) for i in range(n_kids)], towns=[townsperson(i) for i in range(n_towns)])
-    cast['rival'].place(at(*RIVAL_AT), rad(4)); cast['mayor'].place(at(*MAYOR_AT), rad(-6))
-    for i, (t, p) in enumerate(zip(cast['dancers'], DANCERS_AT)): t.place(at(*p), rad((i * 37) % 70 - 35))   # all roughly face the mirror (south)
-    for t, p in zip(cast['towns'], TOWNS_AT): t.place(at(*p), rad(-10))
+    cast['rival'].place(at(*RIVAL_AT), RIVAL_ROT); cast['mayor'].place(at(*MAYOR_AT), MAYOR_ROT)
+    for i, (t, p) in enumerate(zip(cast['dancers'], DANCERS_AT)): t.place(at(*p), rad(40 + (i * 37) % 70 - 35))   # roughly towards the light / camera
+    for k, (t, p) in enumerate(zip(cast['towns'], TOWNS_AT)): t.place(at(*p), rad((-1) ** (k + 1) * 6))
     cast['town_shades'] = []
-    for k, t in enumerate(cast['towns']):        # shot 9 continuity: sunglasses pushed up on their heads
-        g = sunglasses(f'tshades{k}', s=t.h / 1.95); g.parent = t.root; g.location = glasses_on_head(t); g.rotation_euler = (rad(-25), 0, 0)
+    for k, t in enumerate(cast['towns'] + [cast['rival']]):   # shot 9 continuity: joke shades pushed up on their heads
+        g = sunglasses(f'{t.name}_shades', s=t.h / 1.95); g.parent = t.root; g.location = glasses_on_head(t); g.rotation_euler = HEAD_ROT
         cast['town_shades'].append(g)
+    cast['rival_shades'] = cast['town_shades'].pop()
     return cast
 
 def arms_folded(t):
