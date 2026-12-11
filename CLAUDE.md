@@ -8,3 +8,4 @@ Both come from the user's claude.ai plugins (anthropic-plugin-directory). If eit
 
 ## Shorts videos
 Use the `shorts-video` skill (`.claude/skills/shorts-video/SKILL.md`). Its standard process (since 2026-12-11) is the user's "12/10/2026 CLAUDE PROMPT" doc, word for word: narrated cartoon story, Steps 1-6 then 8 (no Step 7, on purpose), no captions ever, `reference/` screenshots are style only. The old three.js pipeline (`LEGACY-THREEJS.md`, `notes.md`, `levels.md`) is used only when the user asks for it by name.
+Rendering: always split across the 4 render agents (`.claude/agents/shorts-render-q1`..`q4`, one contiguous quarter of the shots each), per `.claude/skills/shorts-video/RENDER.md`.
