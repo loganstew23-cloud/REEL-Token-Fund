@@ -12,6 +12,7 @@ clips, missing = [], []
 for i, s in enumerate(shots, 1):
     dur = s['cut_out'] - s['cut_in']
     frames = sorted(glob.glob(os.path.join(tmp, f'shot{i:02d}', 'f_*.jpg')))
+    if any(os.path.getsize(f) == 0 for f in frames): frames = []      # still rendering (empty placeholders): treat as missing
     clip = os.path.join(tmp, f'clip{i:02d}.mp4')
     if frames:
         first = int(os.path.basename(frames[0])[2:6])
