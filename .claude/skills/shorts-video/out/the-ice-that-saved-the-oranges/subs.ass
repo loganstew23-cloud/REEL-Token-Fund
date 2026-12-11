@@ -1,0 +1,141 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: W,Inter ExtraBold,66,&H00FFFFFF,&H00FFFFFF,&H00201A14,&H80000000,0,0,0,0,100,100,1,0,1,5,2,2,80,80,560,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.20,W,,0,0,0,,{\c&H3AD7FF&}A{\c&HFFFFFF&} farmer sprayed
+Dialogue: 0,0:00:00.20,0:00:00.52,W,,0,0,0,,A {\c&H3AD7FF&}farmer{\c&HFFFFFF&} sprayed
+Dialogue: 0,0:00:00.52,0:00:00.88,W,,0,0,0,,A farmer {\c&H3AD7FF&}sprayed{\c&HFFFFFF&}
+Dialogue: 0,0:00:00.88,0:00:01.20,W,,0,0,0,,{\c&H3AD7FF&}water{\c&HFFFFFF&} on 400
+Dialogue: 0,0:00:01.20,0:00:01.48,W,,0,0,0,,water {\c&H3AD7FF&}on{\c&HFFFFFF&} 400
+Dialogue: 0,0:00:01.48,0:00:02.06,W,,0,0,0,,water on {\c&H3AD7FF&}400{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.06,0:00:02.38,W,,0,0,0,,{\c&H3AD7FF&}orange{\c&HFFFFFF&} trees on
+Dialogue: 0,0:00:02.38,0:00:02.64,W,,0,0,0,,orange {\c&H3AD7FF&}trees{\c&HFFFFFF&} on
+Dialogue: 0,0:00:02.64,0:00:02.72,W,,0,0,0,,orange trees {\c&H3AD7FF&}on{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.72,0:00:02.90,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} coldest night
+Dialogue: 0,0:00:02.90,0:00:03.38,W,,0,0,0,,the {\c&H3AD7FF&}coldest{\c&HFFFFFF&} night
+Dialogue: 0,0:00:03.38,0:00:03.54,W,,0,0,0,,the coldest {\c&H3AD7FF&}night{\c&HFFFFFF&}
+Dialogue: 0,0:00:03.54,0:00:03.64,W,,0,0,0,,{\c&H3AD7FF&}of{\c&HFFFFFF&} the year.
+Dialogue: 0,0:00:03.64,0:00:03.78,W,,0,0,0,,of {\c&H3AD7FF&}the{\c&HFFFFFF&} year.
+Dialogue: 0,0:00:03.78,0:00:04.44,W,,0,0,0,,of the {\c&H3AD7FF&}year.{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.44,0:00:04.80,W,,0,0,0,,{\c&H3AD7FF&}Across{\c&HFFFFFF&} the fence,
+Dialogue: 0,0:00:04.80,0:00:04.96,W,,0,0,0,,Across {\c&H3AD7FF&}the{\c&HFFFFFF&} fence,
+Dialogue: 0,0:00:04.96,0:00:05.50,W,,0,0,0,,Across the {\c&H3AD7FF&}fence,{\c&HFFFFFF&}
+Dialogue: 0,0:00:05.50,0:00:05.72,W,,0,0,0,,{\c&H3AD7FF&}his{\c&HFFFFFF&} rival wants
+Dialogue: 0,0:00:05.72,0:00:06.06,W,,0,0,0,,his {\c&H3AD7FF&}rival{\c&HFFFFFF&} wants
+Dialogue: 0,0:00:06.06,0:00:06.26,W,,0,0,0,,his rival {\c&H3AD7FF&}wants{\c&HFFFFFF&}
+Dialogue: 0,0:00:06.26,0:00:06.40,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} juice factory's
+Dialogue: 0,0:00:06.40,0:00:06.66,W,,0,0,0,,the {\c&H3AD7FF&}juice{\c&HFFFFFF&} factory's
+Dialogue: 0,0:00:06.66,0:00:07.14,W,,0,0,0,,the juice {\c&H3AD7FF&}factory's{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.14,0:00:07.42,W,,0,0,0,,{\c&H3AD7FF&}only{\c&HFFFFFF&} contract too.
+Dialogue: 0,0:00:07.42,0:00:07.94,W,,0,0,0,,only {\c&H3AD7FF&}contract{\c&HFFFFFF&} too.
+Dialogue: 0,0:00:07.94,0:00:08.62,W,,0,0,0,,only contract {\c&H3AD7FF&}too.{\c&HFFFFFF&}
+Dialogue: 0,0:00:08.70,0:00:08.88,W,,0,0,0,,{\c&H3AD7FF&}The{\c&HFFFFFF&} rival laughs,
+Dialogue: 0,0:00:08.88,0:00:09.26,W,,0,0,0,,The {\c&H3AD7FF&}rival{\c&HFFFFFF&} laughs,
+Dialogue: 0,0:00:09.26,0:00:09.92,W,,0,0,0,,The rival {\c&H3AD7FF&}laughs,{\c&HFFFFFF&}
+Dialogue: 0,0:00:09.92,0:00:10.36,W,,0,0,0,,{\c&H3AD7FF&}"Watering{\c&HFFFFFF&} in a
+Dialogue: 0,0:00:10.36,0:00:10.46,W,,0,0,0,,"Watering {\c&H3AD7FF&}in{\c&HFFFFFF&} a
+Dialogue: 0,0:00:10.46,0:00:10.64,W,,0,0,0,,"Watering in {\c&H3AD7FF&}a{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.64,0:00:11.30,W,,0,0,0,,{\c&H3AD7FF&}freeze?{\c&HFFFFFF&}
+Dialogue: 0,0:00:11.30,0:00:11.42,W,,0,0,0,,{\c&H3AD7FF&}You're{\c&HFFFFFF&} making orange
+Dialogue: 0,0:00:11.42,0:00:11.72,W,,0,0,0,,You're {\c&H3AD7FF&}making{\c&HFFFFFF&} orange
+Dialogue: 0,0:00:11.72,0:00:12.04,W,,0,0,0,,You're making {\c&H3AD7FF&}orange{\c&HFFFFFF&}
+Dialogue: 0,0:00:12.04,0:00:13.12,W,,0,0,0,,{\c&H3AD7FF&}popsicles."{\c&HFFFFFF&}
+Dialogue: 0,0:00:13.12,0:00:13.26,W,,0,0,0,,{\c&H3AD7FF&}The{\c&HFFFFFF&} farmer just
+Dialogue: 0,0:00:13.26,0:00:13.60,W,,0,0,0,,The {\c&H3AD7FF&}farmer{\c&HFFFFFF&} just
+Dialogue: 0,0:00:13.60,0:00:13.84,W,,0,0,0,,The farmer {\c&H3AD7FF&}just{\c&HFFFFFF&}
+Dialogue: 0,0:00:13.84,0:00:14.30,W,,0,0,0,,{\c&H3AD7FF&}smiles{\c&HFFFFFF&} and drags
+Dialogue: 0,0:00:14.30,0:00:14.48,W,,0,0,0,,smiles {\c&H3AD7FF&}and{\c&HFFFFFF&} drags
+Dialogue: 0,0:00:14.48,0:00:14.80,W,,0,0,0,,smiles and {\c&H3AD7FF&}drags{\c&HFFFFFF&}
+Dialogue: 0,0:00:14.80,0:00:14.94,W,,0,0,0,,{\c&H3AD7FF&}his{\c&HFFFFFF&} hose down
+Dialogue: 0,0:00:14.94,0:00:15.24,W,,0,0,0,,his {\c&H3AD7FF&}hose{\c&HFFFFFF&} down
+Dialogue: 0,0:00:15.24,0:00:15.44,W,,0,0,0,,his hose {\c&H3AD7FF&}down{\c&HFFFFFF&}
+Dialogue: 0,0:00:15.44,0:00:15.56,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} row.
+Dialogue: 0,0:00:15.56,0:00:16.20,W,,0,0,0,,the {\c&H3AD7FF&}row.{\c&HFFFFFF&}
+Dialogue: 0,0:00:16.22,0:00:16.84,W,,0,0,0,,{\c&H3AD7FF&}Meanwhile,{\c&HFFFFFF&}
+Dialogue: 0,0:00:16.84,0:00:16.98,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} rival lights
+Dialogue: 0,0:00:16.98,0:00:17.34,W,,0,0,0,,the {\c&H3AD7FF&}rival{\c&HFFFFFF&} lights
+Dialogue: 0,0:00:17.34,0:00:18.04,W,,0,0,0,,the rival {\c&H3AD7FF&}lights{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.04,0:00:18.44,W,,0,0,0,,{\c&H3AD7FF&}87{\c&HFFFFFF&} fire pots
+Dialogue: 0,0:00:18.44,0:00:18.72,W,,0,0,0,,87 {\c&H3AD7FF&}fire{\c&HFFFFFF&} pots
+Dialogue: 0,0:00:18.72,0:00:18.96,W,,0,0,0,,87 fire {\c&H3AD7FF&}pots{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.96,0:00:19.16,W,,0,0,0,,{\c&H3AD7FF&}under{\c&HFFFFFF&} his trees.
+Dialogue: 0,0:00:19.16,0:00:19.38,W,,0,0,0,,under {\c&H3AD7FF&}his{\c&HFFFFFF&} trees.
+Dialogue: 0,0:00:19.38,0:00:20.20,W,,0,0,0,,under his {\c&H3AD7FF&}trees.{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.20,0:00:20.40,W,,0,0,0,,{\c&H3AD7FF&}At{\c&HFFFFFF&} midnight,
+Dialogue: 0,0:00:20.40,0:00:20.96,W,,0,0,0,,At {\c&H3AD7FF&}midnight,{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.96,0:00:21.10,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} rival points
+Dialogue: 0,0:00:21.10,0:00:21.48,W,,0,0,0,,the {\c&H3AD7FF&}rival{\c&HFFFFFF&} points
+Dialogue: 0,0:00:21.48,0:00:21.78,W,,0,0,0,,the rival {\c&H3AD7FF&}points{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.78,0:00:21.88,W,,0,0,0,,{\c&H3AD7FF&}at{\c&HFFFFFF&} the iced
+Dialogue: 0,0:00:21.88,0:00:22.02,W,,0,0,0,,at {\c&H3AD7FF&}the{\c&HFFFFFF&} iced
+Dialogue: 0,0:00:22.02,0:00:22.32,W,,0,0,0,,at the {\c&H3AD7FF&}iced{\c&HFFFFFF&}
+Dialogue: 0,0:00:22.32,0:00:23.04,W,,0,0,0,,{\c&H3AD7FF&}trees,{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.04,0:00:23.26,W,,0,0,0,,{\c&H3AD7FF&}"Hope{\c&HFFFFFF&} the factory
+Dialogue: 0,0:00:23.26,0:00:23.42,W,,0,0,0,,"Hope {\c&H3AD7FF&}the{\c&HFFFFFF&} factory
+Dialogue: 0,0:00:23.42,0:00:23.80,W,,0,0,0,,"Hope the {\c&H3AD7FF&}factory{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.80,0:00:24.10,W,,0,0,0,,{\c&H3AD7FF&}wants{\c&HFFFFFF&} ice."
+Dialogue: 0,0:00:24.10,0:00:24.76,W,,0,0,0,,wants {\c&H3AD7FF&}ice."{\c&HFFFFFF&}
+Dialogue: 0,0:00:24.76,0:00:24.88,W,,0,0,0,,{\c&H3AD7FF&}But{\c&HFFFFFF&} a thermometer
+Dialogue: 0,0:00:24.88,0:00:24.98,W,,0,0,0,,But {\c&H3AD7FF&}a{\c&HFFFFFF&} thermometer
+Dialogue: 0,0:00:24.98,0:00:25.68,W,,0,0,0,,But a {\c&H3AD7FF&}thermometer{\c&HFFFFFF&}
+Dialogue: 0,0:00:25.68,0:00:26.04,W,,0,0,0,,{\c&H3AD7FF&}frozen{\c&HFFFFFF&} inside the
+Dialogue: 0,0:00:26.04,0:00:26.42,W,,0,0,0,,frozen {\c&H3AD7FF&}inside{\c&HFFFFFF&} the
+Dialogue: 0,0:00:26.42,0:00:26.64,W,,0,0,0,,frozen inside {\c&H3AD7FF&}the{\c&HFFFFFF&}
+Dialogue: 0,0:00:26.64,0:00:27.02,W,,0,0,0,,{\c&H3AD7FF&}ice{\c&HFFFFFF&} reads exactly
+Dialogue: 0,0:00:27.02,0:00:27.26,W,,0,0,0,,ice {\c&H3AD7FF&}reads{\c&HFFFFFF&} exactly
+Dialogue: 0,0:00:27.26,0:00:28.02,W,,0,0,0,,ice reads {\c&H3AD7FF&}exactly{\c&HFFFFFF&}
+Dialogue: 0,0:00:28.02,0:00:28.52,W,,0,0,0,,{\c&H3AD7FF&}32{\c&HFFFFFF&} degrees.
+Dialogue: 0,0:00:28.52,0:00:29.36,W,,0,0,0,,32 {\c&H3AD7FF&}degrees.{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.36,0:00:29.66,W,,0,0,0,,{\c&H3AD7FF&}Then{\c&HFFFFFF&} at 3:00
+Dialogue: 0,0:00:29.66,0:00:29.86,W,,0,0,0,,Then {\c&H3AD7FF&}at{\c&HFFFFFF&} 3:00
+Dialogue: 0,0:00:29.86,0:00:30.14,W,,0,0,0,,Then at {\c&H3AD7FF&}3:00{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.14,0:00:30.64,W,,0,0,0,,{\c&H3AD7FF&}a.m.,{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.64,0:00:30.82,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} wind blows
+Dialogue: 0,0:00:30.82,0:00:31.06,W,,0,0,0,,the {\c&H3AD7FF&}wind{\c&HFFFFFF&} blows
+Dialogue: 0,0:00:31.06,0:00:31.34,W,,0,0,0,,the wind {\c&H3AD7FF&}blows{\c&HFFFFFF&}
+Dialogue: 0,0:00:31.34,0:00:31.62,W,,0,0,0,,{\c&H3AD7FF&}out{\c&HFFFFFF&} all 87
+Dialogue: 0,0:00:31.62,0:00:31.92,W,,0,0,0,,out {\c&H3AD7FF&}all{\c&HFFFFFF&} 87
+Dialogue: 0,0:00:31.92,0:00:32.54,W,,0,0,0,,out all {\c&H3AD7FF&}87{\c&HFFFFFF&}
+Dialogue: 0,0:00:32.54,0:00:32.82,W,,0,0,0,,{\c&H3AD7FF&}fire{\c&HFFFFFF&} pots.
+Dialogue: 0,0:00:32.82,0:00:33.48,W,,0,0,0,,fire {\c&H3AD7FF&}pots.{\c&HFFFFFF&}
+Dialogue: 0,0:00:33.48,0:00:33.66,W,,0,0,0,,{\c&H3AD7FF&}The{\c&HFFFFFF&} rival's oranges
+Dialogue: 0,0:00:33.66,0:00:34.08,W,,0,0,0,,The {\c&H3AD7FF&}rival's{\c&HFFFFFF&} oranges
+Dialogue: 0,0:00:34.08,0:00:34.66,W,,0,0,0,,The rival's {\c&H3AD7FF&}oranges{\c&HFFFFFF&}
+Dialogue: 0,0:00:34.66,0:00:35.06,W,,0,0,0,,{\c&H3AD7FF&}freeze{\c&HFFFFFF&} solid.
+Dialogue: 0,0:00:35.06,0:00:35.78,W,,0,0,0,,freeze {\c&H3AD7FF&}solid.{\c&HFFFFFF&}
+Dialogue: 0,0:00:35.78,0:00:35.92,W,,0,0,0,,{\c&H3AD7FF&}You{\c&HFFFFFF&} see,
+Dialogue: 0,0:00:35.92,0:00:36.38,W,,0,0,0,,You {\c&H3AD7FF&}see,{\c&HFFFFFF&}
+Dialogue: 0,0:00:36.38,0:00:36.78,W,,0,0,0,,{\c&H3AD7FF&}freezing{\c&HFFFFFF&} water gives
+Dialogue: 0,0:00:36.78,0:00:37.10,W,,0,0,0,,freezing {\c&H3AD7FF&}water{\c&HFFFFFF&} gives
+Dialogue: 0,0:00:37.10,0:00:37.30,W,,0,0,0,,freezing water {\c&H3AD7FF&}gives{\c&HFFFFFF&}
+Dialogue: 0,0:00:37.30,0:00:37.52,W,,0,0,0,,{\c&H3AD7FF&}off{\c&HFFFFFF&} heat,
+Dialogue: 0,0:00:37.52,0:00:38.00,W,,0,0,0,,off {\c&H3AD7FF&}heat,{\c&HFFFFFF&}
+Dialogue: 0,0:00:38.00,0:00:38.26,W,,0,0,0,,{\c&H3AD7FF&}keeping{\c&HFFFFFF&} the fruit
+Dialogue: 0,0:00:38.26,0:00:38.42,W,,0,0,0,,keeping {\c&H3AD7FF&}the{\c&HFFFFFF&} fruit
+Dialogue: 0,0:00:38.42,0:00:38.66,W,,0,0,0,,keeping the {\c&H3AD7FF&}fruit{\c&HFFFFFF&}
+Dialogue: 0,0:00:38.66,0:00:38.78,W,,0,0,0,,{\c&H3AD7FF&}at{\c&HFFFFFF&} 32 degrees.
+Dialogue: 0,0:00:38.78,0:00:39.16,W,,0,0,0,,at {\c&H3AD7FF&}32{\c&HFFFFFF&} degrees.
+Dialogue: 0,0:00:39.16,0:00:39.96,W,,0,0,0,,at 32 {\c&H3AD7FF&}degrees.{\c&HFFFFFF&}
+Dialogue: 0,0:00:39.96,0:00:40.16,W,,0,0,0,,{\c&H3AD7FF&}At{\c&HFFFFFF&} sunrise,
+Dialogue: 0,0:00:40.16,0:00:40.76,W,,0,0,0,,At {\c&H3AD7FF&}sunrise,{\c&HFFFFFF&}
+Dialogue: 0,0:00:40.76,0:00:40.92,W,,0,0,0,,{\c&H3AD7FF&}the{\c&HFFFFFF&} factory truck
+Dialogue: 0,0:00:40.92,0:00:41.30,W,,0,0,0,,the {\c&H3AD7FF&}factory{\c&HFFFFFF&} truck
+Dialogue: 0,0:00:41.30,0:00:41.56,W,,0,0,0,,the factory {\c&H3AD7FF&}truck{\c&HFFFFFF&}
+Dialogue: 0,0:00:41.56,0:00:41.82,W,,0,0,0,,{\c&H3AD7FF&}takes{\c&HFFFFFF&} the farmer's
+Dialogue: 0,0:00:41.82,0:00:41.94,W,,0,0,0,,takes {\c&H3AD7FF&}the{\c&HFFFFFF&} farmer's
+Dialogue: 0,0:00:41.94,0:00:42.30,W,,0,0,0,,takes the {\c&H3AD7FF&}farmer's{\c&HFFFFFF&}
+Dialogue: 0,0:00:42.30,0:00:42.86,W,,0,0,0,,{\c&H3AD7FF&}oranges,{\c&HFFFFFF&}
+Dialogue: 0,0:00:42.86,0:00:42.96,W,,0,0,0,,{\c&H3AD7FF&}and{\c&HFFFFFF&} the rival
+Dialogue: 0,0:00:42.96,0:00:43.14,W,,0,0,0,,and {\c&H3AD7FF&}the{\c&HFFFFFF&} rival
+Dialogue: 0,0:00:43.14,0:00:43.52,W,,0,0,0,,and the {\c&H3AD7FF&}rival{\c&HFFFFFF&}
+Dialogue: 0,0:00:43.52,0:00:43.86,W,,0,0,0,,{\c&H3AD7FF&}holds{\c&HFFFFFF&} orange popsicles.
+Dialogue: 0,0:00:43.86,0:00:44.22,W,,0,0,0,,holds {\c&H3AD7FF&}orange{\c&HFFFFFF&} popsicles.
+Dialogue: 0,0:00:44.22,0:00:44.98,W,,0,0,0,,holds orange {\c&H3AD7FF&}popsicles.{\c&HFFFFFF&}
