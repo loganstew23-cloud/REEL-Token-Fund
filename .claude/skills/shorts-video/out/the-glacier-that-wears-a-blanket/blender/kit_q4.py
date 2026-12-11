@@ -192,7 +192,6 @@ def roll(name, a, b, r=0.34, mat=None):
     for sgn in (1, -1):
         T.tube(f'{name}_spiral{sgn}', [(math.cos(t) * r * 0.93 * t / 13.5, math.sin(t) * r * 0.93 * t / 13.5, sgn * (L / 2 + 0.004)) for t in [i * 0.5 for i in range(28)]],
                0.009, lm, o)
-    T.outline(o, 0.012)
     return o
 
 def mud_mat():

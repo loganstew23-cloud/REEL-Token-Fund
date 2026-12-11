@@ -19,7 +19,7 @@ FRAMES = 58; KEYF = dict(a=1, b=29, c=FRAMES)
 s = T.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct
 s.render.threads_mode = 'FIXED'; s.render.threads = 1
 H = W.build(fleece_on=False)
-fl = W.fleece(name='Fleece', grime=0.25, lump=0.75)            # lumpy, a little grubby, still white (CONTRACT shot 6)
+fl = W.fleece(name='Fleece', grime=0.25, lump=0.7, lift=0.85)            # lumpy, a little grubby, still white (CONTRACT shot 6)
 sb = W.sandbags([(W.SEAM_X - 0.5, y) for y in (2, 9, 16, 24, 33, 44, 56, 70, 86)] + [(x, W.SNOUT_Y - 3.1) for x in (-45, -38, -31, -11, -5)], 'sb')
 bpy.context.view_layer.update()
 for o in sb:                                                    # sit the bags ON the lumpy fleece (analytic height buries them)
@@ -146,7 +146,7 @@ for f, loc, look, lens, foc in [
         (1, HC + Vector((5.2, -10.8, 1.5)), HC + Vector((-0.9, 0.2, 1.5)), 31, HC + Vector((-0.6, -1.6, 1.2))),
         (14, HC + Vector((3.6, -11.4, 1.7)), HC + Vector((-1.7, 0.2, 1.6)), 31, HC + Vector((-1.2, -1.6, 1.2))),
         (36, MC + Vector((10.0, -16.5, 3.4)), MC + Vector((2.5, 3.0, 2.4)), 30, MC + Vector((0.5, 0, 1.0))),
-        (FRAMES, MC + Vector((3.0, -8.6, 1.3)), MC + Vector((-0.6, 1.6, 1.25)), 32, MC + Vector((1.2, 0, 0.9)))]:
+        (FRAMES, MC + Vector((2.6, -6.4, 1.15)), MC + Vector((0.1, 1.2, 1.3)), 32, MC + Vector((1.2, 0, 0.9)))]:
     T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 T.smooth_keys()
 

@@ -93,7 +93,7 @@ for f in range(1, FRAMES + 1):
     T.pose_true(r, armR=(eR, hR), armL=(eL, hL), legL=legs['L'], legR=legs['R'])
     r.expr('angry'); T.look(r, 0.0, -0.08 if u < 0.3 or u > 0.8 else 0.04)
     r.key(f)
-    T.key_head(r, f, back=-14 + (10 if 0.35 < u < 0.7 else 0) * math.sin(math.pi * min(1, max(0, (u - 0.35) / 0.35))), turn=-6, side=3 * math.sin(f * 0.4))
+    T.key_head(r, f, back=-14 + (10 if 0.35 < u < 0.7 else 0) * math.sin(math.pi * min(1, max(0, (u - 0.35) / 0.35))), turn=12, side=3 * math.sin(f * 0.4))
     # needle in the hand, thread from the last stitch to the needle's eye
     ndl.location = hw; ndl.rotation_euler = nd.to_track_quat('-Y', 'Z').to_euler()
     ndl.keyframe_insert('location', frame=f); ndl.keyframe_insert('rotation_euler', frame=f)
@@ -175,7 +175,7 @@ T.key_light(PR + Vector((0, 0, 0.8)), (-0.8, -0.7, 0.6), dist=12, size=8, energy
 T.key_light(Vector((OX, OY, OZ + 1.0)), (0.3, -1.0, 0.6), dist=14, size=9, energy=1500)
 cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.05, 0.55)), lens=30, fstop=3.2)
 KEYS = [
-    (1,  PR + Vector((-3.3, -1.9, 0.5)), PR + Vector((-0.45, 0.0, 0.72)), 32, PR + Vector((-0.3, 0, 0.7))),
+    (1,  PR + Vector((-2.4, -3.0, 0.75)), PR + Vector((-0.35, 0.05, 0.62)), 32, PR + Vector((-0.3, 0, 0.6))),
     (14, PR + Vector((-5.2, -4.6, 1.9)), PR + Vector((-0.5, 0.0, 0.6)), 30, PR + Vector((-0.3, 0, 0.6))),
     (34, Vector((0.0, -36.0, 27.0)), Vector((0.0, 4.0, 5.0)), 20, Vector((0.0, 0.0, 6.0))),
     (FRAMES, Vector((-30.0, -15.5, 3.4)), Vector((6.0, 10.0, 5.6)), 26, Vector((OX, OY, OZ + 1.0))),

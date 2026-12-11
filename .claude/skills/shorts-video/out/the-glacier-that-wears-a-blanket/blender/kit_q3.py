@@ -148,9 +148,9 @@ def door_rig(hotel_root):
     lo = bpy.data.objects.new(nm + '_hall', lamp); T.link(lo); lo.parent = hotel_root; lo.location = (dl.x, dl.y + 0.9, dl.z + 0.8)
     piv = bpy.data.objects.new(nm + '_hinge', None); T.link(piv); piv.parent = hotel_root
     piv.location = (dl.x - 0.55, dl.y - 0.075, dl.z)
-    door.parent = piv; door.location = (0.55, 0.0, 0.0)
-    # knob (detail)
-    T.sphere(nm + '_knob', 0.04, (0.95, -0.1, 0.0), T.pbr('brass', rgb=(0.85, 0.65, 0.25), rough=0.3, metal=1.0)).parent = piv
+    door.parent = piv; door.location = (0.55, 0.075, 0.0)
+    # knob (detail), on the door's front face
+    T.sphere(nm + '_knob', 0.045, (0.95, -0.03, 0.0), T.pbr('brass', rgb=(0.85, 0.65, 0.25), rough=0.3, metal=1.0)).parent = piv
     return piv, dl
 
 
