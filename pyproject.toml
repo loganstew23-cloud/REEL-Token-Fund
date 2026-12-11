@@ -118,6 +118,7 @@ dev = [
 [tool.ruff]
 target-version = "py314"
 line-length = 88
+extend-exclude = ["caveman"]
 
 [tool.ruff.lint]
 select = [
@@ -149,7 +150,7 @@ skip-magic-trailing-comma = false
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
-addopts = "-p e2e.thread_diagnostics -n auto --dist=worksteal"
+addopts = "-p e2e.thread_diagnostics -n auto --dist=worksteal --ignore=caveman"
 tmp_path_retention_policy = "failed"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
@@ -177,6 +178,7 @@ min-severity = "warn"
 enabled-ignores = []
 python-version = "3.14"
 search-path = ["src", "."]
+project-excludes = ["**/node_modules", "**/__pycache__", "**/venv/**", "**/.[!/.]*/**", "caveman/**"]
 # Optional voice_local extra: torch, transformers, librosa for local whisper transcription
 ignore-missing-imports = [
     "torch",
