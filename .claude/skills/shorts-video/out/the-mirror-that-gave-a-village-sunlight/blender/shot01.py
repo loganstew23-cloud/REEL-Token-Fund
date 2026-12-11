@@ -68,28 +68,28 @@ at(30, dz=-0.1, armL=((0.2, -0.1, 0.7), (0.22, -0.2, 0.55)), armR=((-0.2, -0.1, 
    legL=((0.09, -0.2, 0.42), (0.09, -0.18, 0.1)), legR=((-0.09, 0.05, 0.3), (-0.09, 0.2, 0.08)))
 STEP_L = dict(legL=((0.1, 0.14, 0.32), (0.1, 0.2, 0.04)))     # backward steps: alternate legs lift
 STEP_R = dict(legR=((-0.1, 0.14, 0.32), (-0.1, 0.2, 0.04)))
-at(33, root_xy=home + Vector((0, 0.5, 0)), dz=0.0, face='smile', **STEP_L)
-at(35, root_xy=home + Vector((0, 1.0, 0)), dz=0.02, face='smile', **STEP_R)
-at(37, root_xy=home + Vector((0, 1.5, 0)), dz=0.0, face='smile', **STEP_L)
-at(39, root_xy=home + Vector((0, 1.95, 0)), dz=0.02, face='smile', **STEP_R)
-at(40, root_xy=home + Vector((0, 2.2, 0)), dz=0.0, face='smile')
+at(33, root_xy=home + Vector((0, 0.3, 0)), dz=0.0, face='smile', **STEP_L)
+at(35, root_xy=home + Vector((0, 0.6, 0)), dz=0.02, face='smile', **STEP_R)
+at(37, root_xy=home + Vector((0, 0.9, 0)), dz=0.0, face='smile', **STEP_L)
+at(39, root_xy=home + Vector((0, 1.1, 0)), dz=0.02, face='smile', **STEP_R)
+at(40, root_xy=home + Vector((0, 1.2, 0)), dz=0.0, face='smile')
 # wipes his brow (right hand sweeps across the top of the head), then hands on hips, looking up at the mirror
-at(42, root_xy=home + Vector((0, 2.2, 0)), dz=0.0, face='smile', armR=((-0.26, -0.12, 1.12), (-0.18, -0.3, 1.36)))
-at(44, root_xy=home + Vector((0, 2.2, 0)), dz=0.0, face='smile', armR=((-0.1, -0.2, 1.15), (0.16, -0.3, 1.38)))
+at(42, root_xy=home + Vector((0, 1.2, 0)), dz=0.0, face='smile', armR=((-0.26, -0.12, 1.12), (-0.18, -0.3, 1.36)))
+at(44, root_xy=home + Vector((0, 1.2, 0)), dz=0.0, face='smile', armR=((-0.1, -0.2, 1.15), (0.16, -0.3, 1.38)))
 HIPS = dict(armL=((0.28, -0.02, 0.72), (0.14, -0.06, 0.6)), armR=((-0.28, -0.02, 0.72), (-0.14, -0.06, 0.6)))
-at(47, root_xy=home + Vector((0, 2.2, 0)), dz=0.02, face='proud', eyes_up=0.12, **HIPS)
-at(50, root_xy=home + Vector((0, 2.2, 0)), dz=0.0, face='proud', eyes_up=0.14, **HIPS)
+at(47, root_xy=home + Vector((0, 1.2, 0)), dz=0.02, face='proud', eyes_up=0.12, **HIPS)
+at(50, root_xy=home + Vector((0, 1.2, 0)), dz=0.0, face='proud', eyes_up=0.14, **HIPS)
 
 # camera: close on the hands -> rises and pulls back to the mirror reveal (eased), aim and focus glide with it
 tgt = bpy.data.objects.new('cam_target', None); L.link(tgt)
 foc = bpy.data.objects.new('cam_focus', None); L.link(foc)
 cam = L.camera(bolt + Vector((1.05, 0.55, 0.35)), bolt, lens=18, focus=None)
-cam.data.lens = 18; cam.data.keyframe_insert('lens', frame=1); cam.data.lens = 20; cam.data.keyframe_insert('lens', frame=20); cam.data.lens = 26; cam.data.keyframe_insert('lens', frame=FR)
+cam.data.lens = 18; cam.data.keyframe_insert('lens', frame=1); cam.data.lens = 20; cam.data.keyframe_insert('lens', frame=20); cam.data.lens = 18; cam.data.keyframe_insert('lens', frame=FR)
 cam.data.dof.use_dof = True; cam.data.dof.focus_object = foc
 con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
 for f, cp, tp, fp, fs in [(1, bolt + Vector((1.05, 0.55, 0.35)), bolt + Vector((0.12, -0.1, 0.18)), bolt + Vector((0.15, -0.1, 0.1)), 2.8),
                           (20, bolt + Vector((1.5, 1.6, 0.8)), bolt + Vector((0, -0.4, 0.6)), bolt + Vector((0, -0.3, 0.4)), 3.5),
-                          (FR, F + Vector((2.6, 9.6, 2.0)), F + Vector((1.1, 0, 3.7)), home + Vector((0, 2.2, 0.7)), 9.0)]:
+                          (FR, F + Vector((3.1, 4.6, 1.15)), F + Vector((1.3, 0, 3.4)), home + Vector((0, 1.2, 0.7)), 7.0)]:
     cam.location = cp; cam.keyframe_insert('location', frame=f)
     tgt.location = tp; tgt.keyframe_insert('location', frame=f)
     foc.location = fp; foc.keyframe_insert('location', frame=f)
