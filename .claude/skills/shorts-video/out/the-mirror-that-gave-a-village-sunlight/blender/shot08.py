@@ -37,6 +37,8 @@ gz = min(K.ground(cc.x + dx, cc.y + dy) for dx in (-3, 3) for dy in (-3, 3))
 crot = math.atan2(-LEFT.x, LEFT.y)                        # local -Y (the front) faces -LEFT, towards the staging line
 cot = L.house('cottage', CW, CD, CH, (cc.x, cc.y, gz - 0.4), crot, L.pbr('stone_a', 'old_stone_wall', scale=3, rough=0.85),
               L.pbr('slate', 'grey_roof_tiles', scale=2.5, rough=0.7, tint=(0.75, 0.78, 0.85)), windows_lit=True)
+for m in bpy.data.objects['cottage_snow'].modifiers:
+    if m.type == 'SUBSURF': m.levels = 0; m.render_levels = 0
 bpy.data.objects['cottage_w01'].data.materials[0] = L.glow('window_near', (1.0, 0.6, 0.25), 2.2)
 bpy.context.view_layer.update()
 sill = bpy.data.objects['cottage_ws01']; SILL_TOP = sill.matrix_world.translation.z + 0.06
@@ -50,7 +52,7 @@ for k in range(5):                                         # little icicles unde
 snowm = L.pbr('snowroof', rgb=(0.93, 0.95, 1.0), rough=0.55)
 for k, p in enumerate([S + FWD * 1.4 - LEFT * 0.1, S - FWD * 1.0 - LEFT * 0.05, Vector((EF + 0.3, NF + 0.3, 0)), Vector((TX + 1.6, NF + 0.25, 0)), Vector((TX - 1.9, NF + 0.25, 0))]):
     r = 0.42 + 0.08 * (k % 3)
-    L.sphere(f'drift{k}', r, (p.x, p.y, K.ground(p.x, p.y) - r * 0.5), snowm, scale=(1.5, 1.2, 0.55))
+    L.sphere(f'drift{k}', r, (p.x, p.y, K.ground(p.x, p.y, top=3.0) - r * 0.5), snowm, scale=(1.5, 1.2, 0.55))
 
 # ---- the cat on the sill (front = -Y; turned to the camera)
 CAM0 = C0 + Vector((0, 0, 0.42))
@@ -77,11 +79,11 @@ cane = K.cane('cane'); cane.parent = V.root
 HZ = 0.56 * V.h                                           # hand height on the crook
 cane.scale = (1, 1, HZ / 0.88)
 CANE = Vector((-V.tw * 0.95, -0.13, 0.0))
-P0 = C0 + FWD * 5.2 + RIGHT * 2.9; P1 = C0 + FWD * 5.9 + RIGHT * 1.05
+P0 = C0 + FWD * 8.4 + RIGHT * 2.6; P1 = C0 + FWD * 5.9 + RIGHT * 1.05
 face_to = lambda p: K.rot_to((CAM0 - p).xy)
 WALK_END = 15
 def v_key(f, p, rot, legs, armL, expr, head=(0, 0), lean=4.0, eyes=1.0, look_up=0.0):
-    p = Vector((p.x, p.y, K.ground(p.x, p.y)))
+    p = Vector((p.x, p.y, K.ground(p.x, p.y, top=3.0)))
     V.place(p, rot); V.root.rotation_euler.x = rad(lean)
     hand = CANE + Vector((0, -0.04, HZ * 1.0))
     armR = (Q1.shoulders(V)['R'] + Vector((-0.06 * V.h, -0.06, -0.12 * V.h)), hand)
@@ -111,14 +113,15 @@ v_key(43, P1, R1, stand, HAND_HEART, 'smile', head=(28, -24), lean=-3, look_up=0
 v_key(49, P1, R1, stand, HAND_HEART, 'smile', head=(27, -22), lean=-3, look_up=0.22, eyes=1.5)
 
 # ---- the stripe of reflected sunlight: sweeps right -> left across the tower, flickers and disappears
-st = K.stripe_light('stripe', cone=0.8, stretch=40.0)
-TGT = Vector((TX + 0.5, TY + 0.5, 13.0))
+st = K.stripe_light('stripe', cone=float(os.environ.get('STRIPE_CONE', '0.45')), stretch=float(os.environ.get('STRIPE_STRETCH', '30')))
+TGT = Vector((TX, NF, 14.0))
 SRC = TGT + Vector((15.0, 13.0, 20.0))
 beam = (TGT - SRC).normalized(); lat = beam.cross(Vector((0, 0, 1))).normalized()
 SWEEP = [(14, -4.2, 0.0), (16, -3.6, 1.0), (19, -2.6, 0.85), (21, -1.9, 0.25), (23, -1.3, 1.0), (26, -0.4, 0.9),
          (28, 0.2, 0.15), (29, 0.5, 0.95), (32, 1.4, 1.0), (34, 2.0, 0.3), (36, 2.6, 0.9), (38, 3.2, 0.5), (40, 3.7, 0.0)]
-E_MAX = float(os.environ.get('STRIPE_E', '150000'))
+E_MAX = float(os.environ.get('STRIPE_E', '650000'))
 for f, off, e in [(1, -4.2, 0.0)] + SWEEP + [(FRAMES, 3.7, 0.0)]:
+    off = -(off + 0.25) * 0.52                           # +2 (NW end of the north face, screen right) -> -2 (NE corner)
     K.aim_stripe(st, SRC + lat * off, TGT + lat * off)
     st.keyframe_insert('location', frame=f); st.keyframe_insert('rotation_euler', frame=f)
     st.data.energy = E_MAX * e; st.data.keyframe_insert('energy', frame=f)
@@ -144,5 +147,7 @@ if mode == 'anim':
 else:
     f = KEYF[mode] if mode in KEYF else int(mode)
     s.frame_set(f)
+    if os.environ.get('DBG'):
+        bpy.context.view_layer.update(); print('DBG stripe', st.matrix_world.translation, st.matrix_world.to_3x3() @ Vector((0, 0, -1)), st.data.energy, st.scale[:]); sys.exit()
     out = os.path.join(D, 'renders', f'shot08-{mode}.jpg') if mode in KEYF else os.path.join(D, 'renders', 'tmp', f'shot08-f{f:02d}.jpg')
     L.render(out); print('wrote', out)

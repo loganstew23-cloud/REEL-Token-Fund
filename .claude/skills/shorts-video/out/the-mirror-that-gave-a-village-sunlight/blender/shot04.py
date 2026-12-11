@@ -16,6 +16,7 @@ rad = math.radians
 
 s = L.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct
 s.render.threads_mode = 'FIXED'; s.render.threads = 1
+Q.airy()
 L.sky(elev=34, azim=0, strength=0.45)
 sunl = L.sun(elev=34, azim=0, energy=5.0, color=(1.0, 0.86, 0.68))
 ter = L.terrain(); L.peaks()
@@ -30,12 +31,12 @@ W = C['world']; z0 = C['z']
 T0 = C['table'][0]; T1 = C['table'][1]; T2 = C['table'][2]
 
 # the rival stood up from his chair: push it aside
-ch = bpy.data.objects['cchair01']; ch.location = (0.1, -2.25, 0); ch.rotation_euler = (0, 0, rad(-40))
+ch = bpy.data.objects['cchair01']; ch.location = (0.2, -3.35, 0); ch.rotation_euler = (0, 0, rad(-40))
 
 # ---- cast
-R = L.rival(); Q.neck_rig(R)
-RPOS = W((-1.0, -1.98, 0))
-lampo = C['lamp']; LAMP0 = W((-1.0 - 0.2, -1.2 - 0.16, 0.76)); lampo.location = LAMP0
+R = L.rival(); Q.rival_hair(R); Q.neck_rig(R)
+RPOS = W((-1.0, -2.98, 0))
+lampo = C['lamp']; LAMP0 = W((-1.0 - 0.2, -2.2 - 0.16, 0.76)); lampo.location = LAMP0
 towns = []
 for k, (p, rz) in enumerate(C['seats'][1]):
     t = Q.townsperson(k); Q.neck_rig(t); towns.append((t, p, rz))
@@ -112,12 +113,12 @@ ORB_C = RPOS + Vector((0, 0, 1.2))
 def cam_at(f):
     u = Q.ease((f - 1) / (FRAMES - 1)); v = Q.ease((f - 27) / 21)
     az = rad(38 - 38 * u)                                     # orbit NE -> N of the rival: the camera moves to its right
-    r = 3.0 + 0.4 * v
-    h = 0.95 + 1.85 * v                                       # low 'hero' angle, then crane up over the balustrade
+    r = 3.0 + 1.8 * v
+    h = 0.95 + 2.05 * v                                       # low 'hero' angle, then crane up over the balustrade
     loc = ORB_C + Vector((math.sin(az) * r, math.cos(az) * r, h - 1.2))
-    far = loc + Vector((math.sin(rad(3)), -math.cos(rad(3)), -math.tan(rad(8)))) * 10     # end: looking at the valley, ledge right of centre
+    far = loc + Vector((math.sin(rad(8)), -math.cos(rad(8)), -math.tan(rad(7)))) * 10     # end: the valley, ledge right of centre
     look = (ORB_C + Vector((0, 0, 0.45))).lerp(far, v)
-    lens = 26 + 4 * Q.ease((f - 30) / 18)
+    lens = 26 + 12 * Q.ease((f - 28) / 20)
     return loc, look, lens
 def horizon(o, azd):
     a = rad(azd); best = -90

@@ -163,7 +163,7 @@ def cat_key(c, f, head_down=0.0, turn=0.0, eyes=1.0, tilt=0.0):
 def stripe_light(name='stripe', cone=0.7, stretch=30.0, rgb=(1.0, 0.9, 0.72)):
     """A thin vertical blade of light: a hard-edged spot light squeezed into a sliver by non-uniform object scale
     (cone degrees wide, `stretch` times taller). Aim it with aim_stripe(); key .data.energy for the flicker."""
-    d = bpy.data.lights.new(name, 'SPOT'); d.spot_size = rad(cone); d.spot_blend = 0.05; d.shadow_soft_size = 0.0
+    d = bpy.data.lights.new(name, 'SPOT'); d.spot_size = rad(cone); d.spot_blend = 0.0; d.shadow_soft_size = 0.0
     d.color = rgb; d.energy = 0.0; d.show_cone = False
     o = bpy.data.objects.new(name, d); L.link(o); o.scale = (1.0, stretch, 1.0)
     return o
@@ -213,12 +213,12 @@ def brook(pts, width=3.2, depth=0.55, name='brook'):
     dense.append(P[-1])
     for i, p in enumerate(dense):
         q = dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]; nrm = Vector((-q.y, q.x, 0)).normalized()
-        z = min(L.height(p.x + nrm.x * width * 0.8 * s, p.y + nrm.y * width * 0.8 * s) for s in (-1, 1)) - depth
-        left.append(bm.verts.new(p + nrm * width / 2 + Vector((0, 0, z))))
-        right.append(bm.verts.new(p - nrm * width / 2 + Vector((0, 0, z))))
+        zl = ground(*(p + nrm * width / 2).xy, top=3.0) + 0.03; zr = ground(*(p - nrm * width / 2).xy, top=3.0) + 0.03
+        left.append(bm.verts.new(p + nrm * width / 2 + Vector((0, 0, zl))))
+        right.append(bm.verts.new(p - nrm * width / 2 + Vector((0, 0, zr))))
     for i in range(len(dense) - 1):
         bm.faces.new((left[i], right[i], right[i + 1], left[i + 1]))
-    o = L.mesh_obj(name, bm, ice); o.modifiers.new('t', 'SOLIDIFY').thickness = 0.6
+    o = L.mesh_obj(name, bm, ice); o.modifiers.new('t', 'SOLIDIFY').thickness = 0.3
     # banks: a row of snowy stones each side, half buried, plus a snow lip
     rnd = random.Random(5); stones = []
     for i, p in enumerate(dense[::1]):
@@ -227,7 +227,7 @@ def brook(pts, width=3.2, depth=0.55, name='brook'):
             for j in range(2):
                 c = p + nrm * s * (width / 2 + 0.15 + j * 0.5) + q.normalized() * rnd.uniform(-0.6, 0.6)
                 rr = rnd.uniform(0.25, 0.5)
-                st = L.sphere(f'{name}_st{i}{s}{j}', rr, (c.x, c.y, L.height(c.x, c.y) - rr * 0.45 - depth * 0.3 * (1 - j)), rock,
+                st = L.sphere(f'{name}_st{i}{s}{j}', rr, (c.x, c.y, L.height(c.x, c.y) - rr * 0.25), rock,
                               scale=(1.3, 1.0, 0.65), seg=10, ring=7)
                 stones.append(st)
     return o, dense
@@ -244,8 +244,6 @@ def footbridge(centre, rot=0.0, span=6.0, width=2.0, rise=0.7, name='footbridge'
         zt = rise * math.sin(math.pi * u) ** 0.8 - 0.05
         zb = zt - 0.35 - (0.0 if 0.12 < u < 0.88 else 1.2)
         top.append((x, zt)); bot.append((x, zb))
-    for sy in (-width / 2, width / 2):
-        pass
     vs = {}
     for i in range(n + 1):
         for j, sy in enumerate((-width / 2, width / 2)):
@@ -260,7 +258,7 @@ def footbridge(centre, rot=0.0, span=6.0, width=2.0, rise=0.7, name='footbridge'
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     deck = L.mesh_obj(name + '_deck', bm, stone); deck.parent = root
     # arch opening under the middle
-    arch = L.cyl(name + '_archhole', span * 0.32, span * 0.32, width + 0.4, (0, 0, -0.75), None, rot=(rad(90), 0, 0), seg=32)
+    arch = L.cyl(name + '_archhole', 1.7, 1.7, width + 0.4, (0, 0, rise - 0.42 - 1.7), None, rot=(rad(90), 0, 0), seg=32)
     arch.hide_render = True; arch.hide_viewport = True; arch.parent = root
     b = deck.modifiers.new('arch', 'BOOLEAN'); b.object = arch; b.operation = 'DIFFERENCE'
     # parapets following the hump, snow on top
@@ -336,13 +334,49 @@ def walk_arms(t, phase, swing=0.09):
 
 def path_at(pts, u):
     """Point and heading along a polyline at fraction u (0..1 of its length)."""
-    P = [Vector(p) for p in pts]; segs = [(b - a).length for a, b in zip(P[:-1], P[1:])]; tot = sum(segs); d = u * tot
-    for (a, b), sl in zip(zip(P[:-1], P[1:]), segs):
-        if d <= sl or sl == segs[-1] and (a, b) == (P[-2], P[-1]):
-            k = min(1.0, d / max(sl, 1e-6)); return a.lerp(b, k), (b - a).normalized()
+    P = [Vector((p[0], p[1], 0)) for p in pts]; segs = [(b - a).length for a, b in zip(P[:-1], P[1:])]
+    d = max(0.0, min(1.0, u)) * sum(segs)
+    for i, sl in enumerate(segs):
+        if d <= sl or i == len(segs) - 1:
+            a, b = P[i], P[i + 1]; return a.lerp(b, min(1.0, d / max(sl, 1e-6))), (b - a).normalized()
         d -= sl
-    return P[-1], (P[-1] - P[-2]).normalized()
 
 
 def path_len(pts):
     P = [Vector(p) for p in pts]; return sum((b - a).length for a, b in zip(P[:-1], P[1:]))
+
+
+# ---------------------------------------------------------------- per-frame acting tracks
+class Track:
+    """Pose schedule sampled every frame: add(f, key=value...) at story beats; get(f) eases numbers, vectors and
+    (elbow, hand) pairs between beats (smoothstep) and holds strings (expressions) from their beat on."""
+    def __init__(self): self.k = {}
+    def add(self, f, **vals):
+        for n, v in vals.items(): self.k.setdefault(n, []).append((f, v))
+        return self
+    def get(self, f):
+        out = {}
+        for n, ks in self.k.items():
+            ks = sorted(ks, key=lambda a: a[0])
+            if isinstance(ks[0][1], str) or ks[0][1] is None:
+                out[n] = [v for ff, v in ks if ff <= f][-1] if any(ff <= f for ff, _ in ks) else ks[0][1]; continue
+            if f <= ks[0][0]: out[n] = ks[0][1]; continue
+            if f >= ks[-1][0]: out[n] = ks[-1][1]; continue
+            for (fa, a), (fb, b) in zip(ks[:-1], ks[1:]):
+                if fa <= f <= fb:
+                    u = (f - fa) / max(fb - fa, 1e-6); u = u * u * (3 - 2 * u)
+                    out[n] = _mix(a, b, u); break
+        return out
+
+
+def _mix(a, b, u):
+    if isinstance(a, (int, float)): return a + (b - a) * u
+    if isinstance(a, Vector): return a.lerp(b, u)
+    if isinstance(a, (tuple, list)) and a and isinstance(a[0], (tuple, list, Vector)):
+        return tuple(Vector(x).lerp(Vector(y), u) for x, y in zip(a, b))
+    return tuple(Vector(a).lerp(Vector(b), u))
+
+
+def root_mat(loc, rot_z, lean=0.0):
+    from mathutils import Euler
+    return Matrix.Translation(Vector(loc)) @ Euler((lean, 0.0, rot_z)).to_matrix().to_4x4()

@@ -16,7 +16,7 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 s = L.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct; Q.cpu_share()
 L.sky(elev=34, azim=0, strength=0.45)
-sunl = L.sun(elev=34, azim=0, energy=5.0, color=(1.0, 0.86, 0.68))
+sunl = L.sun(elev=34, azim=0, energy=7.5, color=(1.0, 0.86, 0.68))   # contract sun; brighter here (no key light) so the sunny bank reads golden
 ter = L.terrain()
 RX, RY = 62.0, 56.0
 Q.carve_river(ter, y_c=RY)
@@ -44,6 +44,18 @@ for k, (x, y, w, d, h, rot, wall) in enumerate([(48.5, 40.0, 7.5, 6.5, 6.5, math
                                                  (68.5, 22.0, 7.0, 6.5, 6.0, -math.pi / 2 + 0.1, plaster)]):
     zmin = min(Q.ground_z(ter, x + dx, y + dy) for dx in (-w / 2, w / 2) for dy in (-d / 2, d / 2))
     L.house(f'lasthouse{k}', w, d, h, (x, y, zmin - 0.4), rot, wall, slate)
+
+# the sunny bank: the rival's town starts here (pastel houses, terracotta roofs), pines, a fence along the road
+terra = L.pbr('terracotta', 'clay_roof_tiles', scale=2.5, rough=0.7, tint=(1.0, 0.75, 0.6))
+pastel = [(1.0, 0.78, 0.45), (1.0, 0.6, 0.5), (0.98, 0.92, 0.6), (0.7, 0.9, 0.75), (1.0, 0.72, 0.75), (0.75, 0.85, 1.0)]
+for k, (x, y, w, d, h, rot) in enumerate([(80.0, 85.0, 8.0, 7.5, 8.0, 0.1), (92.5, 83.0, 8.5, 7.5, 9.5, -0.15), (37.0, 86.0, 9.0, 7.5, 8.0, 0.05),
+                                          (71.0, 93.5, 9.0, 7.0, 9.5, 0.0), (45.0, 95.0, 8.5, 7.0, 9.5, 0.12)]):
+    zmin = min(Q.ground_z(ter, x + dx, y + dy) for dx in (-w / 2, w / 2) for dy in (-d / 2, d / 2))
+    L.house(f'edgehouse{k}', w, d, h, (x, y, zmin - 0.4), rot, L.pbr(f'pastel{k % 6}', 'plastered_wall_02', scale=3, rough=0.9, tint=pastel[k % 6]),
+            terra, snowy=False, windows_lit=False)
+Q.bank_trees(ter, [(49.0, 80.0, 0.42), (54.0, 84.0, 0.33), (74.0, 78.5, 0.38), (86.0, 77.0, 0.3), (30.0, 80.0, 0.4), (44.0, 75.0, 0.3), (99.0, 77.0, 0.45)])
+Q.fence(ter, [(65.0, 76.5), (64.0, 84.5), (56.0, 89.0)], offset=2.8)
+Q.fence(ter, [(59.0, 76.5), (58.5, 82.0), (52.0, 86.5)], offset=-0.0)
 
 # ---------------------------------------------------------------- cast
 mom = L.villager(1)                      # round glasses, grey coat: pushes the pram
@@ -121,7 +133,7 @@ cam = L.camera((70, 14, 15), (59, 50, 0), lens=26, focus=(RX, 52, 1.5), fstop=6.
 fam = lambda f: Vector((RX, 50.2 + V * (f - 1) + 0.5, deck_z(50.2 + V * (f - 1)) + 0.9))
 Q.key_cam(cam, 1, (57.0, 33.5, 8.8), (61.8, 55.0, 0.0), focus=fam(1), lens=24)
 Q.key_cam(cam, 31, (61.2, 40.5, 6.6), (61.6, 63.0, 4.0), focus=fam(31), lens=24)
-Q.key_cam(cam, 61, (64.6, 47.0, 4.7), (61.0, 72.0, 9.2), focus=fam(61), lens=24)
+Q.key_cam(cam, 61, (63.7, 46.6, 5.0), (60.5, 72.0, 11.0), focus=fam(61), lens=23)
 L.smooth_keys()
 L.anim_setup(FR)
 

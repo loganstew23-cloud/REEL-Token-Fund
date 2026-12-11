@@ -7,7 +7,7 @@ import lib as L
 
 rad = math.radians
 SUN_ELEV, SUN_AZIM = 34.0, 0.0
-GOLD = (1.0, 0.74, 0.4)
+GOLD = (1.0, 0.62, 0.24)
 
 
 def threads1(s):
@@ -19,7 +19,7 @@ def world_base(sun_energy=5.0, village=True, town=True, forest=True, ledge=True)
     L.sky(elev=SUN_ELEV, azim=SUN_AZIM, strength=0.45)
     sunl = L.sun(elev=SUN_ELEV, azim=SUN_AZIM, energy=sun_energy, color=(1.0, 0.86, 0.68))
     ter = L.terrain(); L.peaks()
-    if village: L.village()
+    if village: L.village(); face_square()
     if town: L.sunny_town()
     L.village_shadow(sunl)
     if ledge: L.ledge()
@@ -82,23 +82,23 @@ def sun_sprite(cam, dist=6000, radius=70, origin=None):
 
 
 # ---------------------------------------------------------------- the beam and the golden patch
-def beam_mat(name='BeamHaze', rgb=GOLD, strength=1.6, alpha=0.22):
-    """Soft visible shaft of light in winter haze: brighter on the axis (facing), fading out towards the far end.
-    Node 'AMT' (Math multiply, input 1) scales the whole beam for keyframing."""
+def beam_mat(name='BeamHaze', rgb=GOLD, strength=1.6, alpha=0.4):
+    """Soft shaft of light in winter haze for the beam ribbon (UV u across, v along): bell profile across, quick fade-in at
+    the mirror, gentle fade-out at the ground, a little drifting haze noise. Node 'AMT' (multiply, input 1) keys it on/off."""
     m, nt = L._nt(name); nt.nodes.clear(); N, Ln = nt.nodes, nt.links
     out = N.new('ShaderNodeOutputMaterial')
-    lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.5
-    face = N.new('ShaderNodeMath'); face.operation = 'SUBTRACT'; face.inputs[0].default_value = 1.0; Ln.new(lw.outputs['Facing'], face.inputs[1])
-    fp = N.new('ShaderNodeMath'); fp.operation = 'POWER'; Ln.new(face.outputs[0], fp.inputs[0]); fp.inputs[1].default_value = 1.6
-    tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); Ln.new(tc.outputs['Generated'], sep.inputs[0])
-    # Generated Z: 0 at the mirror, 1 at the ground; fade in fast near the mirror and out gently near the ground
-    a1 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Z'], a1.inputs['Value']); a1.inputs['From Min'].default_value = 0.0; a1.inputs['From Max'].default_value = 0.05
-    a2 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Z'], a2.inputs['Value']); a2.inputs['From Min'].default_value = 1.0; a2.inputs['From Max'].default_value = 0.55
+    uv = N.new('ShaderNodeUVMap'); sep = N.new('ShaderNodeSeparateXYZ'); Ln.new(uv.outputs['UV'], sep.inputs[0])
+    c = N.new('ShaderNodeMath'); c.operation = 'MULTIPLY_ADD'; Ln.new(sep.outputs['X'], c.inputs[0]); c.inputs[1].default_value = 2.0; c.inputs[2].default_value = -1.0
+    ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; Ln.new(c.outputs[0], ab.inputs[0])
+    inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; Ln.new(ab.outputs[0], inv.inputs[1]); inv.use_clamp = True
+    prof = N.new('ShaderNodeMath'); prof.operation = 'POWER'; Ln.new(inv.outputs[0], prof.inputs[0]); prof.inputs[1].default_value = 1.7
+    a1 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Y'], a1.inputs['Value']); a1.inputs['From Min'].default_value = 0.0; a1.inputs['From Max'].default_value = 0.04
+    a2 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Y'], a2.inputs['Value']); a2.inputs['From Min'].default_value = 1.0; a2.inputs['From Max'].default_value = 0.6
     ln = N.new('ShaderNodeMath'); ln.operation = 'MULTIPLY'; Ln.new(a1.outputs['Result'], ln.inputs[0]); Ln.new(a2.outputs['Result'], ln.inputs[1])
-    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0; nz.inputs['Detail'].default_value = 2.0
-    Ln.new(tc.outputs['Generated'], nz.inputs['Vector'])
-    nmr = N.new('ShaderNodeMapRange'); Ln.new(nz.outputs['Fac'], nmr.inputs['Value']); nmr.inputs['To Min'].default_value = 0.65; nmr.inputs['To Max'].default_value = 1.15
-    f1 = N.new('ShaderNodeMath'); f1.operation = 'MULTIPLY'; Ln.new(fp.outputs[0], f1.inputs[0]); Ln.new(ln.outputs[0], f1.inputs[1])
+    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.03; nz.inputs['Detail'].default_value = 2.0
+    Ln.new(tc.outputs['Object'], nz.inputs['Vector'])
+    nmr = N.new('ShaderNodeMapRange'); Ln.new(nz.outputs['Fac'], nmr.inputs['Value']); nmr.inputs['To Min'].default_value = 0.7; nmr.inputs['To Max'].default_value = 1.2
+    f1 = N.new('ShaderNodeMath'); f1.operation = 'MULTIPLY'; Ln.new(prof.outputs[0], f1.inputs[0]); Ln.new(ln.outputs[0], f1.inputs[1])
     f2 = N.new('ShaderNodeMath'); f2.operation = 'MULTIPLY'; Ln.new(f1.outputs[0], f2.inputs[0]); Ln.new(nmr.outputs['Result'], f2.inputs[1])
     f3 = N.new('ShaderNodeMath'); f3.operation = 'MULTIPLY'; Ln.new(f2.outputs[0], f3.inputs[0]); f3.inputs[1].default_value = alpha
     amt = N.new('ShaderNodeMath'); amt.name = 'AMT'; amt.operation = 'MULTIPLY'; amt.use_clamp = True; Ln.new(f3.outputs[0], amt.inputs[0]); amt.inputs[1].default_value = 1.0
@@ -108,24 +108,31 @@ def beam_mat(name='BeamHaze', rgb=GOLD, strength=1.6, alpha=0.22):
     return m
 
 
-def beam(start, end, w0=(4.0, 2.4), r1=24.0, name='Beam', mat=None, seg=48):
-    """A tapered shaft from the mirror face (an ellipse w0 half-sizes) to the ground patch (radius r1).
+def beam(start, end, w0=(4.0, 2.4), r1=24.0, name='Beam', mat=None, rows=24, cam=None):
+    """The shaft of light from the mirror face to the ground patch: a soft ribbon along the beam axis that always turns its face
+    to the camera (Locked Track on the axis), so it shows the cone's true width with a soft profile from any off-axis view.
     Origin at `start`, local +Z towards `end`: scale Z 0..1 grows it down the valley."""
     start, end = Vector(start), Vector(end); v = end - start
-    bm = bmesh.new(); ring0, ring1 = [], []
-    for k in range(seg):
-        a = k / seg * math.tau
-        ring0.append(bm.verts.new((math.cos(a) * w0[0], math.sin(a) * w0[1], 0)))
-        ring1.append(bm.verts.new((math.cos(a) * r1, math.sin(a) * r1, v.length)))
-    for k in range(seg):
-        bm.faces.new((ring0[k], ring0[(k + 1) % seg], ring1[(k + 1) % seg], ring1[k]))
-    o = L.mesh_obj(name, bm, mat or beam_mat(), smooth=True); o.location = start
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); grid = []
+    for j in range(rows + 1):
+        s_ = j / rows; w = w0[0] + (r1 - w0[0]) * s_
+        grid.append([bm.verts.new((-w, 0, s_ * v.length)), bm.verts.new((w, 0, s_ * v.length))])
+    for j in range(rows):
+        f = bm.faces.new((grid[j][0], grid[j][1], grid[j + 1][1], grid[j + 1][0]))
+        for lp, uvv in zip(f.loops, [(0, j / rows), (1, j / rows), (1, (j + 1) / rows), (0, (j + 1) / rows)]): lp[uvl].uv = uvv
+    o = L.mesh_obj(name, bm, mat or beam_mat()); o.location = start
     o.rotation_euler = v.normalized().to_track_quat('Z', 'Y').to_euler()
     camera_only(o)
+    if cam is not None: face_cam(o, cam)
     return o
 
 
-def patch_light(target=None, elev=62.0, towards=None, dist=95.0, radius=27.0, irr=7.0, rgb=GOLD, blend=0.45):
+def face_cam(o, cam):
+    c = o.constraints.new('LOCKED_TRACK'); c.target = cam; c.track_axis = 'TRACK_NEGATIVE_Y'; c.lock_axis = 'LOCK_Z'
+    return c
+
+
+def patch_light(target=None, elev=62.0, towards=None, dist=95.0, radius=27.0, irr=5.2, rgb=GOLD, blend=0.45):
     """The golden patch of reflected sun on the square: a soft spot from the mirror's side, placed below the shadow plane.
     irr = target irradiance (W/m^2, the sun lamp is 5)."""
     tgt = Vector(target or (L.VILLAGE_C[0], L.VILLAGE_C[1], L.height(*L.VILLAGE_C)))
@@ -370,3 +377,12 @@ def shade_eyes(t, sx=-1):
     """One hand flat over the brow like a visor."""
     h = t.h; sh = _sh(t, sx)
     return (sh + Vector((sx * 0.13 * h, -0.13 * h, 0.06 * h)), Vector((sx * 0.03 * h, -t.r * 1.15, t.head_z + t.r * 0.42)))
+
+
+def face_square():
+    """Same fix as kit_q3.face_square (lib.village turns house fronts away from the square): turn each house by pi in place."""
+    n = 0
+    for o in bpy.data.objects:
+        if o.type == 'EMPTY' and o.parent is None and o.name.startswith('house') and o.name[5:].isdigit():
+            o.rotation_euler.z += math.pi; n += 1
+    return n

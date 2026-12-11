@@ -89,6 +89,31 @@ def townsperson(i, seed=0):
     rnd = random.Random(i * 31 + seed + 7)
     return L.Toon(f'towns{i}', h=rnd.uniform(1.45, 1.8), body=TOWN_COATS[i % len(TOWN_COATS)], **L.LOOKS[(i + 1) % len(L.LOOKS)])
 
+def airy(start=120.0, full=1500.0, mix=0.75):
+    """Lighter aerial perspective (call BEFORE building anything): far mountains fade towards the haze blue instead of
+    reading dark and heavy. Only changes this scene's materials (lib.HAZE is read when each material is made)."""
+    L.HAZE[1], L.HAZE[2], L.HAZE[3] = start, full, mix
+
+def rival_hair(t):
+    """Make the rival's slicked-back hair read as hair (not a black band): comb grooves running front to back and a
+    glossy highlight streak, all on the hair cap's surface (children of lib's hair object, so they follow the neck rig)."""
+    hair = bpy.data.objects.get(t.name + '_hair')
+    if hair is None: return None
+    R = t.r * 1.03
+    groove = L.toon(t.name + '_hair_groove', (0.2, 0.2, 0.24)); shine = L.toon(t.name + '_hair_shine', (0.62, 0.66, 0.78))
+    out = []
+    for k, u in enumerate((-0.62, -0.36, -0.1, 0.16, 0.42, 0.66)):
+        x = u * R; rho = math.sqrt(max(R * R - x * x, 1e-6)) * 1.012
+        pts = [(x, -rho * math.sin(a), rho * math.cos(a)) for a in [rad(v) for v in range(62, -91, -19)]]
+        out.append(L.tube(f'{t.name}_groove{k}', pts, t.r * 0.012, groove, hair))
+    x = 0.3 * R; rho = math.sqrt(R * R - x * x) * 1.018
+    pts = [(x, -rho * math.sin(a), rho * math.cos(a)) for a in [rad(v) for v in range(48, -31, -13)]]
+    out.append(L.tube(t.name + '_shine', pts, t.r * 0.03, shine, hair))
+    # a little swept-back wave at the front hairline
+    pts = [(-0.55 * R, -0.78 * R, 0.5 * R), (-0.1 * R, -0.9 * R, 0.42 * R), (0.35 * R, -0.86 * R, 0.5 * R), (0.62 * R, -0.7 * R, 0.6 * R)]
+    out.append(L.tube(t.name + '_wave', [(p[0], p[1] * 1.02, p[2]) for p in pts], t.r * 0.02, groove, hair))
+    return out
+
 HEAD_PARTS = ('_head', '_eye', '_brow', '_mouth', '_must', '_hair', '_hat', '_bob', '_gl', '_beard')
 def neck_rig(t):
     """Lets the head tilt (laugh = head thrown back, nod, look up) without touching lib: head + face + hair/hat/glasses
@@ -283,14 +308,15 @@ def cafe(loc=CAFE_LOC, rot=0.0, clear=True):
         for i, p in enumerate(pts[1:-1]):
             b = L.sphere(f'lbulb{sx}{i}', 0.045, p - Vector((0, 0, 0.06)), bulb, seg=10, ring=6); parent_keep(b, root, b.location.copy())
     # tables + chairs (0 = the rival's table at the front, 1 = the townspeople's table next to it)
-    T = [(-1.0, -1.2), (0.7, -4.0), (-5.6, -2.8), (5.8, 0.8), (-4.2, 2.6)]
+    T = [(-1.0, -2.2), (0.8, -4.55), (-5.6, -2.8), (5.8, 0.8), (-4.2, 2.6)]
     tables, seats = [], []
     for i, (tx, ty) in enumerate(T):
         bistro_table(f'ctable{i}', (tx, ty, 0), root)
         ss = []
         n = 3 if i != 0 else 2
-        for k in range(n):
-            ang = rad(90 + k * 360 / n + i * 25)
+        angs = [210, 270, 330] if i == 1 else [90 + k * 360 / n + i * 25 for k in range(n)]   # table 1: everyone faces north (the café)
+        for k, angd in enumerate(angs):
+            ang = rad(angd)
             cx, cy = tx + math.cos(ang) * 0.72, ty + math.sin(ang) * 0.72
             face = math.atan2(ty - cy, tx - cx) + math.pi / 2        # Toon faces -Y: rot_z so it faces the table
             bistro_chair(f'cchair{i}{k}', (cx, cy, 0), face, root)

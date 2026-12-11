@@ -67,7 +67,7 @@ class Bridge:
         snowm = L.pbr('snowroof', rgb=(0.93, 0.95, 1.0), rough=0.55)
         n = 48; ys = [y_c - half_len + 2 * half_len * i / n for i in range(n + 1)]
         self.root = bpy.data.objects.new('bridge', None); L.link(self.root)
-        body = self._strip('bridge_body', ys, -width / 2 - 0.35, width / 2 + 0.35, lambda y: self.deck(y) - 0.08, self.bottom, stone)
+        body = self._strip('bridge_body', ys, -width / 2 - 0.5, width / 2 + 0.5, lambda y: self.deck(y) - 0.08, self.bottom, stone)
         top = self._strip('bridge_deck', ys, -width / 2, width / 2, lambda y: self.deck(y), lambda y: self.deck(y) - 0.1, cobble)
         for sx in (-1, 1):
             xa, xb = sorted((sx * (width / 2), sx * (width / 2 + 0.42)))
@@ -76,7 +76,7 @@ class Bridge:
         # end posts
         for sx in (-1, 1):
             for yy in (ys[3], ys[-4]):
-                p = L.box(f'post{sx}{yy:.0f}', (0.6, 0.6, 1.3), (x + sx * (width / 2 + 0.21), yy, self.deck(yy) + 0.45), stone, bevel=0.04); p.parent = self.root
+                p = L.box(f'post{sx}{yy:.0f}', (0.6, 0.6, 2.2), (x + sx * (width / 2 + 0.21), yy, self.deck(yy) + 0.0), stone, bevel=0.04); p.parent = self.root
                 c = L.box(f'postcap{sx}{yy:.0f}', (0.66, 0.66, 0.16), (x + sx * (width / 2 + 0.21), yy, self.deck(yy) + 1.16), snowm, bevel=0.06); c.parent = self.root
         # keystone ring round the arch (dressed voussoirs on both faces)
         for sx in (-1, 1):
@@ -112,7 +112,7 @@ class Bridge:
 
 def road(ter, pts, width=4.2, name='road', lift=0.06):
     """Snowy cobbled road ribbon draped on the terrain through pts [(x, y), ...]."""
-    mat = L.pbr('road_cobble', 'cobblestone_floor_01', scale=1.6, rough=0.85, snow=0.55, snow_scale=0.7)
+    mat = L.pbr('road_cobble', 'cobblestone_floor_01', scale=1.6, rough=0.85, snow=0.3, snow_scale=0.7, tint=(0.85, 0.8, 0.75))
     bm = bmesh.new(); rows = []
     dense = []
     for a, b in zip(pts, pts[1:]):
@@ -145,6 +145,33 @@ def shadow_ridge(y_w, top=12.0, x0=-200, x1=220, seed=7):
     for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
         setattr(o, a, False)
     return o
+
+def bank_trees(ter, spots):
+    """Single snowy pines (instances of lib's pine prototype) at (x, y, scale); trunk base sunk into the ground."""
+    col = bpy.data.collections.get('PineProto') or L.pine_proto(); out = []
+    for k, (x, y, sc) in enumerate(spots):
+        e = bpy.data.objects.new(f'btree{k}', None); e.instance_type = 'COLLECTION'; e.instance_collection = col; L.link(e)
+        e.location = (x, y, ground_z(ter, x, y) - 0.3 * sc); e.scale = (sc, sc, sc * random.Random(k).uniform(0.9, 1.15)); e.rotation_euler = (0, 0, k * 1.7)
+        out.append(e)
+    return out
+
+def fence(ter, pts, offset=0.0, step=1.6):
+    """Old wooden post-and-rail fence following pts, posts dug into the snow."""
+    wood = L.pbr('fence_wood', 'coated_pine', scale=0.8, rgb=(0.35, 0.24, 0.15), tint=(0.7, 0.5, 0.35)); out = []
+    dense = []
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector(a), Vector(b); n = max(1, int((b - a).length / step))
+        for k in range(n): dense.append(a + (b - a) * k / n)
+    dense.append(Vector(pts[-1])); tops = []
+    for i, p in enumerate(dense):
+        z = ground_z(ter, p.x + offset, p.y)
+        o = L.box(f'fpost{len(bpy.data.objects)}', (0.12, 0.12, 1.4), (p.x + offset, p.y, z + 0.45), wood); o.rotation_euler = (0, 0, 0.1 * i); out.append(o)
+        tops.append(Vector((p.x + offset, p.y, z)))
+    for h in (0.55, 0.95):
+        for a, b in zip(tops, tops[1:]):
+            m = (a + b) / 2 + Vector((0, 0, h)); v = b - a
+            r = L.box(f'frail{len(bpy.data.objects)}', (0.06, v.length + 0.1, 0.09), m, wood); r.rotation_euler = (0, 0, math.atan2(-v.x, v.y)); out.append(r)
+    return out
 
 # ---------------------------------------------------------------- props
 def pram(name='pram', body_rgb=(0.32, 0.12, 0.12)):
@@ -262,28 +289,25 @@ def breath_mat():
     Ln.new(mx.outputs[0], o.inputs['Surface'])
     return m
 
-def breath_puffs(toon, times, fwd_world, frames_total, life=8, name=None):
-    """White breath clouds from a toon's mouth: each puff appears at `t`, drifts forward/up, grows and fades out."""
-    name = name or toon.name + '_breath'; mat = breath_mat() if 'Breath' not in bpy.data.materials else bpy.data.materials['Breath']
-    out = []
+def breath_puffs(name, times, size=0.05):
+    """White breath clouds (a cluster of soft spheres per puff). Returns [(group_empty, start_frame)]; key them with key_puff."""
+    mat = bpy.data.materials.get('Breath') or breath_mat(); out = []
     for k, t in enumerate(times):
         grp = bpy.data.objects.new(f'{name}{k}', None); L.link(grp)
         for j, (dx, dz, r) in enumerate([(0, 0, 1.0), (0.05, 0.03, 0.75), (-0.05, 0.02, 0.7), (0.02, 0.06, 0.6)]):
-            s = L.sphere(f'{name}{k}_{j}', 0.05 * r * toon.h / 1.6, (dx, 0, dz), mat, seg=16, ring=10); s.parent = grp
-            s.visible_shadow = False
-        out.append((grp, t))
-    def key(get_mouth_world):
-        for grp, t in out:
-            for f in (max(1, t - 1), t, t + life // 2, t + life):
-                if f > frames_total + 1: continue
-                age = (f - t) / life
-                m = get_mouth_world(min(max(t, 1), frames_total))
-                grp.location = m + Vector(fwd_world) * (0.08 + 0.45 * max(age, 0)) + Vector((0, 0, 0.12 * max(age, 0)))
-                sc = 0.0 if f < t else 0.4 + 1.6 * age if age < 1 else 0.0
-                if f >= t + life: sc = 0.0
-                grp.scale = (sc, sc, sc)
-                grp.keyframe_insert('location', frame=f); grp.keyframe_insert('scale', frame=f)
-    return out, key
+            sp = L.sphere(f'{name}{k}_{j}', size * r, (dx, 0, dz), mat, seg=16, ring=10); sp.parent = grp; sp.visible_shadow = False
+        grp.scale = (0, 0, 0); out.append((grp, t))
+    return out
+
+def key_puff(grp, t, mouth, fwd, life=8, last=10 ** 6):
+    """Puff leaves the mouth at frame t, drifts forward and up, swells and vanishes after `life` frames."""
+    fwd = Vector(fwd).normalized()
+    for f, age in ((t - 1, 0.0), (t, 0.0), (t + 1, 0.15), (t + life // 2, 0.55), (t + life - 1, 0.9), (t + life, 1.0)):
+        if f < 1 or f > last: continue
+        grp.location = Vector(mouth) + fwd * (0.06 + 0.4 * age) + Vector((0, 0, 0.1 * age))
+        sc = 0.0 if f < t else (0.0 if age >= 1.0 else 0.45 + 1.4 * age)
+        grp.scale = (sc, sc, sc)
+        grp.keyframe_insert('location', frame=f); grp.keyframe_insert('scale', frame=f)
 
 # ---------------------------------------------------------------- acting helpers (root space; front is -Y)
 def shoulders(t):
