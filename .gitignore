@@ -1,5 +1,10 @@
 __pycache__
-.claude
+# .claude: keep shared skills and settings in git, ignore local/session files
+.claude/*
+!.claude/skills/
+!.claude/settings.json
+.claude/settings.local.json
+.claude/**/node_modules/
 .cursor
 .pytest_cache
 .ruff_cache
