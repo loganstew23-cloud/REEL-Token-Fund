@@ -30,8 +30,8 @@ Write one `CONTRACT.md` for the Short (see the Paperclip one): Blender axes and 
 
 ## User gates (do not skip)
 1. **First-frame review**: before the full build, send the user the first key frame of shot 1 (or of each quarter's first shot) and wait for approval of the look.
-2. **1-shot motion preview**: before animating everything, send one finished motion clip and wait for approval. Do not save or commit motion until the user approves it.
-3. Then all 4 agents finish their quarters. Post progress updates during long renders; the user wants them.
+2. **No other gate** (user, 2026-12-11): once the first frame is approved, do not ask again: no motion-preview approval, no per-shot approval. Self-review every render at full size, fix your own mistakes, and keep going; the user messages if they see something missed or want a change.
+3. All 4 agents finish their quarters. Post progress updates during long renders; the user wants them.
 
 ## Assembly
 Concatenate the 12 (or N) clips in order on the voice track, check total length equals the voice length, export 1080x1920 MP4. Music and SFX only if the user asks.

@@ -9,5 +9,5 @@ Follow `.claude/skills/shorts-video/RENDER.md` exactly. In short:
 1. Build your sets and characters in Blender to the shared contract, reusing the shared character, prop and set builders so all quarters match.
 2. Render 2 to 3 high-detail 1080x1920 key frames per shot: flat cel-shaded 2D characters with thick black outlines on richly detailed lit 3D sets with depth of field. No captions or words; only a number on a prop.
 3. Add motion with a free, watermark-free open-weight image-to-video model (Wan or LTX-Video), $0 spend. Motion acts out each sentence literally; each clip matches its voice timing exactly.
-4. Respect the user gates: first-frame review and a 1-shot motion preview go to the user before the full build. Never save or commit motion before the preview is approved.
+4. Respect the user gate: only the first-frame look needs the user's approval. After that, never stop to ask: self-review your frames at full size, fix your own mistakes, and finish.
 5. Report back per shot: key frame paths, clip path and duration, and anything off-spec. Give short progress updates during long renders.
