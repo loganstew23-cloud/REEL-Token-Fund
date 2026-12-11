@@ -22,10 +22,13 @@ Write one `CONTRACT.md` for the Short (see the Paperclip one): Blender axes and 
    - Depth of field: render foreground (background as holdout) and a background plate, blur the plate and composite (`comp.py`).
    - Colour: view transform Standard, look Medium Contrast, exposure -1.0 (AgX/Filmic turn reds pink).
    - No captions, subtitles, logos or words anywhere; only a number on a prop.
-3. **Motion**: animate each shot from its key frames with a free, watermark-free open-weight image-to-video model: Wan (2.x I2V, first/last-frame) or LTX-Video. $0 spend: no paid APIs, no watermarked tools.
-   - The motion acts out that shot's sentence literally (who moves, which way, towards or away from camera).
-   - Each clip matches its voice timing exactly (trim or retime to the shot's start/end from the timings table).
-   - Keep the flat 2D character look and outlines; reject clips that morph faces, add text or drift off-model.
+3. **Motion** (user-approved method, Paperclip shot 1, 2026-12-11): animate **in Blender itself**: free, no watermark, on-model every frame. Open-weight image-to-video (Wan / LTX-Video) is only an option where a GPU or a reachable free Space exists; the cloud sandbox has no GPU and blocks *.hf.space, Replicate and fal.ai.
+   - **Static plate, once:** desk/props layer sharp (room held out, characters hidden from camera and shadows) over the blurred room plate.
+   - **Character layer per drawing:** rebuild the character with an interpolated pose (grip/hand world targets, head tilt/pitch/yaw, lean, expression), everything else as holdout so props in front still cut it out, `film_transparent`, Cycles 5 samples + denoise (flat emission characters stay clean). About 25 s per 1080x1920 drawing on 4 CPUs.
+   - **On twos:** 12 drawings per second shown at 24 fps. Slow 2D push-in on the composite (1.00 to 1.06, never stalls).
+   - **Acting = the sentence, literally:** beats written against the shot's time range; anticipation before big moves, eased arcs, a blink, an expression change on the key word; props switch from grip to resting spot on the release drawing.
+   - **Assemble:** `python blender/assemble.py <animdir> <bg_plate.png> <t0> <t1> voice.wav shotNN.mp4`: composite, push-in, exact voice slice.
+   - Reference implementation: `blender/anim1.py` (timeline functions `grip_at`, `pose_at`, `place_clip`; jobs `plate`, `frames`) with the shared builders in `blender/` (`chars.py` cast + pose API, `env.py` living room, `sets_int.py`, `sets_ext.py`, `shot1.py` look pass, `comp.py` DOF). Poly Haven assets are not committed: re-download with `scripts/polyhaven.py` into `blender/assets/` (see `blender/CONTRACT.md`).
 4. **Hand back** per shot: key frames (`shotNN-a.jpg`, `-b`, `-c`), clip (`shotNN.mp4`, 1080x1920, exact duration), and a one-line note on anything off-spec.
 
 ## User gates (do not skip)
