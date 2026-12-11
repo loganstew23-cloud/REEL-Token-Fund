@@ -1,0 +1,90 @@
+[
+ {
+  "text": "A hotel owner wrapped a melting glacier in white blankets the size of 3 football fields.",
+  "start": 0.04,
+  "end": 4.78,
+  "cut_in": 0.0,
+  "cut_out": 5.04,
+  "len": 5.04
+ },
+ {
+  "text": "She and the rival owner next door each dig an ice cave, fighting for the same tourists.",
+  "start": 5.3,
+  "end": 9.6,
+  "cut_in": 5.04,
+  "cut_out": 9.83,
+  "len": 4.79
+ },
+ {
+  "text": "The rival owner laughs from his balcony, \"Careful, your glacier might catch a cold.\"",
+  "start": 10.06,
+  "end": 14.3,
+  "cut_in": 9.83,
+  "cut_out": 14.52,
+  "len": 4.69
+ },
+ {
+  "text": "She says nothing and keeps stitching blanket after blanket across the ice above her cave.",
+  "start": 14.74,
+  "end": 19.0,
+  "cut_in": 14.52,
+  "cut_out": 19.16,
+  "len": 4.64
+ },
+ {
+  "text": "Meanwhile, he waves tourists toward her hill: \"Come see the world's biggest bed!\"",
+  "start": 19.32,
+  "end": 23.48,
+  "cut_in": 19.16,
+  "cut_out": 23.72,
+  "len": 4.56
+ },
+ {
+  "text": "All summer his bare cave stays packed, while hers hides under lumpy white sheets.",
+  "start": 23.96,
+  "end": 28.34,
+  "cut_in": 23.72,
+  "cut_out": 28.53,
+  "len": 4.81
+ },
+ {
+  "text": "But each morning, her cave's walls are still blue, sharp and bone dry.",
+  "start": 28.72,
+  "end": 32.88,
+  "cut_in": 28.53,
+  "cut_out": 33.09,
+  "len": 4.56
+ },
+ {
+  "text": "Then the 9-day heatwave hits.",
+  "start": 33.3,
+  "end": 35.22,
+  "cut_in": 33.09,
+  "cut_out": 35.43,
+  "len": 2.34
+ },
+ {
+  "text": "His cave's ceiling drips, sags, then crashes down into a muddy brown river.",
+  "start": 35.64,
+  "end": 40.1,
+  "cut_in": 35.43,
+  "cut_out": 40.29,
+  "len": 4.86
+ },
+ {
+  "text": "You see, the fleece reflects sunlight and blocks warm air, cutting melt by up to 70 percent.",
+  "start": 40.48,
+  "end": 45.2,
+  "cut_in": 40.29,
+  "cut_out": 45.4,
+  "len": 5.11
+ },
+ {
+  "text": "So next summer, the rival kneels on the ice, sewing a giant bed for his own cave.",
+  "start": 45.6,
+  "end": 49.9,
+  "cut_in": 45.4,
+  "cut_out": 50.59,
+  "len": 5.19
+ }
+]
