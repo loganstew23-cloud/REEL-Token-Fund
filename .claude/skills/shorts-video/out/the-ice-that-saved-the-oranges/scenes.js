@@ -25,6 +25,7 @@ const shotOf = (t) => { for (let i = T.length - 2; i >= 0; i--) if (t >= T[i]) r
 // ---------- layout ----------
 const FROWS = [-3.2, -8.2, -13.2, -18.2], RROWS = [3.2, 8.2, 13.2, 18.2], ZS = Array.from({ length: 12 }, (_, i) => -34 + i * 4);   // trees z -34..10
 const AISLE_F = -5.7, AISLE_R = 5.7;
+const inBarnYard = (x, z) => Math.abs(x - 11) < 5.0 && Math.abs(z + 21) < 6.6;   // barn footprint + yard: no trees, no pots
 const POT_ROWS = [5.7, 10.7, 15.7], POT_Z = Array.from({ length: 23 }, (_, i) => -34 + i * 2);   // 69 pots + the front row's 5 = the 87 he owns (rest off screen)
 const BARN = [11, -21], TRUCK = [-10.2, 16.2], SIGN = [-4.35, 4.1];
 const TOP = 1.2;   // trunk height
@@ -39,6 +40,7 @@ const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); 
 // ---------- orchard trees (instanced: trunks, canopy blobs, oranges, ink hulls, ice shells, icicles) ----------
 function orchard(scene, xs, key) {
   const trees = []; for (const x of xs) for (const z of ZS) trees.push({ x: x + (R() - 0.5) * 0.3, z: z + (R() - 0.5) * 0.3, s: 0.92 + R() * 0.18 });
+  for (let i = trees.length - 1; i >= 0; i--) if (inBarnYard(trees[i].x, trees[i].z)) trees.splice(i, 1);
   const blobs = [], fruit = [];
   for (const tr of trees) {
     const B = [[0, 2.25, 0, 1.15], [-0.75, 1.95, 0.35, 0.8], [0.72, 2.0, -0.3, 0.82], [0.2, 2.95, 0.15, 0.78], [-0.25, 2.15, -0.8, 0.75], [0.3, 2.05, 0.82, 0.72]];
@@ -71,7 +73,7 @@ function orchard(scene, xs, key) {
     blobs.forEach((b, i) => { const [ox, oy] = off(b); const sy = 1 - sag * 0.12;
       C.m.setMatrixAt(i, M4.compose(V.set(b.tr.x + b.x + ox, b.y + oy, b.tr.z + b.z), Q.identity(), S3.set(b.r, b.r * sy, b.r)));
       if (ice) ice.setMatrixAt(i, M4.compose(V.set(b.tr.x + b.x + ox, b.y + oy - 0.02, b.tr.z + b.z), Q.identity(), S3.set(b.r * 1.06, b.r * sy * 1.06, b.r * 1.06))); });
-    C.m.instanceMatrix.needsUpdate = true; if (ice) { ice.instanceMatrix.needsUpdate = true; ice.material.opacity = 0.42 * iceK; ice.visible = iceK > 0.01; }
+    C.m.instanceMatrix.needsUpdate = true; if (ice) { ice.instanceMatrix.needsUpdate = true; ice.material.opacity = (iceK > 0.7 && iceK < 0.8 ? 0.16 : 0.36) * iceK; ice.visible = iceK > 0.01; }
     fruit.forEach((f, i) => { const b = { y: f.y, tr: f.tr }; const [ox, oy] = off(b); const s = hidden.has(i) ? 0 : 1;
       F.m.setMatrixAt(i, M4.compose(V.set(f.tr.x + f.x + ox, f.y + oy, f.tr.z + f.z), Q.identity(), S3.set(s, s, s))); }); F.m.instanceMatrix.needsUpdate = true;
     if (icicles) { icicles.m.visible = iceK > 0.05; icicles.tips.forEach((p, i) => { const b = p.b; const [ox, oy] = off(b); const yb = b.y + oy - Math.sqrt(Math.max(0, b.r * b.r - p.x * p.x - p.z * p.z)) * (1 - sag * 0.12) + 0.03;
@@ -80,6 +82,14 @@ function orchard(scene, xs, key) {
   return { trees, blobs, fruit, leafM, fruitM, update, hidden, fruitPos: (i, out) => out.set(fruit[i].tr.x + fruit[i].x, fruit[i].y, fruit[i].tr.z + fruit[i].z) };
 }
 let FO, RO;
+let SAGF = 0;   // farmer-orchard sag of the current frame (cameras + macro orange stay clear of the drooping canopies)
+function clearOf(p, pad, sagF = SAGF) {
+  for (let pass = 0; pass < 3; pass++) for (const [O, sg] of [[FO, sagF], [RO, 0]]) for (const b of O.blobs) {
+    const cx = b.tr.x + b.x, cz = b.tr.z + b.z; if (Math.abs(p.x - cx) > 3 || Math.abs(p.z - cz) > 3) continue;
+    const cy = b.y - sg * (b.y - 1.2) * 0.16, sy = 1 - sg * 0.12, R0 = b.r * 1.08 + pad;
+    const dx = p.x - cx, dy = (p.y - cy) / sy, dz = p.z - cz, d = Math.hypot(dx, dy, dz);
+    if (d < R0) { const h = Math.hypot(dx, dz) || 1e-3, k = R0 / Math.max(d, 1e-3); if (d < 1e-3) { p.x = cx + R0; continue; } p.x = cx + dx * k; p.y = cy + dy * k * sy; p.z = cz + dz * k; } }
+  return p; }
 
 // ---------- fire pots (smudge pots): iron body, chimney, flame sprite, smoke puffs ----------
 const flameTex = () => canvasTex(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.72, 2, w / 2, h * 0.62, h * 0.55); gr.addColorStop(0, 'rgba(255,250,210,1)'); gr.addColorStop(0.25, 'rgba(255,200,70,0.95)'); gr.addColorStop(0.55, 'rgba(255,110,20,0.6)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -100,6 +110,7 @@ function makePots(scene) {
     scene.add(g); const p = { g, fl, gl, sm, x, z, on: 1e9, off: 1e9, seed: R() * 10 }; pots.push(p); return p; };
   for (const x of POT_ROWS) for (const z of POT_Z) { if (x === AISLE_R && z > 0) continue; add(x + 0.45, z + 1, null); }
   [2, 4, 6, 8].forEach((z) => add(AISLE_R + 0.45, z + 0.3, null)); add(AISLE_R + 0.45, 10.3, '87');
+  pots = pots.filter((p) => { const k = inBarnYard(p.x, p.z) && Math.abs(p.z + 21) < 5.2; if (k) scene.remove(p.g); return !k; });
   // warm light pool: the 6 lit pots nearest the camera get a real light each
   for (let i = 0; i < 6; i++) { const l = new THREE.PointLight('#ff9a3c', 0, 9, 1.6); scene.add(l); potLights.push(l); }
 }
@@ -155,7 +166,7 @@ function barn(scene) {   // red barn: open door onto a lit hay interior, round c
   const clock = new THREE.Group(); clock.position.set(0, H + 1.0, D / 2 + 0.05); g.add(clock);
   clock.add(ink(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 40).rotateX(Math.PI / 2), white), 0.04));
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.56, 40), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c, w) => { c.fillStyle = '#fbf7ec'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, 7); c.fill();
-    c.fillStyle = '#222'; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; c.save(); c.translate(w / 2 + Math.sin(a) * 104, w / 2 - Math.cos(a) * 104); c.rotate(a); c.fillRect(-4, -12, 8, k % 3 ? 14 : 24); c.restore(); } }) }));
+    c.fillStyle = '#222'; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; c.save(); c.translate(w / 2 + Math.sin(a) * 104, w / 2 - Math.cos(a) * 104); c.rotate(a); c.fillRect(-4, -12, 8, k % 3 ? 14 : 24); c.restore(); } }), color: '#b9b2a2' }));
   face.position.z = 0.065; clock.add(face);
   const hand = (len, wid, a) => { const m = new THREE.Mesh(new THREE.BoxGeometry(wid, len, 0.02).translate(0, len / 2 - 0.05, 0), new THREE.MeshBasicMaterial({ color: '#1a1a1a' })); m.position.z = 0.08; m.rotation.z = -a; clock.add(m); };
   hand(0.42, 0.05, 0); hand(0.3, 0.07, Math.PI / 2);   // minute at 12, hour at 3 -> 3:00
@@ -180,10 +191,10 @@ function crate(scene, x, z, y = 0, full = 0) { const g = new THREE.Group(); g.po
 let crates = [], carried;
 
 // ---------- the macro orange (thermometer reads 32 inside its ice shell) ----------
-let hero = {}; const FARMER_TAP = [-5.05, 2.55];
+let hero = {}; const FARMER_TAP = [-5.05, 2.55];   // nudged at build so the macro orange hangs clear of the canopy
 function macroOrange(scene) {
   const g = new THREE.Group(); scene.add(g); hero.g = g;
-  const o = ink(new THREE.Mesh(new THREE.SphereGeometry(0.09, 32, 24), toon(THREE, '#ff8a12', { emissive: new THREE.Color('#5a2a00'), emissiveIntensity: 0.3 })), 0.006); g.add(o);
+  const o = ink(new THREE.Mesh(new THREE.SphereGeometry(0.09, 32, 24), toon(THREE, '#ff8a12', { emissive: new THREE.Color('#5a2a00'), emissiveIntensity: 0.3 })), 0.006); g.add(o); hero.o = o;
   // dimpled peel highlight + leaf + stem up to the branch
   const lf = ink(new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), toon(THREE, '#3f9a3a')), 0.004); lf.scale.set(1.3, 0.25, 0.6); lf.position.set(0.03, 0.095, 0); lf.rotation.z = 0.4; g.add(lf);
   const st = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 1, 6), toon(THREE, '#5a3a22')); g.add(st); hero.stem = st;
@@ -274,18 +285,21 @@ export async function setup({ scene, renderer, camera }) {
   scene.add(fence(THREE, L, [[0, -38], [0, 18]], { gap: 2.4, h: 1.05, color: '#9a7350' }));
   FO = orchard(scene, FROWS, 'farmer'); RO = orchard(scene, RROWS, 'rival');
   makePots(scene); sign400(scene); factoryG = factory(scene); barn(scene); truck(scene);
-  crates = [crate(scene, -5.55, 11.0, 0, 3), crate(scene, -6.6, 12.25, 0, 12), crate(scene, -6.6, 12.25, 0.4, 12), crate(scene, -7.25, 12.3, 0, 12)];
+  crates = [crate(scene, -6.35, 10.95, 0, 3), crate(scene, -6.6, 12.25, 0, 12), crate(scene, -6.6, 12.25, 0.4, 12), crate(scene, -7.25, 12.3, 0, 12)];
   carried = crate(scene, 0, 0, 0, 12);
   macroOrange(scene); cast(scene); props(scene);
   // pot lighting times: the rival walks the front row and lights each pot as he passes it (shot 5)
   const W5 = walk5(); for (const p of pots) { if (p.x === AISLE_R + 0.45 && p.z > 1.5) { let tt = T[4]; for (; tt < T[5]; tt += 0.02) { if (moveAlong(tt, W5.pts, W5.o).z > p.z - 0.4) break; } p.on = tt; } else p.on = T[4] - 0.5; }
   // 3 a.m.: the gust blows them out left -> right (+x), a little ragged in z
-  for (const p of pots) p.off = T[7] + 0.9 + (p.x - 5) * 0.11 + (p.z % 3) * 0.03 + R() * 0.12;
+  for (const p of pots) p.off = T[7] + 0.7 + (p.z + 34) / 45 * 2.4 + (p.x - 5) * 0.02 + R() * 0.12;   // far rows first, the wave rolls to the front '87' pot
   // macro orange: hangs exactly where the farmer's pointing fingertip lands (evaluated once, pure)
   farmerTapPose(T[6] + 2.0); farmer.g.updateMatrixWorld(true); const tip = new THREE.Vector3(); farmer.handRigs.R.fingers[1].b2.getWorldPosition(tip);
   hero.g.position.set(tip.x + 0.17, tip.y - 0.02, tip.z + 0.02);
+  { const want = hero.g.position.clone(), ok = clearOf(want.clone(), 0.3, 1); ok.y = want.y; clearOf(ok, 0.3, 1);   // keep height, slide out sideways
+    FARMER_TAP[0] += ok.x - want.x; FARMER_TAP[1] += ok.z - want.z; hero.g.position.copy(ok); }
   const top = new THREE.Vector3(hero.g.position.x + 0.15, 2.05, hero.g.position.z); const len = top.y - hero.g.position.y - 0.08; hero.stem.position.set(0.075, 0.09 + len / 2, 0); hero.stem.scale.y = len; hero.stem.rotation.z = Math.atan2(0.15, len) * -1;
-  console.error('DBG hero', hero.g.position.toArray().map((v) => v.toFixed(2)).join(','));
+  { const t0 = T[8] + 0.62; act(t0, 8); rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); let best = 1e9;
+    RO.fruit.forEach((_, i) => { const d = RO.fruitPos(i, V2).distanceTo(V); if (d < best) { best = d; GRAB_I = i; } }); RO.hidden.clear(); }
   scene.add(camera); flash = makeFlash(THREE, camera, { max: 0.35 });
   rings = [makeRing(THREE, scene, 3.45, 1.0, 2.2, T[8] + 1.25, { r: 0.6 })];
   post = makePost(THREE, renderer, { bloom: 0.45, threshold: 0.85, radius: 0.55 });
@@ -358,30 +372,31 @@ function act(t, s) {
     hero.g.visible = true;
     if (s === 6) farmerTapPose(t); else { farmerTapPose(T[6]); farmer.g.visible = false; }
   } else if (s === 7) {   // 3 a.m.: the gust blows every pot out; rival runs out of the barn with a lantern
-    const m = moveAlong(t, [[BARN[0], BARN[1] + 4.2], [BARN[0] - 2.5, BARN[1] + 11]], { speed: 3.2, t0: T[7] + 1.4, acc: 0.3, gait: 'run', seed: 6 });
+    const m = moveAlong(t, [[BARN[0], BARN[1] + 4.2], [10.75, BARN[1] + 12.5]], { speed: 3.2, t0: T[7] + 1.4, acc: 0.3, gait: 'run', seed: 6 });
     const p = m.pose; arm(p, 'R', [0.35, 0.9, 0.3, 0.1], HAND.fist);
     place(rival, p, m.x, m.z, m.done || u < 1.4 ? 0.3 : m.yaw, t, null, { yaw: 1.2, gaze: [-0.2, 0], emo: emoTrack([[0, 'shock'], [T[7] + 2.2, 'scream']], t), talk: 0.7 });
     rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); lantern.position.copy(V); lantern.visible = true;
-    leaves.forEach((l, i) => { const [a, b, c] = l.s; const k = ((t * (0.5 + a * 0.4) + b) % 1); l.m.visible = t > T[7] + 0.6; l.m.position.set(-4 + k * 22, 0.3 + c * 3.2 + Math.sin(t * 5 + i) * 0.3, -14 + a * 22); l.m.rotation.set(t * 7 * a, t * 5 * b, t * 3); });
+    leaves.forEach((l, i) => { const [a, b, c] = l.s; const k = ((t * (0.5 + a * 0.4) + b) % 1); l.m.visible = t > T[7] + 0.6; l.m.position.set(6 + a * 9, 0.3 + c * 3.2 + Math.sin(t * 5 + i) * 0.3, -24 + k * 26); l.m.rotation.set(t * 7 * a, t * 5 * b, t * 3); });
   } else if (s === 8) {   // frost spreads; rival grabs an orange, knocks it on the trunk: rock solid
     const GR = T[8] + 0.65, KN = T[8] + 1.25; let p = ACT.idleHD(t, { seed: 5 });
     const k1 = springStep(t - (GR - 0.35), 11, 0.75), kn = t > KN - 0.25 ? Math.max(0, Math.sin((t - (KN - 0.25)) / 0.25 * Math.PI / 2)) * Math.exp(-Math.max(0, t - KN) * 4) : 0;
-    arm(p, 'R', [lerp(-0.05, 1.7, k1) - kn * 0.5, lerp(0.15, 0.4, k1) + kn * 0.4, 0.15, 0.05], k1 > 0.4 ? HAND.fist : HAND.relax);
-    place(rival, p, 4.25, 2.55, -Math.PI / 2 + 0.25, t, [3.3, 2.2], { gaze: [0, t > KN ? 0.0 : 0.2], emo: emoTrack([[0, 'worried'], [KN + 0.05, 'shock']], t) });
+    const k2 = springStep(t - (GR + 0.2), 9, 0.8); arm(p, 'R', [lerp(lerp(-0.05, 1.7, k1), 0.95, k2) - kn * 0.3, lerp(lerp(0.15, 0.4, k1), 1.45, k2) + kn * 0.3, 0.25 * k2, 0.05], k1 > 0.4 ? HAND.fist : HAND.relax);
+    const tn = springStep(t - (GR + 0.15), 7, 0.85); place(rival, p, 4.45, 2.6, lerp(-Math.PI / 2 + 0.9, 0.35, tn), t, tn > 0.5 ? [5.4, 6.4] : [3.7, 2.9], { gaze: [0, t > KN ? 0.0 : 0.2], emo: emoTrack([[0, 'worried'], [KN + 0.05, 'shock']], t) });
     if (t > GR) { rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); handOrange.position.copy(V).add(V2.set(0, 0.07, 0)); handOrange.visible = true; RO.hidden.add(GRAB_I); } else RO.hidden.delete(GRAB_I);
+    lantern.position.set(5.05, 0.27, 3.45); lantern.visible = true;   // set down at his feet: warm key light on the frost
   } else if (s === 10) {   // sunrise payoff: farmer cracks the ice + fills crates, driver loads the truck, rival holds his frozen 'popsicle'
     const p = ACT.idleHD(t, { seed: 2 }); const cyc = (u % 1.5) / 1.5, hit = Math.exp(-((cyc - 0.35) ** 2) / 0.004);
     arm(p, 'R', [1.4 + 0.5 * Math.sin(cyc * Math.PI * 2), 0.5 + hit * 0.3, 0.15, 0.1], cyc < 0.5 ? HAND.fist : HAND.open); arm(p, 'L', [0.3, 0.4, 0.15, 0.05]);
-    place(farmer, p, -4.6, 9.6, Math.PI / 2 - 0.2, t, [-3.2, 10], { emo: emoTrack([[0, 'happy']], t), gaze: [0, 0.1] });
+    place(farmer, p, -5.35, 10.3, Math.PI / 2 - 0.1, t, [-4.6, 10.3], { emo: emoTrack([[0, 'happy']], t), gaze: [0, 0.1] });
     shards.forEach((s1, i) => { const n = Math.floor(i / 20), t0 = T[10] + 0.5 + n * 1.5, a = t - t0; s1.m.visible = a > 0 && a < 1.2; if (!s1.m.visible) return;
-      s1.m.position.set(-3.9 + s1.v[0] * a * 0.6, 1.6 + s1.v[1] * a - 4.9 * a * a, 9.9 + s1.v[2] * a * 0.6); if (s1.m.position.y < 0.03) s1.m.position.y = 0.03; s1.m.rotation.set(a * 9 * s1.r, a * 7, 0); });
-    tossed.forEach((m, i) => { const t0 = T[10] + 1.0 + i * 1.5, a = (t - t0) / 0.55; m.visible = a > 0 && a < 1; if (!m.visible) return; m.position.set(lerp(-4.3, -5.55, a), 1.3 + Math.sin(a * Math.PI) * 0.5 - a * 1.0, lerp(9.8, 11.0, a)); });
+      s1.m.position.set(-4.65 - Math.abs(s1.v[0]) * a * 0.6, 1.6 + s1.v[1] * a - 4.9 * a * a, 10.3 + s1.v[2] * a * 0.6); if (s1.m.position.y < 0.03) s1.m.position.y = 0.03; s1.m.rotation.set(a * 9 * s1.r, a * 7, 0); });
+    tossed.forEach((m, i) => { const t0 = T[10] + 1.0 + i * 1.5, a = (t - t0) / 0.55; m.visible = a > 0 && a < 1; if (!m.visible) return; m.position.set(lerp(-4.75, -6.35, a), 1.3 + Math.sin(a * Math.PI) * 0.5 - a * 1.0, lerp(10.3, 10.95, a)); });
     crates[0].fr.forEach((o, i) => { o.visible = i < 3 + tossed.filter((_, k) => t > T[10] + 1.55 + k * 1.5).length; });
     // driver: carry crate stack -> truck tail, back, repeat
-    const C = 2.9, ph = (u + 0.4) % C, go = ph < C / 2, a = go ? ph : ph - C / 2; const A = [-6.9, 13.0], B = [-6.6, 15.4];
+    const C = 2.9, ph = (u + 0.4) % C, go = ph < C / 2, a = go ? ph : ph - C / 2; const A = [-7.0, 13.0], B = [-6.85, 15.9];
     const m = moveAlong(a, go ? [A, B] : [B, A], { speed: 1.6, t0: 0.15, acc: 0.3, seed: 8 }); const pd = m.pose;
     if (go) { arm(pd, 'R', [1.1, 0.9, 0.05, 0], HAND.open); arm(pd, 'L', [1.1, 0.9, 0.05, 0], HAND.open); }
-    place(driver, pd, m.x, m.z, m.done ? (go ? 0 : Math.PI) : m.yaw, t, null, { yaw: 1.3, emo: emoTrack([[0, 'smile']], t) });
+    place(driver, pd, m.x, m.z, m.done ? (go ? -Math.PI / 2 : Math.PI) : m.yaw, t, null, { yaw: 1.3, emo: emoTrack([[0, 'smile']], t) });
     if (go) { driver.g.updateMatrixWorld(true); driver.handRigs.R.g.getWorldPosition(V); driver.handRigs.L.g.getWorldPosition(V2); carried.g.position.copy(V).add(V2).multiplyScalar(0.5); carried.g.position.y -= 0.12; carried.g.rotation.y = driver.g.rotation.y; carried.g.visible = true; }
     const pr = ACT.idleHD(t, { seed: 5 }); pr.lean = 0.12; pr.tilt = 0.25; arm(pr, 'R', [0.9, 1.3, 0.1, 0], HAND.fist);
     place(rival, pr, 1.5, 9.4, -Math.PI / 2 - 0.4, t, [-4.6, 9.6], { gaze: [0, -0.2], emo: emoTrack([[0, 'sad']], t) });
@@ -400,19 +415,19 @@ function world(t, s, renderer) {
   const iceK = s < 4 ? 0 : s === 4 ? 0.35 : s === 10 ? 0.75 : 1, sag = iceK * (s === 10 ? 0.6 : 1);
   const wind = s === 7 ? sm(T[7] + 0.6, T[7] + 1.2, t) * (0.8 + 0.2 * Math.sin(t * 3)) : 0;
   const frost = s >= 8 ? (s === 8 ? sm(T[8], T[8] + 0.9, t) : 1) : 0;
-  FO.update(t, { sag, iceK }); RO.update(t, { wind });
+  SAGF = sag; FO.update(t, { sag, iceK }); RO.update(t, { wind });
   RO.leafM.color.set('#3f8f3a').lerp(new THREE.Color('#cfdcd8'), frost * (s === 10 ? 0.75 : 0.55)); RO.fruitM.color.set('#ff8a12').lerp(new THREE.Color('#f4e8d6'), frost * 0.85); RO.fruitM.emissiveIntensity = 0.25 * (1 - frost);
   // macro orange: ice shell grows during the reveal, warm glow pulses as each drop freezes
-  if (s === 6 || s === 9) { const H = hero; H.light.intensity = 2.5; let pulse = 0;
+  if (s === 6 || s === 9) { const H = hero; H.light.intensity = 1.2; let pulse = 0;
     H.drops.forEach((d) => { const a = t - d.t0; const r = 0.2 + 0.03 * (s === 9 ? 1 : 0); const end = V.set(Math.cos(d.a) * Math.cos(d.el) * r, Math.sin(d.el) * r * 1.2, Math.sin(d.a) * Math.cos(d.el) * r + 0.04);
-      d.d.visible = s === 9 && a > -0.6; if (!d.d.visible) return; if (a < 0) { d.d.position.copy(end).add(V2.set(0, -a * 1.6, 0)); d.d.scale.setScalar(1); } else { d.d.position.copy(end); d.d.scale.set(1.6, 0.5, 1.6); d.d.material.color.set('#eaf9ff'); pulse += Math.exp(-a * 3) * (a < 2 ? 1 : 0); } });
-    H.glow.material.opacity = s === 9 ? cl(0.25 + 0.6 * pulse, 0, 0.9) : 0.08; H.glow.scale.setScalar(0.42 + 0.1 * pulse); H.warm.intensity = s === 9 ? 0.6 + 1.6 * pulse : 0;
+      d.d.visible = s === 9 && a > -0.6; if (!d.d.visible) return; if (a < 0) { d.d.position.copy(end).add(V2.set(0, -a * 1.6, 0)); d.d.scale.setScalar(1); } else { d.d.position.copy(end); d.d.scale.setScalar(1.25); d.d.material.color.set('#eaf9ff'); pulse += Math.exp(-a * 3) * (a < 2 ? 1 : 0); } });
+    H.glow.material.opacity = s === 9 ? cl(0.12 + 0.3 * pulse, 0, 0.45) : 0.05; H.glow.scale.setScalar(0.4 + 0.08 * pulse); H.warm.intensity = 0; H.o.material.emissive.set(s === 9 ? '#ff6a10' : '#5a2a00'); H.o.material.emissiveIntensity = s === 9 ? 0.3 + 0.55 * cl(pulse, 0, 1) : 0.3;
     H.shell.scale.set(1 + (s === 9 ? 0.06 * sm(T[9], T[10], t) : 0), 1.2, 1); }
 }
 
 // ---------- cameras (pure, always moving) ----------
 function camKeys(cam, keys, u, fov = 40) { const e = u * u * (3 - 2 * u); const pts = keys.map((k) => new THREE.Vector3(...k[0])), lks = keys.map((k) => new THREE.Vector3(...k[1]));
-  cam.position.copy(pts.length > 1 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoint(e) : pts[0]); cam.lookAt(lks.length > 1 ? new THREE.CatmullRomCurve3(lks, false, 'centripetal').getPoint(e) : lks[0]); cam.fov = fov; cam.updateProjectionMatrix(); }
+  cam.position.copy(pts.length > 1 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoint(e) : pts[0]); clearOf(cam.position, 0.35); cam.lookAt(lks.length > 1 ? new THREE.CatmullRomCurve3(lks, false, 'centripetal').getPoint(e) : lks[0]); cam.fov = fov; cam.updateProjectionMatrix(); }
 function camera(t, s, cam) {
   const u = (t - T[s]) / (T[s + 1] - T[s]); const f = farmer.g.position, r = rival.g.position, h = hero.g.position;
   if (s === 0) camKeys(cam, [[[AISLE_F + 0.85, 0.5, 6.3], [AISLE_F - 0.1, 1.35, f.z - 0.5]], [[AISLE_F + 0.55, 0.62, 5.2], [AISLE_F - 0.1, 1.4, f.z - 0.5]]], u, 48);
@@ -421,11 +436,11 @@ function camera(t, s, cam) {
   else if (s === 3) camKeys(cam, [[[AISLE_F + 0.8, 1.2, 6.4], [AISLE_F, 1.45, 3.0]], [[AISLE_F + 0.2, 0.9, 6.0], [f.x, 1.2, f.z - 1.5]], [[AISLE_F + 0.15, 0.8, f.z + 3.6], [f.x, 1.0, f.z - 2]]], u, 46);
   else if (s === 4) camKeys(cam, [[[6.1, 0.85, 14.4], [5.6, 1.0, r.z - 1]], [[6.5, 1.0, 13.6], [5.7, 1.0, r.z - 1]]], u, 46);
   else if (s === 5) camKeys(cam, [[[0.4, 1.3, 17.2], [-0.4, 1.9, 0]], [[0.25, 1.45, 14.6], [-0.3, 1.8, 2]]], u, 50);
-  else if (s === 6) camKeys(cam, [[[h.x - 0.35, h.y + 0.1, h.z - 0.85], [h.x, h.y + 0.02, h.z + 0.06]], [[h.x - 0.25, h.y + 0.08, h.z - 0.68], [h.x, h.y + 0.02, h.z + 0.06]]], u, 40);
-  else if (s === 7) camKeys(cam, [[[0.5, 2.5, 13.8], [8.5, 1.8, -14]], [[1.2, 2.3, 13.0], [10.5, 1.6, -13]], [[1.6, 2.1, 12.2], [11, 1.4, -11]]], u, 46);
-  else if (s === 8) camKeys(cam, [[[2.85, 1.62, 4.9], [3.95, 1.45, 2.4]], [[3.0, 1.58, 4.55], [3.95, 1.45, 2.45]]], u, 44);
-  else if (s === 9) { const a = -1.75 + u * 0.9; camKeys(cam, [[[h.x + Math.sin(a) * 0.55, h.y + 0.14, h.z + Math.cos(a) * 0.55], [h.x, h.y + 0.01, h.z + 0.04]]], 0, 40); }
-  else camKeys(cam, [[[-2.6, 1.8, 19.2], [-4.4, 1.3, 11.0]], [[-3.4, 2.9, 18.2], [-4.6, 1.3, 10.8]]], u, 46);
+  else if (s === 6) camKeys(cam, [[[h.x - 0.32, h.y + 0.12, h.z + 0.95], [h.x - 0.03, h.y + 0.02, h.z + 0.05]], [[h.x - 0.2, h.y + 0.07, h.z + 0.72], [h.x - 0.02, h.y + 0.02, h.z + 0.06]]], u, 38);
+  else if (s === 7) camKeys(cam, [[[10.55, 2.7, 1.5], [10.9, 1.5, -17]], [[10.6, 2.3, -0.5], [10.85, 1.3, -14]], [[10.65, 1.9, -2.2], [10.8, 1.2, r.z - 1.5]]], u, 46);
+  else if (s === 8) camKeys(cam, [[[5.55, 1.6, 6.4], [4.15, 1.45, 2.5]], [[5.45, 1.55, 6.0], [4.15, 1.45, 2.55]]], u, 40);
+  else if (s === 9) { const a = -0.75 + u * 0.75; camKeys(cam, [[[h.x + Math.sin(a) * 0.72, h.y + 0.12, h.z + Math.cos(a) * 0.72], [h.x, h.y + 0.01, h.z + 0.04]]], 0, 40); }
+  else camKeys(cam, [[[-8.3, 1.9, 23.8], [-8.3, 1.5, 16.3]], [[-5.6, 1.65, 14.7], [-5.0, 1.35, 10.2]], [[0.25, 1.5, 12.3], [1.45, 1.35, 9.4]]], u, 44);
 }
 
 export function update(t, { camera: cam, renderer }) {
@@ -439,3 +454,22 @@ export function render(ctx, t) {
   const cutB = T.slice(1, -1).reduce((b, c) => Math.max(b, Math.exp(-Math.abs(t - c) * 16) * 0.08), 0);
   post.frame({ drawA: () => ctx.renderer.render(ctx.scene, ctx.camera), blur: cutB, vig: 0.3, sat: 1.12 });
 }
+
+// ---------- overlap audit (self-review only; never used by the render) ----------
+function inCanopy(p, sagF = SAGF) { for (const [O, sg] of [[FO, sagF], [RO, 0]]) for (const b of O.blobs) { const cx = b.tr.x + b.x, cz = b.tr.z + b.z; if (Math.abs(p.x - cx) > 2.5 || Math.abs(p.z - cz) > 2.5) continue;
+  const cy = b.y - sg * (b.y - 1.2) * 0.16, sy = 1 - sg * 0.12; if (Math.hypot(p.x - cx, (p.y - cy) / sy, p.z - cz) < b.r * 0.98) return true; } return false; }
+function audit() {
+  const out = [], C = [['farmer', farmer], ['rival', rival], ['driver', driver]].filter(([, c]) => c.g.visible), hp = {};
+  for (const [n, c] of C) { c.head.getWorldPosition(hp[n] = new THREE.Vector3()); }
+  for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const a = C[i][1].g.position, b = C[j][1].g.position; if (Math.hypot(a.x - b.x, a.z - b.z) < 0.5) out.push(C[i][0] + '~' + C[j][0]); }
+  for (const [n, c] of C) { const p = c.g.position;
+    for (const O of [FO, RO]) for (const tr of O.trees) if (Math.hypot(p.x - tr.x, p.z - tr.z) < 0.17 * tr.s + 0.2) out.push(n + '~trunk');
+    for (const q of pots) if (q.g.visible && Math.hypot(p.x - q.x, p.z - q.z) < 0.45) out.push(n + '~pot');
+    for (const k of crates) if (k.g.visible && Math.abs(p.x - k.g.position.x) < 0.5 && Math.abs(p.z - k.g.position.z) < 0.4) out.push(n + '~crate');
+    if (p.x > -12.8 && p.x < -7.3 && p.z > 14.85 && p.z < 17.55) out.push(n + '~truck');
+    if (Math.abs(p.x) < 0.22) out.push(n + '~fence'); if (Math.hypot(p.x - SIGN[0], p.z - SIGN[1]) < 0.55) out.push(n + '~sign');
+    if (inCanopy(hp[n])) out.push(n + ' head~canopy');
+    for (const [pn, o] of [['handOrange', handOrange], ['popsicle', popsicle], ['lantern', lantern], ['torch', torch]]) if (o.visible && o.getWorldPosition(V).distanceTo(hp[n]) < 0.26 * (c.h ?? 1)) out.push(n + ' head~' + pn); }
+  if (hero.g.visible && inCanopy(hero.g.position)) out.push('hero~canopy');
+  return [...new Set(out)]; }
+if (typeof window !== 'undefined') window.__audit = audit;
