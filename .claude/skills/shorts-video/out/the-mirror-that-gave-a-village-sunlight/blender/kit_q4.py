@@ -7,7 +7,7 @@ import lib as L
 
 rad = math.radians
 SUN_ELEV, SUN_AZIM = 34.0, 0.0
-GOLD = (1.0, 0.6, 0.22)
+GOLD = (1.0, 0.8, 0.56)          # warm low-sun white-gold: the lit square must read as sunlit SNOW, not sand
 
 
 def threads1(s):
@@ -145,7 +145,7 @@ def patch_light(target=None, elev=62.0, towards=None, dist=95.0, radius=27.0, ir
     return o
 
 
-def gold_film(radius=(25.0, 28.0), centre=None, albedo=(1.0, 0.66, 0.26), fac=0.72, name='GoldFilm'):
+def gold_film(radius=(25.0, 28.0), centre=None, albedo=(1.0, 0.88, 0.7), fac=0.42, name='GoldFilm'):
     """A soft golden film on the square under the patch: filters the cold sky light out of the lit cobbles so the patch reads
     gold, not pale pink-white. Elliptic soft disc 2 cm above the cobbles; no shadows. Node 'AMT' keys it with the light."""
     c = Vector(centre or (L.VILLAGE_C[0], L.VILLAGE_C[1], 0)); c.z = L.height(*L.VILLAGE_C) + 0.05 + 0.2 + 0.02
@@ -237,11 +237,9 @@ def glasses_on_face(t):
 
 
 def glasses_on_head(t):
-    """Pushed up onto the head, exactly where kit_q3.shades_on(..., 'head') puts them in shot 9 (use rotation HEAD_ROT)."""
-    hat = '_hat' in ''.join(c.name for c in t.root.children_recursive)
-    top = t.head_z + t.r * (1.02 if hat else 0.96)
-    return Vector((0, -t.r * 0.42, top - t.r * 0.06))
-HEAD_ROT = (rad(-38), 0, 0)
+    """Pushed up onto the head, in front of the hairline / hat / crown (clear of lib's fuller rival hair cap and its ink)."""
+    return Vector((0, -t.r * 0.82, t.head_z + t.r * 0.75))
+HEAD_ROT = (rad(-32), 0, 0)
 
 
 # ---------------------------------------------------------------- extra people

@@ -28,8 +28,8 @@ kl = L.key_light(R0 + V((0, 0, 1.3)), (0.08, -1.0, 0.7), energy=6000); kl.visibl
 # ---------------------------------------------------------------- the rival
 # (shot 9 continuity: his own joke shades are already pushed up on his head; he pulls them down over his eyes)
 h = rv.h
-SHIELD = ((-0.56, -0.36, 1.44), (-0.07, -0.5, 1.69))            # forearm flat over the brows like a visor (eyes stay visible)
-SHIELD2 = ((-0.55, -0.37, 1.42), (-0.09, -0.5, 1.67))
+SHIELD = ((-0.62, -0.25, 1.25), (-0.12, -0.5, 1.68))            # forearm flat over the brows like a visor (eyes stay visible)
+SHIELD2 = ((-0.61, -0.26, 1.23), (-0.14, -0.5, 1.66))
 HIP_L = ((0.33, 0.02, 0.98), (0.19, -0.11, 0.78))
 HIP_R = ((-0.33, 0.02, 0.98), (-0.19, -0.11, 0.78))
 G = Q.glasses_on_face(rv); GH = Q.glasses_on_head(rv)          # on the eyes / pushed up on the head (head space)
@@ -75,9 +75,9 @@ def mkey(f, armR=None, hat_loc=HAT, hat_rot=(0, 0, 0), face='smile'):
     hat.location = hat_loc; hat.rotation_euler = tuple(rad(a) for a in hat_rot)
     hat.keyframe_insert('location', frame=f); hat.keyframe_insert('rotation_euler', frame=f)
 mkey(1); mkey(26)
-mkey(32, ((-0.42, -0.14, 1.2), (-0.17, -0.13, HAT.z + 0.02)))
-mkey(38, ((-0.46, -0.18, 1.3), (-0.2, -0.17, HAT.z + 0.15)), HAT + V((-0.03, -0.06, 0.13)), (-24, 0, 8), face='proud')
-mkey(44, ((-0.42, -0.14, 1.2), (-0.17, -0.13, HAT.z + 0.02)))
+mkey(32, ((-0.42, -0.3, 1.18), (-0.13, -0.25, HAT.z + 0.02)))
+mkey(38, ((-0.45, -0.34, 1.28), (-0.16, -0.29, HAT.z + 0.15)), HAT + V((-0.03, -0.06, 0.13)), (-24, 0, 8), face='proud')
+mkey(44, ((-0.42, -0.3, 1.18), (-0.13, -0.25, HAT.z + 0.02)))
 mkey(50); mkey(FR)
 
 # ---------------------------------------------------------------- villagers dance, faces up to the light; children run

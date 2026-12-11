@@ -42,17 +42,17 @@ Q.led_keys(FR, period=4)
 # ---- the shaft of light: from the mirror face down to the square, growing down the valley, then the patch lights up
 tm = rad(11.4); n = Vector((0, math.cos(tm), -math.sin(tm)))
 start = P + n * 0.8; end = Q.at(0, 0) + Vector((0, 0, -0.2))
-bm_ = Q.beam_mat(strength=2.2, alpha=0.7)
+bm_ = Q.beam_mat(rgb=(1.0, 0.72, 0.4), strength=2.2, alpha=0.7)
 bmo = Q.beam(start, end, w0=(3.7, 2.2), r1=25.0, mat=bm_)   # faces the camera once it exists (below)
 for f, sz in ((1, 0.001), (8, 0.001), (20, 1.0), (FR, 1.0)):
     bmo.scale = (1, 1, sz); bmo.keyframe_insert('scale', frame=f)
 for f, v in ((1, 0.0), (8, 0.0), (12, 1.0), (FR, 1.0)):
     Q.key_node(bm_, 'AMT', 1, v, f)
-patch = Q.patch_light()
+patch = Q.patch_light(rgb=(1.0, 0.74, 0.46))     # warmer than shot 12's close-up: must read from the ledge
 E = patch.data.energy
 for f, e in ((1, 0.0), (17, 0.0), (22, E * 1.15), (26, E), (FR, E)):
     patch.data.energy = e; patch.data.keyframe_insert('energy', frame=f)
-film = Q.gold_film(); fm = film.active_material
+film = Q.gold_film(albedo=(1.0, 0.8, 0.52), fac=0.6); fm = film.active_material   # a bit warmer: it must read from 370 m
 for f, v in ((1, 0.0), (17, 0.0), (22, 1.0), (FR, 1.0)):
     Q.key_node(fm, 'AMT', 1, v, f)
 # ---- the square: tiny people; villagers throw up their arms when the light lands
