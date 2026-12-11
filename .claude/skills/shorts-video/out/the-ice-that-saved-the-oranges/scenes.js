@@ -26,7 +26,7 @@ const shotOf = (t) => { for (let i = T.length - 2; i >= 0; i--) if (t >= T[i]) r
 const FROWS = [-3.2, -8.2, -13.2, -18.2], RROWS = [3.2, 8.2, 13.2, 18.2], ZS = Array.from({ length: 12 }, (_, i) => -34 + i * 4);   // trees z -34..10
 const AISLE_F = -5.7, AISLE_R = 5.7;
 const POT_ROWS = [5.7, 10.7, 15.7], POT_Z = Array.from({ length: 23 }, (_, i) => -34 + i * 2);   // 69 pots + the front row's 5 = the 87 he owns (rest off screen)
-const BARN = [11, -21], TRUCK = [-9.6, 15.2], SIGN = [-4.15, 6.6];
+const BARN = [11, -21], TRUCK = [-10.2, 16.2], SIGN = [-4.35, 4.1];
 const TOP = 1.2;   // trunk height
 let sky, L, post, flash, rings = [], skyKey = '';
 let farmer, rival, driver, farmerHat, rivalHat;
@@ -49,7 +49,7 @@ function orchard(scene, xs, key) {
   }
   const leafM = toon(THREE, '#3f8f3a'), barkM = toon(THREE, '#7a5332'), fruitM = toon(THREE, '#ff8a12', { emissive: new THREE.Color('#5a2a00'), emissiveIntensity: 0.25 });
   const inkM = new THREE.MeshBasicMaterial({ color: '#141414', side: THREE.BackSide }); const hull = (w) => { const m = inkM.clone(); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${w.toFixed(3)};`); }; m.customProgramCacheKey = () => 'hull' + w; return m; };
-  const leafG = new THREE.IcosahedronGeometry(1, 3); { const p = leafG.attributes.position; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const n = 1 + 0.06 * Math.sin(V.x * 9) * Math.sin(V.y * 8) * Math.sin(V.z * 7); p.setXYZ(i, V.x * n, V.y * n, V.z * n); } leafG.computeVertexNormals(); }
+  const leafG = new THREE.SphereGeometry(1, 30, 22); { const p = leafG.attributes.position; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(V.x * 5 + 1) * Math.sin(V.y * 4) * Math.sin(V.z * 5 + 2) + 0.025 * Math.sin(V.x * 13) * Math.sin(V.z * 11); p.setXYZ(i, V.x * n, V.y * n, V.z * n); } leafG.computeVertexNormals(); }
   const trunkG = new THREE.CylinderGeometry(0.11, 0.17, 1, 10).translate(0, 0.5, 0), fruitG = new THREE.SphereGeometry(0.085, 14, 10);
   const mk = (geo, mat, n, hw) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
     let h = null; if (hw) { h = new THREE.InstancedMesh(geo, hull(hw), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; scene.add(h); } return { m, h }; };
@@ -108,8 +108,8 @@ function updatePots(t, cam) {
   for (const p of pots) { const a = sm(p.on, p.on + 0.15, t) * (1 - sm(p.off, p.off + 0.25, t)); const fl = 0.85 + 0.15 * Math.sin(t * 23 + p.seed * 7) * Math.sin(t * 13 + p.seed);
     p.fl.visible = p.gl.visible = a > 0.01; p.fl.scale.set(0.2 * a * fl, 0.42 * a * (0.9 + 0.2 * Math.sin(t * 17 + p.seed)), 1); p.gl.scale.setScalar(0.9 * a); p.gl.material.opacity = 0.55 * a;
     // smoke: thin while burning, a thick curl right after it is blown out (drifting with the wind toward +x)
-    const out = t > p.off ? cl((t - p.off) / 2.2) : -1;
-    p.sm.forEach((s, k) => { if (out >= 0 && out < 1) { const u = cl(out * 1.3 - k * 0.12); s.position.set(u * 1.1, 1.0 + u * 0.9, 0); s.scale.setScalar(0.25 + u * 0.7); s.material.opacity = 0.55 * (1 - u) * (u > 0 ? 1 : 0); }
+    const out = t > p.off ? cl((t - p.off) / 1.5) : -1;
+    p.sm.forEach((s, k) => { if (out >= 0 && out < 1) { const u = cl(out * 1.3 - k * 0.12); s.position.set(u * 1.1, 1.0 + u * 0.9, 0); s.scale.setScalar(0.25 + u * 0.7); s.material.opacity = 0.35 * (1 - u) * (u > 0 ? 1 : 0); }
       else if (a > 0.5) { const u = ((t * 0.45 + k / 3 + p.seed) % 1); s.position.set(u * 0.25, 1.1 + u * 1.3, 0); s.scale.setScalar(0.18 + u * 0.5); s.material.opacity = 0.16 * Math.sin(u * Math.PI); }
       else s.material.opacity = 0; });
     if (a > 0.2) lit.push([p, a * fl]); }
@@ -285,6 +285,7 @@ export async function setup({ scene, renderer, camera }) {
   farmerTapPose(T[6] + 2.0); farmer.g.updateMatrixWorld(true); const tip = new THREE.Vector3(); farmer.handRigs.R.fingers[1].b2.getWorldPosition(tip);
   hero.g.position.set(tip.x + 0.17, tip.y - 0.02, tip.z + 0.02);
   const top = new THREE.Vector3(hero.g.position.x + 0.15, 2.05, hero.g.position.z); const len = top.y - hero.g.position.y - 0.08; hero.stem.position.set(0.075, 0.09 + len / 2, 0); hero.stem.scale.y = len; hero.stem.rotation.z = Math.atan2(0.15, len) * -1;
+  console.error('DBG hero', hero.g.position.toArray().map((v) => v.toFixed(2)).join(','));
   scene.add(camera); flash = makeFlash(THREE, camera, { max: 0.35 });
   rings = [makeRing(THREE, scene, 3.45, 1.0, 2.2, T[8] + 1.25, { r: 0.6 })];
   post = makePost(THREE, renderer, { bloom: 0.45, threshold: 0.85, radius: 0.55 });
@@ -377,7 +378,7 @@ function act(t, s) {
     tossed.forEach((m, i) => { const t0 = T[10] + 1.0 + i * 1.5, a = (t - t0) / 0.55; m.visible = a > 0 && a < 1; if (!m.visible) return; m.position.set(lerp(-4.3, -5.55, a), 1.3 + Math.sin(a * Math.PI) * 0.5 - a * 1.0, lerp(9.8, 11.0, a)); });
     crates[0].fr.forEach((o, i) => { o.visible = i < 3 + tossed.filter((_, k) => t > T[10] + 1.55 + k * 1.5).length; });
     // driver: carry crate stack -> truck tail, back, repeat
-    const C = 2.9, ph = (u + 0.4) % C, go = ph < C / 2, a = go ? ph : ph - C / 2; const A = [-6.9, 13.2], B = [-6.6, 15.6];
+    const C = 2.9, ph = (u + 0.4) % C, go = ph < C / 2, a = go ? ph : ph - C / 2; const A = [-6.9, 13.0], B = [-6.6, 15.4];
     const m = moveAlong(a, go ? [A, B] : [B, A], { speed: 1.6, t0: 0.15, acc: 0.3, seed: 8 }); const pd = m.pose;
     if (go) { arm(pd, 'R', [1.1, 0.9, 0.05, 0], HAND.open); arm(pd, 'L', [1.1, 0.9, 0.05, 0], HAND.open); }
     place(driver, pd, m.x, m.z, m.done ? (go ? 0 : Math.PI) : m.yaw, t, null, { yaw: 1.3, emo: emoTrack([[0, 'smile']], t) });
@@ -392,7 +393,7 @@ let GRAB_I = 0;
 
 // ---------- world state per shot (sky, ice, frost, wind) ----------
 const SKIES = ['dusk', 'dusk', 'dusk', 'blue', 'night', 'night', 'night', 'night', 'night', 'night', 'sunrise'];
-const SKYX = { dusk: ['dusk', { elev: 4, azim: -25, sunI: 1.9, hemiI: 1.0, exp: 1.05 }], blue: ['dusk', { elev: -1, azim: -25, sunI: 0.7, hemiI: 0.8, night: 0.55, zen: '#16224a', hor: '#c27a6a' }],
+const SKYX = { dusk: ['golden', { elev: 5, azim: -30, sunI: 2.2, hemiI: 1.1, hor: '#ffc48a', zen: '#3a5aa0' }], blue: ['dusk', { elev: -1, azim: -25, sunI: 0.7, hemiI: 0.8, night: 0.55, zen: '#16224a', hor: '#c27a6a' }],
   night: ['night', { sunI: 0.9, hemiI: 0.75, elev: 40, azim: 150, hemiSky: '#6a7ac0' }], sunrise: ['golden', { elev: 7, azim: 30, sunI: 2.6, hemiI: 1.0 }] };
 function world(t, s, renderer) {
   const key = SKIES[s]; if (key !== skyKey) { skyKey = key; const [n, x] = SKYX[key]; sky.set(n, x); renderer.toneMappingExposure = key === 'night' ? 1.25 : key === 'blue' ? 1.15 : 1.05; }
@@ -414,17 +415,17 @@ function camKeys(cam, keys, u, fov = 40) { const e = u * u * (3 - 2 * u); const 
   cam.position.copy(pts.length > 1 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoint(e) : pts[0]); cam.lookAt(lks.length > 1 ? new THREE.CatmullRomCurve3(lks, false, 'centripetal').getPoint(e) : lks[0]); cam.fov = fov; cam.updateProjectionMatrix(); }
 function camera(t, s, cam) {
   const u = (t - T[s]) / (T[s + 1] - T[s]); const f = farmer.g.position, r = rival.g.position, h = hero.g.position;
-  if (s === 0) camKeys(cam, [[[AISLE_F + 0.9, 0.45, 8.6], [AISLE_F, 1.25, f.z - 1]], [[AISLE_F + 0.6, 0.6, 6.9], [AISLE_F, 1.3, f.z - 1]]], u, 50);
-  else if (s === 1) camKeys(cam, [[[0.15, 0.95, 11.8], [0.05, 1.9, 0]], [[0.1, 1.35, 10.6], [0.05, 2.1, 0]]], u, 44);
-  else if (s === 2) camKeys(cam, [[[2.9, 1.35, 11.4], [-0.6, 1.5, 7.2]], [[3.3, 1.55, 10.6], [-1.2, 1.4, 6.6]]], u, 42);
+  if (s === 0) camKeys(cam, [[[AISLE_F + 0.85, 0.5, 6.3], [AISLE_F - 0.1, 1.35, f.z - 0.5]], [[AISLE_F + 0.55, 0.62, 5.2], [AISLE_F - 0.1, 1.4, f.z - 0.5]]], u, 48);
+  else if (s === 1) camKeys(cam, [[[0.25, 0.9, 13.6], [0.05, 2.0, 0]], [[0.15, 1.3, 12.6], [0.05, 2.25, 0]]], u, 42);
+  else if (s === 2) camKeys(cam, [[[1.55, 1.4, 12.6], [-0.9, 1.45, 6.4]], [[1.75, 1.55, 11.9], [-1.4, 1.4, 5.8]]], u, 44);
   else if (s === 3) camKeys(cam, [[[AISLE_F + 0.8, 1.2, 6.4], [AISLE_F, 1.45, 3.0]], [[AISLE_F + 0.2, 0.9, 6.0], [f.x, 1.2, f.z - 1.5]], [[AISLE_F + 0.15, 0.8, f.z + 3.6], [f.x, 1.0, f.z - 2]]], u, 46);
-  else if (s === 4) camKeys(cam, [[[8.7, 0.9, 14.6], [5.6, 0.9, 4]], [[9.6, 1.1, 14.0], [6.0, 0.9, 5]]], u, 44);
+  else if (s === 4) camKeys(cam, [[[6.1, 0.85, 14.4], [5.6, 1.0, r.z - 1]], [[6.5, 1.0, 13.6], [5.7, 1.0, r.z - 1]]], u, 46);
   else if (s === 5) camKeys(cam, [[[0.4, 1.3, 17.2], [-0.4, 1.9, 0]], [[0.25, 1.45, 14.6], [-0.3, 1.8, 2]]], u, 50);
-  else if (s === 6) camKeys(cam, [[[h.x - 0.05, h.y + 0.08, h.z - 0.62], [h.x, h.y + 0.02, h.z + 0.04]], [[h.x + 0.05, h.y + 0.06, h.z - 0.46], [h.x, h.y + 0.02, h.z + 0.04]]], u, 40);
-  else if (s === 7) camKeys(cam, [[[1.0, 2.6, 9.5], [8.5, 1.8, -10]], [[3.5, 2.2, 8.6], [11, 1.6, -8]], [[5.2, 1.9, 7.4], [11, 1.4, -6]]], u, 52);
-  else if (s === 8) camKeys(cam, [[[5.9, 1.55, 4.3], [3.8, 1.55, 2.2]], [[5.6, 1.5, 3.95], [3.7, 1.5, 2.25]]], u, 42);
+  else if (s === 6) camKeys(cam, [[[h.x - 0.35, h.y + 0.1, h.z - 0.85], [h.x, h.y + 0.02, h.z + 0.06]], [[h.x - 0.25, h.y + 0.08, h.z - 0.68], [h.x, h.y + 0.02, h.z + 0.06]]], u, 40);
+  else if (s === 7) camKeys(cam, [[[0.5, 2.5, 13.8], [8.5, 1.8, -14]], [[1.2, 2.3, 13.0], [10.5, 1.6, -13]], [[1.6, 2.1, 12.2], [11, 1.4, -11]]], u, 46);
+  else if (s === 8) camKeys(cam, [[[2.85, 1.62, 4.9], [3.95, 1.45, 2.4]], [[3.0, 1.58, 4.55], [3.95, 1.45, 2.45]]], u, 44);
   else if (s === 9) { const a = -1.75 + u * 0.9; camKeys(cam, [[[h.x + Math.sin(a) * 0.55, h.y + 0.14, h.z + Math.cos(a) * 0.55], [h.x, h.y + 0.01, h.z + 0.04]]], 0, 40); }
-  else camKeys(cam, [[[-12.4, 1.7, 20.5], [-4.0, 1.4, 9.8]], [[-11.2, 3.0, 19.2], [-3.4, 1.3, 9.6]]], u, 42);
+  else camKeys(cam, [[[-2.6, 1.8, 19.2], [-4.4, 1.3, 11.0]], [[-3.4, 2.9, 18.2], [-4.6, 1.3, 10.8]]], u, 46);
 }
 
 export function update(t, { camera: cam, renderer }) {
