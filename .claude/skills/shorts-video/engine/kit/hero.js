@@ -135,7 +135,7 @@ export function makeStickManHD(T, o = {}) {
     return { e, ball, up, lo, s, qi: e.quaternion.clone().invert() }; });
   const brows = [-1, 1].map((s) => { const m = new T.Mesh(tubeGeo(T, 12, 8), inkM); m.frustumCulled = false; head.add(m); m.userData.s = s; return m; });
   // mouth: interior, tongue, upper + lower teeth, lip lines (upper/lower), smile creases
-  const MN = 24, DS = { side: T.DoubleSide }; const mouthM = new T.MeshBasicMaterial({ color: hero ? '#6a1422' : '#4a1018', ...DS }), toothM = new T.MeshBasicMaterial({ color: '#f6f3ec', ...DS }), tongueM = new T.MeshBasicMaterial({ color: '#ff6f86', ...DS });
+  const MN = 24, DS = { side: T.DoubleSide }; const mouthM = new T.MeshBasicMaterial({ color: hero ? '#6a1422' : '#4a1018', ...DS }), toothM = new T.MeshBasicMaterial({ color: o.teeth ?? '#f6f3ec', ...DS }), tongueM = new T.MeshBasicMaterial({ color: '#ff6f86', ...DS });
   const mouth = { inner: new T.Mesh(stripGeo(T, MN), mouthM), tongue: new T.Mesh(stripGeo(T, MN), tongueM), tUp: new T.Mesh(stripGeo(T, MN), toothM), tLo: new T.Mesh(stripGeo(T, MN), toothM),
     lipU: new T.Mesh(tubeGeo(T, MN + 1, 6), inkM), lipL: new T.Mesh(tubeGeo(T, MN + 1, 6), inkM), creases: [-1, 1].map(() => new T.Mesh(tubeGeo(T, 6, 5), inkM)) };
   for (const m of [mouth.inner, mouth.tongue, mouth.tUp, mouth.tLo, mouth.lipU, mouth.lipL, ...mouth.creases]) { m.frustumCulled = false; head.add(m); }
