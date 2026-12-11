@@ -3,6 +3,7 @@ __pycache__
 .claude/*
 !.claude/skills/
 !.claude/settings.json
+!.claude/agents/
 .claude/settings.local.json
 .claude/**/node_modules/
 .cursor
