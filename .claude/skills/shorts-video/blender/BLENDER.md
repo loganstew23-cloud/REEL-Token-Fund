@@ -15,7 +15,12 @@ video's own `out/<slug>/blender/` and move anything reusable back into `toolkit.
 - No captions, subtitles, logos or words ever; only numbers written on props.
 
 ## Format (fixed)
-- 1080x1920, assembled at 24 fps (never 30: 12 -> 30 holds frames 2,3,2,3 and judders); animation keyed at 12 fps "on twos" (`anim_setup(frames)`), frames = round(shot length * 12).
+- 1080x1920 at 24 real fps (every frame a new picture; never 30). Keys, key stills and `frames` stay in 12 fps units
+  (`anim_setup(frames)`, frames = round(shot length * 12)); `render_anim` time-remaps (frame 2k = key k, odd = in-between),
+  so the queue renders 2*frames+1 files. `FPS=12` env renders/assembles the old on-twos way.
+- Timing (snappy, never floaty): one action = 4-8 key frames (0.3-0.7 s) with a 1-2 frame anticipation and a small
+  overshoot, then a hold; chain 2-4 actions per shot instead of stretching one move over the whole shot. Ease-in/out
+  only on start/stop, not between every key; camera moves are slow, characters are quick.
 - Each shot = one script `shotNN.py` with modes `a|b|c` (key frames -> `renders/shotNN-x.jpg`), `<frame>` (single test frame),
   `anim` (all frames -> `renders/tmp/shotNN/f_####.jpg`). Args: `-- mode pct spp`. Copy `shot_template.py`.
 - Final anim settings: `-- anim 60 12` (60% res, 12 spp + OpenImageDenoise), lean bounces (inside `render_anim`).

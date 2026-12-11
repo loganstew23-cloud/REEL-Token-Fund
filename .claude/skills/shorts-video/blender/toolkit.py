@@ -793,7 +793,7 @@ def smooth_keys(ease='BEZIER'):
             for k in fc.keyframe_points: k.interpolation = ease; k.easing = 'AUTO'
 
 def anim_setup(frames, fps=12):
-    """Cartoon motion on twos: render at 12 fps; assemble at 24 fps (each frame held exactly 2 times)."""
+    """Keys and stills use 12 fps frame units (frames = round(len*12)); render_anim renders 24 real fps from them."""
     s = bpy.context.scene; s.render.fps = fps; s.frame_start = 1; s.frame_end = frames
     s.render.use_persistent_data = True
     return s
@@ -805,6 +805,9 @@ def render_anim(outdir, prefix='f'):
     s.render.filepath = os.path.join(outdir, 'f_')
     s.render.use_overwrite = False; s.render.use_placeholder = True
     s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '1'))
+    if int(os.environ.get('FPS', '24')) == 24 and s.render.frame_map_new == 1:
+        # 24 real fps, keys untouched: time remap makes frame 2k = key frame k and every odd frame a true in-between
+        e = s.frame_end; s.render.fps = 24; s.render.frame_map_old = 1; s.render.frame_map_new = 2; s.frame_start = 2; s.frame_end = 2 * e + 1
     c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2); c.glossy_bounces = min(c.glossy_bounces, 2)
     c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
     c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
