@@ -19,16 +19,17 @@ z = L.ledge_z()
 mroot, pivot = L.mirror(rot_z=math.pi, tilt=rad(T0))
 F = Vector((L.LEDGE[0], L.MIRROR_Y, z))
 L.ledge_props(F + Vector((0, -8, 0)))
-L.key_light(F + Vector((0, 2, 3.0)), (0.3, 1.0, 0.5), energy=9000)
+kl = L.key_light(F + Vector((0, 2, 3.0)), (0.3, 1.0, 0.5), energy=9000); kl.visible_glossy = False   # its disc showed in the mirror
 gear = Q.motor_gear(mroot)
 L.anim_setup(FR)
 
 # camera: close and low under the mirror's north face, pulling back and down over the ledge lip (drone feel)
 P = F + Vector((0, 0, L.PIVOT_H))                    # pivot (world)
-cam, tgt, fo = Q.cam_rig(F + Vector((3.2, 5.0, 0.7)), P + Vector((0.3, 0, 1.6)), lens=17, fstop=6.0, focus=P)
-Q.cam_key(cam, tgt, 1, F + Vector((3.2, 5.0, 0.7)), P + Vector((0.3, 0, 1.5)), lens=17, fo=fo, focus=P + Vector((0, 1.0, 0)))
-Q.cam_key(cam, tgt, 12, F + Vector((4.6, 8.0, 0.4)), P + Vector((0.2, 0, 1.0)), lens=19, fo=fo, focus=P + Vector((0, 0.6, 0)))
-Q.cam_key(cam, tgt, FR, F + Vector((6.0, 11.5, 0.1)), P + Vector((0.0, 0, 0.6)), lens=21, fo=fo, focus=P)
+C0, C1, C2 = F + Vector((0.8, 5.4, 0.6)), F + Vector((1.2, 9.0, 0.8)), F + Vector((1.5, 11.2, 1.1))
+cam, tgt, fo = Q.cam_rig(C0, P + Vector((0.2, 0, 1.6)), lens=16, fstop=6.0, focus=P)
+Q.cam_key(cam, tgt, 1, C0, P + Vector((0.3, 0, 0.9)), lens=16, fo=fo, focus=P + Vector((0, 1.0, 0)))
+Q.cam_key(cam, tgt, 12, C1, P + Vector((0.2, 0, 0.9)), lens=17, fo=fo, focus=P + Vector((0, 0.6, 0)))
+Q.cam_key(cam, tgt, FR, C2, P + Vector((0.1, 0, 1.0)), lens=19, fo=fo, focus=P)
 
 # the mirror turns: hold, ease through, settle (a tiny overshoot so the steel feels heavy)
 for f, t in ((1, T0), (4, T0), (16, T1 - 0.8), (20, T1), (FR, T1)):
@@ -39,12 +40,13 @@ for f, a in ((1, 0), (4, 0), (20, 7.5), (FR, 7.5)):
 Q.led_keys(FR, period=4)
 
 # the glint: a hot star blooming on the steel near its top edge + the sun peeking over the frame
-gl = Q.flare('Glint', 2.6, (0, -0.66, 1.7), (1.0, 0.95, 0.8), strength=14, star=1.0, cam=cam)
+gl = Q.flare('Glint', 2.6, (0.6, -3.2, 1.5)   # 2.5 m in front of the steel so the sprite never cuts through it
+            , (1.0, 0.95, 0.8), strength=14, star=1.0, cam=cam)
 gl.parent = pivot
 gm = gl.active_material
 for f, v in ((1, 0.0), (12, 0.0), (19, 1.0), (21, 0.85), (FR, 1.0)):
     Q.key_node(gm, 'AMT', 1, v, f)
-for f, sc in ((1, 0.2), (12, 0.4), (19, 2.6), (FR, 3.0)):
+for f, sc in ((1, 0.2), (12, 0.4), (19, 1.9), (FR, 2.1)):
     gl.scale = (sc,) * 3; gl.keyframe_insert('scale', frame=f)
 Q.sun_sprite(cam)
 

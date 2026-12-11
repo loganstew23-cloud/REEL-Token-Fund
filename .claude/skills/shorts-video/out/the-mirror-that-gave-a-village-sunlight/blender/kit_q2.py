@@ -17,8 +17,9 @@ rad = math.radians
 def clear_near(centre, r, prefixes=('thouse', 'house')):
     """Delete lib.village()/sunny_town() houses whose root lies within r metres (2D) of centre, so a set can stand there."""
     c = Vector(centre[:2]); gone = 0
-    for o in list(bpy.data.objects):
-        if o.type != 'EMPTY' or o.parent is not None: continue
+    for nm in [o.name for o in bpy.data.objects]:
+        o = bpy.data.objects.get(nm)
+        if o is None or o.type != 'EMPTY' or o.parent is not None: continue
         if not any(o.name.startswith(p) and o.name[len(p):].isdigit() for p in prefixes): continue
         if (Vector(o.location[:2]) - c).length < r:
             for ch in list(o.children_recursive): bpy.data.objects.remove(ch, do_unlink=True)
@@ -282,7 +283,7 @@ def cafe(loc=CAFE_LOC, rot=0.0, clear=True):
         for i, p in enumerate(pts[1:-1]):
             b = L.sphere(f'lbulb{sx}{i}', 0.045, p - Vector((0, 0, 0.06)), bulb, seg=10, ring=6); parent_keep(b, root, b.location.copy())
     # tables + chairs (0 = the rival's table at the front, 1 = the townspeople's table next to it)
-    T = [(-1.2, -3.6), (2.6, -2.6), (-5.6, -1.4), (5.8, 1.2), (-3.0, 2.4)]
+    T = [(-1.0, -1.2), (0.7, -4.0), (-5.6, -2.8), (5.8, 0.8), (-4.2, 2.6)]
     tables, seats = [], []
     for i, (tx, ty) in enumerate(T):
         bistro_table(f'ctable{i}', (tx, ty, 0), root)

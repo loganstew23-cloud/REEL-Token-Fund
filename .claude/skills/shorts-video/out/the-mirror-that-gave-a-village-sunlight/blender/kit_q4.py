@@ -329,3 +329,44 @@ def smooth_all():
 
 def frame_for(mode, frames, b=None):
     return {'a': 1, 'b': b or (frames + 1) // 2, 'c': frames}[mode]
+
+
+# ---------------------------------------------------------------- the square cast (same places in shots 11 and 12)
+SQ = Vector((L.VILLAGE_C[0], L.VILLAGE_C[1], 0))
+def sq_z(x=None, y=None):
+    """Top of the cobbled square (lib.village: a 0.4 m slab centred 0.05 above the ground at the centre)."""
+    return L.height(*L.VILLAGE_C) + 0.05 + 0.2
+
+def at(dx, dy):
+    return Vector((SQ.x + dx, SQ.y + dy, sq_z()))
+
+RIVAL_AT, MAYOR_AT = (3.6, -7.0), (1.7, -7.6)
+TOWNS_AT = [(6.2, -3.6), (7.9, -4.4), (9.6, -3.2), (11.0, -4.8)]
+DANCERS_AT = [(-1.6, -10.8), (-4.2, -5.6), (6.4, -10.4), (-6.8, -2.4), (5.2, 3.4), (-3.6, -14.0), (9.8, -8.8), (-9.4, -8.0),
+              (1.0, 4.2), (11.2, 1.0), (-2.4, 5.6), (-11.0, 1.8)]
+def kid_path(i):
+    """Children run round the fountain inside the bright patch."""
+    r = 4.4 + i * 1.3; a0 = -2.3 + i * 0.9
+    return [at(math.cos(a0 + k * 0.32) * r, math.sin(a0 + k * 0.32) * r) for k in range(12)]
+
+def square_cast(n_dancers=12, n_kids=3, n_towns=4):
+    cast = dict(rival=L.rival(), mayor=L.mayor(), dancers=[L.villager(i) for i in range(n_dancers)],
+                kids=[child(i) for i in range(n_kids)], towns=[townsperson(i) for i in range(n_towns)])
+    cast['rival'].place(at(*RIVAL_AT), rad(4)); cast['mayor'].place(at(*MAYOR_AT), rad(-6))
+    for i, (t, p) in enumerate(zip(cast['dancers'], DANCERS_AT)): t.place(at(*p), rad((i * 37) % 70 - 35))   # all roughly face the mirror (south)
+    for t, p in zip(cast['towns'], TOWNS_AT): t.place(at(*p), rad(-10))
+    cast['town_shades'] = []
+    for k, t in enumerate(cast['towns']):        # shot 9 continuity: sunglasses pushed up on their heads
+        g = sunglasses(f'tshades{k}', s=t.h / 1.95); g.parent = t.root; g.location = glasses_on_head(t); g.rotation_euler = (rad(-25), 0, 0)
+        cast['town_shades'].append(g)
+    return cast
+
+def arms_folded(t):
+    h = t.h; sh = {sx: _sh(t, sx) for sx in (1, -1)}
+    return dict(armL=(sh[1] + Vector((0.05 * h, -0.1 * h, -0.13 * h)), Vector((-t.tw * 0.25, -t.td * 0.62, t.torso_top - 0.15 * h))),
+                armR=(sh[-1] + Vector((-0.05 * h, -0.1 * h, -0.13 * h)), Vector((t.tw * 0.25, -t.td * 0.66, t.torso_top - 0.12 * h))))
+
+def shade_eyes(t, sx=-1):
+    """One hand flat over the brow like a visor."""
+    h = t.h; sh = _sh(t, sx)
+    return (sh + Vector((sx * 0.13 * h, -0.13 * h, 0.06 * h)), Vector((sx * 0.03 * h, -t.r * 1.15, t.head_z + t.r * 0.42)))
