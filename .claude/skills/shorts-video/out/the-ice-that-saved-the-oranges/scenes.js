@@ -125,7 +125,7 @@ function updatePots(t, cam) {
       else s.material.opacity = 0; });
     if (a > 0.2) lit.push([p, a * fl]); }
   lit.sort((A, B) => (cam.position.distanceToSquared(V.set(A[0].x, 1, A[0].z)) - cam.position.distanceToSquared(V2.set(B[0].x, 1, B[0].z))));
-  potLights.forEach((l, i) => { const q = lit[i]; if (q) { l.position.set(q[0].x, 1.05, q[0].z); l.intensity = 6 * q[1]; } else l.intensity = 0; });
+  potLights.forEach((l, i) => { const q = lit[i]; if (q) { l.position.set(q[0].x + 0.15, 0.95, q[0].z); l.intensity = 1.6 * q[1]; } else l.intensity = 0; });
 }
 
 // ---------- set pieces ----------
@@ -173,7 +173,7 @@ function barn(scene) {   // red barn: open door onto a lit hay interior, round c
   scene.add(g); }
 function truck(scene) {   // green juice-factory truck with an orange painted on the box
   const g = new THREE.Group(); g.position.set(TRUCK[0], 0, TRUCK[1]); g.rotation.y = 0;
-  const grn = toon(THREE, '#2f8a3a'), dark = toon(THREE, '#202226'), glass = toon(THREE, '#9fd0f0'), chrome = toon(THREE, '#cfd3da');
+  const grn = toon(THREE, '#3fa64a'), dark = toon(THREE, '#202226'), glass = toon(THREE, '#9fd0f0'), chrome = toon(THREE, '#cfd3da');
   const add = (geo, m, x, y, z, w = 0.03) => { const o = ink(new THREE.Mesh(geo, m), w); o.position.set(x, y, z); g.add(o); return o; };
   add(new THREE.BoxGeometry(4.2, 2.2, 2.3), grn, 0.6, 1.7, 0); add(new THREE.BoxGeometry(1.7, 1.5, 2.2), grn, -2.4, 1.35, 0); add(new THREE.BoxGeometry(0.05, 0.7, 1.9), glass, -3.26, 1.6, 0, 0.01);
   for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.9, 0.6, 0.05), glass, -2.4, 1.65, s * 1.11, 0.01);
@@ -250,10 +250,10 @@ function props(scene) {
   spray = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#d6f2ff', size: 0.045, transparent: true, opacity: 0.85, depthWrite: false, map: glowTex('220,245,255'), blending: THREE.NormalBlending }));
   spray.frustumCulled = false; spray.N = N; spray.seed = Array.from({ length: N }, () => [R(), R(), R()]); scene.add(spray);
   const fT = flameTex(), gT = glowTex();
-  torch = new THREE.Group(); torch.add(ink(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.7, 8).translate(0, 0.25, 0), toon(THREE, '#6a4426')), 0.006));
-  const tf = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); tf.center.set(0.5, 0.1); tf.position.y = 0.6; tf.scale.set(0.22, 0.45, 1); torch.add(tf); torch.fl = tf;
-  const tg = new THREE.Sprite(new THREE.SpriteMaterial({ map: gT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 })); tg.position.y = 0.7; tg.scale.setScalar(1.2); torch.add(tg);
-  torch.light = new THREE.PointLight('#ffa24a', 5, 7, 1.6); torch.light.position.y = 0.75; torch.add(torch.light); scene.add(torch);
+  torch = new THREE.Group(); torch.add(ink(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.45, 8).translate(0, 0.1, 0), toon(THREE, '#6a4426')), 0.006));
+  const tf = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); tf.center.set(0.5, 0.1); tf.position.y = 0.33; tf.scale.set(0.22, 0.45, 1); torch.add(tf); torch.fl = tf;
+  const tg = new THREE.Sprite(new THREE.SpriteMaterial({ map: gT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 })); tg.position.y = 0.42; tg.scale.setScalar(0.85); torch.add(tg);
+  torch.light = new THREE.PointLight('#ffa24a', 0.9, 6, 1.6); torch.light.position.y = 0.45; torch.add(torch.light); scene.add(torch);
   lantern = new THREE.Group(); lantern.add(ink(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.2, 10).translate(0, -0.16, 0), new THREE.MeshBasicMaterial({ color: '#ffe0a0' })), 0.008));
   lantern.add(ink(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.085, 0.05, 10).translate(0, -0.04, 0), toon(THREE, '#2a2a2e')), 0.006));
   const lg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('255,220,150'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 })); lg.position.y = -0.16; lg.scale.setScalar(0.8); lantern.add(lg);
@@ -344,7 +344,7 @@ function act(t, s) {
     place(rival, pr, 0.85, 6.6, -Math.PI / 2, t, look ? fac : [-0.75, 6.6], { gaze: look ? [0, 0.55] : [0, -0.05], emo: emoTrack([[0, 'smug'], [T[1] + 2.0, 'angry']], t) });
   } else if (s === 2) {   // DOUBT: rival laughs over the fence, points, mimes licking an orange popsicle; farmer keeps spraying
     const ph = u < 1.5 ? 0 : u < 2.75 ? 1 : 2; let p;
-    if (ph === 0) p = ACT.laugh(t, { seed: 2 }); else if (ph === 1) p = ACT.point(u - 1.5, { seed: 5, up: 0.05 }); else { p = ACT.idleHD(t, { seed: 5 }); const k = springStep(u - 2.75, 10, 0.75); arm(p, 'R', [lerp(0.2, 1.3, k), lerp(0.15, 1.45, k), 0.15, -0.15], HAND.fist); p.tilt = -0.08 * k; }
+    if (ph === 0) p = ACT.laugh(t, { seed: 2 }); else if (ph === 1) p = ACT.point(u - 1.5, { seed: 5, up: 0.05 }); else { p = ACT.idleHD(t, { seed: 5 }); const k = springStep(u - 2.75, 10, 0.75); arm(p, 'R', [lerp(0.2, 1.0, k), lerp(0.15, 1.1, k), 0.4, -0.15], HAND.fist); p.tilt = -0.08 * k; }
     place(rival, p, 0.6, 8.3, -Math.PI / 2 - 0.35, t, [-5.7, 0], { gaze: [0.1, 0], emo: emoTrack([[0, 'laugh'], [T[2] + 1.5, 'smug'], [T[2] + 2.8, 'laugh']], t), talk: ph === 2 ? chatter(t, 3, 0.8) : ph === 0 ? 0.5 + 0.4 * Math.abs(Math.sin(t * 11)) : 0 });
     if (ph === 2) { rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); popsicle.position.copy(V).add(V2.set(0, 0.06, 0)); popsicle.rotation.set(0, 0, 0.3); popsicle.visible = true; }
     const pf = ACT.idleHD(t, { seed: 2 }); const sw = 0.7 * Math.sin(t * 1.5); arm(pf, 'R', [1.05, 0.55, 0.2, 0.15], HAND.fist); arm(pf, 'L', [0.55, 1.2, 0.25, 0.1], HAND.fist); pf.twist = sw * 0.3;
@@ -360,7 +360,7 @@ function act(t, s) {
     setHose([[V.x, V.y, V.z], [V.x + bk[0] * 0.15, V.y - 0.05, V.z + bk[1] * 0.15], [g.x + bk[0] * 0.2, 1.0, g.z + bk[1] * 0.2], [g.x + bk[0] * 0.7, 0.03, g.z + bk[1] * 0.7], [g.x + bk[0] * 2.2 + 0.2, 0.03, g.z + bk[1] * 2.2], [g.x + 0.3, 0.03, 9]]);
   } else if (s === 4) {   // night: rival lights the fire pots with a torch, walking toward camera
     const W5 = walk5(); const m = moveAlong(t, W5.pts, W5.o); const p = m.pose; const dip = Math.max(...pots.filter((q) => q.on > T[4]).map((q) => Math.exp(-((t - q.on) ** 2) / 0.02)), 0);
-    arm(p, 'R', [0.9 - dip * 0.35, 0.5, 0.35 + dip * 0.3, 0.1], HAND.fist);
+    arm(p, 'R', [0.3 - dip * 0.25, 0.4, 0.55 + dip * 0.3, 0.1], HAND.fist);
     place(rival, p, m.x, m.z, m.yaw, t, null, { yaw: 1.1 - dip * 0.5, gaze: [dip * 0.3, -0.1 - dip * 0.2], emo: emoTrack([[0, 'smug']], t) });
     rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); torch.position.copy(V); torch.rotation.set(0.25, 0, -0.35 - dip * 0.4); torch.visible = true; torch.fl.scale.set(0.22, 0.42 + 0.05 * Math.sin(t * 19), 1);
   } else if (s === 5) {   // midnight: iced trees; rival steps to the fence, points at them, shouts with a hand cupped
@@ -388,10 +388,10 @@ function act(t, s) {
   } else if (s === 10) {   // sunrise payoff: farmer cracks the ice + fills crates, driver loads the truck, rival holds his frozen 'popsicle'
     const p = ACT.idleHD(t, { seed: 2 }); const cyc = (u % 1.5) / 1.5, hit = Math.exp(-((cyc - 0.35) ** 2) / 0.004);
     arm(p, 'R', [1.4 + 0.5 * Math.sin(cyc * Math.PI * 2), 0.5 + hit * 0.3, 0.15, 0.1], cyc < 0.5 ? HAND.fist : HAND.open); arm(p, 'L', [0.3, 0.4, 0.15, 0.05]);
-    place(farmer, p, -5.35, 10.3, Math.PI / 2 - 0.1, t, [-4.6, 10.3], { emo: emoTrack([[0, 'happy']], t), gaze: [0, 0.1] });
+    place(farmer, p, -5.65, 10.3, Math.PI / 2 - 0.1, t, [-4.8, 10.3], { emo: emoTrack([[0, 'happy']], t), gaze: [0, 0.1] });
     shards.forEach((s1, i) => { const n = Math.floor(i / 20), t0 = T[10] + 0.5 + n * 1.5, a = t - t0; s1.m.visible = a > 0 && a < 1.2; if (!s1.m.visible) return;
-      s1.m.position.set(-4.65 - Math.abs(s1.v[0]) * a * 0.6, 1.6 + s1.v[1] * a - 4.9 * a * a, 10.3 + s1.v[2] * a * 0.6); if (s1.m.position.y < 0.03) s1.m.position.y = 0.03; s1.m.rotation.set(a * 9 * s1.r, a * 7, 0); });
-    tossed.forEach((m, i) => { const t0 = T[10] + 1.0 + i * 1.5, a = (t - t0) / 0.55; m.visible = a > 0 && a < 1; if (!m.visible) return; m.position.set(lerp(-4.75, -6.35, a), 1.3 + Math.sin(a * Math.PI) * 0.5 - a * 1.0, lerp(10.3, 10.95, a)); });
+      s1.m.position.set(-4.85 - Math.abs(s1.v[0]) * a * 0.6, 1.6 + s1.v[1] * a - 4.9 * a * a, 10.3 + s1.v[2] * a * 0.6); if (s1.m.position.y < 0.03) s1.m.position.y = 0.03; s1.m.rotation.set(a * 9 * s1.r, a * 7, 0); });
+    tossed.forEach((m, i) => { const t0 = T[10] + 1.0 + i * 1.5, a = (t - t0) / 0.55; m.visible = a > 0 && a < 1; if (!m.visible) return; m.position.set(lerp(-5.0, -6.35, a), 1.3 + Math.sin(a * Math.PI) * 0.5 - a * 1.0, lerp(10.3, 10.95, a)); });
     crates[0].fr.forEach((o, i) => { o.visible = i < 3 + tossed.filter((_, k) => t > T[10] + 1.55 + k * 1.5).length; });
     // driver: carry crate stack -> truck tail, back, repeat
     const C = 2.9, ph = (u + 0.4) % C, go = ph < C / 2, a = go ? ph : ph - C / 2; const A = [-7.0, 13.0], B = [-6.85, 15.9];
@@ -431,9 +431,9 @@ function camKeys(cam, keys, u, fov = 40) { const e = u * u * (3 - 2 * u); const 
   cam.position.copy(pts.length > 1 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoint(e) : pts[0]); clearOf(cam.position, 0.35); cam.lookAt(lks.length > 1 ? new THREE.CatmullRomCurve3(lks, false, 'centripetal').getPoint(e) : lks[0]); cam.fov = fov; cam.updateProjectionMatrix(); }
 function camera(t, s, cam) {
   const u = (t - T[s]) / (T[s + 1] - T[s]); const f = farmer.g.position, r = rival.g.position, h = hero.g.position;
-  if (s === 0) camKeys(cam, [[[AISLE_F + 0.85, 0.5, 6.3], [AISLE_F - 0.1, 1.35, f.z - 0.5]], [[AISLE_F + 0.55, 0.62, 5.2], [AISLE_F - 0.1, 1.4, f.z - 0.5]]], u, 48);
+  if (s === 0) camKeys(cam, [[[-4.9, 0.8, 8.7], [-4.95, 1.3, f.z - 0.5]], [[-4.95, 0.85, 8.1], [-4.95, 1.35, f.z - 0.5]]], u, 48);
   else if (s === 1) camKeys(cam, [[[0.25, 0.9, 13.6], [0.05, 2.0, 0]], [[0.15, 1.3, 12.6], [0.05, 2.25, 0]]], u, 42);
-  else if (s === 2) camKeys(cam, [[[1.55, 1.4, 12.6], [-0.9, 1.45, 6.4]], [[1.75, 1.55, 11.9], [-1.4, 1.4, 5.8]]], u, 44);
+  else if (s === 2) camKeys(cam, [[[-0.95, 1.45, 5.6], [0.55, 1.6, 8.3]], [[-0.85, 1.5, 6.1], [0.6, 1.62, 8.3]]], u, 44);
   else if (s === 3) camKeys(cam, [[[AISLE_F + 0.8, 1.2, 6.4], [AISLE_F, 1.45, 3.0]], [[AISLE_F + 0.2, 0.9, 6.0], [f.x, 1.2, f.z - 1.5]], [[AISLE_F + 0.15, 0.8, f.z + 3.6], [f.x, 1.0, f.z - 2]]], u, 46);
   else if (s === 4) camKeys(cam, [[[6.1, 0.85, 14.4], [5.6, 1.0, r.z - 1]], [[6.5, 1.0, 13.6], [5.7, 1.0, r.z - 1]]], u, 46);
   else if (s === 5) camKeys(cam, [[[0.4, 1.3, 17.2], [-0.4, 1.9, 0]], [[0.25, 1.45, 14.6], [-0.3, 1.8, 2]]], u, 50);
@@ -441,7 +441,7 @@ function camera(t, s, cam) {
   else if (s === 7) camKeys(cam, [[[10.55, 2.7, 1.5], [10.9, 1.5, -17]], [[10.6, 2.3, -0.5], [10.85, 1.3, -14]], [[10.65, 1.9, -2.2], [10.8, 1.2, r.z - 1.5]]], u, 46);
   else if (s === 8) camKeys(cam, [[[5.55, 1.6, 6.4], [4.15, 1.45, 2.5]], [[5.45, 1.55, 6.0], [4.15, 1.45, 2.55]]], u, 40);
   else if (s === 9) { const a = -0.75 + u * 0.75; camKeys(cam, [[[h.x + Math.sin(a) * 0.72, h.y + 0.12, h.z + Math.cos(a) * 0.72], [h.x, h.y + 0.01, h.z + 0.04]]], 0, 40); }
-  else camKeys(cam, [[[-8.3, 1.9, 23.8], [-8.3, 1.5, 16.3]], [[-5.6, 1.65, 14.7], [-5.0, 1.35, 10.2]], [[0.25, 1.5, 12.3], [1.45, 1.35, 9.4]]], u, 44);
+  else camKeys(cam, [[[-7.6, 2.0, 25.5], [-8.6, 1.5, 16.3]], [[-4.6, 1.65, 14.6], [-5.1, 1.35, 10.2]], [[-1.6, 1.9, 17.0], [-0.6, 1.3, 12.5]], [[0.25, 1.5, 12.3], [1.45, 1.35, 9.4]]], u, 44);
 }
 
 export function update(t, { camera: cam, renderer }) {
