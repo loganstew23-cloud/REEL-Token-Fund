@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(HERE, 'assets')
 rad = math.radians
 EXPO = [0.0]
-HAZE = [(0.62, 0.74, 0.92), 250.0, 7000.0, 0.8]   # colour, start m, full m, max mix
+HAZE = [(0.62, 0.74, 0.92), 500.0, 7000.0, 0.6]   # colour, start m, full m, max mix
 def gain(): return 2.0 ** (-EXPO[0])
 
 # ---------------------------------------------------------------- scene
@@ -173,7 +173,7 @@ def snow_tex(N, L, tc, scale=2.5):
     n = N.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f, check_existing=True); n.projection = 'BOX'; n.projection_blend = 0.3
     L.new(mp.outputs['Vector'], n.inputs['Vector'])
     mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
-    L.new(n.outputs['Color'], mul.inputs[6]); mul.inputs[7].default_value = (0.9, 0.93, 1.0, 1)
+    L.new(n.outputs['Color'], mul.inputs[6]); mul.inputs[7].default_value = (1.3, 1.34, 1.42, 1)
     return mul.outputs[2]
 
 def add_haze(N, L, shader):
@@ -267,7 +267,7 @@ class Toon:
         self.root = bpy.data.objects.new(name, None); link(self.root)
         self.r = r = 0.205 * h                                # head radius: head is ~1/2.4 of the height
         self.head_z = h - r
-        t = ink_t or 0.0085 * h
+        t = ink_t or 0.02 * h
         self.head = sphere(name + '_head', r, (0, 0, self.head_z), toon(name + '_skin', WHITE), scale=(1, 0.93, 0.97))
         self.head.parent = self.root; outline(self.head, t)
         # torso: soft rounded block of clothes
@@ -300,11 +300,11 @@ class Toon:
     def _face(self, look):
         r = self.r; ink_m = toon('limb', BLACK)
         for side, u in (('L', 0.3), ('R', -0.3)):
-            e = sphere(f'{self.name}_eye{side}', r * 0.075, self.surf(u, 0.12, r * 0.01), ink_m, scale=(1, 0.45, 1.25))
+            e = sphere(f'{self.name}_eye{side}', r * 0.095, self.surf(u, 0.12, r * 0.012), ink_m, scale=(1, 0.45, 1.25))
             e.parent = self.root; self.face['eye' + side] = e
             b = tube(f'{self.name}_brow{side}', [self.surf(u - 0.12, 0.34, 0.004), self.surf(u + 0.12, 0.34, 0.004)], r * 0.022, ink_m, self.root)
             self.face['brow' + side] = b
-        self.face['mouth'] = tube(f'{self.name}_mouth', [self.surf(-0.18, -0.3, 0.004), self.surf(0, -0.36, 0.004), self.surf(0.18, -0.3, 0.004)], r * 0.024, ink_m, self.root)
+        self.face['mouth'] = tube(f'{self.name}_mouth', [self.surf(-0.18, -0.3, 0.004), self.surf(0, -0.36, 0.004), self.surf(0.18, -0.3, 0.004)], r * 0.032, ink_m, self.root)
         self.expr('neutral')
 
     def expr(self, kind='neutral'):
@@ -408,11 +408,15 @@ def ridged(x, y, scale=1400, oct=5):
         v += r * r * amp; tot += amp; amp *= 0.5; f *= 2.05
     return v / tot
 
+K = 0.36   # world scale: a compact, readable cartoon valley (the real one is ~3x bigger)
 def height(x, y):
+    return K * _raw_height(x / K, y / K)
+
+def _raw_height(x, y):
     """Valley along X: flat floor |y|<FLOOR, steep south wall (village side), gentler sunny north slope, ridged peaks beyond."""
     n = noise.fractal(Vector((x / 900, y / 900, 0.3)), 0.55, 2.1, 5) * 110
     if y < -FLOOR:
-        s = -y - FLOOR; base = 1080 * (1 - math.exp(-s / 560)) ** 1.15
+        s = -y - FLOOR; base = 1080 * min(s / 1300, 1.0) ** 1.3 + max(0.0, s - 1300) * 0.25   # concave: the ledge can see the floor
         base += max(0.0, min(1.0, (s - 900) / 1800)) * 1700 * ridged(x, y)
     elif y > FLOOR:
         s = y - FLOOR; base = 920 * (1 - math.exp(-s / 520)) ** 1.25
@@ -423,7 +427,7 @@ def height(x, y):
     small = noise.fractal(Vector((x / 60, y / 60, 1.7)), 0.5, 2.0, 3) * 4
     return base + n * fade + small * (0.3 + fade)
 
-def terrain(size_x=7000, y0=-2200, y1=2600, step=14):
+def terrain(size_x=4600, y0=-1300, y1=1500, step=8):
     nx, ny = int(size_x / step), int((y1 - y0) / step)
     bm = bmesh.new()
     vs = []
@@ -437,18 +441,18 @@ def terrain(size_x=7000, y0=-2200, y1=2600, step=14):
     for j in range(ny):
         for i in range(nx):
             bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
-    o = mesh_obj('Terrain', bm, pbr('ground', 'aerial_rocks_02', scale=18, rough=0.9, snow=1.0, snow_scale=40, tint=(0.75, 0.75, 0.8)), smooth=True)
+    o = mesh_obj('Terrain', bm, pbr('ground', 'aerial_rocks_02', scale=12, rough=0.9, snow=0.75, snow_scale=25, tint=(0.75, 0.75, 0.8)), smooth=True)
     return o
 
-def peaks(step=70):
+def peaks(step=45):
     """Far mountains all round the valley: a coarse ring of the same height field (sunk under the near terrain)."""
-    bm = bmesh.new(); X0, X1, Y0, Y1 = -11000, 11000, -9000, 11000
+    bm = bmesh.new(); X0, X1, Y0, Y1 = -7000, 7000, -5500, 7000
     nx, ny = int((X1 - X0) / step), int((Y1 - Y0) / step); vs = []
     for j in range(ny + 1):
         y = Y0 + j * step; row = []
         for i in range(nx + 1):
             x = X0 + i * step; z = height(x, y)
-            if -3450 < x < 3450 and -2150 < y < 2550: z -= 40
+            if -2270 < x < 2270 and -1270 < y < 1470: z -= 25
             row.append(bm.verts.new((x, y, z)))
         vs.append(row)
     for j in range(ny):
@@ -465,12 +469,12 @@ def pine_proto():
     parts = [trunk]
     for i, (r, z) in enumerate([(3.2, 3), (2.6, 6), (2.0, 8.8), (1.3, 11.2)]):
         c = cyl(f'pine_c{i}', r, 0, 4.2, (0, 0, z + 2), needles, seg=10, smooth=False); parts.append(c)
-        s = cyl(f'pine_s{i}', r * 0.72, 0, 2.2, (0, 0, z + 3.3), snowm, seg=10, smooth=False); parts.append(s)
+        s = cyl(f'pine_s{i}', r * 0.5, 0, 1.6, (0, 0, z + 3.6), snowm, seg=10, smooth=False); parts.append(s)
     for p in parts:
         bpy.context.scene.collection.objects.unlink(p); col.objects.link(p)
     return col
 
-def forest(terrain_obj, count=9000, seed=3, zmin=30, zmax=760, keep_out=()):
+def forest(terrain_obj, count=45000, seed=3, zmin=6, zmax=330, keep_out=()):
     """Scatter pines on the valley walls (not on the floor or the village), as particle instances."""
     col = pine_proto()
     me = terrain_obj.data
@@ -485,7 +489,7 @@ def forest(terrain_obj, count=9000, seed=3, zmin=30, zmax=760, keep_out=()):
     ps = terrain_obj.modifiers.new('forest', 'PARTICLE_SYSTEM').particle_system
     st = ps.settings; st.type = 'HAIR'; st.use_advanced_hair = True; st.count = count; st.hair_length = 1.0
     st.render_type = 'COLLECTION'; st.instance_collection = col; st.use_collection_pick_random = False
-    st.particle_size = 1.0; st.size_random = 0.45; st.use_rotations = True; st.rotation_mode = 'GLOB_Z'; st.phase_factor_random = 2.0
+    st.particle_size = 1.5; st.size_random = 0.5; st.use_rotations = True; st.rotation_mode = 'GLOB_Z'; st.phase_factor_random = 2.0
     st.emit_from = 'FACE'; st.use_emit_random = True
     ps.vertex_group_density = 'trees'; ps.seed = seed
     for o in col.objects: o.hide_render = False
@@ -556,7 +560,7 @@ def fountain(loc):
         ic = cyl(f'icicle{k}', 0.06, 0.0, 0.5, (math.cos(ang) * 0.85, math.sin(ang) * 0.85, 2.05), pbr('ice', rgb=(0.75, 0.85, 0.95)), seg=6, rot=(math.pi, 0, 0)); ic.parent = root
     return root
 
-VILLAGE_C = (0.0, -150.0)
+VILLAGE_C = (0.0, -30.0)
 def village(seed=11, n=46):
     """The mayor's village on the valley floor at the foot of the south wall: houses round a cobbled square, church, fountain."""
     rnd = random.Random(seed); cx, cy = VILLAGE_C
@@ -571,8 +575,8 @@ def village(seed=11, n=46):
     tries = 0
     while len(houses) < n and tries < 4000:
         tries += 1
-        ang = rnd.uniform(0, math.tau); rr = rnd.uniform(30, 150)
-        x, y = cx + math.cos(ang) * rr * 1.5, cy + math.sin(ang) * rr * 0.8
+        ang = rnd.uniform(0, math.tau); rr = rnd.uniform(30, 95)
+        x, y = cx + math.cos(ang) * rr * 1.6, cy + math.sin(ang) * rr * 0.62
         w, d = rnd.uniform(6, 10), rnd.uniform(6, 9)
         if any((Vector((x, y)) - Vector((px, py))).length < (pr + max(w, d) * 0.7) for px, py, pr in placed): continue
         placed.append((x, y, max(w, d) * 0.6))
@@ -582,7 +586,7 @@ def village(seed=11, n=46):
                             windows_lit=rnd.random() < 0.6))
     return houses
 
-TOWN_C = (380.0, 760.0)
+TOWN_C = (45.0, 385.0)
 def sunny_town(seed=5, n=40):
     """The rival's pastel town with terracotta roofs, high on the sunny north slope."""
     rnd = random.Random(seed); cx, cy = TOWN_C
@@ -590,7 +594,7 @@ def sunny_town(seed=5, n=40):
     terra = pbr('terracotta', 'clay_roof_tiles', scale=2.5, rough=0.7)
     out = []
     for k in range(n):
-        x = cx + rnd.uniform(-140, 140); y = cy + rnd.uniform(-60, 60)
+        x = cx + rnd.uniform(-95, 95); y = cy + rnd.uniform(-22, 30)
         w, d = rnd.uniform(6, 10), rnd.uniform(6, 9)
         zmin = min(height(x + dx, y + dy) for dx in (-w / 2, w / 2) for dy in (-d / 2, d / 2))
         out.append(house(f'thouse{k}', w, d, rnd.choice([6.5, 9.5]), (x, y, zmin - 0.4), rnd.uniform(-0.3, 0.3) + math.pi,
@@ -598,8 +602,8 @@ def sunny_town(seed=5, n=40):
     return out
 
 # ---------------------------------------------------------------- the mirror
-LEDGE = (60.0, -1030.0)
-def ledge_z(): return height(*LEDGE) + 18.0
+LEDGE = (25.0, -360.0)
+def ledge_z(): return height(*LEDGE) + 10.0
 def ledge():
     """Flat snowy rock shelf jutting from the south wall; its foot reaches well below the slope so nothing floats."""
     x, y = LEDGE; z = ledge_z()
@@ -609,41 +613,70 @@ def ledge():
     for v in bm.verts:
         top = v.co.z > 34.9
         if not top:
-            v.co += v.co.normalized() * noise.fractal(v.co / 9, 0.55, 2, 4) * 5.5
+            hv = Vector((v.co.x, v.co.y, 0)).normalized()
+            v.co += hv * noise.fractal(v.co / 9, 0.55, 2, 4) * 5.5      # bulge sideways only
             v.co.x *= 1 - (0.5 - v.co.z / 70) * 0.25
+            v.co.z = min(v.co.z, 34.4)                                    # never pokes above the shelf top
         else:
             v.co.z += noise.fractal(v.co / 6, 0.5, 2, 3) * 0.35
     o = mesh_obj('ledge', bm, pbr('ledge_rock', 'rock_face_03', scale=6, rough=0.9, snow=1.1, snow_scale=3), smooth=True)
     o.location = (x, y, z - 35); o.modifiers.new('s', 'SUBSURF').levels = 1
     return o
 
-def mirror(rot_z=0.0, tilt=rad(8)):
-    """One flat polished steel mirror, 8 m wide and 5 m tall, on a grey steel frame with a motor and a control box; plate shows 40."""
-    x, y = LEDGE; z = ledge_z()
+MIRROR_Y = LEDGE[1] + 12.0      # near the ledge's north edge so it can see down into the valley
+PIVOT_H = 5.6
+def mirror(rot_z=math.pi, tilt=rad(20)):
+    """One flat polished steel mirror, 8 m wide and 5 m tall, on a steel A-frame behind it, with a motor and a control box.
+    Root at the slab centre; the mirror faces local -Y (north once rot_z=pi). tilt>0 turns the face down towards the village."""
+    x = LEDGE[0]; z = ledge_z()
     steel = pbr('frame_steel', 'metal_plate', scale=1.5, rough=0.45, metal=0.9, tint=(0.55, 0.57, 0.6))
-    root = bpy.data.objects.new('Mirror', None); link(root); root.location = (x, y + 4, z); root.rotation_euler = (0, 0, rot_z)
-    pivot = bpy.data.objects.new('MirrorPivot', None); link(pivot); pivot.parent = root; pivot.location = (0, 0, 4.2); pivot.rotation_euler = (tilt, 0, 0)
-    panel = box('mirror_panel', (8, 0.08, 5), (0, -0.12, 0), steel_mirror()); panel.parent = pivot
-    back = box('mirror_back', (8.3, 0.25, 5.3), (0, 0.06, 0), steel, bevel=0.05); back.parent = pivot
+    root = bpy.data.objects.new('Mirror', None); link(root); root.location = (x, MIRROR_Y, z); root.rotation_euler = (0, 0, rot_z)
+    pivot = bpy.data.objects.new('MirrorPivot', None); link(pivot); pivot.parent = root; pivot.location = (0, 0, PIVOT_H); pivot.rotation_euler = (tilt, 0, 0)
+    panel = box('mirror_panel', (8, 0.08, 5), (0, -0.57, 0), steel_mirror()); panel.parent = pivot
+    back = box('mirror_back', (8.3, 0.25, 5.3), (0, -0.39, 0), steel, bevel=0.05); back.parent = pivot
     for k, (sx, sz, lx, lz) in enumerate([(8.5, 0.32, 0, 2.6), (8.5, 0.32, 0, -2.6), (0.32, 5.5, 4.1, 0), (0.32, 5.5, -4.1, 0)]):
-        b = box(f'mirror_border{k}', (sx, 0.34, sz), (lx, -0.14, lz), steel, bevel=0.04); b.parent = pivot
+        b = box(f'mirror_border{k}', (sx, 0.34, sz), (lx, -0.59, lz), steel, bevel=0.04); b.parent = pivot
     for k in range(5):
-        b = box(f'mirror_rib{k}', (0.18, 0.4, 5.2), (-3.6 + k * 1.8, 0.3, 0), steel); b.parent = pivot
+        b = box(f'mirror_rib{k}', (0.18, 0.4, 5.2), (-3.6 + k * 1.8, -0.15, 0), steel); b.parent = pivot
     for k in range(3):
-        b = box(f'mirror_rail{k}', (8.2, 0.4, 0.16), (0, 0.3, -2.3 + k * 2.3), steel); b.parent = pivot
-    parts = [cyl('post', 0.45, 0.45, 4.6, (0, 0.5, 2.0), steel, seg=20), cyl('hub', 0.75, 0.75, 1.1, (0, 0.5, 4.2), steel, seg=24, rot=(0, rad(90), 0)),
-             box('post_foot', (2.6, 2.6, 0.5), (0, 0.5, 0.0), pbr('concrete', 'brushed_concrete', scale=1.5)),
-             box('motor', (0.8, 0.9, 0.9), (0.95, 0.5, 4.2), pbr('motor_grey', rgb=(0.35, 0.37, 0.4), rough=0.5, metal=0.6), bevel=0.05),
-             box('ctrl_box', (0.9, 0.5, 1.2), (2.6, 1.4, 0.85), pbr('ctrl_grey', rgb=(0.55, 0.57, 0.6), rough=0.5, metal=0.3), bevel=0.04),
-             box('ctrl_leg', (0.12, 0.12, 1.0), (2.6, 1.4, 0.2), steel)]
-    led = sphere('ctrl_led', 0.06, (2.6, 1.14, 1.15), glow('led_green', (0.2, 1.0, 0.3), 6)); parts.append(led)
+        b = box(f'mirror_rail{k}', (8.2, 0.4, 0.16), (0, -0.15, -2.3 + k * 2.3), steel); b.parent = pivot
+    hub = cyl('hub', 0.3, 0.3, 2.0, (0, 0.05, 0), steel, seg=24, rot=(0, rad(90), 0)); hub.parent = pivot
+    gl, glnt = _nt('MirrorGlint'); gl.blend_method = 'BLEND' if hasattr(gl, 'blend_method') else None
+    glnt.nodes.clear(); go = glnt.nodes.new('ShaderNodeOutputMaterial'); gt = glnt.nodes.new('ShaderNodeBsdfTransparent'); ge = glnt.nodes.new('ShaderNodeEmission')
+    ge.inputs['Color'].default_value = (1, 1, 1, 1); ge.inputs['Strength'].default_value = gain() * 1.2
+    gm = glnt.nodes.new('ShaderNodeMixShader'); gm.inputs['Fac'].default_value = 0.08
+    glnt.links.new(gt.outputs[0], gm.inputs[1]); glnt.links.new(ge.outputs[0], gm.inputs[2]); glnt.links.new(gm.outputs[0], go.inputs['Surface'])
+    for k, (w, off) in enumerate([(0.5, -1.2), (0.22, -0.3)]):
+        g = box(f'glint{k}', (w, 0.005, 6.2), (off, -0.62, 0), gl, rot=(0, rad(-32), 0)); g.parent = pivot
+        g.visible_shadow = False
+        bm_cut = g.modifiers.new('cut', 'BOOLEAN') if False else None
+    parts = [cyl('axle', 0.16, 0.16, 3.2, (0, 0, PIVOT_H), steel, seg=20, rot=(0, rad(90), 0)),
+             box('slab', (5.2, 6.0, 0.5), (0, 1.6, 0.0), pbr('concrete', 'brushed_concrete', scale=1.5))]
+    # A-frame: two legs per side from the axle ends down and back to the slab (clear of the tilted panel)
+    for sx in (-1, 1):
+        for top_y, foot_y in ((0.1, 1.7), (0.0, 4.2)):
+            a = Vector((sx * 1.5, top_y, PIVOT_H)); b = Vector((sx * 2.0, foot_y, 0.2)); v = b - a
+            leg = box(f'leg{sx}{foot_y}', (0.26, 0.26, v.length), (a + b) / 2, steel, bevel=0.03)
+            leg.rotation_euler = Vector((0, 0, 1)).rotation_difference(v.normalized()).to_euler(); parts.append(leg)
+        parts.append(box(f'brace{sx}', (0.18, 2.7, 0.18), (sx * 1.9, 2.25, 1.7), steel))
+    parts += [box('motor', (0.6, 0.7, 0.7), (1.95, 0.25, PIVOT_H), pbr('motor_grey', rgb=(0.35, 0.37, 0.4), rough=0.5, metal=0.6), bevel=0.05),
+              box('ctrl_box', (0.9, 0.5, 1.2), (3.2, 2.6, 0.85), pbr('ctrl_grey', rgb=(0.55, 0.57, 0.6), rough=0.5, metal=0.3), bevel=0.04),
+              box('ctrl_leg', (0.12, 0.12, 1.0), (3.2, 2.6, 0.2), steel)]
+    led = sphere('ctrl_led', 0.06, (3.2, 2.34, 1.15), glow('led_green', (0.2, 1.0, 0.3), 6)); parts.append(led)
+    parts.append(tube('motor_cable', [(1.95, 0.4, PIVOT_H - 0.35), (2.6, 1.6, 1.8), (3.2, 2.6, 1.45)], 0.03, pbr('cable', rgb=(0.05, 0.05, 0.05), rough=0.5)))
+    for k, (dx, dy) in enumerate([(-2.3, -1.1), (2.3, -1.1), (-2.3, 4.3), (2.3, 4.3)]):
+        parts.append(cyl(f'anchor{k}', 0.05, 0.05, 0.09, (dx, dy, 0.295), pbr('bolt_steel', rgb=(0.6, 0.62, 0.66), rough=0.3, metal=1.0), seg=6, smooth=False))
     for p in parts: p.parent = root
-    # the steel plate with the number 40 (the only writing allowed)
-    plate = box('plate40', (1.1, 0.04, 0.55), (0, -0.5, 0.9), pbr('plate', rgb=(0.75, 0.77, 0.8), rough=0.35, metal=0.8)); plate.parent = root
+    # the steel sign with the number 40 on its own post at the front of the slab (the only writing allowed)
+    parts2 = [box('sign_post', (0.08, 0.08, 1.0), (-1.0, -1.6, 0.5), steel),
+              box('plate40', (1.1, 0.04, 0.55), (-1.0, -1.66, 1.05), pbr('plate', rgb=(0.75, 0.77, 0.8), rough=0.35, metal=0.8))]
+    for p in parts2: p.parent = root
     txt = bpy.data.curves.new('num40', 'FONT'); txt.body = '40'; txt.align_x = 'CENTER'; txt.align_y = 'CENTER'; txt.size = 0.42; txt.extrude = 0.01
     t = bpy.data.objects.new('num40', txt); link(t); t.data.materials.append(toon('limb', BLACK)); t.parent = root
-    t.location = (0, -0.53, 0.9); t.rotation_euler = (rad(90), 0, 0)
+    t.location = (-1.0, -1.69, 1.05); t.rotation_euler = (rad(90), 0, 0)
     return root, pivot
+
+def slab_front(): return Vector((LEDGE[0], MIRROR_Y + 1.1, ledge_z()))   # world point at the slab's north edge centre (root rot pi)
 
 def wrench(name='wrench'):
     m = pbr('wrench', rgb=(0.6, 0.62, 0.66), rough=0.3, metal=1.0)
@@ -669,11 +702,22 @@ def ledge_props(F):
         rr = rnd.uniform(0.3, 1.1)
         o = sphere(f'rock{k}', rr, (x, y, z - rr * 0.35), rock, scale=(1.3, 1, 0.7), seg=12, ring=8)
         o.modifiers.new('d', 'SUBSURF').levels = 1; out.append(o)
-    rail = pbr('rail_yellow', rgb=(0.95, 0.7, 0.05), rough=0.4, metal=0.3)
-    ry = F.y + 11.5
-    for k in range(9):
-        x = F.x - 10 + k * 2.5
-        out.append(cyl(f'rail_post{k}', 0.05, 0.05, 1.4, (x, ry, z + 0.5), rail, seg=10))
-    for hh in (0.6, 1.15):
-        out.append(cyl(f'rail_bar{hh}', 0.04, 0.04, 20, (F.x, ry, z + hh), rail, seg=10, rot=(0, rad(90), 0)))
     return out
+
+def village_shadow(sun_obj, centre=None, dist=150, size=420):
+    """Shadow-only plane towards the sun from the village: invisible to camera, reflections and bounce light."""
+    c = Vector((*(centre or VILLAGE_C), 0)); d = (sun_obj.rotation_euler.to_quaternion() @ Vector((0, 0, 1))).normalized()   # towards the sun
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=size / 2)
+    o = mesh_obj("VillageShadow", bm); o.location = c + d * dist + Vector((0, 0, 25))
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
+        setattr(o, a, False)
+    return o
+
+def key_light(target, direction, dist=22, size=14, energy=14000, color=(1.0, 0.85, 0.66)):
+    """Warm 'sun on the set' area light for the foreground (characters, ledge, props). It fades with distance,
+    so the far valley keeps the physical sun's light and shadows."""
+    d = bpy.data.lights.new('Key', 'AREA'); d.shape = 'DISK'; d.size = size; d.energy = energy * gain() ** 0 ; d.color = color
+    o = bpy.data.objects.new('Key', d); link(o)
+    o.location = Vector(target) + Vector(direction).normalized() * dist; aim(o, target)
+    return o
