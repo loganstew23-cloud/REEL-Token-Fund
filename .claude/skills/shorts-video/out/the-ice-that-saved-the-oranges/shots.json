@@ -1,90 +1,90 @@
 [
  {
   "text": "A farmer sprayed water on 400 orange trees on the coldest night of the year.",
-  "start": 0.04,
-  "end": 4.32,
+  "start": 0.0,
+  "end": 4.04,
   "cut_in": 0.0,
-  "cut_out": 4.55,
-  "len": 4.55
+  "cut_out": 4.24,
+  "len": 4.24
  },
  {
   "text": "Across the fence, his rival wants the juice factory's only contract too.",
-  "start": 4.78,
-  "end": 8.52,
-  "cut_in": 4.55,
-  "cut_out": 8.75,
-  "len": 4.2
+  "start": 4.44,
+  "end": 8.2,
+  "cut_in": 4.24,
+  "cut_out": 8.45,
+  "len": 4.21
  },
  {
   "text": "The rival laughs, \"Watering in a freeze? You're making orange popsicles!\"",
-  "start": 8.98,
-  "end": 13.02,
-  "cut_in": 8.75,
-  "cut_out": 13.24,
-  "len": 4.49
+  "start": 8.7,
+  "end": 12.7,
+  "cut_in": 8.45,
+  "cut_out": 12.91,
+  "len": 4.46
  },
  {
   "text": "The farmer just smiles and drags his hose down the row.",
-  "start": 13.46,
-  "end": 16.08,
-  "cut_in": 13.24,
-  "cut_out": 16.32,
-  "len": 3.08
+  "start": 13.12,
+  "end": 15.78,
+  "cut_in": 12.91,
+  "cut_out": 16.0,
+  "len": 3.09
  },
  {
   "text": "Meanwhile, the rival lights 87 fire pots under his trees.",
-  "start": 16.56,
-  "end": 19.88,
-  "cut_in": 16.32,
-  "cut_out": 20.1,
-  "len": 3.78
+  "start": 16.22,
+  "end": 19.78,
+  "cut_in": 16.0,
+  "cut_out": 19.99,
+  "len": 3.99
  },
  {
   "text": "At midnight, the rival points at the iced trees: \"Hope the factory wants ice!\"",
-  "start": 20.32,
-  "end": 24.76,
-  "cut_in": 20.1,
-  "cut_out": 24.98,
-  "len": 4.88
+  "start": 20.2,
+  "end": 24.4,
+  "cut_in": 19.99,
+  "cut_out": 24.61,
+  "len": 4.62
  },
  {
   "text": "But a thermometer frozen inside the ice reads exactly 32 degrees.",
-  "start": 25.2,
-  "end": 29.14,
-  "cut_in": 24.98,
-  "cut_out": 29.38,
-  "len": 4.4
+  "start": 24.82,
+  "end": 28.84,
+  "cut_in": 24.61,
+  "cut_out": 29.1,
+  "len": 4.49
  },
  {
   "text": "Then at 3 a.m., the wind blows out all 87 fire pots.",
-  "start": 29.62,
-  "end": 33.38,
-  "cut_in": 29.38,
-  "cut_out": 33.6,
-  "len": 4.22
+  "start": 29.36,
+  "end": 33.12,
+  "cut_in": 29.1,
+  "cut_out": 33.3,
+  "len": 4.2
  },
  {
   "text": "The rival's oranges freeze solid.",
-  "start": 33.82,
-  "end": 35.66,
-  "cut_in": 33.6,
-  "cut_out": 35.86,
-  "len": 2.26
+  "start": 33.48,
+  "end": 35.42,
+  "cut_in": 33.3,
+  "cut_out": 35.6,
+  "len": 2.3
  },
  {
   "text": "You see, freezing water gives off heat, keeping the fruit at 32 degrees.",
-  "start": 36.06,
-  "end": 39.64,
-  "cut_in": 35.86,
-  "cut_out": 39.87,
-  "len": 4.01
+  "start": 35.78,
+  "end": 39.6,
+  "cut_in": 35.6,
+  "cut_out": 39.78,
+  "len": 4.18
  },
  {
   "text": "At sunrise, the factory truck takes the farmer's oranges, and the rival holds orange popsicles.",
-  "start": 40.1,
-  "end": 44.98,
-  "cut_in": 39.87,
-  "cut_out": 45.55,
-  "len": 5.68
+  "start": 39.96,
+  "end": 44.86,
+  "cut_in": 39.78,
+  "cut_out": 45.53,
+  "len": 5.75
  }
 ]

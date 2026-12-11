@@ -94,7 +94,7 @@ def align(voice, script_md):
 def voice(script_md, out, target):
     lines = section(pathlib.Path(script_md).read_text(), "Voice script")
     text = " ".join(l.strip() for l in lines.splitlines() if l.strip())  # v3 reads [emotion] tags
-    audio = client().text_to_speech.convert(voice_id=VOICE_ID, text=text, model_id="eleven_v3", output_format="mp3_44100_192")
+    audio = client().text_to_speech.convert(voice_id=VOICE_ID, text=text, model_id="eleven_v4", output_format="mp3_44100_192")
     raw, tight = out + ".raw.mp3", out + ".tight.wav"
     with open(raw, "wb") as f:
         for chunk in audio:
