@@ -145,7 +145,7 @@ def patch_light(target=None, elev=62.0, towards=None, dist=95.0, radius=27.0, ir
     return o
 
 
-def gold_film(radius=(25.0, 28.0), centre=None, albedo=(1.0, 0.88, 0.7), fac=0.42, name='GoldFilm'):
+def gold_film(radius=(25.0, 28.0), centre=None, albedo=(1.0, 0.85, 0.6), fac=0.5, name='GoldFilm'):
     """A soft golden film on the square under the patch: filters the cold sky light out of the lit cobbles so the patch reads
     gold, not pale pink-white. Elliptic soft disc 2 cm above the cobbles; no shadows. Node 'AMT' keys it with the light."""
     c = Vector(centre or (L.VILLAGE_C[0], L.VILLAGE_C[1], 0)); c.z = L.height(*L.VILLAGE_C) + 0.05 + 0.2 + 0.02
