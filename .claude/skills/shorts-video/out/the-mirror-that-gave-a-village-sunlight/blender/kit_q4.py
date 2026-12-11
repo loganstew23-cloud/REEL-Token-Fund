@@ -282,6 +282,17 @@ def leg(t, sx, knee_up=0.0, fwd=0.0, foot_z=None):
     return (k, f)
 
 
+def pose_true(t, armL=None, armR=None, legL=None, legR=None):
+    """Toon.pose with REAL elbows/knees: lib limbs are 3-point NURBS (a quadratic curve) that only bends towards the middle
+    point, so a raised arm can sink into the head. Convert each joint E to the control point 2E - (P0 + P2)/2 so the limb
+    passes exactly through it."""
+    def conv(j, p0):
+        if j is None: return None
+        e, end = Vector(j[0]), Vector(j[1]); return (2 * e - 0.5 * (p0 + end), end)
+    t.pose(armL=conv(armL, _sh(t, 1)), armR=conv(armR, _sh(t, -1)), legL=conv(legL, _hp(t, 1)), legR=conv(legR, _hp(t, -1)))
+    return t
+
+
 def stand(t):
     t.pose(); return t
 
@@ -295,13 +306,13 @@ def dance_keys(t, f0, f1, base, rot=0.0, step=3, phase=0, style=0, hop=0.06):
         t.root.location = Vector(base) + Vector((0, 0, hop if k % 2 == 0 else 0.0))
         t.root.rotation_euler = (0, a * rad(6), rot + a * rad(10))
         if style == 0:   # both arms up, alternating
-            t.pose(armL=arm_up(t, 1, 1.0 if a > 0 else 0.7), armR=arm_up(t, -1, 0.7 if a > 0 else 1.0),
+            pose_true(t, armL=arm_up(t, 1, 1.0 if a > 0 else 0.7), armR=arm_up(t, -1, 0.7 if a > 0 else 1.0),
                    legL=leg(t, 1, 0.75 if a > 0 else 0.0), legR=leg(t, -1, 0.0 if a > 0 else 0.75))
         elif style == 1:  # arm waving over head
-            t.pose(armL=arm_up(t, 1, 1.0, out=0.4 if a > 0 else 1.3), armR=arm_up(t, -1, 0.35),
+            pose_true(t, armL=arm_up(t, 1, 1.0, out=0.4 if a > 0 else 1.3), armR=arm_up(t, -1, 0.35),
                    legL=leg(t, 1, 0.5 if a > 0 else 0.0), legR=leg(t, -1, 0.0 if a > 0 else 0.5))
         else:             # face up to the light, arms wide open
-            t.pose(armL=arm_up(t, 1, 0.75, out=1.4), armR=arm_up(t, -1, 0.75, out=1.4),
+            pose_true(t, armL=arm_up(t, 1, 0.75, out=1.4), armR=arm_up(t, -1, 0.75, out=1.4),
                    legL=leg(t, 1, 0.3 if a > 0 else 0.0), legR=leg(t, -1, 0.0 if a > 0 else 0.3))
         t.key(f); k += 1
     return t
@@ -320,7 +331,7 @@ def run_keys(t, f0, f1, path, step=2, phase=0, closed=False):
         s = 1 if (j + phase) % 2 == 0 else -1
         t.root.location = p + Vector((0, 0, 0.04 if s > 0 else 0.0)); t.root.rotation_euler = (rad(8), 0, rz)
         h = t.h
-        t.pose(armL=(_sh(t, 1) + Vector((0.06 * h, 0.08 * h * s, -0.12 * h)), _sh(t, 1) + Vector((0.08 * h, -0.1 * h * s, -0.2 * h))),
+        pose_true(t, armL=(_sh(t, 1) + Vector((0.06 * h, 0.08 * h * s, -0.12 * h)), _sh(t, 1) + Vector((0.08 * h, -0.1 * h * s, -0.2 * h))),
                armR=(_sh(t, -1) + Vector((-0.06 * h, -0.08 * h * s, -0.12 * h)), _sh(t, -1) + Vector((-0.08 * h, 0.1 * h * s, -0.2 * h))),
                legL=leg(t, 1, 0.8 if s > 0 else 0.0, fwd=-0.12 * h if s > 0 else 0.1 * h),
                legR=leg(t, -1, 0.0 if s > 0 else 0.8, fwd=0.1 * h if s > 0 else -0.12 * h))
@@ -370,11 +381,11 @@ def at(dx, dy):
 
 RIVAL_AT, MAYOR_AT = (3.6, -7.0), (2.45, -7.35)
 TOWNS_AT = [(6.2, -3.6), (7.9, -4.4), (9.6, -3.2), (11.0, -4.8)]
-DANCERS_AT = [(-1.6, -10.8), (-4.2, -5.6), (6.4, -10.4), (-6.8, -2.4), (5.2, 3.4), (-3.6, -14.0), (9.8, -8.8), (-9.4, -8.0),
-              (1.0, 4.2), (11.2, 1.0), (-2.4, 5.6), (-11.0, 1.8)]
+DANCERS_AT = [(-0.6, -4.7), (5.0, -3.4), (-2.7, -3.7), (-1.9, 5.0), (2.7, 4.5), (6.3, 1.9), (-4.6, 3.0), (7.4, -6.4),
+              (-5.2, -7.2), (9.6, -1.2), (-7.8, 0.4), (0.6, 8.4)]
 def kid_path(i):
     """Children run round the fountain inside the bright patch."""
-    r = 4.4 + i * 1.3; a0 = -2.3 + i * 0.9
+    r = 3.15 + i * 0.45; a0 = -2.6 + i * 1.1
     return [at(math.cos(a0 + k * 0.32) * r, math.sin(a0 + k * 0.32) * r) for k in range(12)]
 
 def square_cast(n_dancers=12, n_kids=3, n_towns=4):
@@ -391,13 +402,13 @@ def square_cast(n_dancers=12, n_kids=3, n_towns=4):
 
 def arms_folded(t):
     h = t.h; sh = {sx: _sh(t, sx) for sx in (1, -1)}
-    return dict(armL=(sh[1] + Vector((0.05 * h, -0.1 * h, -0.13 * h)), Vector((-t.tw * 0.25, -t.td * 0.62, t.torso_top - 0.15 * h))),
-                armR=(sh[-1] + Vector((-0.05 * h, -0.1 * h, -0.13 * h)), Vector((t.tw * 0.25, -t.td * 0.66, t.torso_top - 0.12 * h))))
+    return dict(armL=(sh[1] + Vector((0.07 * h, -0.12 * h, -0.13 * h)), Vector((-t.tw * 0.22, -t.td * 0.72, t.torso_top - 0.15 * h))),
+                armR=(sh[-1] + Vector((-0.07 * h, -0.12 * h, -0.13 * h)), Vector((t.tw * 0.22, -t.td * 0.76, t.torso_top - 0.12 * h))))
 
 def shade_eyes(t, sx=-1):
-    """One hand flat over the brow like a visor."""
+    """One forearm flat over the brows like a visor (real joints: use with pose_true)."""
     h = t.h; sh = _sh(t, sx)
-    return (sh + Vector((sx * 0.13 * h, -0.13 * h, 0.06 * h)), Vector((sx * 0.03 * h, -t.r * 1.15, t.head_z + t.r * 0.42)))
+    return (Vector((sx * (t.r + 0.17 * h), -0.16 * h, t.head_z + 0.08 * h)), Vector((sx * 0.01 * h, -t.r * 1.22, t.head_z + t.r * 0.55)))
 
 
 def face_square():

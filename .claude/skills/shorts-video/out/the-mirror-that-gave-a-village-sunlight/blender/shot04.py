@@ -16,8 +16,8 @@ rad = math.radians
 
 s = L.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct
 s.render.threads_mode = 'FIXED'; s.render.threads = 1
-Q.airy()
-L.sky(elev=34, azim=0, strength=0.45)
+Q.airy(150.0, 1800.0, 0.7)   # shot 4 looks straight at the shadowed wall 700 m away: lift it towards the haze blue
+L.sky(elev=34, azim=0, strength=0.7)   # extra sky fill: the shadowed south wall fills frame c
 sunl = L.sun(elev=34, azim=0, energy=5.0, color=(1.0, 0.86, 0.68))
 ter = L.terrain(); L.peaks()
 L.village(); L.sunny_town()
@@ -75,12 +75,12 @@ R_key(28, UP2, HIP, 'laugh', head=(20, -16), lean=-5, hop=0.02)
 R_key(32, ((0.3, -0.32, 0.98), tuple(g)), HIP, 'grin', head=(0, 0), lean=4)
 # turn to his right and point back across the valley at the empty frame on the ledge, grinning over his shoulder at the camera
 HIPL = ((0.34, 0.02, 0.95), (0.17, 0.08, 0.78))           # left fist on his hip
-POINT = ((-0.45, 0.24, 1.32), (-0.8, 0.48, 1.48))          # right arm straight out, back towards the ledge
-POINT2 = ((-0.45, 0.24, 1.34), (-0.8, 0.46, 1.54))
-R_key(36, HIPL, ((-0.42, 0.1, 1.15), (-0.62, 0.22, 1.3)), 'grin', head=(0, 30), rot=-40)
-R_key(40, HIPL, POINT, 'laugh', head=(10, 45), rot=-60, lean=-4)
-R_key(44, HIPL, POINT2, 'laugh', head=(18, 46), rot=-60, lean=-7, hop=0.03)
-R_key(48, HIPL, POINT, 'laugh', head=(12, 45), rot=-60, lean=-4)
+POINT = ((-0.16, -0.42, 1.34), (-0.1, -0.84, 1.56))       # right arm straight forward and up: on screen it aims at the ledge
+POINT2 = ((-0.16, -0.42, 1.36), (-0.1, -0.84, 1.62))
+R_key(36, HIPL, ((-0.3, -0.25, 1.15), (-0.2, -0.55, 1.3)), 'grin', head=(0, 30), rot=-60)
+R_key(40, HIPL, POINT, 'laugh', head=(10, 55), rot=-90, lean=-4)
+R_key(44, HIPL, POINT2, 'laugh', head=(18, 56), rot=-90, lean=-7, hop=0.03)
+R_key(48, HIPL, POINT, 'laugh', head=(12, 55), rot=-90, lean=-4)
 
 # the lamp: on the table, in his left hand 15-32, back on the table
 def key_lamp(f, p): lampo.location = p; lampo.keyframe_insert('location', frame=f)
@@ -103,7 +103,7 @@ for j, (t, p, rz) in enumerate(towns):
         Q.sit_place(t, p, rz)
         dx = 0.02 if shut else 0.16
         t.pose(armL=((0.2, -0.2, tt - 0.12), (dx, -0.34, tt - 0.05)), armR=((-0.2, -0.2, tt - 0.12), (-dx, -0.34, tt - 0.05)), legL=lL, legR=lR)
-        t.expr('grin'); t.key(f); Q.key_head(t, f, back=22 if shut else 14, turn=(-1) ** j * 6)
+        Q.happy_laugh(t); t.key(f); Q.key_head(t, f, back=22 if shut else 14, turn=(-1) ** j * 6)
 
 # ---- light
 L.key_light(W((-1.0, -3.0, 1.2)), (0.25, 0.6, 0.75), dist=18, size=10, energy=9000)

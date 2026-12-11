@@ -64,10 +64,10 @@ for i, t in enumerate(cast['kids']):
     t.pose(); t.key(1); t.key(22)
     Q.dance_keys(t, 25, FR, t.root.location.copy(), rot=0, step=2, phase=i, style=0, hop=0.1)
 for t in cast['towns'] + [cast['rival']]:
-    t.pose(**Q.arms_folded(t)); t.key(1); t.key(24)
-    t.pose(armL=Q.arms_folded(t)['armL'], armR=Q.shade_eyes(t, -1)); t.key(30); t.key(FR)
+    Q.pose_true(t, **Q.arms_folded(t)); t.key(1); t.key(24)
+    Q.pose_true(t, armL=Q.arms_folded(t)['armL'], armR=Q.shade_eyes(t, -1)); t.key(30); t.key(FR)
 m = cast['mayor']; m.expr('smile'); m.pose(); m.key(1); m.key(22)
-m.pose(armL=Q.arm_up(m, 1, 1.0), armR=Q.arm_up(m, -1, 1.0)); m.key(28); m.key(FR)
+Q.pose_true(m, armL=Q.arm_up(m, 1, 1.0), armR=Q.arm_up(m, -1, 1.0)); m.key(28); m.key(FR)
 
 # ---- camera: high behind the mirror (the whole mirror in frame, the village just past its top edge), then pushing forward
 #      and down over the top edge while zooming in on the square as the light lands

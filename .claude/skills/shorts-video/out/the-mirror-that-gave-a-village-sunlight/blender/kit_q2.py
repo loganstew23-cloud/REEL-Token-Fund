@@ -89,6 +89,14 @@ def townsperson(i, seed=0):
     rnd = random.Random(i * 31 + seed + 7)
     return L.Toon(f'towns{i}', h=rnd.uniform(1.45, 1.8), body=TOWN_COATS[i % len(TOWN_COATS)], **L.LOOKS[(i + 1) % len(L.LOOKS)])
 
+def happy_laugh(t, kind='laugh'):
+    """lib's 'laugh' lifts the inner brows (reads worried); this keeps its open mouth but arches the brows happily."""
+    t.expr(kind)
+    for side, u in (('L', 0.3), ('R', -0.3)):
+        sgn = 1 if side == 'L' else -1
+        L.set_tube(t.face['brow' + side], [t.surf(u - sgn * 0.12, 0.38, 0.004), t.surf(u, 0.43, 0.004), t.surf(u + sgn * 0.12, 0.4, 0.004)][::2])
+    return t
+
 def airy(start=650.0, full=2800.0, mix=0.78):
     """Lighter aerial perspective (call BEFORE building anything): far mountains fade towards the haze blue instead of
     reading dark and heavy. Only changes this scene's materials (lib.HAZE is read when each material is made)."""
@@ -453,7 +461,7 @@ def helicopter(name='heli', rgb=(0.82, 0.06, 0.05)):
     hub = L.cyl(name + '_hub', 0.22, 0.22, 0.2, (0, 0, 0), dark, seg=16); hub.parent = rotor
     # motion-blur disc so the spinning rotor reads at 12 fps
     dm, dnt = L._nt('rotor_blur'); dnt.nodes.clear(); o = dnt.nodes.new('ShaderNodeOutputMaterial'); tr = dnt.nodes.new('ShaderNodeBsdfTransparent')
-    df = dnt.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs['Color'].default_value = (0.08, 0.08, 0.09, 1); mx = dnt.nodes.new('ShaderNodeMixShader'); mx.inputs['Fac'].default_value = 0.22
+    df = dnt.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs['Color'].default_value = (0.08, 0.08, 0.09, 1); mx = dnt.nodes.new('ShaderNodeMixShader'); mx.inputs['Fac'].default_value = 0.1
     dnt.links.new(tr.outputs[0], mx.inputs[1]); dnt.links.new(df.outputs[0], mx.inputs[2]); dnt.links.new(mx.outputs[0], o.inputs['Surface'])
     disc = L.cyl(name + '_blur', 5.2, 5.2, 0.01, (0, 0, 0.02), dm, seg=48); disc.parent = rotor; disc.visible_shadow = False
     trot = bpy.data.objects.new(name + '_trotor', None); L.link(trot); parent_keep(trot, root, (0.18, 6.85, 2.95))
@@ -560,15 +568,53 @@ def rocking_horse(name='rhorse'):
     for p in P: p.parent = root
     return root
 
+def puff_mat():
+    key = ('puff',)
+    if key in L._M: return L._M[key]
+    m, nt = L._nt('SnowPuff'); nt.nodes.clear(); N, Ln = nt.nodes, nt.links
+    o = N.new('ShaderNodeOutputMaterial'); d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (0.88, 0.92, 1.0, 1)
+    tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.45
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.35; mr.inputs['To Max'].default_value = 1.0
+    Ln.new(lw.outputs['Facing'], mr.inputs['Value']); Ln.new(mr.outputs[0], mx.inputs['Fac'])
+    Ln.new(d.outputs[0], mx.inputs[1]); Ln.new(tr.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], o.inputs['Surface'])
+    L._M[key] = m; return m
+
+def spruces(points, seed=1, name='spr'):
+    """Upright snowy spruces at world (x, y[, scale]) points, sitting on the terrain (one shared mesh, linked copies).
+    Use instead of lib.forest() near the camera: up close lib's particle pines read as flat green shards."""
+    bm = bmesh.new()
+    def cone(r1, r2, d, z, segs=10):
+        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r1, radius2=r2, depth=d)
+        bmesh.ops.translate(bm, vec=(0, 0, z), verts=g['verts'])
+    cone(0.3, 0.2, 2.4, 1.0, 8)
+    for r, z in [(2.5, 3.2), (2.0, 5.2), (1.4, 7.0), (0.75, 8.5)]:
+        cone(r, 0.0, 3.2, z, 10)
+    me = bpy.data.meshes.new(name + '_mesh'); bm.to_mesh(me); bm.free()
+    for poly in me.polygons: poly.material_index = 0 if poly.center.z < 1.9 else 1
+    me.materials.append(L.pbr('bark', rgb=(0.25, 0.16, 0.1)))
+    me.materials.append(L.pbr('spruce', rgb=(0.06, 0.2, 0.12), rough=0.85, snow=0.9, snow_scale=0.6))
+    rnd = random.Random(seed); out = []
+    for k, p in enumerate(points):
+        sc = p[2] if len(p) > 2 else rnd.uniform(0.7, 1.4)
+        o = bpy.data.objects.new(f'{name}{k}', me); L.link(o)
+        o.location = (p[0], p[1], L.height(p[0], p[1]) - 0.3); o.scale = (sc, sc, sc * rnd.uniform(0.9, 1.2)); o.rotation_euler = (0, 0, rnd.uniform(0, 6.3))
+        out.append(o)
+    return out
+
 def snow_puffs(name, centre, n=46, seed=2, r0=1.0, r1=11.0, f0=1, f1=40, rise=3.0, size=(0.4, 1.1)):
     """Rotor wash: snow puffs that blast outwards and up from centre between frames f0 and f1, growing then fading out."""
     rnd = random.Random(seed); out = []
-    mat = L.pbr('snow_puff', rgb=(0.9, 0.93, 1.0), rough=0.9)
+    mat = puff_mat()
+    tex = bpy.data.textures.get('puff_clouds') or bpy.data.textures.new('puff_clouds', 'CLOUDS')
+    tex.noise_scale = 0.45
     c = Vector(centre)
     for k in range(n):
         a = rnd.uniform(0, math.tau); s = rnd.uniform(*size); d0 = rnd.uniform(0.6, 1.0) * r0; d1 = rnd.uniform(0.6, 1.0) * r1
         st = f0 + rnd.randint(0, max(1, (f1 - f0) // 3)); en = min(f1, st + rnd.randint((f1 - f0) // 2, f1 - f0))
-        o = L.sphere(f'{name}{k}', 1.0, c, mat, seg=12, ring=8); o.visible_shadow = False
+        o = L.sphere(f'{name}{k}', 1.0, c, mat, seg=16, ring=10); o.visible_shadow = False
+        dm = o.modifiers.new('lumpy', 'DISPLACE'); dm.texture = tex; dm.strength = 0.55; dm.texture_coords = 'LOCAL'
+        o.rotation_euler = (rnd.uniform(0, 6), rnd.uniform(0, 6), rnd.uniform(0, 6))
         dirv = Vector((math.cos(a), math.sin(a), 0))
         o.location = c + dirv * d0; o.scale = (0.001,) * 3; o.keyframe_insert('location', frame=f0); o.keyframe_insert('scale', frame=f0)
         o.location = c + dirv * d0; o.scale = (0.001,) * 3; o.keyframe_insert('location', frame=st); o.keyframe_insert('scale', frame=st)

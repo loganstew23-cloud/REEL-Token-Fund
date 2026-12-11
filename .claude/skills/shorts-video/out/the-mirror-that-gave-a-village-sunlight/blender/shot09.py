@@ -35,7 +35,7 @@ for t in crowd + [R]:
     Q2.neck_rig(t); K.shades_on(K.shades(t.name + '_shades', t), t, 'head')
 
 # column path: off the bridge (north end) and diagonally into the square; everyone walks the same distance, then turns
-PATH = [(38.0, -25.2), (30.0, -24.6), (BX, BY), (23.0, -24.3), (16.0, -23.5), (6.0, -22.0)]
+PATH = [(38.0, -25.2), (30.0, -24.6), (BX, BY), (23.0, -24.0), (16.0, -21.0), (6.0, -17.5)]
 PL = K.path_len(PATH)
 GAP = 2.15; WALK = 9.0; F_STOP = 36
 order = [R] + crowd                                       # the rival leads
@@ -112,9 +112,9 @@ L.key_light(Vector((6.0, -18.0, 1.0)), (0.0, -0.6, 0.8), dist=30, size=24, energ
 cam = L.camera((0, 0, 0), (0, 1, 0), lens=50)
 for f in range(1, FRAMES + 1):
     u = Q2.ease((f - 1) / (FRAMES - 1)) * 0.8 + 0.2 * (f - 1) / (FRAMES - 1)
-    loc = Vector((-24.0, -50.0, 18.0)).lerp(Vector((-15.0, -42.0, 5.5)), u)
-    look = Vector((12.0, -20.0, 0.0)).lerp(Vector((11.0, -22.0, 2.6)), u)
-    Q2.cam_key(cam, f, loc, look, lens=40, focus=Vector((6.0, -25.0, 1.0)), fstop=5.6)
+    loc = Vector((-24.0, -50.0, 18.0)).lerp(Vector((-11.5, -40.5, 4.4)), u)
+    look = Vector((12.0, -20.0, 0.0)).lerp(Vector((10.0, -20.0, 3.0)), u)
+    Q2.cam_key(cam, f, loc, look, lens=40, focus=Vector((5.0, -24.0, 1.0)), fstop=5.6)
 L.smooth_keys()
 L.anim_setup(FRAMES)
 

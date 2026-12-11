@@ -175,7 +175,7 @@ for f in range(1, FRAMES + 1):
     Q2.cam_key(cam, f, loc, look, lens=26, focus=W((TX0, LY, 1.5)), fstop=4.0)
 # the mirror catching the sun, small and bright on the shadowed ledge across the valley
 mz = L.ledge_z() + L.PIVOT_H
-Q4.flare('mirror_glint', 9.0, (L.LEDGE[0], L.MIRROR_Y - 0.8, mz), rgb=(1.0, 0.95, 0.85), strength=5.0, star=0.8, cam=cam)
+Q4.flare('mirror_glint', 14.0, (L.LEDGE[0], L.MIRROR_Y - 0.8, mz), rgb=(1.0, 0.95, 0.85), strength=9.0, star=0.8, cam=cam)
 L.smooth_keys()
 L.anim_setup(FRAMES)
 
