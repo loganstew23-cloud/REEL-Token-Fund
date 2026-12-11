@@ -1,0 +1,98 @@
+[
+ {
+  "text": "A young farmer sprayed freezing water on 400 orange trees the night before a frost.",
+  "start": 0.18,
+  "end": 5.34,
+  "cut_in": 0.0,
+  "cut_out": 5.6,
+  "len": 5.6
+ },
+ {
+  "text": "Across the fence, his rival wants the same prize: the juice factory's only contract.",
+  "start": 5.86,
+  "end": 11.28,
+  "cut_in": 5.6,
+  "cut_out": 11.54,
+  "len": 5.94
+ },
+ {
+  "text": "The radio warns the cold will hit 24 degrees, and frozen oranges are worthless.",
+  "start": 11.8,
+  "end": 16.74,
+  "cut_in": 11.54,
+  "cut_out": 16.99,
+  "len": 5.45
+ },
+ {
+  "text": "The rival laughs over the fence, \"Watering in a freeze? You're making orange popsicles!\"",
+  "start": 17.24,
+  "end": 22.22,
+  "cut_in": 16.99,
+  "cut_out": 22.47,
+  "len": 5.48
+ },
+ {
+  "text": "The farmer just smiles and drags another hose down the row.",
+  "start": 22.72,
+  "end": 25.8,
+  "cut_in": 22.47,
+  "cut_out": 26.07,
+  "len": 3.6
+ },
+ {
+  "text": "Meanwhile, the rival lights 87 fire pots, and his trees glow warm.",
+  "start": 26.34,
+  "end": 30.84,
+  "cut_in": 26.07,
+  "cut_out": 31.1,
+  "len": 5.03
+ },
+ {
+  "text": "By midnight, the farmer's trees sag under ice, and the rival yells, \"Hope the factory wants ice!\"",
+  "start": 31.36,
+  "end": 36.8,
+  "cut_in": 31.1,
+  "cut_out": 37.08,
+  "len": 5.98
+ },
+ {
+  "text": "But a thermometer frozen inside one ice shell reads exactly 32 degrees.",
+  "start": 37.36,
+  "end": 41.88,
+  "cut_in": 37.08,
+  "cut_out": 42.17,
+  "len": 5.09
+ },
+ {
+  "text": "Then at 3 a.m., the wind blows out all 87 fire pots at once.",
+  "start": 42.46,
+  "end": 46.8,
+  "cut_in": 42.17,
+  "cut_out": 47.05,
+  "len": 4.88
+ },
+ {
+  "text": "The rival's oranges freeze solid.",
+  "start": 47.3,
+  "end": 49.28,
+  "cut_in": 47.05,
+  "cut_out": 49.52,
+  "len": 2.47
+ },
+ {
+  "text": "You see, freezing water gives off heat, so the ice holds the fruit at 32 degrees.",
+  "start": 49.76,
+  "end": 54.42,
+  "cut_in": 49.52,
+  "cut_out": 54.67,
+  "len": 5.15
+ },
+ {
+  "text": "At sunrise, the factory truck takes the farmer's oranges, and the rival holds orange popsicles.",
+  "start": 54.92,
+  "end": 59.94,
+  "cut_in": 54.67,
+  "cut_out": 60.11,
+  "len": 5.44
+ }
+]

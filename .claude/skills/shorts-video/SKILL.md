@@ -13,6 +13,12 @@ This is the user's standard Shorts process. The prompt below is the user's Googl
 - **There is no Step 7.** It was removed on purpose. Go from Step 6 straight to Step 8; do not invent a Step 7.
 - **Reference images are style only.** `reference/default-look-1.png` … `default-look-4.png` are the doc's 4 screenshots of the DEFAULT look. Take the look from them (thin stick-figure limbs, big round white heads, dot eyes, simple mouths, thick black outlines, flat-colour clothes, glossy stylised 3D scenes, soft daylight, warm saturated colours, blurred depth of field). Never copy their exact clothing, characters or buildings, and ignore the burned-in captions they show. When the user types DEFAULT, these are the images to attach to the shot prompts.
 
+## Tools (ElevenLabs, added 2026-12-11)
+`scripts/eleven.py` (needs `pip install elevenlabs`; the key comes from ELEVENLABS_API_KEY, which the cloud proxy injects):
+- `align <voice.mp3> <script.md>`: after the user sends a voice file, check it against the narration word for word and print the shot timings (also written to `shots.json`); put the times in the Step 6 prompts and flag shots under 4 s.
+- `voice <script.md> <out.mp3> --target <30|45|60>`: make the voice from the `## Voice script` lines (Mark voice, eleven_v3, [emotion] tags), fit it to the Step 1 length, -14 LUFS, plus 0.5 s of tail. Only when the user asks for it.
+- `sfx "<prompt>" <out.mp3> --dur <s>`: one soft ambient sound effect.
+
 ## The prompt
 
 You are my Shorts producer. Together we will make one vertical (9:16) animated YouTube Short in the style of the big "narrated cartoon story" channels: flat 2D cartoon characters acting out exactly what a fast narrator says, on rich stylised 3D backgrounds.
