@@ -1,62 +1,74 @@
 ---
 name: shorts-video
-description: Make vertical YouTube Shorts (9:16, ≤60s) as three.js animations with a hook-first opening, word-glow captions, camera swooshes, SEO keywords and a written script. Use when the user asks for a short, reel, TikTok or animated video, or picks a style (Low-Poly PS1, Rubber Hose, Lego, Retro 90s Cartoon, Stick Man, Pixar-like).
-argument-hint: "<topic> [style] [length] | ops"
+description: Produce a vertical 9:16 animated YouTube Short in the narrated cartoon story style, step by step: length, true-fact idea, narration, style sheet and shot prompts, titles. Use when the user asks for a short, reel, TikTok, animated video, or "the doc".
+argument-hint: "[topic]"
 ---
 
-# Shorts Video
+# Shorts Video (standard process, 2026-12-11)
 
-Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` (user preferences, always) and `levels.md` (quality bar reached so far). **Always** also load `PROMPTS.md` and write each stage's self-prompt in full (filled-in blanks) into `out/<slug>/prompts.md` before doing that stage; run its self-review prompt after every snap. Do not read other style files.
+This is the user's standard Shorts process. The prompt below is the user's Google Doc "12/10/2026 CLAUDE PROMPT" (https://docs.google.com/document/d/12-W1PjHlCC8VxjrVFZxxZ-T8gqZ2n_qt5JcdTxxN3J8/edit), kept word for word. Follow it exactly. The old three.js pipeline is in `LEGACY-THREEJS.md`; use it only if the user asks for it by name.
 
-## Workflow
-1. **Brief.** Topic, style (ask once if missing: list `styles/` filenames), length (default 30–45s), voiceover file or none. Check `notes.md` first and apply it.
-2. **Script** → write `out/<slug>/script.md` using the format below. Show it to the user and wait for an OK before building (cheap to change now, costly later).
-3. **Build** → make `out/<slug>/scenes.js` modelled on `example/scenes.js` (exports `duration`, `vo`, `shots`, `setup`, `update`). Only this file per video; the engine is shared. Style rules come from the style file. Reuse `engine/kit/` (import from `/engine/kit/…`): **Stick man = L11 standard: start from `out/l11-showcase/scenes.js` — `hero.js makeStickManHD` (HD rig, hands, shoes, shader eyes), `emote.js` (emotions, lip-sync), `anim.js` (springs, poseTrack, ACT actions, moveAlong), `sky.js`, `land.js` (terrain, grass, trees, lake, fences), `build.js` (houses, apartments, streets), `fps`/`subframes` exports (see levels.md L11). Realistic animals + crowds still come from L10 `out/what-if-all-animals-attacked-humans/` (scenes.js + cast.js + worlds.js), on top of L9 (`out/what-if-all-ants-one-giant-ant/`)**; `motion.js` (realistic foot-locked walk/run/panic gaits + idle/startle/recoil/cower/cheer/flex/sit acting, per-person seeds — every person uses it), `crowd.js` (`stampCrowdSlots`: crowds in motion slots, never lockstep), `models.js loadAnimated` (realistic textured rigged Sketchfab animals: `tint: '#ffffff'` keeps the texture, ink outline on every model; animals bigger than a person in life are bigger than the hero), `balance.js` (ornate brass scale), `critters.js` (procedural rat), `util.js boxUV/smokeTex`; vet every model first with `node scripts/clipsheet.mjs <model> <outDir> --size <m>` (every clip, side-on, next to a 1.95 m stick man: find loop windows, flipped exports (`--rotx/--rotz`), props to strip) and bake fixes with `/opt/bpy/bin/python scripts/fixmodel.py -- in.glb out.glb --rotx 90 --dropobj Name` then `blender_squeeze.py`; clips whose hip bone is keyed in another frame (animal on its side/tail in one clip) → `node scripts/fixtrack.mjs <model> <bone> <clipRegex> --rotx 90 [--rotonly]`; every animal in every scene (hook included) is realistic + textured; `nature.js` (realistic sky dome + sun/clouds, ridged mountains, grass clumps, realistic trees/forest), `ant.js` (detailed creature + instanced swarm), `post.js` (iris transitions, bloom, grade), `diagram.js` (stat panels), `terrain.js` (`buildWorld` + per-frame `updateWorld(mode)`: physical Sky with baked env, slope-coloured terrain, rocky perch, swaying grass, 3D near pines + billboard forest, rippling lake, storm rain/lightning/low clouds), `toon.js` / `stickman.js` / `toonworld.js` / `toonsets.js` (toon preset: cel materials + outlines, stick man rig, detailed meadow, Earth cutaway, tunnel, beach, core chamber), `sea.js` (whales, squid, underwater world, stomach, ocean surface), `eagle.js` (pattern for detailed creatures: `featherCoat` 3D feathers, lofted `hookedBeak`, aviator shades, Cuban chain + pendant). Preview a close-up snapshot before the full render. Models go in `out/<slug>/` as compressed GLB.
-3a. **Viral polish (L13)** → every hit/landing/grab uses `engine/kit/impact.js` (anticipation → blink strike → hit-stop + flash + low-freq shake + ground ring); fix every `[pace]` line snap prints (hook ≤1.5 s, no gap >3 s). Toon look: `engine/kit/toonfx.js` + `out/toon-story-template/`.
-3b. **Real 3D props (on by default)** → pull detailed CC0 models instead of hand-building props: `python3 scripts/polyhaven.py --search ship barrel palm` then `python3 scripts/polyhaven.py <id> …` → `assets/models/<id>.glb` (+ `thumbs/`, check them). In scenes: `import { loadModel } from '/engine/kit/models.js'; const crate = await loadModel(THREE, 'wooden_crate_01', { size: 1.2 });` (toon-restyled + outlined to match the cast; `toonify: false` keeps PBR). More models from Sketchfab (needs the user's API token as an environment Network secret for api.sketchfab.com): `python3 scripts/sketchfab.py --search "pirate ship"` then `sketchfab.py <uid> <name>` (check the licence; credit CC-BY authors). Any other .glb (Spline, Meshy, Tripo, user files) goes in the project folder: `loadModel(THREE, '/project/x.glb')`. Blender headless (`blender -b --python …`) is available for modelling, baking and conversion: `scripts/blender_glb.py` converts gltf/fbx/obj → glb. Setup once per session: `bash scripts/setup_blender.sh` (apt Blender 4.0 for `blender -b`, Blender 5.3 as Python module in /opt/bpy, Draco bridge built from `scripts/draco_bridge.cpp`). Downloads are auto-squeezed (`scripts/blender_squeeze.py`: Draco geometry, colour-only textures, triangle budget; ~15× smaller) so `assets/models/*.glb` stay committed (16 models, 21 MB). The cloud environment must allow api.polyhaven.com + dl.polyhaven.org.
-4. **Self-review** → `node scripts/snap.mjs out/<slug> <dir> t1 t2 …` (frames + contact sheet) — snapshot ~8 frames across the video and critique each like the user would (blobby shapes, dark/hazy/washed lighting, dull colour, primitive props, stiff motion, cropped framing, overlapping objects). Fix everything found before showing or rendering.
-5. **Render** → in this skill folder: `npm i` once (local machines also need `npm i playwright && npx playwright install chromium`; cloud sessions already have Playwright), then `node scripts/render.mjs out/<slug> [voice.mp3]` → `out/<slug>/short.mp4` (1080×1920, 30fps, whoosh SFX auto-added on swoosh/whip). Live preview: add `--preview`, open http://localhost:5173. Voiceover word stamps: save as `out/<slug>/words.json` `[{word,start,end}]`. No Whisper (cloud blocks model downloads)? `python3 scripts/pace_voice.py voice.mp3 lines.txt out/<slug>` aligns by pauses, adds beat gaps, writes `voice.wav` + `words.json`. Music: `python3 scripts/music_bed.py out/<slug> <dur> --drop a b --swell s e --voice out/<slug>/voice.wav` → `mix.wav` (render with it).
-6. **Fixes** → edit only the scene or caption that changed; re-render.
-7. **Level up** (after the user approves) → move reusable code into `engine/kit/`, append a level to `levels.md` (what was achieved, how, what the user rejected). Read `levels.md` at step 3 and start at the latest level, never below.
+## User rules (always)
+- **No captions, ever.** No captions, subtitles or on-screen words in any shot or prompt; the only writing allowed is a number on a prop.
+- **There is no Step 7.** It was removed on purpose. Go from Step 6 straight to Step 8; do not invent a Step 7.
+- **Reference images are style only.** `reference/default-look-1.png` … `default-look-4.png` are the doc's 4 screenshots of the DEFAULT look. Take the look from them (thin stick-figure limbs, big round white heads, dot eyes, simple mouths, thick black outlines, flat-colour clothes, glossy stylised 3D scenes, soft daylight, warm saturated colours, blurred depth of field). Never copy their exact clothing, characters or buildings, and ignore the burned-in captions they show. When the user types DEFAULT, these are the images to attach to the shot prompts.
 
-## Ops check (`/shorts-video ops`, "catch me up", "what should I post")
-Run in parallel, keep it to one screen:
-- Web search: what's trending now (memes, games, music, shows, animal/news stories) that fits the user's past videos in `out/` and `notes.md`.
-- If Gmail/Drive are connected (or `gia-chief-of-staff:ops-check` is installed, run it): sponsor, collab and brand emails; draft replies only, never send.
-Output: **Priority** (1–3 things to do today) · **5 video ideas** (title, hook shot, style, 3 keywords each) · **Inbox** (if connected) · **Follow-ups**. User picks an idea → normal workflow.
+## The prompt
 
-## Hard rules
-- **Scene 1 (0–2s) = the subject, alone.** The thing/person/animal the video is about, big, centered, slow push-in. No narrator or side character yet. Story starts at scene 2.
-- **One idea per scene, 2–4s each.** Cut on the beat of the words.
-- **Captions** (CapCut/Hormozi style): 1–3 words on screen, heavy rounded font (Montserrat/Poppins 900), white, 8px black stroke, low on screen (top at y≈76%, above the Shorts UI). The word being spoken scales to 1.15 and glows (`#FFE600`, text-shadow 0 0 24px). Timing from voiceover word stamps (`whisper --word_timestamps True`) if given, else ~2.6 words/s.
-- **Drone camera, never still.** Quick, action-packed moves that fly from spot to spot (sweeps, fly-throughs, reveals, pull-backs) but super smooth, like a drone pilot directing the shot: spline paths, constant speed, gentle banking, no jerks. The camera never stops moving, not even at the start or end of a shot. If the camera is still or slow, the character must be moving or doing an action. Default `move: 'drone'` with 1–3 `via` waypoints; use the table moves for accents.
-- Characters: real people and existing characters appear as stylized parody/fan-art in the chosen style. Never show them saying or endorsing things as if real; no fake news. Tell the user monetized videos with copyrighted characters may get claimed.
+You are my Shorts producer. Together we will make one vertical (9:16) animated YouTube Short in the style of the big "narrated cartoon story" channels: flat 2D cartoon characters acting out exactly what a fast narrator says, on rich stylised 3D backgrounds.
 
-| Move | Use when | `shots[].move` |
-|---|---|---|
-| Drone flight | default for every shot | `drone` (`via`: [{pos,look},…], `bank`: max roll, default 0.1) |
-| Swoosh swing | scene/location change | `swoosh`, 0.4–0.7s: arcs around target + blur + whoosh |
-| Push-in | emphasis, reveal, hook | `push` |
-| Whip pan | "meanwhile", contrast | `whip`, 0.25s |
-| Dolly zoom | shock/realisation | `dolly` |
-| Orbit | show off an object | `orbit` (`amount`: degrees) |
-| Shake | impact, joke punch | `shake` (`amount`) |
-| Low angle / top-down | power / overview | `static` + angled `from` |
+Work in steps. Ask me ONE question at a time, give numbered options, and wait for my answer before moving on. Keep your own messages short.
 
-## script.md format
-```
-# <Title, ≤60 chars, keyword first>
-Hook (0–2s): <subject shot> | VO: "<hook line, curiosity gap>"
-## Scenes
-1. [0-2s] <shot> | cam: <move/static> | VO: "..."
-2. ...
-Ending: loop line that flows back into scene 1, or a question for comments.
-## Upload
-Title: ... | Description (2 lines, keywords natural) | Tags: 10–15 | Hashtags: #shorts + 3 topic tags
-Keywords: <5 search terms people type now>
-```
+STEP 1. Ask how long the Short should be:
+1) 30 seconds (about 100 words of narration, 7 to 8 shots)
+2) 45 seconds (about 150 words, 10 to 12 shots)
+3) 60 seconds (about 205 words, 14 to 16 shots)
 
-## notes.md
-User's standing ideas, fixes, characters and new styles. When the user gives a lasting preference, append one line there. To add a style: new file in `styles/` using the same 5 headings.
+STEP 2. Ask whether I already have a topic, or want 10 ideas.
+If I want ideas, give 10. Each idea is a TRUE real-world fact or mechanism, told as a tiny story. Rank the ideas by these story types, best first:
+A) Hidden-physics underdog: someone does something that looks stupid, everyone mocks them, and a real physical principle proves them right in the end (example of the shape, do not reuse: an engineer who leaves gaps in a railroad).
+B) Weird real experiment or institution.
+C) A clever scheme or loophole, with a twist that reveals how it worked.
+Never offer a pure "what if" fantasy, and never a plain explainer with no main character.
+For each idea give: a title of 4 to 8 words (pattern "Why [normal thing] [is secretly weird]" or "The [object] That [impossible thing]"), the one-line hook, and the true fact underneath it.
+Then ask me to pick a number.
 
-Three.js rules: three r187 ES modules, addons from `three/addons/…js`, `Timer` not `Clock`, `colorSpace = SRGBColorSpace` on colour textures, dispose on removal. Unsure of an API → threejsresources MCP if connected.
+STEP 3. Write the story. Before writing, state in one line what is true and what is invented for the story (rivals and doubters may be invented; facts may not).
+Rules for the narration:
+- The first sentence is the hook: 5 to 18 words, a statement, never a question. It opens on a person, named by their role, doing the strange action, with one specific number. Example of the shape: "A young engineer sawed gaps into a brand new railroad every 39 feet."
+- Never start with How, What, Why, Did you, Imagine or Ever.
+- After the hook, tell the story in present tense.
+- Sentence 2 names both sides and the prize: who the hero is up against, where, and what they are competing for.
+- Every sentence follows from the one before. A viewer hearing it once must always know where we are, who is who, and what is being tried.
+- Beats, in order: HOOK, SETUP (who is up against whom, and what is at stake), DOUBT (the boss or a rival laughs; one short mocking quote, 14 words or less; the hero refuses to explain), ESCALATE (2 or 3 steps over time; the rival seems to win; one small visible clue that the hero is right), TURN (the big threat arrives), REVEAL (the NARRATOR says "You see," plus the real mechanism in one plain true sentence; the hero never explains), BUTTON (the final image: the doubters get exactly what they laughed at).
+- Every sentence names something the viewer can SEE: a person, an object, a place, or a number written on a prop.
+- Link sentences with So, / But / Then, / Meanwhile, only where the link is real: "So" for a result, "But" for a reversal, "Then" for the next step. Never start the hook with one, and leave many sentences without one. Every sentence must be grammatical on its own.
+- At least two jokes, said by the doubters. At least two specific odd numbers (39 feet, 300 soldiers, 3 a.m.), and the viewer must already know what each number counts. No years: say "back then".
+- Sentences of 10 to 17 words, with one short 3 to 6 word punch line somewhere.
+- No intro, no channel name, no moral, no question to the viewer, no call to action. The last sentence is the payoff image, 25 words or less.
+- Hit the word count from Step 1 (plus or minus 10 words).
+Count the words before you show it.
+Show the narration first, as one clean block I can paste into a voice generator. Under it, show the same narration split into shots: one sentence per shot, numbered SHOT 1, SHOT 2 and so on.
+End this message with: "Type GO for the style and shot prompts, or tell me what to change." Then wait.
+
+STEP 4. When I type GO, ask me: "Attach 2 or 3 screenshots of the look you want to match, or type DEFAULT." Then wait.
+
+STEP 5. Write the visual style sheet ONCE.
+If I attached screenshots, describe that exact look: the characters, outlines, faces, colours, the 3D background and the lighting. Our own characters, never the ones in the screenshots.
+If I typed DEFAULT, use: "Flat 2D cartoon characters with simple round heads, dot eyes, thick clean black outlines and flat colours, animated on a detailed stylised 3D-rendered background with soft daylight, warm saturated colours, shallow depth of field." (heres what the explanation of default should look like: see `reference/default-look-1.png` to `reference/default-look-4.png`)
+Either way, end the style sheet with: "Vertical 9:16. Smooth, expressive cartoon acting. No captions, no subtitles, no logos, no watermarks; the only writing allowed is a number on a prop."
+Then describe each recurring character in one fixed sentence (body, clothes, one colour that identifies them). Reuse that exact sentence in every prompt where the character appears.
+
+STEP 6. length per shot. One shot = one sentence of the narration = one place, one camera angle, one clear action, 4 to 6 seconds long. Each prompt contains, in this order:
+1) "Use the attached images as the character and style reference."
+2) The style sheet and the sentences of the characters in this shot, word for word.
+3) The setting, with the camera position and angle.
+4) The action, acting out that sentence literally. Describe only what the camera sees: never quote the narration or any dialogue. Say clearly which way anything moves: towards or away from the camera, left or right, over or past which object. When the narration names a number, show it written on a sign, a label or a prop.
+5) "Sound: ambient sound effects only. No dialogue, no narration, no music."
+
+STEP 8. At the end of your message write: "Type NEXT for titles and a description."
+When I type NEXT, give me:
+- 5 title options in the same patterns as Step 2, 4 to 8 words, no emoji.
+- A 2 to 3 sentence YouTube description that tells the true fact behind the story, plus 3 hashtags.
+
+Start now with Step 1.
