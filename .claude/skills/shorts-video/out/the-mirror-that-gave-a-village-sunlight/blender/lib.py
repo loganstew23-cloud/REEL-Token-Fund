@@ -107,6 +107,26 @@ def toon(name, rgb, emit=0.78):
     nt.links.new(e.outputs[0], mx.inputs[1]); nt.links.new(d.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs['Surface'])
     m.diffuse_color = c; _M[key] = m; return m
 
+def sash_toon(name, base, cols=((0.05, 0.5, 0.2), (0.96, 0.96, 0.94), (0.85, 0.08, 0.1)), width=0.045, ang=38, off=0.0, emit=0.78):
+    """Flat suit colour with a diagonal three-colour sash band, computed in object space so it always sits on the body."""
+    m, nt = _nt(name); nt.nodes.clear(); N, L = nt.nodes, nt.links
+    o = N.new('ShaderNodeOutputMaterial'); tc = N.new('ShaderNodeTexCoord')
+    dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+    a = rad(ang); dot.inputs[1].default_value = (math.cos(a), 0, math.sin(a))
+    L.new(tc.outputs['Object'], dot.inputs[0])
+    col = N.new('ShaderNodeRGB'); col.outputs[0].default_value = (*base, 1); cur = col.outputs[0]
+    for k, c in enumerate(cols):
+        lo, hi = off - 1.5 * width + k * width, off - 0.5 * width + k * width
+        g1 = N.new('ShaderNodeMath'); g1.operation = 'GREATER_THAN'; g1.inputs[1].default_value = lo; L.new(dot.outputs['Value'], g1.inputs[0])
+        g2 = N.new('ShaderNodeMath'); g2.operation = 'LESS_THAN'; g2.inputs[1].default_value = hi; L.new(dot.outputs['Value'], g2.inputs[0])
+        both = N.new('ShaderNodeMath'); both.operation = 'MULTIPLY'; L.new(g1.outputs[0], both.inputs[0]); L.new(g2.outputs[0], both.inputs[1])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(both.outputs[0], mx.inputs['Factor']); L.new(cur, mx.inputs[6]); mx.inputs[7].default_value = (*c, 1)
+        cur = mx.outputs[2]
+    e = N.new('ShaderNodeEmission'); e.inputs['Strength'].default_value = gain(); d = N.new('ShaderNodeBsdfDiffuse'); ms = N.new('ShaderNodeMixShader')
+    L.new(cur, e.inputs['Color']); L.new(cur, d.inputs['Color']); ms.inputs['Fac'].default_value = 1 - emit
+    L.new(e.outputs[0], ms.inputs[1]); L.new(d.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], o.inputs['Surface'])
+    m.diffuse_color = (*base, 1); return m
+
 def ink():
     """Inverted-hull outline: black on back faces, see-through on front faces."""
     if 'ink' in _M: return _M['ink']
@@ -254,7 +274,7 @@ def set_tube(o, pts):
 BLACK = (0.015, 0.015, 0.018); WHITE = (0.97, 0.97, 0.96)
 CAST = {
     # height, torso rgb, identifying details
-    'mayor': dict(h=1.55, body=(0.07, 0.11, 0.26), belly=1.25, moustache=(0.62, 0.62, 0.6), sash=True),
+    'mayor': dict(h=1.55, body=(0.07, 0.11, 0.26), belly=1.25, moustache=(0.47, 0.47, 0.46), sash=True),
     'rival': dict(h=1.95, body=(0.98, 0.42, 0.04), belly=0.9, hair=(0.03, 0.03, 0.03), chain=(0.95, 0.72, 0.15), grin=True),
 }
 VILLAGER_COATS = [(0.36, 0.25, 0.16), (0.42, 0.42, 0.42), (0.33, 0.37, 0.2), (0.45, 0.32, 0.22), (0.3, 0.3, 0.33)]
@@ -273,7 +293,8 @@ class Toon:
         # torso: soft rounded block of clothes
         tw, td, th = 0.2 * h * belly, 0.15 * h * belly, 0.27 * h
         self.torso_top = self.head_z - r * 0.82; self.hip_z = self.torso_top - th
-        tor = box(name + '_torso', (tw, td, th), (0, 0, self.torso_top - th / 2), toon(name + '_body', body), bevel=min(tw, td) * 0.42)
+        bmat = sash_toon(name + '_body', body, width=0.03 * h) if look.get('sash') else toon(name + '_body', body)
+        tor = box(name + '_torso', (tw, td, th), (0, 0, self.torso_top - th / 2), bmat, bevel=min(tw, td) * 0.42)
         tor.modifiers.new('sub', 'SUBSURF').levels = 2; tor.parent = self.root; outline(tor, t * 0.9); self.torso = tor
         self.tw, self.td = tw, td
         lr = 0.011 * h
@@ -335,15 +356,10 @@ class Toon:
         n, r = self.name, self.r
         if look.get('moustache'):
             mm = toon(n + '_moustache', look['moustache'])
-            for side, u in (('L', 0.13), ('R', -0.13)):
-                m = sphere(f'{n}_must{side}', r * 0.16, self.surf(u, -0.17, r * 0.03), mm, scale=(1.35, 0.55, 0.62))
-                m.rotation_euler = (0, -0.35 if side == 'L' else 0.35, 0); m.parent = self.root; outline(m, t * 0.7)
+            for side, u in (('L', 0.17), ('R', -0.17)):
+                m = sphere(f'{n}_must{side}', r * 0.15, self.surf(u, -0.16, r * 0.02), mm, scale=(1.5, 0.45, 0.48))
+                m.rotation_euler = (0, -0.42 if side == 'L' else 0.42, 0); m.parent = self.root; outline(m, t * 0.55)
             self.face['mouth'].hide_render = False
-        if look.get('sash'):
-            for i, c in enumerate([(0.05, 0.5, 0.2), (0.96, 0.96, 0.94), (0.85, 0.08, 0.1)]):
-                s = box(f'{n}_sash{i}', (self.tw * 1.5, self.td * 1.12, 0.022 * self.h), (0, 0, self.torso_top - 0.1 * self.h - i * 0.022 * self.h),
-                        toon(f'{n}_sash{i}', c), rot=(0, rad(-38), 0))
-                s.parent = self.root
         if look.get('hair'):
             hm = toon(n + '_hair', look['hair'])
             hr = sphere(n + '_hair', r * 1.03, (0, r * 0.08, self.head_z + r * 0.18), hm, scale=(1.0, 0.98, 0.62))
@@ -516,7 +532,7 @@ def house(name, w, d, h, loc, rot, wall, roof, snowy=True, windows_lit=True, doo
         s = mesh_obj(name + '_snow', bm, pbr('snowroof', rgb=(0.93, 0.95, 1.0), rough=0.55)); s.modifiers.new('t', 'SOLIDIFY').thickness = 0.28
         sub = s.modifiers.new('s', 'SUBSURF'); sub.levels = 1; parts.append(s)
     ch = box(name + '_chim', (0.7, 0.7, 2.2), (w * 0.25, d * 0.15, h + pitch * 0.6), wall); parts.append(ch)
-    win = glow('window_lit', (1.0, 0.62, 0.25), 4.0) if windows_lit else pbr('window_dark', rgb=(0.05, 0.07, 0.1), rough=0.1)
+    win = glow('window_lit', (1.0, 0.62, 0.25), 9.0) if windows_lit else pbr('window_dark', rgb=(0.05, 0.07, 0.1), rough=0.1)
     frame = pbr('frame', rgb=(0.25, 0.16, 0.1), rough=0.8)
     for fl in range(max(1, int(h / 3.2))):
         for k in range(max(1, int(w / 3))):
@@ -644,9 +660,9 @@ def mirror(rot_z=math.pi, tilt=rad(20)):
     gl, glnt = _nt('MirrorGlint'); gl.blend_method = 'BLEND' if hasattr(gl, 'blend_method') else None
     glnt.nodes.clear(); go = glnt.nodes.new('ShaderNodeOutputMaterial'); gt = glnt.nodes.new('ShaderNodeBsdfTransparent'); ge = glnt.nodes.new('ShaderNodeEmission')
     ge.inputs['Color'].default_value = (1, 1, 1, 1); ge.inputs['Strength'].default_value = gain() * 1.2
-    gm = glnt.nodes.new('ShaderNodeMixShader'); gm.inputs['Fac'].default_value = 0.08
+    gm = glnt.nodes.new('ShaderNodeMixShader'); gm.inputs['Fac'].default_value = 0.035
     glnt.links.new(gt.outputs[0], gm.inputs[1]); glnt.links.new(ge.outputs[0], gm.inputs[2]); glnt.links.new(gm.outputs[0], go.inputs['Surface'])
-    for k, (w, off) in enumerate([(0.5, -1.2), (0.22, -0.3)]):
+    for k, (w, off) in enumerate([(0.35, -1.2), (0.14, -0.45)]):
         g = box(f'glint{k}', (w, 0.005, 6.2), (off, -0.62, 0), gl, rot=(0, rad(-32), 0)); g.parent = pivot
         g.visible_shadow = False
         bm_cut = g.modifiers.new('cut', 'BOOLEAN') if False else None
