@@ -88,7 +88,7 @@ for f in (1, 18, 38, FRAMES):
     if f == 1:    loc, look, lens = P + Vector((1.25, -3.7, 1.2)), P + Vector((-0.35, 1.0, 1.35)), 26
     elif f == 18: loc, look, lens = P + Vector((3.6, -7.2, 3.6)), P + Vector((-0.4, 1.6, 1.0)), 26
     elif f == 38: loc, look, lens = P + Vector((12.0, -26.0, 18.0)), P + Vector((-6.0, 6.0, -1.0)), 22
-    else:         loc, look, lens = Vector((-2.0, -112.0, 88.0)), Vector((-30.0, 45.0, 4.0)), 22
+    else:         loc, look, lens = Vector((-6.0, -128.0, 92.0)), Vector((-12.0, 40.0, 2.0)), 20
     T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=P + Vector((0, 0.2, 1.0)))
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)
 cam.data.dof.aperture_fstop = 9.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=FRAMES)

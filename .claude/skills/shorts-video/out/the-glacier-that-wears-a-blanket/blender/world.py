@@ -187,10 +187,10 @@ def grid_mesh(name, xs, ys, zfn, mat, smooth=True):
 def frange(a, b, step):
     n = max(1, int(round((b - a) / step))); return [a + (b - a) * i / n for i in range(n + 1)]
 
-def ice_ys(y1=700):
+def ice_ys(y1=890):
     return frange(SNOUT_Y - 3.6, 14, 0.7) + frange(15, 60, 1.5)[1:] + frange(62, y1, 8)[1:]
 
-def glacier(y1=700):
+def glacier(y1=890):
     """The glacier tongue on the bed. Its sides drop just below the bed so no gap shows."""
     def z(xu, y):
         w = half_w(y); x = xu * w
@@ -337,7 +337,7 @@ def boardwalk(name, a, b, width=1.6):
     return root
 
 def gravel_road(pts, width=5.0, name='road'):
-    mat = T.pbr('gravel', rgb=(0.6, 0.56, 0.5), rough=0.95)
+    mat = T.pbr('gravel', rgb=(0.3, 0.28, 0.25), rough=0.95)
     bm = bmesh.new(); dense = []
     for a, b in zip(pts[:-1], pts[1:]):
         n = max(1, int((Vector(b) - Vector(a)).length / 2))
