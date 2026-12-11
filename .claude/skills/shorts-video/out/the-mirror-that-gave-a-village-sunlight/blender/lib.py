@@ -274,7 +274,7 @@ def set_tube(o, pts):
 BLACK = (0.015, 0.015, 0.018); WHITE = (0.97, 0.97, 0.96)
 CAST = {
     # height, torso rgb, identifying details
-    'mayor': dict(h=1.55, body=(0.07, 0.11, 0.26), belly=1.25, moustache=(0.47, 0.47, 0.46), sash=True),
+    'mayor': dict(h=1.55, body=(0.07, 0.11, 0.26), belly=1.25, moustache=(0.38, 0.38, 0.38), sash=True),
     'rival': dict(h=1.95, body=(0.98, 0.42, 0.04), belly=0.9, hair=(0.03, 0.03, 0.03), chain=(0.95, 0.72, 0.15), grin=True),
 }
 VILLAGER_COATS = [(0.36, 0.25, 0.16), (0.42, 0.42, 0.42), (0.33, 0.37, 0.2), (0.45, 0.32, 0.22), (0.3, 0.3, 0.33)]
@@ -355,11 +355,11 @@ class Toon:
     def _extras(self, look, t):
         n, r = self.name, self.r
         if look.get('moustache'):
+            # bushy handlebar moustache: one thick curved stroke on the face surface, tips curling up
             mm = toon(n + '_moustache', look['moustache'])
-            for side, u in (('L', 0.17), ('R', -0.17)):
-                m = sphere(f'{n}_must{side}', r * 0.15, self.surf(u, -0.16, r * 0.02), mm, scale=(1.5, 0.45, 0.48))
-                m.rotation_euler = (0, -0.42 if side == 'L' else 0.42, 0); m.parent = self.root; outline(m, t * 0.55)
-            self.face['mouth'].hide_render = False
+            pts = [self.surf(u, v, r * 0.03) for u, v in [(-0.36, -0.06), (-0.27, -0.19), (-0.12, -0.2), (0.0, -0.15), (0.12, -0.2), (0.27, -0.19), (0.36, -0.06)]]
+            mu = tube(n + '_must', pts, r * 0.075, mm, self.root)
+            mu.data.bevel_resolution = 6
         if look.get('hair'):
             hm = toon(n + '_hair', look['hair'])
             hr = sphere(n + '_hair', r * 1.03, (0, r * 0.08, self.head_z + r * 0.18), hm, scale=(1.0, 0.98, 0.62))
@@ -402,6 +402,17 @@ class Toon:
             set_tube(self.limb['arm' + s], [sh[s], e, hnd]); self.limb['hand' + s].location = hnd
             set_tube(self.limb['leg' + s], [hp[s], k, f + Vector((0, 0, 0.01 * h))])
             self.limb['shoe' + s].location = f + Vector((0, -0.02 * h, 0.012 * h * 0.7)); self.limb['shoe' + s].rotation_euler = (0, 0, 0)
+        return self
+
+    def key(self, frame):
+        """Keyframe the current pose, face and placement at a frame (call after place/pose/expr)."""
+        self.root.keyframe_insert('location', frame=frame); self.root.keyframe_insert('rotation_euler', frame=frame)
+        for o in list(self.limb.values()) + list(self.face.values()):
+            if o.type == 'CURVE':
+                for i, p in enumerate(o.data.splines[0].points):
+                    o.data.keyframe_insert(f'splines[0].points[{i}].co', frame=frame)
+            else:
+                o.keyframe_insert('location', frame=frame); o.keyframe_insert('scale', frame=frame)
         return self
 
     def place(self, loc, rot_z=0.0):
@@ -603,18 +614,32 @@ def village(seed=11, n=46):
     return houses
 
 TOWN_C = (45.0, 385.0)
-def sunny_town(seed=5, n=40):
-    """The rival's pastel town with terracotta roofs, high on the sunny north slope."""
+def sunny_town(seed=5, n=72):
+    """The rival's bright town on the sunny north slope: big saturated pastel houses with terracotta roofs facing the valley,
+    stepped up the slope, plus a tall bell tower with an orange roof. Readable from the mirror ledge (the 'city' across the valley)."""
     rnd = random.Random(seed); cx, cy = TOWN_C
-    pastel = [(1.0, 0.85, 0.6), (0.98, 0.72, 0.6), (0.95, 0.9, 0.7), (0.85, 0.92, 0.8), (1.0, 0.8, 0.75)]
-    terra = pbr('terracotta', 'clay_roof_tiles', scale=2.5, rough=0.7)
-    out = []
-    for k in range(n):
-        x = cx + rnd.uniform(-95, 95); y = cy + rnd.uniform(-22, 30)
-        w, d = rnd.uniform(6, 10), rnd.uniform(6, 9)
+    pastel = [(1.0, 0.78, 0.45), (1.0, 0.6, 0.5), (0.98, 0.92, 0.6), (0.7, 0.9, 0.75), (1.0, 0.72, 0.75), (0.75, 0.85, 1.0)]
+    terra = pbr('terracotta', 'clay_roof_tiles', scale=2.5, rough=0.7, tint=(1.0, 0.75, 0.6))
+    out, placed = [], []
+    tries = 0
+    while len(out) < n and tries < 3000:
+        tries += 1
+        x = cx + rnd.uniform(-120, 120); y = cy + rnd.uniform(-20, 70)
+        w, d = rnd.uniform(9, 14), rnd.uniform(8, 11)
+        if any((Vector((x, y)) - Vector(p)).length < max(w, d) * 0.95 for p in placed): continue
+        placed.append((x, y))
         zmin = min(height(x + dx, y + dy) for dx in (-w / 2, w / 2) for dy in (-d / 2, d / 2))
-        out.append(house(f'thouse{k}', w, d, rnd.choice([6.5, 9.5]), (x, y, zmin - 0.4), rnd.uniform(-0.3, 0.3) + math.pi,
-                         pbr(f'pastel{k % 5}', 'plastered_wall_02', scale=3, rough=0.9, tint=pastel[k % 5]), terra, snowy=False, windows_lit=False))
+        k = len(out)
+        out.append(house(f'thouse{k}', w, d, rnd.choice([8, 9.5, 12, 14]), (x, y, zmin - 0.4), rnd.uniform(-0.25, 0.25),
+                         pbr(f'pastel{k % 6}', 'plastered_wall_02', scale=3, rough=0.9, tint=pastel[k % 6]), terra, snowy=False, windows_lit=False))
+    # campanile: the rival town's landmark
+    tx, ty = cx - 10, cy + 10; tz = height(tx, ty) - 1
+    stone = pbr('campanile', 'plastered_wall_02', scale=3, rough=0.85, tint=(1.0, 0.86, 0.62))
+    t = box('campanile', (7, 7, 40), (tx, ty, tz + 20), stone); out.append(t)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=5.6, radius2=0, depth=9)
+    r = mesh_obj('campanile_roof', bm, terra); r.location = (tx, ty, tz + 44.5); r.rotation_euler = (0, 0, math.pi / 4); out.append(r)
+    for k, (dx, dy) in enumerate([(0, -3.52), (0, 3.52), (3.52, 0), (-3.52, 0)]):
+        out.append(box(f'camp_open{k}', (2.2 if dy else 0.2, 0.2 if dy else 2.2, 4), (tx + dx, ty + dy, tz + 36), pbr('belfry_dark', rgb=(0.04, 0.04, 0.05))))
     return out
 
 # ---------------------------------------------------------------- the mirror
@@ -737,3 +762,24 @@ def key_light(target, direction, dist=22, size=14, energy=14000, color=(1.0, 0.8
     o = bpy.data.objects.new('Key', d); link(o)
     o.location = Vector(target) + Vector(direction).normalized() * dist; aim(o, target)
     return o
+
+def smooth_keys(ease='BEZIER'):
+    """Eased motion everywhere (no linear pops)."""
+    for a in bpy.data.actions:
+        fcs = []
+        for layer in getattr(a, 'layers', []):
+            for st in layer.strips:
+                for cb in getattr(st, 'channelbags', []): fcs += list(cb.fcurves)
+        for fc in fcs:
+            for k in fc.keyframe_points: k.interpolation = ease; k.easing = 'AUTO'
+
+def anim_setup(frames, fps=12):
+    """Cartoon motion on twos: render at 12 fps; assemble at 30 fps (each frame held 2-3 times)."""
+    s = bpy.context.scene; s.render.fps = fps; s.frame_start = 1; s.frame_end = frames
+    s.render.use_persistent_data = True
+    return s
+
+def render_anim(outdir, prefix):
+    s = bpy.context.scene; os.makedirs(outdir, exist_ok=True)
+    s.render.filepath = os.path.join(outdir, prefix + '_')
+    bpy.ops.render.render(animation=True)
