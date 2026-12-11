@@ -89,29 +89,50 @@ def townsperson(i, seed=0):
     rnd = random.Random(i * 31 + seed + 7)
     return L.Toon(f'towns{i}', h=rnd.uniform(1.45, 1.8), body=TOWN_COATS[i % len(TOWN_COATS)], **L.LOOKS[(i + 1) % len(L.LOOKS)])
 
-def airy(start=120.0, full=1500.0, mix=0.75):
+def airy(start=650.0, full=2800.0, mix=0.78):
     """Lighter aerial perspective (call BEFORE building anything): far mountains fade towards the haze blue instead of
     reading dark and heavy. Only changes this scene's materials (lib.HAZE is read when each material is made)."""
     L.HAZE[1], L.HAZE[2], L.HAZE[3] = start, full, mix
 
 def rival_hair(t):
-    """Make the rival's slicked-back hair read as hair (not a black band): comb grooves running front to back and a
-    glossy highlight streak, all on the hair cap's surface (children of lib's hair object, so they follow the neck rig)."""
+    """Make the rival's slicked-back hair read as hair. lib's hair cap stops below the top of the head, so from the front it
+    reads as a black headband with white skull above it (lib bug, worked around here). Adds: a cap over the crown and back
+    of the head (hairline just above the brows), comb grooves running back, gel shine strokes and a small widow's peak.
+    All parts are named '<name>_hair*' so neck_rig() carries them with the head."""
     hair = bpy.data.objects.get(t.name + '_hair')
     if hair is None: return None
-    R = t.r * 1.03
+    r, hz = t.r, t.head_z
+    black = L.toon(t.name + '_hair', (0.03, 0.03, 0.03))
     groove = L.toon(t.name + '_hair_groove', (0.2, 0.2, 0.24)); shine = L.toon(t.name + '_hair_shine', (0.62, 0.66, 0.78))
-    out = []
-    for k, u in enumerate((-0.62, -0.36, -0.1, 0.16, 0.42, 0.66)):
-        x = u * R; rho = math.sqrt(max(R * R - x * x, 1e-6)) * 1.012
-        pts = [(x, -rho * math.sin(a), rho * math.cos(a)) for a in [rad(v) for v in range(62, -91, -19)]]
-        out.append(L.tube(f'{t.name}_groove{k}', pts, t.r * 0.012, groove, hair))
-    x = 0.3 * R; rho = math.sqrt(R * R - x * x) * 1.018
-    pts = [(x, -rho * math.sin(a), rho * math.cos(a)) for a in [rad(v) for v in range(48, -31, -13)]]
-    out.append(L.tube(t.name + '_shine', pts, t.r * 0.03, shine, hair))
-    # a little swept-back wave at the front hairline
-    pts = [(-0.55 * R, -0.78 * R, 0.5 * R), (-0.1 * R, -0.9 * R, 0.42 * R), (0.35 * R, -0.86 * R, 0.5 * R), (0.62 * R, -0.7 * R, 0.6 * R)]
-    out.append(L.tube(t.name + '_wave', [(p[0], p[1] * 1.02, p[2]) for p in pts], t.r * 0.02, groove, hair))
+    rc = r * 1.0
+    cap = L.sphere(t.name + '_haircap', rc, (0, 0.12 * r, hz + 0.1 * r), black, scale=(1.03, 1.0, 0.95))
+    cap.parent = t.root; L.outline(cap, 0.02 * t.h * 0.8)
+    out = [cap]
+    def ell(o, rr):
+        M = Matrix.Translation(o.location) @ o.rotation_euler.to_matrix().to_4x4() @ Matrix.Diagonal((*o.scale, 1.0))
+        return M.inverted(), rr
+    shells = [ell(hair, r * 1.03), ell(cap, rc)]
+    def front(x, z, out=0.006):
+        """First point on the hair (seen from the front) at (x, z), if the hair is in front of the face there."""
+        hy = -math.sqrt(max(r * r - x * x - ((z - hz) / 0.97) ** 2, 0.0)) * 0.93
+        for k in range(500):
+            y = -r * 1.6 + k * r * 0.004
+            if any((Mi @ Vector((x, y, z))).length <= rr for Mi, rr in shells):
+                return Vector((x, y - out, z)) if y < hy - 0.004 else None
+        return None
+    for k, (u0, u1, v, w, bow) in enumerate(((-0.52, 0.12, 0.8, 0.032, 0.1), (0.24, 0.44, 0.76, 0.026, 0.05))):   # gel shine
+        pts = []
+        for i in range(15):
+            u = u0 + (u1 - u0) * i / 14
+            p = front(u * r, hz + (v + bow * math.sin(math.pi * i / 14)) * r, out=0.01)
+            if p is not None: pts.append(p)
+        if len(pts) > 4: out.append(L.tube(f'{t.name}_hairshine{k}', [tuple(p) for p in pts], r * w, shine, t.root))
+    hl = None
+    for v in [0.95 - i * 0.02 for i in range(45)]:
+        if front(0, hz + v * r) is None: hl = v + 0.02; break
+    if hl is not None:
+        pk = L.sphere(t.name + '_hairpeak', r * 0.15, (0, 0, 0), black, scale=(1.0, 0.35, 1.2), seg=4, ring=2)
+        pk.location = t.surf(0, hl - 0.05, r * 0.01); pk.parent = t.root; out.append(pk)
     return out
 
 HEAD_PARTS = ('_head', '_eye', '_brow', '_mouth', '_must', '_hair', '_hat', '_bob', '_gl', '_beard')

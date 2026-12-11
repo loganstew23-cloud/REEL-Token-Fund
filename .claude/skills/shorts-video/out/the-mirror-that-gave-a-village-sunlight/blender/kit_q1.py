@@ -250,31 +250,32 @@ def chalk_stick():
     return L.cyl('chalk_stick', 0.012, 0.012, 0.08, (0, 0, 0), L.toon('chalk', (0.92, 0.92, 0.88), emit=0.6), seg=8)
 
 def tower_door(church_xy=(14.0, -64.0), z=0.0):
-    """Arched oak door with a stone frame and a step in the north face of the church tower (facing the square).
-    lib.church() puts the tower at (x, y+9.5), 4.6 m square; its north face is at y + 9.5 + 2.3."""
+    """Arched oak door with dressed-stone arch, iron straps, a step and a warm wall lamp in the north face of the church tower
+    (facing the square). lib.church() puts the tower at (x, y+9.5), 4.6 m square; its north face is at y + 9.5 + 2.3; out = +Y."""
     x, y = church_xy; fy = y + 9.5 + 2.3
     oak = L.pbr('oak_door', 'coated_pine', scale=1.2, rgb=(0.3, 0.17, 0.08), tint=(0.62, 0.38, 0.2))
     stone = L.pbr('door_stone', 'castle_wall_slates', scale=1.0, rough=0.8, tint=(0.95, 0.93, 0.9))
     iron = L.pbr('iron', rgb=(0.06, 0.06, 0.07), rough=0.5, metal=0.8)
-    out = []
-    out.append(L.box('tdoor', (1.5, 0.2, 2.4), (x, fy + 0.02, z + 1.2), oak))
-    arch = L.cyl('tdoor_arch', 0.75, 0.75, 0.2, (x, fy + 0.02, z + 2.4), oak, rot=(rad(90), 0, 0), seg=32); out.append(arch)
+    out = [L.box('tdoor', (1.5, 0.1, 2.4), (x, fy + 0.04, z + 1.2), oak)]
+    # half-round top of the door leaf (a flat disc whose lower half hides inside the leaf)
+    out.append(L.cyl('tdoor_top', 0.75, 0.75, 0.08, (x, fy + 0.03, z + 2.4), oak, rot=(rad(90), 0, 0), seg=40))   # set back 1 cm: no coplanar faces
     for sx in (-1, 1):
-        out.append(L.box(f'tjamb{sx}', (0.32, 0.36, 2.5), (x + sx * 0.91, fy + 0.06, z + 1.25), stone, bevel=0.03))
-    ring = L.cyl('tdoor_archstone', 1.07, 1.07, 0.34, (x, fy + 0.06, z + 2.4), stone, rot=(rad(90), 0, 0), seg=32)
-    hole = L.cyl('tdoor_archhole', 0.76, 0.76, 0.6, (x, fy + 0.06, z + 2.4), None, rot=(rad(90), 0, 0), seg=32); hole.hide_render = True; hole.hide_viewport = True
-    bo = ring.modifiers.new('h', 'BOOLEAN'); bo.object = hole; bo.operation = 'DIFFERENCE'
-    lowcut = L.box('tdoor_lowcut', (3, 1, 2.4), (x, fy, z + 1.2), None); lowcut.hide_render = True; lowcut.hide_viewport = True
-    b2 = ring.modifiers.new('l', 'BOOLEAN'); b2.object = lowcut; b2.operation = 'DIFFERENCE'; out += [ring, hole, lowcut]
-    for k in (0.5, 1.4, 2.2):
-        out.append(L.box(f'tstrap{k}', (1.3, 0.04, 0.07), (x - 0.05, fy - 0.1, z + k), iron))
-    out.append(L.cyl('tring', 0.08, 0.08, 0.02, (x + 0.45, fy - 0.12, z + 1.15), iron, rot=(rad(90), 0, 0), seg=16))
-    out.append(L.box('tstep', (2.4, 0.9, 0.25), (x, fy - 0.45, z + 0.06), stone, bevel=0.03))
-    lamp = L.sphere('tlamp', 0.14, (x - 1.35, fy - 0.25, z + 2.7), L.glow('window_lit', (1.0, 0.62, 0.25), 9.0)); out.append(lamp)
-    out.append(L.box('tlamp_arm', (0.05, 0.3, 0.05), (x - 1.35, fy - 0.12, z + 2.9), iron))
-    out.append(L.box('tlamp_cap', (0.3, 0.3, 0.06), (x - 1.35, fy - 0.25, z + 2.88), iron))
-    pl = bpy.data.lights.new('tlamp_light', 'POINT'); pl.energy = 60; pl.color = (1.0, 0.65, 0.35); pl.shadow_soft_size = 0.15
-    plo = bpy.data.objects.new('tlamp_light', pl); L.link(plo); plo.location = (x - 1.35, fy - 0.4, z + 2.62)
+        out.append(L.box(f'tjamb{sx}', (0.32, 0.3, 2.42), (x + sx * 0.91, fy + 0.1, z + 1.21), stone, bevel=0.03))
+    for k in range(9):                                   # arch voussoirs round the half circle
+        a = math.pi * k / 8; r = 0.91
+        v = L.box(f'tvous{k}', (0.32, 0.3, 0.3), (x + math.cos(a) * r, fy + 0.1, z + 2.42 + math.sin(a) * r), stone, bevel=0.025)
+        v.rotation_euler = (0, -a, 0); out.append(v)
+    for k in (0.5, 1.4, 2.25):
+        out.append(L.box(f'tstrap{k}', (1.3, 0.03, 0.07), (x - 0.05, fy + 0.105, z + k), iron))
+    out.append(L.cyl('tring', 0.08, 0.08, 0.02, (x + 0.45, fy + 0.13, z + 1.15), iron, rot=(rad(90), 0, 0), seg=16))
+    out.append(L.box('tstep', (2.4, 0.9, 0.22), (x, fy + 0.45, z + 0.06), stone, bevel=0.03))
+    lx = x - 1.45
+    out.append(L.sphere('tlamp', 0.13, (lx, fy + 0.4, z + 2.78), L.glow('window_lit', (1.0, 0.62, 0.25), 9.0)))
+    out.append(L.box('tlamp_arm', (0.05, 0.42, 0.05), (lx, fy + 0.2, z + 3.0), iron))
+    out.append(L.box('tlamp_cap', (0.3, 0.3, 0.06), (lx, fy + 0.4, z + 2.96), iron))
+    out.append(L.box('tlamp_plate', (0.14, 0.04, 0.22), (lx, fy + 0.02, z + 3.0), iron))
+    pl = bpy.data.lights.new('tlamp_light', 'POINT'); pl.energy = 45; pl.color = (1.0, 0.62, 0.3); pl.shadow_soft_size = 0.15
+    plo = bpy.data.objects.new('tlamp_light', pl); L.link(plo); plo.location = (lx, fy + 0.55, z + 2.6)
     return fy, out
 
 def breath_mat():
@@ -351,6 +352,13 @@ def look(t, du=0.0, dv=0.0):
     """Move the eyes over the head surface (cartoon look direction): du left/right, dv up/down."""
     for side, u in (('L', 0.3), ('R', -0.3)):
         t.face['eye' + side].location = t.surf(u + du, 0.12 + dv, t.r * 0.012)
+    # brows ride up with the eyes (call after expr) so a look upwards never pushes the eyes into the brows
+    if dv > 0:
+        for side in 'LR':
+            sp = t.face['brow' + side].data.splines[0]
+            for p in sp.points:
+                u = p.co.x / t.r; v = (p.co.z - t.head_z) / (0.97 * t.r)
+                p.co = (*t.surf(u, v + dv * 0.9, 0.004), 1)
 
 def ease(x):
     x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
@@ -359,7 +367,8 @@ def lerp(a, b, x):
     return a + (b - a) * x
 
 def key_cam(cam, frame, loc, look_at, focus=None, lens=None):
-    cam.location = Vector(loc); L.aim(cam, look_at)
+    cam.location = Vector(loc); prev = cam.rotation_euler.copy()
+    d = Vector(look_at) - cam.location; cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler('XYZ', prev)
     cam.keyframe_insert('location', frame=frame); cam.keyframe_insert('rotation_euler', frame=frame)
     if focus is not None:
         cam.data.dof.focus_distance = (Vector(focus) - Vector(loc)).length; cam.data.dof.keyframe_insert('focus_distance', frame=frame)
@@ -368,3 +377,6 @@ def key_cam(cam, frame, loc, look_at, focus=None, lens=None):
 
 def cpu_share():
     s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 1
+    # leaner light paths for 4 agents on 4 cores (outdoor snow: 3 diffuse bounces are plenty); transparency kept for the ink hulls
+    c = s.cycles; c.max_bounces = 5; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 2; c.volume_bounces = 0
+    c.caustics_reflective = False; c.caustics_refractive = False; c.use_adaptive_sampling = True

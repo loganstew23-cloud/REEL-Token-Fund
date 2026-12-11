@@ -25,20 +25,26 @@ def hide(name):
     if o:
         for ob in [o] + list(o.children_recursive): ob.hide_render = True; ob.hide_viewport = True
 # clear the terrace for the line-up: the rival's table keeps only the box; tables 2 and 4 (in the dolly path) go
-for n in ['cup00', 'vase0', 'vflower0', 'table_lamp', 'cchair00', 'cchair01'] + [f'{p}{i}{k}' for p in ('cchair', 'cup') for i in (2, 4) for k in range(3)] + \
-         ['ctable2', 'ctable4', 'vase2', 'vflower2', 'vase4', 'vflower4']:
+# (table 0 = the rival's: keeps only the box; tables 1, 2, 4 stand where the line and the dolly are)
+for n in ['cup00', 'vase0', 'vflower0', 'table_lamp'] + [f'{p}{i}{k}' for p in ('cchair', 'cup') for i in (0, 1, 2, 4) for k in range(3)] + \
+         [f'{p}{i}' for p in ('ctable', 'vase', 'vflower') for i in (1, 2, 4)]:
     hide(n)
+for o in list(bpy.data.objects):                      # the string-light wires run right past the raised camera: drop them
+    if o.name.startswith(('lwire', 'lbulb')): o.hide_render = True
+Minv = C['root'].matrix_world.inverted()
+TX0, TY0, _ = Minv @ C['table'][0]; TZ0 = 0.76
+LY = TY0 - 1.05                                         # the line stands just behind the rival's table, backs to the balustrade
 
 # ---- the box of sunglasses on the rival's table
-TX0, TY0, TZ0 = -1.2, -3.6, 0.76
 box, pile = K.cardboard_box('shades_box', W((TX0, TY0 + 0.02, TZ0)), rot=rad(4))
 
 # ---- cast (townspeople 0-4 = the café regulars of shot 4)
 R = L.rival(); Q2.neck_rig(R)
+bpy.data.objects['rival_hair'].rotation_euler.x = rad(-26)
 T = [Q2.townsperson(k) for k in range(5)]
 for t in T: Q2.neck_rig(t)
-POS = {R.name: ((-1.2, -4.5), 0.0), T[0].name: ((1.35, -4.8), 15.0), T[1].name: ((0.05, -4.6), 30.0),
-       T[2].name: ((-2.45, -4.6), -30.0), T[3].name: ((-3.65, -4.75), -15.0), T[4].name: ((-4.9, -4.7), -22.0)}
+POS = {R.name: ((TX0, LY - 0.05), 0.0), T[0].name: ((TX0 + 2.55, LY - 0.25), 15.0), T[1].name: ((TX0 + 1.25, LY), 30.0),
+       T[2].name: ((TX0 - 1.25, LY), -30.0), T[3].name: ((TX0 - 2.45, LY - 0.2), -15.0), T[4].name: ((TX0 - 3.7, LY - 0.15), -22.0)}
 def base(t):
     (x, y), turn = POS[t.name]; return W((x, y, 0)), math.pi + rad(turn)
 
@@ -63,7 +69,7 @@ def local_of(t, world_pt):
 
 RZ = base(R)[0]; BOXL = local_of(R, W((TX0, TY0, TZ0)))           # box centre in the rival's root space
 IN_R = BOXL + Vector((-0.08, 0.06, 0.3)); IN_L = BOXL + Vector((0.08, 0.06, 0.3))
-HAND_A = W((-0.55, -4.38, 1.18)); HAND_B = W((-1.85, -4.38, 1.18))   # hand-off points between the rival and T1 / T2
+HAND_A = W((TX0 + 0.62, LY + 0.15, 1.18)); HAND_B = W((TX0 - 0.62, LY + 0.15, 1.18))   # hand-off points between the rival and T1 / T2
 tr = K.Track()
 tr.add(1, armR=arm(R, 'R', IN_R), armL=arm(R, 'L', IN_L), expr='grin', back=6.0, turn=0.0, rot=0.0, lean=-2.0, hop=0.0, legs=0.0)
 tr.add(3, armR=arm(R, 'R', IN_R + Vector((0.05, 0.03, 0.05))), armL=arm(R, 'L', IN_L + Vector((-0.04, 0.0, 0.07))))
@@ -157,16 +163,16 @@ for f in range(1, FRAMES + 1):
         hand_copy.keyframe_insert('location', frame=f); hand_copy.keyframe_insert('rotation_euler', frame=f)
 
 # ---- light: warm sun on the terrace from the camera side + a hot rim from the real sun behind them
-L.key_light(W((-1.0, -4.0, 1.2)), (0.25, 0.65, 0.7), dist=18, size=10, energy=9000)
-L.key_light(W((-1.0, -4.0, 1.2)), (-0.3, -0.9, 0.35), dist=14, size=6, energy=2500, color=(1.0, 0.75, 0.5))
+L.key_light(W((TX0, LY, 1.2)), (0.25, 0.65, 0.7), dist=18, size=10, energy=9000)
+L.key_light(W((TX0, LY, 1.2)), (-0.3, -0.9, 0.35), dist=14, size=6, energy=2500, color=(1.0, 0.75, 0.5))
 
 # ---- camera: medium shot from above the terrace, dollying left -> right along the line (towards -x)
 cam = L.camera((0, 0, 0), (0, 1, 0), lens=24)
 for f in range(1, FRAMES + 1):
     u = Q2.ease((f - 1) / (FRAMES - 1)) * 0.7 + 0.3 * (f - 1) / (FRAMES - 1)
-    loc = W((1.1, 1.0, 2.9)).lerp(W((-3.3, 0.9, 2.75)), u)
-    look = W((-0.5, -4.6, 1.85)).lerp(W((-1.7, -4.7, 1.8)), u)
-    Q2.cam_key(cam, f, loc, look, lens=26, focus=W((-1.2, -4.5, 1.5)), fstop=4.0)
+    loc = W((TX0 + 2.1, LY + 5.6, 2.9)).lerp(W((TX0 - 2.3, LY + 5.4, 2.75)), u)
+    look = W((TX0 + 0.7, LY, 1.85)).lerp(W((TX0 - 0.5, LY - 0.1, 1.8)), u)
+    Q2.cam_key(cam, f, loc, look, lens=26, focus=W((TX0, LY, 1.5)), fstop=4.0)
 # the mirror catching the sun, small and bright on the shadowed ledge across the valley
 mz = L.ledge_z() + L.PIVOT_H
 Q4.flare('mirror_glint', 9.0, (L.LEDGE[0], L.MIRROR_Y - 0.8, mz), rgb=(1.0, 0.95, 0.85), strength=5.0, star=0.8, cam=cam)

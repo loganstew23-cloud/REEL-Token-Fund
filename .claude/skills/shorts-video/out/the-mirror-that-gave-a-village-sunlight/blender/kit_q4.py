@@ -7,7 +7,7 @@ import lib as L
 
 rad = math.radians
 SUN_ELEV, SUN_AZIM = 34.0, 0.0
-GOLD = (1.0, 0.62, 0.24)
+GOLD = (1.0, 0.6, 0.22)
 
 
 def threads1(s):
@@ -91,9 +91,9 @@ def beam_mat(name='BeamHaze', rgb=GOLD, strength=1.6, alpha=0.4):
     c = N.new('ShaderNodeMath'); c.operation = 'MULTIPLY_ADD'; Ln.new(sep.outputs['X'], c.inputs[0]); c.inputs[1].default_value = 2.0; c.inputs[2].default_value = -1.0
     ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; Ln.new(c.outputs[0], ab.inputs[0])
     inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; Ln.new(ab.outputs[0], inv.inputs[1]); inv.use_clamp = True
-    prof = N.new('ShaderNodeMath'); prof.operation = 'POWER'; Ln.new(inv.outputs[0], prof.inputs[0]); prof.inputs[1].default_value = 1.7
+    prof = N.new('ShaderNodeMath'); prof.operation = 'POWER'; Ln.new(inv.outputs[0], prof.inputs[0]); prof.inputs[1].default_value = 1.25
     a1 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Y'], a1.inputs['Value']); a1.inputs['From Min'].default_value = 0.0; a1.inputs['From Max'].default_value = 0.04
-    a2 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Y'], a2.inputs['Value']); a2.inputs['From Min'].default_value = 1.0; a2.inputs['From Max'].default_value = 0.6
+    a2 = N.new('ShaderNodeMapRange'); Ln.new(sep.outputs['Y'], a2.inputs['Value']); a2.inputs['From Min'].default_value = 1.0; a2.inputs['From Max'].default_value = 0.8
     ln = N.new('ShaderNodeMath'); ln.operation = 'MULTIPLY'; Ln.new(a1.outputs['Result'], ln.inputs[0]); Ln.new(a2.outputs['Result'], ln.inputs[1])
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.03; nz.inputs['Detail'].default_value = 2.0
     Ln.new(tc.outputs['Object'], nz.inputs['Vector'])
@@ -142,6 +142,26 @@ def patch_light(target=None, elev=62.0, towards=None, dist=95.0, radius=27.0, ir
     li = bpy.data.lights.new('Patch', 'SPOT'); li.energy = irr * 4 * math.pi * dist * dist; li.color = rgb
     li.spot_size = 2 * math.atan(radius * math.sin(rad(elev)) / dist) + 0.0; li.spot_blend = blend; li.shadow_soft_size = 1.5
     o = bpy.data.objects.new('Patch', li); L.link(o); o.location = tgt + d * dist; L.aim(o, tgt)
+    return o
+
+
+def gold_film(radius=(25.0, 28.0), centre=None, albedo=(1.0, 0.66, 0.26), fac=0.72, name='GoldFilm'):
+    """A soft golden film on the square under the patch: filters the cold sky light out of the lit cobbles so the patch reads
+    gold, not pale pink-white. Elliptic soft disc 2 cm above the cobbles; no shadows. Node 'AMT' keys it with the light."""
+    c = Vector(centre or (L.VILLAGE_C[0], L.VILLAGE_C[1], 0)); c.z = L.height(*L.VILLAGE_C) + 0.05 + 0.2 + 0.02
+    bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=64, radius=1.0)
+    o = L.mesh_obj(name, bm); o.location = c; o.scale = (radius[0], radius[1], 1)
+    m, nt = L._nt(name + '_m'); nt.nodes.clear(); N, Ln = nt.nodes, nt.links
+    out = N.new('ShaderNodeOutputMaterial'); tc = N.new('ShaderNodeTexCoord')
+    ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; Ln.new(tc.outputs['Object'], ln.inputs[0])
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; Ln.new(ln.outputs['Value'], mr.inputs['Value'])
+    mr.inputs['From Min'].default_value = 1.0; mr.inputs['From Max'].default_value = 0.55
+    f = N.new('ShaderNodeMath'); f.operation = 'MULTIPLY'; Ln.new(mr.outputs['Result'], f.inputs[0]); f.inputs[1].default_value = fac
+    amt = N.new('ShaderNodeMath'); amt.name = 'AMT'; amt.operation = 'MULTIPLY'; amt.use_clamp = True; Ln.new(f.outputs[0], amt.inputs[0]); amt.inputs[1].default_value = 1.0
+    d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (*albedo, 1)
+    tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    Ln.new(amt.outputs[0], mx.inputs['Fac']); Ln.new(tr.outputs[0], mx.inputs[1]); Ln.new(d.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], out.inputs['Surface'])
+    o.data.materials.append(m); o.visible_shadow = False
     return o
 
 
@@ -287,17 +307,18 @@ def dance_keys(t, f0, f1, base, rot=0.0, step=3, phase=0, style=0, hop=0.06):
     return t
 
 
-def run_keys(t, f0, f1, path, step=2, phase=0):
-    """Run along a closed path of ground points (x, y, z): legs and arms swing, body faces travel direction."""
+def run_keys(t, f0, f1, path, step=2, phase=0, closed=False):
+    """Run along a path of ground points (x, y, z): legs and arms swing, body leans into the run and faces travel direction."""
     n = (f1 - f0) // step + 1; pts = [Vector(p) for p in path]
-    seglen = [(pts[(i + 1) % len(pts)] - pts[i]).length for i in range(len(pts))]; tot = sum(seglen)
+    if closed: pts = pts + [pts[0]]
+    seglen = [(pts[i + 1] - pts[i]).length for i in range(len(pts) - 1)]; tot = sum(seglen)
     for j in range(n):
         f = f0 + j * step; u = (j / max(1, n - 1)) * tot; i = 0
-        while u > seglen[i] and i < len(pts) - 1: u -= seglen[i]; i += 1
-        a, b = pts[i], pts[(i + 1) % len(pts)]; p = a.lerp(b, min(1, u / max(1e-6, seglen[i])))
+        while i < len(seglen) - 1 and u > seglen[i]: u -= seglen[i]; i += 1
+        a, b = pts[i], pts[i + 1]; p = a.lerp(b, min(1, u / max(1e-6, seglen[i])))
         d = (b - a).normalized(); rz = math.atan2(d.x, -d.y)
         s = 1 if (j + phase) % 2 == 0 else -1
-        t.root.location = p + Vector((0, 0, 0.04 if s > 0 else 0.0)); t.root.rotation_euler = (rad(-8), 0, rz)
+        t.root.location = p + Vector((0, 0, 0.04 if s > 0 else 0.0)); t.root.rotation_euler = (rad(8), 0, rz)
         h = t.h
         t.pose(armL=(_sh(t, 1) + Vector((0.06 * h, 0.08 * h * s, -0.12 * h)), _sh(t, 1) + Vector((0.08 * h, -0.1 * h * s, -0.2 * h))),
                armR=(_sh(t, -1) + Vector((-0.06 * h, -0.08 * h * s, -0.12 * h)), _sh(t, -1) + Vector((-0.08 * h, 0.1 * h * s, -0.2 * h))),
@@ -347,7 +368,7 @@ def sq_z(x=None, y=None):
 def at(dx, dy):
     return Vector((SQ.x + dx, SQ.y + dy, sq_z()))
 
-RIVAL_AT, MAYOR_AT = (3.6, -7.0), (1.7, -7.6)
+RIVAL_AT, MAYOR_AT = (3.6, -7.0), (2.45, -7.35)
 TOWNS_AT = [(6.2, -3.6), (7.9, -4.4), (9.6, -3.2), (11.0, -4.8)]
 DANCERS_AT = [(-1.6, -10.8), (-4.2, -5.6), (6.4, -10.4), (-6.8, -2.4), (5.2, 3.4), (-3.6, -14.0), (9.8, -8.8), (-9.4, -8.0),
               (1.0, 4.2), (11.2, 1.0), (-2.4, 5.6), (-11.0, 1.8)]

@@ -18,11 +18,11 @@ rad = math.radians
 s = L.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct; K.threads1(s)
 W = K.world()
 
-# ---- frozen brook along the north edge of the square, a humped stone footbridge where the townspeople come in
-BROOK = [(-14, 0.5), (-4, -1.5), (8, -2.2), (16, -2.0), (26, -1.5), (34, -3.5), (44, -5.5)]
+# ---- frozen brook along the east edge of the square, a humped stone footbridge where the townspeople come in
+BROOK = [(28.0, -46.0), (27.2, -36.0), (26.6, -26.0), (26.2, -16.0), (25.5, -8.0), (24.0, -1.0)]
 K.brook(BROOK)
-BX, BY = 16.0, -2.0
-bridge, deck_z = K.footbridge((BX, BY, K.ground(BX, BY, top=3.0)), rot=rad(90), span=6.0, width=2.2, rise=0.6)
+BX, BY = 26.6, -24.5
+bridge, deck_z = K.footbridge((BX, BY, K.ground(BX, BY, top=3.0)), rot=0.0, span=6.0, width=2.2, rise=0.6)
 snowm = L.pbr('snowroof', rgb=(0.93, 0.95, 1.0), rough=0.55)
 for k, (x, y) in enumerate([BROOK[0], BROOK[-1]]):        # the brook runs out under snowdrifts at both ends
     L.sphere(f'brook_end{k}', 2.4, (x, y, K.ground(x, y, top=3.0) - 1.0), snowm, scale=(1.4, 1.2, 0.5))
@@ -35,7 +35,7 @@ for t in crowd + [R]:
     Q2.neck_rig(t); K.shades_on(K.shades(t.name + '_shades', t), t, 'head')
 
 # column path: off the bridge (north end) and diagonally into the square; everyone walks the same distance, then turns
-PATH = [(BX + 0.2, BY + 6.0), (BX, BY + 2.0), (BX, BY - 2.0), (BX - 2.0, BY - 6.0), (BX - 8.0, BY - 13.0), (BX - 13.0, BY - 17.0)]
+PATH = [(38.0, -25.2), (30.0, -24.6), (BX, BY), (23.0, -24.3), (16.0, -23.5), (6.0, -22.0)]
 PL = K.path_len(PATH)
 GAP = 2.15; WALK = 9.0; F_STOP = 36
 order = [R] + crowd                                       # the rival leads
@@ -102,7 +102,7 @@ for f, br, back in ((1, 0.0, 22), (14, 0.012, 24), (28, 0.0, 22), (42, 0.012, 25
     M.key(f); Q2.key_head(M, f, back=back, turn=-4)
 
 # ---- snow falling over the square
-snow = K.snowfall(Vector((4.0, -30.0, -2.0)), size=(46, 70, 30), n=5200, fall=7.0, r=(0.02, 0.045))
+snow = K.snowfall(Vector((2.0, -32.0, -2.0)), size=(64, 56, 30), n=6000, fall=7.0, r=(0.02, 0.045))
 K.key_snow(snow, 1, FRAMES, fall=7.0, drift=(1.2, 0.4))
 
 # a dim cold fill on the square (the darkest day: no warm key light)
@@ -112,9 +112,9 @@ L.key_light(Vector((6.0, -18.0, 1.0)), (0.0, -0.6, 0.8), dist=30, size=24, energ
 cam = L.camera((0, 0, 0), (0, 1, 0), lens=50)
 for f in range(1, FRAMES + 1):
     u = Q2.ease((f - 1) / (FRAMES - 1)) * 0.8 + 0.2 * (f - 1) / (FRAMES - 1)
-    loc = Vector((-3.5, -61.0, 19.0)).lerp(Vector((-1.5, -50.5, 5.2)), u)
-    look = Vector((7.5, -12.0, 0.0)).lerp(Vector((6.0, -14.0, 3.2)), u)
-    Q2.cam_key(cam, f, loc, look, lens=45, focus=Vector((5.0, -17.0, 1.0)), fstop=5.6)
+    loc = Vector((-24.0, -50.0, 18.0)).lerp(Vector((-15.0, -42.0, 5.5)), u)
+    look = Vector((12.0, -20.0, 0.0)).lerp(Vector((11.0, -22.0, 2.6)), u)
+    Q2.cam_key(cam, f, loc, look, lens=40, focus=Vector((6.0, -25.0, 1.0)), fstop=5.6)
 L.smooth_keys()
 L.anim_setup(FRAMES)
 

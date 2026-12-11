@@ -21,7 +21,7 @@ sunl = L.sun(elev=34, azim=0, energy=5.0, color=(1.0, 0.86, 0.68))
 ter = L.terrain(); L.peaks()
 L.village(); L.sunny_town()
 L.village_shadow(sunl)
-L.ledge(); L.mirror(rot_z=math.pi, tilt=math.radians(26))
+L.ledge()          # no mirror yet in this shot (it goes up from shot 7)
 L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26)])
 
 CH = (14.0, -64.0)
@@ -37,7 +37,7 @@ def gz(x, y):
 # the tally board on the tower's north face, right of the door (seen from the square)
 BX, BZ = 15.6, 1.62
 board, newpiv = Q.chalk_board()
-board.location = (BX, fy - 0.036, gz0 + BZ); board.rotation_euler = (0, 0, math.pi)
+board.location = (BX, fy + 0.036, gz0 + BZ); board.rotation_euler = (0, 0, math.pi)
 bpy.context.view_layer.update()
 PW = newpiv.matrix_world.translation.copy(); SD = (newpiv.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
 newpiv.scale = (0.0, 1, 1)
@@ -50,7 +50,7 @@ may = L.mayor()
 v0 = L.villager(0)          # red knit hat: stamps her feet
 v2 = L.villager(2)          # mustard scarf: rubs his hands
 v4 = L.villager(4)          # blue hat + red scarf: hugs himself and shivers
-vill = [(v0, (5.2, -37.4), -0.9), (v2, (6.9, -39.6), -2.4), (v4, (3.7, -40.2), 0.55)]
+vill = [(v0, (5.8, -35.0), -0.9), (v2, (7.4, -39.2), -2.3), (v4, (2.4, -40.8), 0.35)]
 roots = {}                  # per-toon list of (loc, rot_z) by frame for the breath puffs
 
 def M(loc, rz): return Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rz, 4, 'Z')
@@ -92,7 +92,7 @@ for f in range(1, FR + 1):
     chalk_u = Q.ease((f - 14) / 12.0)                       # stroke progress
     newpiv.scale = (max(chalk_u, 0.0), 1, 1); newpiv.keyframe_insert('scale', frame=f)
     back = Q.ease((f - 30) / 8.0); turn = Q.ease((f - 34) / 9.0); up = Q.ease((f - 38) / 7.0)
-    p0 = Vector((BX + 0.62, fy - 0.5)); p1 = Vector((BX + 1.25, fy - 1.25))
+    p0 = Vector((BX + 0.62, fy + 0.5)); p1 = Vector((BX + 1.3, fy + 1.3))
     pxy = p0.lerp(p1, back)
     loc = (pxy.x, pxy.y, gz(pxy.x, pxy.y)); rz = Q.lerp(-0.45, -2.55, turn)
     may.place(loc, rot_z=rz); roots.setdefault('mayor', []).append((loc, rz))
@@ -135,8 +135,9 @@ for k, t in enumerate([v0, v2, v4, may]):
 
 # ---------------------------------------------------------------- camera: from the sunlit peaks, crane down into the dark square
 cam = L.camera((-3.5, -24.5, 12.0), (30, -150, 70), lens=30, focus=300.0, fstop=8)
-Q.key_cam(cam, 1, (-3.5, -23.5, 13.0), (34.0, -150.0, 66.0), focus=(30, -400, 200), lens=30)
-Q.key_cam(cam, 22, (-3.2, -26.5, 4.2), (12.0, -50.0, 2.6), focus=(5.5, -38.5, 1.0), lens=30)
+Q.key_cam(cam, 1, (-4.5, -23.0, 13.5), (40.0, 60.0, 34.0), focus=(250, 250, 150), lens=30)
+Q.key_cam(cam, 8, (-4.4, -23.4, 12.0), (50.0, 40.0, 27.0), focus=(250, 200, 120), lens=30)
+Q.key_cam(cam, 24, (-4.2, -25.5, 4.7), (12.0, -50.0, 2.2), focus=(5.5, -38.5, 1.0), lens=30)
 Q.key_cam(cam, 50, (10.6, -45.6, 1.85), (15.4, -52.3, 1.45), focus=(BX + 0.6, fy - 0.8, 1.2), lens=35)
 cam.data.dof.aperture_fstop = 5.6
 L.smooth_keys()
@@ -146,7 +147,7 @@ out_dir = os.path.join(D, 'renders')
 if mode == 'anim':
     L.render_anim(os.path.join(out_dir, 'tmp', 'shot03'), 'shot03')
 else:
-    fr = {'a': 1, 'b': 25, 'c': FR}.get(mode) or int(mode)
+    fr = {'a': 1, 'b': 26, 'c': FR}.get(mode) or int(mode)
     s.frame_set(fr)
     path = os.path.join(out_dir, f'shot03-{mode}.jpg') if mode in ('a', 'b', 'c') else os.path.join(os.environ.get('TESTDIR', os.path.join(out_dir, 'test')), f'shot03-f{fr:03d}-{pct}.jpg')
     os.makedirs(os.path.dirname(path), exist_ok=True)
