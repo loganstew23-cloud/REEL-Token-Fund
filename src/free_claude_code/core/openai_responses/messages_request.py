@@ -20,6 +20,7 @@ from free_claude_code.core.history_replay import (
     responses_reasoning_blocks,
 )
 from free_claude_code.core.json_types import JsonObject, JsonValue
+from free_claude_code.core.openai_request_hints import OPENAI_REQUEST_HINTS
 from free_claude_code.core.openai_tool_names import OpenAIToolNameCodec
 
 from .errors import ResponsesConversionError
@@ -39,6 +40,27 @@ from .tools import (
     flatten_responses_tool_name,
     include_namespace_description,
 )
+
+_REQUEST_FIELDS = {
+    "model",
+    "input",
+    "instructions",
+    "tools",
+    "tool_choice",
+    "parallel_tool_calls",
+    "stream",
+    "temperature",
+    "top_p",
+    "max_output_tokens",
+    "metadata",
+    "reasoning",
+    "previous_response_id",
+    "store",
+    "text",
+    "include",
+    "truncation",
+    *OPENAI_REQUEST_HINTS,
+}
 
 
 @dataclass(frozen=True, slots=True)

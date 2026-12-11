@@ -93,13 +93,17 @@ def forced_server_tool_name(request: MessagesRequest) -> str | None:
     return name if _can_run_locally(named[0], request) else None
 
 
-def has_tool_named(request: MessagesRequest, name: str) -> bool:
-    return any(tool.name == name for tool in request.named_tools)
+def is_anthropic_server_tool_definition(tool: Tool) -> bool:
+    """Whether ``tool.type`` identifies an Anthropic web server-tool family."""
+    tool_type = tool.type
+    return isinstance(tool_type, str) and tool_type.startswith(_SERVER_TOOL_PREFIXES)
 
 
-def is_web_server_tool_request(request: MessagesRequest) -> bool:
-    """True only when the client forces one supported Anthropic server tool."""
-    return forced_server_tool_name(request) is not None
+def has_listed_anthropic_server_tools(request: MessagesRequest) -> bool:
+    """True when tools include a typed Anthropic web server-tool definition."""
+    return any(
+        is_anthropic_server_tool_definition(tool) for tool in request.tools or []
+    )
 
 
 def plan_automatic_web_search(
