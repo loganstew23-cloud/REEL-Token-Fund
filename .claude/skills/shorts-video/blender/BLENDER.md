@@ -16,7 +16,7 @@ video's own `out/<slug>/blender/` and move anything reusable back into `toolkit.
 
 ## Format (fixed)
 - 1080x1920 at 24 real fps (every frame a new picture; never 30). Keys, key stills and `frames` stay in 12 fps units
-  (`anim_setup(frames)`, frames = round(shot length * 12)); `render_anim` time-remaps (frame 2k = key k, odd = in-between),
+  (`anim_setup(frames)`, frames = round(shot length * 12)); `render_anim` stretches all keys x2 (frame 2k = key k, odd = in-between; Blender ignores time remap in renders),
   so the queue renders 2*frames+1 files. `FPS=12` env renders/assembles the old on-twos way.
 - Timing (snappy, never floaty): one action = 4-8 key frames (0.3-0.7 s) with a 1-2 frame anticipation and a small
   overshoot, then a hold; chain 2-4 actions per shot instead of stretching one move over the whole shot. Ease-in/out

@@ -798,6 +798,21 @@ def anim_setup(frames, fps=12):
     s.render.use_persistent_data = True
     return s
 
+def stretch_keys(k=2):
+    """Scale all keyframes, handles and frame-based F-curve modifiers in time by k (12 fps keys -> 24 fps)."""
+    for a in bpy.data.actions:
+        fcs = list(getattr(a, 'fcurves', []) or [])
+        for layer in getattr(a, 'layers', []):
+            for st in layer.strips:
+                for cb in getattr(st, 'channelbags', []): fcs += list(cb.fcurves)
+        for fc in fcs:
+            for p in fc.keyframe_points:
+                p.co.x *= k; p.handle_left.x *= k; p.handle_right.x *= k
+            for m in fc.modifiers:
+                if m.type == 'NOISE': m.scale *= k; m.offset *= k
+                if hasattr(m, 'frame_start'): m.frame_start *= k; m.frame_end *= k
+            fc.update()
+
 def render_anim(outdir, prefix='f'):
     """Resumable: frames already on disk are skipped, and placeholders let several processes share one shot.
     Always writes f_####.jpg (what assemble.py reads). Lean light paths: toon shading needs few bounces."""
@@ -805,9 +820,10 @@ def render_anim(outdir, prefix='f'):
     s.render.filepath = os.path.join(outdir, 'f_')
     s.render.use_overwrite = False; s.render.use_placeholder = True
     s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '1'))
-    if int(os.environ.get('FPS', '24')) == 24 and s.render.frame_map_new == 1:
-        # 24 real fps, keys untouched: time remap makes frame 2k = key frame k and every odd frame a true in-between
-        e = s.frame_end; s.render.fps = 24; s.render.frame_map_old = 1; s.render.frame_map_new = 2; s.frame_start = 2; s.frame_end = 2 * e + 1
+    if int(os.environ.get('FPS', '24')) == 24 and s.render.fps != 24:
+        # 24 real fps: stretch every key (and handle) x2, so frame 2k = key frame k and every odd frame is a true in-between.
+        # (Time remap frame_map_* is NOT honoured by animation renders in Blender 5.x.)
+        stretch_keys(2); e = s.frame_end; s.render.fps = 24; s.frame_start = 2; s.frame_end = 2 * e + 1
     c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2); c.glossy_bounces = min(c.glossy_bounces, 2)
     c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
     c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
