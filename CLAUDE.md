@@ -7,4 +7,4 @@
 Both come from the user's claude.ai plugins (anthropic-plugin-directory). If either is missing in a session, say so in one line and carry on.
 
 ## Shorts videos
-Use the `shorts-video` skill (`.claude/skills/shorts-video`). Read its `notes.md` first: those are the user's standing rules (L9 look, drone camera that never stops, hook twist, emotion triggers, structure-not-story, Blender headless + Poly Haven models via `scripts/polyhaven.py` and `engine/kit/models.js`).
+Use the `shorts-video` skill (`.claude/skills/shorts-video/SKILL.md`). Its standard process (since 2026-12-11) is the user's "12/10/2026 CLAUDE PROMPT" doc, word for word: narrated cartoon story, Steps 1-6 then 8 (no Step 7, on purpose), no captions ever, `reference/` screenshots are style only. The old three.js pipeline (`LEGACY-THREEJS.md`, `notes.md`, `levels.md`) is used only when the user asks for it by name.
