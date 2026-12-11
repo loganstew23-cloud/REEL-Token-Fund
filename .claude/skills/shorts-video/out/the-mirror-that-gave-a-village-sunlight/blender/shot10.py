@@ -59,5 +59,5 @@ if mode == 'anim':
 else:
     f = int(mode) if mode.isdigit() else Q.frame_for(mode, FR, b=14)
     s.frame_set(f)
-    out = os.path.join(R, f'shot{NN}-{mode}.jpg') if not mode.isdigit() else os.path.join(R, 'tmp', f'test{NN}_{f:03d}.jpg')
+    out = os.path.join(R, f'shot{NN}-{mode}.jpg') if not mode.isdigit() else os.path.join(R, 'tmp', f'shot{NN}-f{f:02d}.jpg')
     L.render(out); print('wrote', out)

@@ -114,7 +114,7 @@ for f in range(1, FRAMES + 1):
     u = Q2.ease((f - 1) / (FRAMES - 1)) * 0.8 + 0.2 * (f - 1) / (FRAMES - 1)
     loc = Vector((-24.0, -50.0, 18.0)).lerp(Vector((-11.5, -40.5, 4.4)), u)
     look = Vector((12.0, -20.0, 0.0)).lerp(Vector((10.0, -20.0, 3.0)), u)
-    Q2.cam_key(cam, f, loc, look, lens=40, focus=Vector((5.0, -24.0, 1.0)), fstop=5.6)
+    Q2.cam_key(cam, f, loc, look, lens=40, focus=Vector((5.0, -24.0, 1.0)), fstop=9.0)
 L.smooth_keys()
 L.anim_setup(FRAMES)
 
