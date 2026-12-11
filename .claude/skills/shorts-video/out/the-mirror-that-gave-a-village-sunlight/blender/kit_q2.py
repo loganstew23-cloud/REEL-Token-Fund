@@ -502,10 +502,22 @@ def car(name, rgb, seed=0):
     chrome = L.pbr('chrome', rgb=(0.85, 0.86, 0.88), rough=0.12, metal=1.0); tyre = L.pbr('tyre', rgb=(0.03, 0.03, 0.03), rough=0.7)
     P = []
     lower = L.box(name + '_lower', (1.62, 3.5, 0.62), (0, 0, 0.62), paint, bevel=0.18); lower.modifiers.new('sub', 'SUBSURF').levels = 1; P.append(lower)
-    cab = L.box(name + '_cab', (1.42, 2.1, 0.62), (0, 0.25, 1.18), paint, bevel=0.16); cab.modifiers.new('sub', 'SUBSURF').levels = 1; P.append(cab)
-    P.append(L.box(name + '_win_side', (1.45, 1.8, 0.4), (0, 0.25, 1.2), glass, bevel=0.06))
-    P.append(L.box(name + '_win_front', (1.3, 0.3, 0.42), (0, -0.82, 1.18), glass, bevel=0.04, rot=(rad(-30), 0, 0)))
-    P.append(L.box(name + '_win_back', (1.3, 0.2, 0.42), (0, 1.32, 1.2), glass, bevel=0.04, rot=(rad(15), 0, 0)))
+    # open cabin (roof + pillars + see-through glass) so the family inside shows through the windows
+    P.append(L.box(name + '_roof', (1.42, 2.0, 0.1), (0, 0.3, 1.5), paint, bevel=0.05))
+    for sx in (-1, 1):
+        for yy, tilt in ((-0.72, -28), (1.28, 14)):
+            P.append(L.box(f'{name}_pillar{sx}{yy}', (0.08, 0.1, 0.62), (sx * 0.66, yy + (0.12 if yy < 0 else -0.06), 1.2), paint, rot=(rad(tilt), 0, 0)))
+        P.append(L.box(f'{name}_bpil{sx}', (0.07, 0.08, 0.56), (sx * 0.68, 0.3, 1.2), paint))
+    gl, gnt = L._nt('car_window'); gnt.nodes.clear(); go = gnt.nodes.new('ShaderNodeOutputMaterial')
+    gt = gnt.nodes.new('ShaderNodeBsdfTransparent'); gg = gnt.nodes.new('ShaderNodeBsdfGlossy'); gg.inputs['Roughness'].default_value = 0.05
+    gm = gnt.nodes.new('ShaderNodeMixShader'); gm.inputs['Fac'].default_value = 0.22
+    gnt.links.new(gt.outputs[0], gm.inputs[1]); gnt.links.new(gg.outputs[0], gm.inputs[2]); gnt.links.new(gm.outputs[0], go.inputs['Surface'])
+    for sx in (-1, 1):
+        w = L.box(f'{name}_wins{sx}', (0.02, 1.9, 0.52), (sx * 0.69, 0.3, 1.2), gl); w.visible_shadow = False; P.append(w)
+    w = L.box(name + '_win_front', (1.3, 0.02, 0.6), (0, -0.62, 1.2), gl, rot=(rad(-28), 0, 0)); w.visible_shadow = False; P.append(w)
+    w = L.box(name + '_win_back', (1.3, 0.02, 0.56), (0, 1.25, 1.2), gl, rot=(rad(14), 0, 0)); w.visible_shadow = False; P.append(w)
+    P.append(L.box(name + '_seatF', (1.3, 0.5, 0.12), (0, -0.15, 0.6), L.pbr('seat', rgb=(0.15, 0.13, 0.12), rough=0.8)))
+    P.append(L.box(name + '_seatB', (1.3, 0.5, 0.12), (0, 0.8, 0.6), L.pbr('seat', rgb=(0.15, 0.13, 0.12), rough=0.8)))
     P.append(L.box(name + '_bumpF', (1.66, 0.14, 0.16), (0, -1.78, 0.38), chrome, bevel=0.05))
     P.append(L.box(name + '_bumpB', (1.66, 0.14, 0.16), (0, 1.78, 0.38), chrome, bevel=0.05))
     head = L.glow('headlight', (1.0, 0.95, 0.8), 2.0)

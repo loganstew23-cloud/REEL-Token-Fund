@@ -388,9 +388,9 @@ RIVAL_AT = (7.41, 12.01)                                        # where shot 9 l
 RIVAL_ROT = rad(55)
 VIEW_F, VIEW_R = Vector((-0.819, 0.574, 0)), Vector((0.574, 0.819, 0))   # shot-12 camera: looking NW (forward), screen right
 MAYOR_AT, MAYOR_ROT = (6.72, 11.03), rad(47)                    # the mayor has walked over to stand at his right
-TOWNS_AT = [(9.44, 11.3), (11.47, 10.6), (13.5, 9.9), (15.5, 9.2), (17.55, 8.5)]
+TOWNS_AT = [(5.11, 15.7), (4.29, 17.14), (13.5, 9.9), (15.5, 9.2), (17.55, 8.5)]   # first two stepped behind him (in the shot-12 view)
 KIDS_C = (1.15, 17.01)                                          # the children run round this dancer
-DANCERS_AT = [KIDS_C, (3.27, 13.08), (4.46, 16.52), (-0.04, 13.57), (0.94, 20.21), (-2.22, 15.7), (-2.13, 19.31), (-5.54, 16.19),
+DANCERS_AT = [KIDS_C, (3.27, 13.08), (-7.5, 13.5), (-0.04, 13.57), (0.94, 20.21), (-2.22, 15.7), (-2.13, 19.31), (-5.54, 16.19),
               (-4.02, 21.85), (-6.84, 19.55), (12.4, 19.0), (15.0, 15.6)]           # in the shot-12 view, all inside the square
 def kid_path(i):
     """Children run round the fountain inside the bright patch."""

@@ -28,7 +28,7 @@ mroot, pivot = L.mirror(rot_z=math.pi, tilt=rad(26))
 Q.bare_frame(pivot)                                   # the panels are only now being flown up
 M = Vector((35.0, -72.0, 0.0)); M.z = L.height(M.x, M.y)
 L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26)])
-Q.fix_forest(ter)
+# (lib.forest now renders whole upright trees: Q.fix_forest() not needed)
 _r = random.Random(21)                                 # a few spruces round the meadow (the forest keeps out of the village)
 Q.spruces([(M.x + _r.uniform(-60, 60), M.y - _r.uniform(14, 40)) for _ in range(30)], seed=3)
 Q.clear_near(M, 16, ('house',))

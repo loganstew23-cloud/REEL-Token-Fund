@@ -40,7 +40,6 @@ box, pile = K.cardboard_box('shades_box', W((TX0, TY0 + 0.02, TZ0)), rot=rad(4))
 
 # ---- cast (townspeople 0-4 = the café regulars of shot 4)
 R = L.rival(); Q2.neck_rig(R)
-bpy.data.objects['rival_hair'].rotation_euler.x = rad(-26)
 T = [Q2.townsperson(k) for k in range(5)]
 for t in T: Q2.neck_rig(t)
 POS = {R.name: ((TX0, LY - 0.05), 0.0), T[0].name: ((TX0 + 2.55, LY - 0.25), 15.0), T[1].name: ((TX0 + 1.25, LY), 30.0),

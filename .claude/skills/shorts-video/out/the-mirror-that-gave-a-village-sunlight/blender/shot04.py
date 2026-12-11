@@ -27,7 +27,7 @@ mroot, pivot = L.mirror(rot_z=math.pi, tilt=rad(26))
 Q.bare_frame(pivot)                                   # continuity: the frame stands empty until shot 7
 C = Q.cafe()
 L.forest(ter, keep_out=[(L.VILLAGE_C, 175), (L.TOWN_C, 120), (L.LEDGE, 26), (Q.CAFE_LOC, 40)])
-Q.fix_forest(ter)
+# (lib.forest now renders whole upright trees: Q.fix_forest() not needed)
 W = C['world']; z0 = C['z']
 T0 = C['table'][0]; T1 = C['table'][1]; T2 = C['table'][2]
 
@@ -35,7 +35,7 @@ T0 = C['table'][0]; T1 = C['table'][1]; T2 = C['table'][2]
 ch = bpy.data.objects['cchair01']; ch.location = (0.2, -3.35, 0); ch.rotation_euler = (0, 0, rad(-40))
 
 # ---- cast
-R = L.rival(); Q.rival_hair(R); Q.neck_rig(R)
+R = L.rival(); Q.neck_rig(R)          # lib hair cap now covers the crown
 RPOS = W((-1.0, -2.98, 0))
 lampo = C['lamp']; LAMP0 = W((-1.0 - 0.2, -2.2 - 0.16, 0.76)); lampo.location = LAMP0
 towns = []

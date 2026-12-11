@@ -52,7 +52,7 @@ def sky(elev=25, azim=0, strength=0.25, air=1.0, dust=1.2):
     w = bpy.data.worlds.new('World'); bpy.context.scene.world = w
     nt = w.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputWorld'); bg = nt.nodes.new('ShaderNodeBackground'); sk = nt.nodes.new('ShaderNodeTexSky')
-    sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = rad(elev); sk.sun_rotation = rad(270 + azim)
+    sk.sky_type = 'MULTIPLE_SCATTERING'; sk.sun_disc = False; sk.sun_elevation = rad(elev); sk.sun_rotation = rad(180 - azim)   # measured: 180 puts the glow in the south, matching sun()
     sk.air_density = air; sk.aerosol_density = dust; sk.altitude = 800
     nt.links.new(sk.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = strength
     nt.links.new(bg.outputs['Background'], out.inputs['Surface'])
