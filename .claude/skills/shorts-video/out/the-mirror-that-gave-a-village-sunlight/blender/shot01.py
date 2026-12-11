@@ -7,7 +7,7 @@ from mathutils import Vector
 import lib as L
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-frame = argv[0] if argv else 'a'; TILT = float(argv[3]) if len(argv) > 3 else 24; YAW = float(argv[4]) if len(argv) > 4 else 0.0; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 96
+frame = argv[0] if argv else 'a'; TILT = float(argv[3]) if len(argv) > 3 else 25; YAW = float(argv[4]) if len(argv) > 4 else -0.12; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 96
 
 s = L.reset(samples=spp, exposure=-1.0)
 s.render.resolution_percentage = pct
