@@ -686,7 +686,7 @@ def snow_puffs(name, centre, n=46, seed=2, r0=1.0, r1=11.0, f0=1, f1=40, rise=3.
     return out
 
 # ---------------------------------------------------------------- village lane + road out of the valley
-def lane(start, length=46.0, width=5.0, seed=8, clear=True, bend=1):
+def lane(start, length=46.0, width=5.0, seed=8, clear=True, bend=1, open_end=6.0):
     """A narrow cobbled village lane running north (+Y) from start, lined with old stone houses (lib.house) on both sides,
     ending in a bend (bend=+1 turns east, -1 west). Returns dict: z, pts (the centre line as world points, incl. the bend)."""
     x0, y0 = start; z0 = L.height(x0, y0)
@@ -705,7 +705,7 @@ def lane(start, length=46.0, width=5.0, seed=8, clear=True, bend=1):
     # houses: gable-end rows, doors facing the lane
     y = y0 - 4
     k = 0
-    while y < y0 + length - 6:
+    while y < y0 + length - open_end:
         for sx in (-1, 1):
             w = rnd.uniform(6.5, 9); d = rnd.uniform(6.5, 8); h = rnd.choice([6, 6.5, 9, 9.5])
             hx = x0 + sx * (width / 2 + d / 2 + 0.3)

@@ -116,9 +116,9 @@ for f in range(1, FRAMES + 1):
 print('panel lifts at frame', lift_f)
 
 # rotor wash: snow blasting out from under the helicopter (two waves) and drifting past the mayor
-Q.snow_puffs('puffA', H0 + Vector((0, 0, 0.2)), n=70, seed=2, r0=2.0, r1=9.0, f0=4, f1=26, rise=1.4, size=(0.25, 0.8))
-Q.snow_puffs('puffB', H0 + Vector((0, -2, 0.2)), n=50, seed=9, r0=3.0, r1=10.0, f0=12, f1=41, rise=2.2, size=(0.3, 0.9))
-Q.snow_flakes('flk', H0 + Vector((0, 0, 0.3)), n=160, seed=3, r1=15.0, f0=6, f1=41)
+Q.snow_puffs('puffA', H0 + Vector((0, 0, 0.2)), n=80, seed=2, r0=2.0, r1=8.0, f0=4, f1=26, rise=1.0, size=(0.15, 0.45))
+Q.snow_puffs('puffB', H0 + Vector((0, -2, 0.2)), n=60, seed=9, r0=3.0, r1=9.0, f0=12, f1=41, rise=1.6, size=(0.18, 0.5))
+Q.snow_flakes('flk', H0 + Vector((0, 0, 0.3)), n=160, seed=3, r1=8.0, f0=6, f1=41)
 
 # ---- the mayor: arms crossed, silent, facing the mountain (his back to the sunny town); clamps his hat in the wind
 m = L.mayor(); Q.neck_rig(m)
@@ -128,12 +128,13 @@ ROT = rad(100)                                         # side-on to the camera, 
 tt = m.torso_top
 CROSS_L = ((0.2, -0.2, tt - 0.2), (-0.12, -0.24, tt - 0.17))     # left forearm across the chest
 CROSS_R = ((-0.2, -0.22, tt - 0.24), (0.12, -0.26, tt - 0.13))
-HAT_TOP = Q.hat_on_head(m) + Vector((-0.05, 0.0, 0.2))           # on the crown of the hat (head space)
+HAT_TOP = Q.hat_on_head(m) + Vector((0.0, -0.03, 0.2))            # right hand pressing the hat crown down (arm behind his head)
 def hold_r(look):
     """Right hand pressed on the hat crown, following the head tilt (the neck pivot is at the top of the torso)."""
     piv = Vector((0, 0, tt)); R = Euler((rad(-look[0]), 0, rad(look[1]))).to_matrix()
     hand = piv + R @ (HAT_TOP - piv)
-    return ((-0.34, -0.06, tt + 0.2), tuple(hand))
+    el = piv + R @ (Vector((-0.42, 0.06, tt + 0.52)) - piv)            # elbow out on the far side, high: the arm stays behind the head
+    return (tuple(el), tuple(hand))
 HOLD_R = 'hold'
 def mkey(f, armL, armR, lean=0.0, look=(0, 0), expr='neutral', hat_lift=0.0, hat_tilt=0.0):
     if armR == 'hold': armR = hold_r(look)
@@ -142,13 +143,13 @@ def mkey(f, armL, armR, lean=0.0, look=(0, 0), expr='neutral', hat_lift=0.0, hat
     Q.key_head(m, f, back=look[0], turn=look[1])
     hat.location = Q.hat_on_head(m) + Vector((0, 0.02, hat_lift)); hat.rotation_euler = (rad(-8 + hat_tilt), 0, 0)
     hat.keyframe_insert('location', frame=f); hat.keyframe_insert('rotation_euler', frame=f)
-mkey(1, CROSS_L, CROSS_R, look=(6, -10), expr='neutral')
-mkey(6, CROSS_L, CROSS_R, look=(8, -12), expr='neutral')
-mkey(9, CROSS_L, CROSS_R, lean=3, look=(4, -12), expr='squint', hat_lift=0.06, hat_tilt=-14)       # the wash hits: the hat lifts
-mkey(12, CROSS_L, HOLD_R, lean=5, look=(6, -12), expr='squint', hat_lift=0.0, hat_tilt=-3)         # ... he clamps it down
+mkey(1, CROSS_L, CROSS_R, look=(6, 12), expr='neutral')
+mkey(6, CROSS_L, CROSS_R, look=(8, 12), expr='neutral')
+mkey(9, CROSS_L, CROSS_R, lean=3, look=(4, 12), expr='squint', hat_lift=0.06, hat_tilt=-14)       # the wash hits: the hat lifts
+mkey(12, CROSS_L, HOLD_R, lean=5, look=(6, 12), expr='squint', hat_lift=0.0, hat_tilt=-3)         # ... he clamps it down
 for f in range(15, FRAMES + 1, 4):
-    mkey(f, CROSS_L, HOLD_R, lean=5 + (f % 8 == 3) * 1.5, look=(10 + 18 * Q.ease((f - 12) / 26), -14), expr='squint' if f < 26 else 'neutral')
-mkey(FRAMES, CROSS_L, HOLD_R, lean=4, look=(28, -12), expr='neutral')
+    mkey(f, CROSS_L, HOLD_R, lean=5 + (f % 8 == 3) * 1.5, look=(10 + 18 * Q.ease((f - 12) / 26), 12), expr='squint' if f < 26 else 'neutral')
+mkey(FRAMES, CROSS_L, HOLD_R, lean=4, look=(28, 12), expr='neutral')
 
 # ---- light: cold blue shadow on the meadow, a soft cool key on the mayor (no direct sun down here)
 L.key_light(M + Vector((0, 0, 1.0)), (0.6, 0.7, 0.5), dist=14, size=8, energy=2600, color=(0.8, 0.88, 1.0))
