@@ -16,7 +16,7 @@ Write `out/<slug>/CONTRACT.md` (world height field and layout, sun, cast with on
 
 ## Each agent's job
 1. Write its `shotNN.py` scripts from `blender/shot_template.py` with the toolkit; story-only builders go in `out/<slug>/blender/kit_qN.py`.
-2. Motion is keyframed in Blender (12 fps on twos): every verb in the sentence visibly acted out, camera moves eased, each shot exactly its voice span.
+2. Motion is keyframed in Blender (keys in 12 fps units, rendered at 24 real fps; snappy timing per BLENDER.md "Timing"): every verb in the sentence visibly acted out, camera moves eased, each shot exactly its voice span.
 3. Check low-res single frames (`-- <frame> 30 8`), at most 1 render at a time, never `anim` (memory: ~2.7 GB per Blender process).
 4. Render `a|b|c` key frames, hunt and fix flaws (floating parts, clipping, hidden props, continuity), hand back a found-and-fixed list.
 

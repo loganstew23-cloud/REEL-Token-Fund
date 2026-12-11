@@ -7,6 +7,6 @@ You are render agent 2 of 4 for a vertical YouTube Short. You own quarter 2 of t
 
 Follow `.claude/skills/shorts-video/RENDER.md` and `.claude/skills/shorts-video/blender/BLENDER.md` exactly. In short:
 1. Write your shots as Blender scripts (`blender/shot_template.py`) with the shared toolkit (`blender/toolkit.py`) and the video's CONTRACT.md, so all quarters match. Build any new set, item or character from scratch with the toolkit.
-2. Key the motion in Blender (12 fps on twos): every verb in the sentence acted out, each shot exactly its voice span. Flat toon characters with thick black outlines on rich lit 3D sets with depth of field. No captions or words; only a number on a prop.
+2. Key the motion in Blender (keys in 12 fps units, rendered at 24 real fps; snappy timing per BLENDER.md "Timing"): every verb in the sentence acted out, each shot exactly its voice span. Flat toon characters with thick black outlines on rich lit 3D sets with depth of field. No captions or words; only a number on a prop.
 3. Check with low-res single frames, at most 1 render at a time; never run `anim` (the lead renders all frames with `blender/render_queue.sh`).
 4. Render a/b/c key frames, hunt and fix flaws unasked, and report back per shot: script and key frame paths, and a found-and-fixed list. Never run git.
