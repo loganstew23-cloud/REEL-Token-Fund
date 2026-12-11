@@ -1,0 +1,191 @@
+{
+ "nodes": [
+  {
+   "id": "s0",
+   "type": "text",
+   "text": "[0-4s] Volcano island alone \u2192 flash \u2192 shock ring \u2192 silence, dB gauge 172, screen cracks | cam: slow push, shake on crack | emotion: shock | VO: \"This was the loudest sound in human history. What if you heard it?\"",
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s1",
+   "type": "text",
+   "text": "[4-8s] Sunset, open sea: a wooden sailing ship; hero on deck with white-stick-man sailors; tiny smoke plume on the horizon | cam: orbit around the ship | emotion: curiosity | VO: \"August 27th, 1883. Krakatoa explodes.\"",
+   "x": 420,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s2",
+   "type": "text",
+   "text": "[8-13s] Flash on the horizon. Silence. Sailors stare. A timer panel counts \"SOUND ARRIVES IN 3:07\" (64 km \u00f7 343 m/s); hero's face slides from o to worry | cam: slow push on the hero | emotion: dread | VO: \"Sixty-four kilometers away, the crew saw the flash\u2026 then waited three minutes for the sound.\"",
+   "x": 840,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s3",
+   "type": "text",
+   "text": "[13-18s] The sound hits: sails rip, ropes snap, sailors clutch their ears; hero screams; panel quote card \"Over half my crew's eardrums have been shattered.\" \u2014 Capt. Sampson | cam: shake + whip | emotion: shock/pain | VO: \"When it hit, the captain wrote: half my crew's eardrums have burst.\"",
+   "x": 1260,
+   "y": 0,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s4",
+   "type": "text",
+   "text": "[18-23s] Decibel ladder panel: whisper 30 \u00b7 concert 120 PAIN \u00b7 jet 150 EARDRUMS \u00b7 KRAKATOA 172 (160 km away) | cam: push | emotion: shock | VO: \"Pain starts at 120 decibels. This was 172\u2026 measured 160 kilometers away.\"",
+   "x": 0,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s5",
+   "type": "text",
+   "text": "[23-28s] Globe: a ring spreads from Indonesia to Rodrigues Island 4,800 km away; a white-man policeman turns, hand to ear (\"distant cannons\") | cam: orbit the globe | emotion: curiosity | VO: \"People heard it almost five thousand kilometers away. That's across the whole United States.\"",
+   "x": 420,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s6",
+   "type": "text",
+   "text": "[28-33s] Pressure rings lap the globe again and again; barometer needles twitch in cities (counter \"LAP 1 \u2026 7\") | cam: slow orbit | emotion: curiosity | VO: \"The pressure wave circled the planet seven times. For five days.\"",
+   "x": 840,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s7",
+   "type": "text",
+   "text": "[33-36s] Sting: black card \"BUT\u2026\" then the hero alone on the volcano's beach | cam: whip | emotion: dread | VO: \"But what if you were standing right next to it?\"",
+   "x": 1260,
+   "y": 300,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s8",
+   "type": "text",
+   "text": "[36-41s] Waveform panel: the wave grows until its bottom hits the \"VACUUM\" line and clips flat at 194 dB \u2192 it turns into a solid wall | cam: push | emotion: curiosity \u2192 shock | VO: \"Above 194 decibels, sound can't get any louder. It turns into a shock wave.\"",
+   "x": 0,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s9",
+   "type": "text",
+   "text": "[41-47s] Slow-mo: a visible wall of air rips across the beach, palms bend flat, sand sheets off; hero (cartoon) is flung into the sea, scarf snapping | cam: low angle \u2192 orbit | emotion: shock | VO: \"You wouldn't hear it. You'd feel it: a wall of air hitting like a truck.\"",
+   "x": 420,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s10",
+   "type": "text",
+   "text": "[47-51s] Underwater-muffled silence, ringing tone; the hero pops up in the sea, dazed, eyes spinning | cam: push | emotion: relief/laugh | VO: \"Lucky you're a cartoon.\"",
+   "x": 840,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  },
+  {
+   "id": "s11",
+   "type": "text",
+   "text": "Ending (51-55s): back on the ship, a new flash on the horizon, the timer panel starts \"3:07\" (loops to the hook) | VO: \"So if you ever see the flash\u2026 you've got three minutes. What do you do?\"",
+   "x": 1260,
+   "y": 600,
+   "width": 400,
+   "height": 260
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "fromNode": "s0",
+   "fromSide": "right",
+   "toNode": "s1",
+   "toSide": "left"
+  },
+  {
+   "id": "e2",
+   "fromNode": "s1",
+   "fromSide": "right",
+   "toNode": "s2",
+   "toSide": "left"
+  },
+  {
+   "id": "e3",
+   "fromNode": "s2",
+   "fromSide": "right",
+   "toNode": "s3",
+   "toSide": "left"
+  },
+  {
+   "id": "e4",
+   "fromNode": "s3",
+   "fromSide": "right",
+   "toNode": "s4",
+   "toSide": "left"
+  },
+  {
+   "id": "e5",
+   "fromNode": "s4",
+   "fromSide": "right",
+   "toNode": "s5",
+   "toSide": "left"
+  },
+  {
+   "id": "e6",
+   "fromNode": "s5",
+   "fromSide": "right",
+   "toNode": "s6",
+   "toSide": "left"
+  },
+  {
+   "id": "e7",
+   "fromNode": "s6",
+   "fromSide": "right",
+   "toNode": "s7",
+   "toSide": "left"
+  },
+  {
+   "id": "e8",
+   "fromNode": "s7",
+   "fromSide": "right",
+   "toNode": "s8",
+   "toSide": "left"
+  },
+  {
+   "id": "e9",
+   "fromNode": "s8",
+   "fromSide": "right",
+   "toNode": "s9",
+   "toSide": "left"
+  },
+  {
+   "id": "e10",
+   "fromNode": "s9",
+   "fromSide": "right",
+   "toNode": "s10",
+   "toSide": "left"
+  },
+  {
+   "id": "e11",
+   "fromNode": "s10",
+   "fromSide": "right",
+   "toNode": "s11",
+   "toSide": "left"
+  }
+ ]
+}

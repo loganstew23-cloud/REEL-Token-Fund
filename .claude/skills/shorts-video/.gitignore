@@ -1,4 +1,13 @@
 node_modules/
 package-lock.json
 *.mp4
-out/
+# out/: scripts, prompts, voice and final short are tracked; render temp files are not
+out/**/frames/
+out/**/snaps/
+out/**/*.raw.*
+out/**/*.tight.wav
+assets/models/*.tmp
+out/**/blender/assets/
+out/**/renders/tmp/
+out/**/blender/*.log
+blender/assets/

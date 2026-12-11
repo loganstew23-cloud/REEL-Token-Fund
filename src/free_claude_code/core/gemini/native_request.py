@@ -37,17 +37,8 @@ from ..json_types import (
     json_objects,
     json_text,
 )
-from ..openai_responses import (
-    InputCall,
-    InputMessage,
-    InputResult,
-    OpenAIResponsesRequest,
-    ReasoningItem,
-    ResponsesToolAdapter,
-    ResponsesToolPolicy,
-    Screenshot,
-    read_history,
-)
+from ..openai_request_hints import OPENAI_REQUEST_HINTS
+from ..openai_responses import OpenAIResponsesRequest
 from ..reasoning import ReasoningControl, ReasoningPolicy
 from .errors import GeminiConversionError
 from .models import GeminiRequest, InlineData, ThinkingConfig
@@ -518,13 +509,40 @@ def messages_to_gemini(
 
 def prepare_responses_for_gemini(
     request: OpenAIResponsesRequest, *, allow_pending_calls: bool = False
-) -> tuple[JsonObject, ResponsesToolAdapter]:
-    request.require_translatable_request()
-    adapter = ResponsesToolAdapter(
-        request,
-        ResponsesToolPolicy(
-            flatten_namespaces=True, direct_tools_only=True, supports_strict=False
-        ),
+) -> JsonObject:
+    body: JsonObject = request.model_dump(mode="json", exclude_none=True)
+    supported = {
+        "model",
+        "input",
+        "instructions",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "stream",
+        "temperature",
+        "top_p",
+        "max_output_tokens",
+        "reasoning",
+        "store",
+        "include",
+        "text",
+        "metadata",
+    }
+    if unsupported := set(body) - supported - OPENAI_REQUEST_HINTS:
+        raise GeminiConversionError(
+            f"Native Gemini cannot represent Responses fields: {sorted(unsupported)}"
+        )
+    if body.get("store") or body.get("parallel_tool_calls") is False:
+        raise GeminiConversionError(
+            "Native Gemini cannot enforce storage or serial tool controls"
+        )
+    value = body.get("input")
+    items = (
+        [{"role": "user", "content": value}]
+        if isinstance(value, str)
+        else value
+        if isinstance(value, list)
+        else [value]
     )
     request = adapter.request
     body: JsonObject = request.model_dump(mode="json", exclude_none=True)

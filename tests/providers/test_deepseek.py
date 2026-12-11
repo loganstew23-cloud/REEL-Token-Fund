@@ -20,13 +20,12 @@ from free_claude_code.core.anthropic.models import (
     MessagesRequest,
     Tool,
 )
-from free_claude_code.core.anthropic.stream_contracts import parse_sse_text
-from free_claude_code.core.failures import ExecutionFailure
+from free_claude_code.core.anthropic.sse import parse_sse_text
 from free_claude_code.core.json_types import JsonObject, JsonValue
-from free_claude_code.core.openai_chat import is_synthetic_chat_tool_turn_boundary
 from free_claude_code.core.openai_responses.models import OpenAIResponsesRequest
 from free_claude_code.providers.base import ProviderConfig
 from free_claude_code.providers.deepseek import DeepSeekProvider
+from tests.provider_calls import provider_call
 from tests.providers.support import (
     REASONING_OFF,
     REASONING_ON,
@@ -991,8 +990,28 @@ def test_vision_model_rejects_an_unreadable_user_document() -> None:
         ),
         admission=immediate_admission(),
     )
-    with pytest.raises(InvalidRequestError, match="document"):
-        provider._chat._build_request_body(request, reasoning=reasoning_for(request))
+    provider.stream_messages(
+        request, provider_call(request.model, reasoning=REASONING_ON)
+    )
+    body = provider._chat._build_request_body(request, reasoning=reasoning_for(request))
+    content = object_payload(array_payload(body["messages"])[0])["content"]
+    assert content
+    if isinstance(content, str):
+        lowered = content.lower()
+    else:
+        texts = [
+            part.get("text", "")
+            for part in array_payload(content)
+            if isinstance(part, dict) and part.get("type") == "text"
+        ]
+        lowered = "\n".join(map(string_payload, texts)).lower()
+        assert not any(
+            isinstance(part, dict) and part.get("type") == "image_url"
+            for part in array_payload(content)
+        )
+    assert "attachment omitted" in lowered
+    assert "document inputs" in lowered
+    assert "image" not in lowered
 
 
 def test_request_omits_mcp_servers() -> None:
@@ -1008,8 +1027,8 @@ def test_request_omits_mcp_servers() -> None:
         ),
         admission=immediate_admission(),
     )
-    body = provider._chat._build_request_body(request, reasoning=reasoning_for(request))
-    assert "mcp_servers" not in body
+    with pytest.raises(InvalidRequestError, match="mcp_servers"):
+        provider.stream_messages(request, provider_call(request.model))
 
 
 def test_request_omits_listed_server_tools_in_tools_list() -> None:
@@ -1025,8 +1044,8 @@ def test_request_omits_listed_server_tools_in_tools_list() -> None:
         ),
         admission=immediate_admission(),
     )
-    body = provider._chat._build_request_body(request, reasoning=reasoning_for(request))
-    assert "tools" not in body
+    with pytest.raises(InvalidRequestError, match="web_search"):
+        provider.stream_messages(request, provider_call(request.model))
 
 
 def test_startup_preserves_completed_server_tool_history() -> None:
@@ -1060,7 +1079,7 @@ def test_startup_preserves_completed_server_tool_history() -> None:
         ),
         admission=immediate_admission(),
     )
-    provider.stream_messages(request)
+    provider.stream_messages(request, provider_call(request.model))
     body = provider._chat._build_request_body(request)
     assert "[Earlier tool record]" in string_payload(
         object_array(body["messages"])[0]["content"]
@@ -1286,7 +1305,7 @@ async def test_stream_uses_chat_completions_and_maps_cache_usage(
         chunks = [
             frame
             async for chunk in deepseek_provider.stream_messages(
-                request, input_tokens=7, request_id="r1"
+                request, provider_call(request.model, request_id="r1", input_tokens=7)
             )
             for frame in chunk.frames
         ]
@@ -1361,7 +1380,7 @@ async def test_responses_stream_maps_deepseek_cache_usage(
         chunks = [
             frame
             async for chunk in deepseek_provider.stream_responses(
-                request, input_tokens=7, request_id="r1"
+                request, provider_call(request.model, request_id="r1", input_tokens=7)
             )
             for frame in chunk.frames
         ]
@@ -1628,7 +1647,7 @@ def test_preserves_image_and_text_inside_tool_result(
         "tool_call_id": "t1",
         "content": "[Tool output attachments follow in user content.]",
     }
-    assert is_synthetic_chat_tool_turn_boundary(array_payload(body["messages"])[2])
+    assert object_payload(array_payload(body["messages"])[2])["content"] == " "
     assert object_payload(array_payload(body["messages"])[3])["content"] == [
         {"type": "text", "text": 'Attachments from tool call "t1":'},
         {"type": "text", "text": "screenshot saved"},
@@ -1694,7 +1713,7 @@ def test_image_only_tool_result_reaches_user_content(
         "tool_call_id": "t1",
         "content": "[Tool output attachments follow in user content.]",
     }
-    assert is_synthetic_chat_tool_turn_boundary(array_payload(body["messages"])[2])
+    assert object_payload(array_payload(body["messages"])[2])["content"] == " "
     assert object_payload(array_payload(body["messages"])[3])["content"] == [
         {"type": "text", "text": 'Attachments from tool call "t1":'},
         {
@@ -1884,7 +1903,7 @@ def test_parallel_tool_results_close_before_image_content(
         == "[Tool output attachments follow in user content.]"
     )
     assert object_payload(array_payload(messages)[2])["content"] == "text result"
-    assert is_synthetic_chat_tool_turn_boundary(array_payload(messages)[3])
+    assert object_payload(array_payload(messages)[3])["content"] == " "
     assert object_payload(array_payload(messages)[3])["reasoning_content"] == ""
     assert object_payload(array_payload(messages)[4])["content"] == [
         {"type": "text", "text": 'Attachments from tool call "t1":'},
@@ -2008,7 +2027,9 @@ async def test_upstream_image_rejection_replaces_image_with_a_note(
                 )
             ],
         )
-        stream = deepseek_provider.stream_messages(request, reasoning=REASONING_OFF)
+        stream = deepseek_provider.stream_messages(
+            request, provider_call(request.model, reasoning=REASONING_OFF)
+        )
     else:
         responses_request = OpenAIResponsesRequest.model_validate(
             {
@@ -2027,7 +2048,8 @@ async def test_upstream_image_rejection_replaces_image_with_a_note(
             }
         )
         stream = deepseek_provider.stream_responses(
-            responses_request, reasoning=REASONING_OFF
+            responses_request,
+            provider_call(responses_request.model, reasoning=REASONING_OFF),
         )
     error = BadRequestError(
         "This model does not support image inputs",

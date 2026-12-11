@@ -31,6 +31,7 @@ from ..json_types import (
     json_objects,
     json_text,
 )
+from ..openai_request_hints import OPENAI_REQUEST_HINTS
 
 
 class ChatConversionError(ValueError):
@@ -210,35 +211,22 @@ def project_chat_request(
 ) -> ChatProjection:
     """Project the shared Chat input before building a foreign request."""
     body = request.body()
-    if request.n not in (None, 1):
-        raise ChatConversionError("This destination supports only n=1")
-    if body.get("moderation") is not None:
-        raise ChatConversionError("Requested moderation requires native Chat egress")
-    modalities = body.get("modalities")
-    if isinstance(modalities, list) and "audio" in modalities:
-        raise ChatConversionError("Audio output requires native Chat egress")
-    tools: list[JsonObject] = []
-    for tool in json_objects(body.get("tools") or []):
-        if tool.get("type") == "function":
-            tools.append(tool)
-        elif tool.get("type") == "custom" and custom_formats:
-            format_ = json_object(tool["custom"]).get("format")
-            if format_ is None or (
-                isinstance(format_, dict) and format_.get("type") in custom_formats
-            ):
-                tools.append(tool)
-    choice = request.tool_choice
-    if isinstance(choice, dict) and choice.get("type") == "allowed_tools":
-        allowed = json_object(choice["allowed_tools"])
-        permitted = {_tool_identity(tool) for tool in json_objects(allowed["tools"])}
-        tools = [tool for tool in tools if _tool_identity(tool) in permitted]
-        choice = json_text(allowed["mode"])
-    legacy_choice = body.get("function_call")
-    if legacy_choice == "none":
-        if choice not in (None, "auto", "none"):
-            raise ChatConversionError("function_call=none conflicts with tool_choice")
-        choice = "none"
-    elif legacy_choice not in (None, "auto"):
+    common = {"model", "messages", "stream", "stream_options", "n"}
+    unsupported = [
+        key
+        for key, value in body.items()
+        if key not in common | supported | OPENAI_REQUEST_HINTS and value is not None
+    ]
+    if set(request.stream_options or {}) - {"include_usage"}:
+        unsupported.append("stream_options")
+    if (
+        isinstance(request.tool_choice, dict)
+        and request.tool_choice.get("type") != "function"
+    ):
+        unsupported.append("tool_choice")
+    if body.get("n") not in (None, 1):
+        unsupported.append("n")
+    if unsupported:
         raise ChatConversionError(
             "A forced legacy function_call requires native Chat egress"
         )
@@ -704,7 +692,20 @@ def chat_responses_body(
 ) -> JsonObject:
     projected = project_chat_request(
         request,
-        custom_formats=("text", "grammar") if custom_tool_grammar else ("text",),
+        supported={
+            "tools",
+            "tool_choice",
+            "parallel_tool_calls",
+            "max_tokens",
+            "max_completion_tokens",
+            "temperature",
+            "top_p",
+            "reasoning_effort",
+            "response_format",
+            "metadata",
+            "store",
+            "service_tier",
+        },
     )
     body = projected.body
     if body.get("stop"):
@@ -765,7 +766,7 @@ def chat_responses_body(
         "metadata",
         "store",
         "service_tier",
-        "user",
+        *sorted(OPENAI_REQUEST_HINTS),
     ):
         if body.get(key) is not None:
             result[key] = body[key]
