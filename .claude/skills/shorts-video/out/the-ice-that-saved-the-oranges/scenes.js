@@ -340,9 +340,9 @@ function act(t, s) {
   const u = t - T[s];
   if (s === 0) {   // HOOK: farmer walks toward camera spraying the 400 trees at dusk
     const m = moveAlong(t, [[AISLE_F, -3.5], [AISLE_F, 2.6]], { speed: 1.25, t0: -0.6, acc: 0.6, seed: 1 }); const p = m.pose; const sw = 0.75 * Math.sin(t * 1.7);
-    arm(p, 'R', [1.05, 0.55, 0.2, 0.15], HAND.fist); arm(p, 'L', [0.55, 1.2, 0.25, 0.1], HAND.fist); p.twist = sw * 0.35;
-    place(farmer, p, m.x, m.z, 0, t, null, { yaw: 1.45 + sw * 0.4, gaze: [sw * 0.2, 0.15], emo: emoTrack([[0, 'determined']], t) });
-    sprayFrom(t, 1, sw, 0, 0.42); hoseTrail([[m.x + 0.1, m.z - 3], [m.x - 0.1, m.z - 7], [m.x, -16]], 0);
+    arm(p, 'R', [0.45, 0.35, 1.15, 0.1], HAND.fist); arm(p, 'L', [0.3, 0.9, 0.2, 0.1], HAND.fist); p.twist = sw * 0.15;
+    place(farmer, p, m.x, m.z, 0, t, null, { yaw: 0.45, gaze: [sw * 0.15, 0.1], emo: emoTrack([[0, 'determined']], t) });
+    sprayFrom(t, 1, sw * 0.4, -Math.PI / 2, 0.42); hoseTrail([[m.x + 0.1, m.z - 3], [m.x - 0.1, m.z - 7], [m.x, -16]], 0);
   } else if (s === 1) {   // SETUP: both at the fence, look up at the factory on the hill, then glare
     const look = u < 1.9, k = springStep(u - 1.9, 8, 0.8);
     const pf = ACT.idleHD(t, { seed: 2 }), pr = ACT.idleHD(t, { seed: 5 });
@@ -437,8 +437,8 @@ function camKeys(cam, keys, u, fov = 40) { const e = u * u * (3 - 2 * u); const 
   cam.position.copy(pts.length > 1 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoint(e) : pts[0]); clearOf(cam.position, 0.35); cam.lookAt(lks.length > 1 ? new THREE.CatmullRomCurve3(lks, false, 'centripetal').getPoint(e) : lks[0]); cam.fov = fov; cam.updateProjectionMatrix(); }
 function camera(t, s, cam) {
   const u = (t - T[s]) / (T[s + 1] - T[s]); const f = farmer.g.position, r = rival.g.position, h = hero.g.position;
-  if (s === 0) camKeys(cam, [[[-4.65, 0.8, 8.7], [-4.55, 1.3, f.z - 0.5]], [[-4.7, 0.85, 8.1], [-4.6, 1.35, f.z - 0.5]]], u, 48);
-  else if (s === 1) camKeys(cam, [[[0.0, 1.95, 1.3], [0.0, 1.7, 6.6]], [[0.0, 1.9, 2.0], [0.0, 1.65, 6.6]]], u, 44);
+  if (s === 0) camKeys(cam, [[[-4.65, 0.8, 8.7], [-4.5, 1.3, f.z - 0.5]], [[-4.7, 0.83, 8.45], [-4.5, 1.33, f.z - 0.5]]], u, 48);
+  else if (s === 1) { if (t - T[1] < 1.9) camKeys(cam, [[[0.05, 1.4, 13.4], [0.5, 3.0, -40]], [[0.05, 1.45, 12.9], [0.5, 3.1, -40]]], (t - T[1]) / 1.9, 44); else camKeys(cam, [[[0.55, 2.05, 0.4], [0.05, 1.65, 6.6]], [[0.5, 2.0, 0.9], [0.05, 1.65, 6.6]]], (t - T[1] - 1.9) / (T[2] - T[1] - 1.9), 48); }
   else if (s === 2) camKeys(cam, [[[-0.95, 1.45, 5.6], [0.55, 1.6, 8.3]], [[-0.85, 1.5, 6.1], [0.6, 1.62, 8.3]]], u, 44);
   else if (s === 3) camKeys(cam, [[[AISLE_F + 0.4, 1.45, f.z + 3.5], [f.x, 1.3, f.z]], [[AISLE_F + 0.32, 1.4, f.z + 3.0], [f.x, 1.3, f.z]]], u, 44);
   else if (s === 4) camKeys(cam, [[[6.1, 0.85, 14.4], [5.6, 1.0, r.z - 1]], [[6.5, 1.0, 13.6], [5.7, 1.0, r.z - 1]]], u, 46);
