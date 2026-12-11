@@ -1,4 +1,4 @@
-# The Ice That Saved the Oranges (45 s, 12 shots, 157 words)
+# The Ice That Saved the Oranges (45 s, 12 shots, 159 words)
 
 True: growers spray fruit with water before a frost, and freezing water gives off heat, holding iced fruit near 32°F. Invented: the farmer, the rival, the juice contract and the numbers 400 and 87.
 
