@@ -29,6 +29,7 @@ for k, (x, y) in enumerate([BROOK[0], BROOK[-1]]):        # the brook runs out u
 
 # ---- cast
 M = L.mayor(); Q2.neck_rig(M)
+hat = Q2.hat('mayor_hat', size=M.r / 0.26); Q2.parent_keep(hat, M.neck_off, Q2.hat_on_head(M))   # same hat as shots 5-6 and 11-12
 R = L.rival(); Q2.neck_rig(R)
 crowd = [Q2.townsperson(k) for k in range(5)]
 for t in crowd + [R]:

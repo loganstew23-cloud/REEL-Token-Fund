@@ -74,8 +74,7 @@ def shades_on(sh, t, where='face'):
     if where == 'face':
         p = Q4.glasses_on_face(t); rot = (0, 0, 0)
     else:
-        top = t.head_z + t.r * (1.02 if ('_hat' in ''.join(c.name for c in t.root.children_recursive)) else 0.96)
-        p = Vector((0, -t.r * 0.42, top - t.r * 0.06)); rot = (rad(-38), 0, 0)
+        p = Q4.glasses_on_head(t); rot = Q4.HEAD_ROT      # same spot as shot 12, in front of the fuller hair cap
     Q2.parent_keep(sh, t.neck_off, p); sh.rotation_euler = rot
     return sh
 
