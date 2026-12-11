@@ -782,7 +782,14 @@ def anim_setup(frames, fps=12):
     s.render.use_persistent_data = True
     return s
 
-def render_anim(outdir, prefix):
+def render_anim(outdir, prefix='f'):
+    """Resumable: frames already on disk are skipped, and placeholders let several processes share one shot.
+    Always writes f_####.jpg (what assemble.py reads). Lean light paths: toon shading needs few bounces."""
     s = bpy.context.scene; os.makedirs(outdir, exist_ok=True)
-    s.render.filepath = os.path.join(outdir, prefix + '_')
+    s.render.filepath = os.path.join(outdir, 'f_')
+    s.render.use_overwrite = False; s.render.use_placeholder = True
+    s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '1'))
+    c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2); c.glossy_bounces = min(c.glossy_bounces, 2)
+    c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
     bpy.ops.render.render(animation=True)

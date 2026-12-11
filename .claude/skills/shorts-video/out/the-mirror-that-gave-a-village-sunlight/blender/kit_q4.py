@@ -227,7 +227,7 @@ def sunglasses(name='shades', s=1.0):
             if part == 'f': L.outline(o, 0.008 * s)
     L.tube(name + '_bridge', [(0.05 * s, -0.005, 0.02 * s), (0, -0.012, 0.035 * s), (-0.05 * s, -0.005, 0.02 * s)], 0.011 * s, frame, root)
     for sx in (1, -1):
-        L.tube(f'{name}_temple{sx}', [(sx * 0.21 * s, 0.01, 0.02 * s), (sx * 0.37 * s, 0.18 * s, 0.02 * s), (sx * 0.405 * s, 0.37 * s, 0.0)], 0.009 * s, frame, root)
+        L.tube(f'{name}_temple{sx}', [(sx * 0.2 * s, 0.01, 0.02 * s), (sx * 0.3 * s, 0.14 * s, 0.02 * s), (sx * 0.34 * s, 0.37 * s, 0.0)], 0.009 * s, frame, root)
     return root
 
 
