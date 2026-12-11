@@ -10,3 +10,4 @@ assets/models/*.tmp
 out/**/blender/assets/
 out/**/renders/tmp/
 out/**/blender/*.log
+blender/assets/

@@ -1,6 +1,6 @@
-# Render standard: 4 parallel render agents (2026-12-11)
+# Render standard: 4 build agents + 1 render queue (updated 2026-12-11)
 
-Applies to every Short once the narration (Step 3), the shot prompts (Step 6) and the voice timing (`scripts/eleven.py align` or the user's voice file) are set. Mirrors the Paperclip Short setup.
+Applies to every Short once the narration (Step 3), the shot prompts (Step 6) and the voice timing (`scripts/eleven.py align` → `shots.json`) are set. The format, look and toolkit are in `blender/BLENDER.md`; the worked example is `out/the-mirror-that-gave-a-village-sunlight/`.
 
 ## The split (always 4 agents)
 Split the shots into 4 contiguous quarters, as evenly as possible; earlier quarters take the extra shot when it does not divide evenly.
@@ -9,29 +9,19 @@ Split the shots into 4 contiguous quarters, as evenly as possible; earlier quart
 - 8 shots: 1-2, 3-4, 5-6, 7-8
 - 15 shots: 1-4, 5-8, 9-12, 13-15
 
-Launch the 4 agents in parallel, one per quarter: `shorts-render-q1` … `shorts-render-q4` (`.claude/agents/`). Where those agent types are not available (for example a project coordinator that runs threads), start 4 threads or subagents with the same quarter split and give each the brief below. Give every agent: its shot range, the narration sentence for each of its shots, the Step 5 style sheet and character sentences word for word, the shot timings, and the shared contract file.
+Launch `shorts-render-q1` … `shorts-render-q4` (`.claude/agents/`) in parallel. Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
 
-## Before the split: shared contract
-Write one `CONTRACT.md` for the Short (see the Paperclip one): Blender axes and units, camera conventions, the fixed character sentences, recurring sets and props, the look rules below. Every agent builds to it so the quarters match. Put shared builders (characters, props, sets) in one place so all 4 reuse them, e.g. `blender/chars.py`, `blender/env.py`.
+## Before the split
+Write `out/<slug>/CONTRACT.md` (world height field and layout, sun, cast with one detail + one colour each, recurring sets and props, continuity) and `AGENT_BRIEF.md`. Put the video's shared world in `out/<slug>/blender/world.py` (built from `blender/toolkit.py`) and render shot 1's first frame yourself: that look is the one user gate.
 
 ## Each agent's job
-1. **Build** its sets and characters in Blender (`/opt/bpy/bin/python script.py`, bpy 5.3, Cycles + OpenImageDenoise; install with `bash scripts/setup_blender.sh`). Sets from Poly Haven CC0 models, textures and HDRIs (`python3 scripts/polyhaven.py <id>`; api.polyhaven.com and dl.polyhaven.org work).
-2. **Key frames**: render 2 to 3 high-detail key frames per shot at 1080x1920.
-   - Characters read FLAT 2D cel-shaded: big round white heads, dot eyes, simple mouths, thin limbs, flat-colour clothes, thick black outlines (mostly emission + ~22% diffuse, inverted-hull outlines).
-   - Sets read RICH 3D: PBR materials, bevels, clutter, real shadows, warm soft daylight.
-   - Depth of field: render foreground (background as holdout) and a background plate, blur the plate and composite (`comp.py`).
-   - Colour: view transform Standard, look Medium Contrast, exposure -1.0 (AgX/Filmic turn reds pink).
-   - No captions, subtitles, logos or words anywhere; only a number on a prop.
-3. **Motion**: animate each shot from its key frames with a free, watermark-free open-weight image-to-video model: Wan (2.x I2V, first/last-frame) or LTX-Video. $0 spend: no paid APIs, no watermarked tools.
-   - The motion acts out that shot's sentence literally (who moves, which way, towards or away from camera).
-   - Each clip matches its voice timing exactly (trim or retime to the shot's start/end from the timings table).
-   - Keep the flat 2D character look and outlines; reject clips that morph faces, add text or drift off-model.
-4. **Hand back** per shot: key frames (`shotNN-a.jpg`, `-b`, `-c`), clip (`shotNN.mp4`, 1080x1920, exact duration), and a one-line note on anything off-spec.
+1. Write its `shotNN.py` scripts from `blender/shot_template.py` with the toolkit; story-only builders go in `out/<slug>/blender/kit_qN.py`.
+2. Motion is keyframed in Blender (12 fps on twos): every verb in the sentence visibly acted out, camera moves eased, each shot exactly its voice span.
+3. Check low-res single frames (`-- <frame> 30 8`), at most 1 render at a time, never `anim` (memory: ~2.7 GB per Blender process).
+4. Render `a|b|c` key frames, hunt and fix flaws (floating parts, clipping, hidden props, continuity), hand back a found-and-fixed list.
 
-## User gates (do not skip)
-1. **First-frame review**: before the full build, send the user the first key frame of shot 1 (or of each quarter's first shot) and wait for approval of the look.
-2. **1-shot motion preview**: before animating everything, send one finished motion clip and wait for approval. Do not save or commit motion until the user approves it.
-3. Then all 4 agents finish their quarters. Post progress updates during long renders; the user wants them.
-
-## Assembly
-Concatenate the 12 (or N) clips in order on the voice track, check total length equals the voice length, export 1080x1920 MP4. Music and SFX only if the user asks.
+## The lead
+- Runs ONE resumable queue for all anim frames: `bash blender/render_queue.sh out/<slug>` (60% res, 12 spp, 4 single-thread workers). Re-run it after any restart or kill: finished frames are skipped.
+- Reviews a contact sheet per finished shot and fixes flaws unasked; re-renders only shots that changed.
+- Assembles: `python3 blender/assemble.py out/<slug>` → `short_phone.mp4` (length = voice length). Music and SFX only if the user asks.
+- No captions, subtitles, logos or words anywhere; only numbers on props.
