@@ -180,6 +180,9 @@ function truck(scene) {   // green juice-factory truck with an orange painted on
   for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.9, 0.6, 0.05), glass, -2.4, 1.65, s * 1.11, 0.01);
   add(new THREE.BoxGeometry(6.3, 0.35, 2.2), dark, -0.4, 0.55, 0); add(new THREE.BoxGeometry(0.2, 0.3, 2.3), chrome, -3.35, 0.75, 0);
   for (const x of [-2.4, 0.2, 1.7]) for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.45, 0.45, 0.32, 20).rotateX(Math.PI / 2), dark, x, 0.45, s * 1.05);
+  const cream = toon(THREE, '#f2ead8'); add(new THREE.BoxGeometry(4.24, 0.28, 2.34), cream, 0.6, 2.62, 0, 0.012); add(new THREE.BoxGeometry(4.24, 0.12, 2.34), dark, 0.6, 0.66, 0, 0.01);
+  for (let k = 0; k < 7; k++) add(new THREE.BoxGeometry(0.04, 0.05, 2.0), cream, 2.72, 0.9 + k * 0.24, 0, 0.004);
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.5, 0.18, 0.06), toon(THREE, '#ffd23a'), -3.15, 1.0, s * 0.85, 0.006);
   for (const s of [-1, 1]) { const o = add(new THREE.CircleGeometry(0.75, 32), toon(THREE, '#ff8a12'), 0.6, 1.75, s * 1.16, 0); o.rotation.y = s > 0 ? 0 : Math.PI;
     const lf = add(new THREE.CircleGeometry(0.22, 16), toon(THREE, '#3f9a3a'), 0.85, 2.45, s * 1.17, 0); lf.scale.set(1.5, 0.6, 1); lf.rotation.y = o.rotation.y; }
   scene.add(g); }
@@ -209,7 +212,7 @@ function macroOrange(scene) {
   const col = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 1, 8).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#d0201d' })); col.position.set(0.012, -0.095, 0.012); col.scale.y = 0.115; th.add(col);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 8), new THREE.MeshBasicMaterial({ color: '#d0201d' })); bulb.position.set(0.012, -0.1, 0.012); th.add(bulb);
   // ice shell (grows layer by layer in the reveal) + warm inner glow
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.19, 40, 30), new THREE.MeshStandardMaterial({ color: '#e8f8ff', transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0.1, envMapIntensity: 2.5, emissive: new THREE.Color('#8fd0ff'), emissiveIntensity: 0.04, depthWrite: false }));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.19, 40, 30), new THREE.MeshStandardMaterial({ color: '#e8f8ff', transparent: true, opacity: 0.3, roughness: 0.03, metalness: 0.1, envMapIntensity: 2.5, emissive: new THREE.Color('#8fd0ff'), emissiveIntensity: 0.06, depthWrite: false }));
   shell.scale.set(1, 1.2, 1); shell.position.set(0, -0.0, 0.04); shell.renderOrder = 3; g.add(shell); hero.shell = shell;
   { const p = shell.geometry.attributes.position; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const n = 1 + 0.05 * Math.sin(V.x * 60) * Math.sin(V.y * 50 + 1) * Math.sin(V.z * 40); p.setXYZ(i, V.x * n, V.y * n, V.z * n); } shell.geometry.computeVertexNormals(); }
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('255,160,60'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); glow.scale.setScalar(0.5); g.add(glow); hero.glow = glow;
@@ -264,7 +267,7 @@ function props(scene) {
   const frozenM = toon(THREE, '#ffc690', { emissive: new THREE.Color('#ff7a2a'), emissiveIntensity: 0.12 });
   const iceSkin = () => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.108, 2), new THREE.MeshStandardMaterial({ color: '#e8f8ff', transparent: true, opacity: 0.5, roughness: 0.04, metalness: 0.1, envMapIntensity: 2.4, emissive: new THREE.Color('#9fd8ff'), emissiveIntensity: 0.3, flatShading: true, depthWrite: false })); m.renderOrder = 3; return m; };
   handOrange = ink(new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 14), frozenM), 0.007); handOrange.add(iceSkin()); scene.add(handOrange);
-  popsicle.frozenM = frozenM; popsicle.ball.shell = iceSkin(); popsicle.ball.add(popsicle.ball.shell); popsicle.ball.shell.visible = false;
+  popsicle.frozenM = toon(THREE, '#ff9a3a', { emissive: new THREE.Color('#ff6a10'), emissiveIntensity: 0.18 }); popsicle.ball.shell = iceSkin(); popsicle.ball.shell.material.opacity = 0.26; popsicle.ball.shell.material.emissiveIntensity = 0.12; popsicle.ball.add(popsicle.ball.shell); popsicle.ball.shell.visible = false;
   // ice shards (crack at sunrise) + tossed oranges + wind leaves
   shards = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.05 + R() * 0.05), new THREE.MeshStandardMaterial({ color: '#e6f8ff', transparent: true, opacity: 0.8, roughness: 0.05, envMapIntensity: 2 })); scene.add(m); return { m, v: [(R() - 0.5) * 2.4, 1 + R() * 2, (R() - 0.5) * 2.4], r: R() }; });
   tossed = [0, 1, 2].map(() => { const m = ink(new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), FO.fruitM), 0.007); scene.add(m); return m; });
@@ -360,7 +363,7 @@ function act(t, s) {
     const p = u < 0.5 ? ACT.idleHD(t, { seed: 2 }) : m.pose; arm(p, 'R', [0.4, 0.7, 0.3, 0.05], HAND.fist);
     place(farmer, p, m.x, m.z, 0, t, [AISLE_F + 0.35, m.z + 3.2], { gaze: [0, 0.05], emo: emoTrack([[0, 'smile'], [T[3] + 0.4, 'happy']], t), blink: u > 1.6 && u < 1.75 ? 1 : 0 });
     farmer.g.updateMatrixWorld(true); farmer.handRigs.R.g.getWorldPosition(V); const g = farmer.g.position;
-    setHose([[V.x, V.y, V.z], [V.x + 0.05, V.y - 0.12, V.z - 0.12], [g.x + 0.3, 0.45, g.z - 0.45], [g.x + 0.25, 0.03, g.z - 0.95], [g.x + 0.15, 0.03, g.z - 2.6], [g.x + 0.3, 0.03, -12]]);
+    const sd = Math.sign(V.x - g.x) || -1; setHose([[V.x, V.y + 0.02, V.z], [V.x + sd * 0.02, V.y - 0.22, V.z - 0.06], [g.x + sd * 0.32, 0.35, g.z - 0.4], [g.x + sd * 0.28, 0.03, g.z - 0.9], [g.x + sd * 0.22, 0.03, g.z - 2.6], [g.x + sd * 0.3, 0.03, -12]]);
   } else if (s === 4) {   // night: rival lights the fire pots with a torch, walking toward camera
     const W5 = walk5(); const m = moveAlong(t, W5.pts, W5.o); const p = m.pose; const dip = Math.max(...pots.filter((q) => q.on > T[4]).map((q) => Math.exp(-((t - q.on) ** 2) / 0.02)), 0);
     arm(p, 'R', [0.3 - dip * 0.25, 0.4, 0.55 + dip * 0.3, 0.1], HAND.fist);
@@ -369,7 +372,7 @@ function act(t, s) {
   } else if (s === 5) {   // midnight: iced trees; rival steps to the fence, points at them, shouts with a hand cupped
     const m = moveAlong(t, [[0.9, 10.3], [0.75, 9.3]], { speed: 1.3, t0: T[5], acc: 0.4, seed: 4 }); let p;
     if (u < 1.0) p = m.pose; else if (u < 2.6) p = ACT.point(u - 1.0, { seed: 4, up: 0.1 }); else { p = ACT.laugh(t, { seed: 3 }); const k = springStep(u - 2.6, 10, 0.8); arm(p, 'R', [lerp(0.5, 1.95, k), lerp(1.7, 2.45, k), 0.05, -0.2], HAND.open); }
-    place(rival, p, m.x, m.z, u < 1.0 ? m.yaw : -Math.PI / 2 + 0.2, t, [-4, 11.5], { gaze: [0.1, 0.05], emo: emoTrack([[0, 'smug'], [T[5] + 2.6, 'happy']], t), talk: u > 2.7 ? 0.3 + 0.25 * Math.abs(Math.sin(t * 9)) : 0 });
+    place(rival, p, m.x, m.z, u < 1.0 ? m.yaw : -Math.PI / 2 + 0.6, t, [-0.6, 14.0], { gaze: [-0.1, 0.05], emo: emoTrack([[0, 'smug'], [T[5] + 2.6, 'angry']], t), talk: u > 2.7 ? 0.45 + 0.3 * Math.abs(Math.sin(t * 9)) : 0 });
     const pf = ACT.idleHD(t, { seed: 2 }); const sw = 0.6 * Math.sin(t * 1.4); arm(pf, 'R', [1.05, 0.55, 0.2, 0.15], HAND.fist); arm(pf, 'L', [0.55, 1.2, 0.25, 0.1], HAND.fist);
     place(farmer, pf, AISLE_F, -1.5, Math.PI, t, null, { yaw: 1.4, emo: emoTrack([[0, 'determined']], t) }); sprayFrom(t, 1, sw, Math.PI, 0.55); hoseTrail([[AISLE_F + 0.2, 3], [AISLE_F, 9]], Math.PI);
   } else if (s === 6 || s === 9) {   // macro: thermometer reads 32 inside the ice / reveal: water freezes and gives off heat
@@ -378,7 +381,7 @@ function act(t, s) {
   } else if (s === 7) {   // 3 a.m.: the gust blows every pot out; rival runs out of the barn with a lantern
     const m = moveAlong(t, [[BARN[0], BARN[1] + 4.2], [10.2, BARN[1] + 5.4], [10.2, BARN[1] + 12.5]], { speed: 3.2, t0: T[7] + 1.4, acc: 0.3, gait: 'run', seed: 6 });
     const p = m.pose; arm(p, 'R', [0.35, 0.9, 0.3, 0.1], HAND.fist);
-    place(rival, p, m.x, m.z, m.done || u < 1.4 ? 0.3 : m.yaw, t, null, { yaw: 1.2, gaze: [-0.2, 0], emo: emoTrack([[0, 'shock'], [T[7] + 2.2, 'scream']], t), talk: 0.7 });
+    place(rival, p, m.x, m.z, m.done || u < 1.4 ? 0.3 : m.yaw, t, null, { yaw: 0.5, gaze: [-0.1, 0], emo: emoTrack([[0, 'shock'], [T[7] + 2.2, 'scream']], t), talk: 0.7 });
     rival.g.updateMatrixWorld(true); rival.handRigs.R.g.getWorldPosition(V); lantern.position.copy(V); lantern.visible = true;
     leaves.forEach((l, i) => { const [a, b, c] = l.s; const k = ((t * (0.5 + a * 0.4) + b) % 1); l.m.visible = t > T[7] + 0.6; l.m.position.set(6 + a * 9, 0.3 + c * 3.2 + Math.sin(t * 5 + i) * 0.3, -24 + k * 26); l.m.rotation.set(t * 7 * a, t * 5 * b, t * 3); });
   } else if (s === 8) {   // frost spreads; rival grabs an orange, knocks it on the trunk: rock solid
@@ -420,7 +423,7 @@ function world(t, s, renderer) {
   const wind = s === 7 ? sm(T[7] + 0.6, T[7] + 1.2, t) * (0.8 + 0.2 * Math.sin(t * 3)) : 0;
   const frost = s >= 8 ? (s === 8 ? sm(T[8], T[8] + 0.9, t) : 1) : 0;
   SAGF = sag; FO.update(t, { sag, iceK }); RO.update(t, { wind });
-  RO.leafM.color.set('#3f8f3a').lerp(new THREE.Color('#cfdcd8'), frost * (s === 10 ? 0.75 : 0.55)); RO.fruitM.color.set('#ff8a12').lerp(new THREE.Color('#f4e8d6'), frost * 0.85); RO.fruitM.emissiveIntensity = 0.25 * (1 - frost);
+  RO.leafM.color.set('#3f8f3a').lerp(new THREE.Color('#b4c9cf'), frost * (s === 10 ? 0.7 : 0.45)); RO.fruitM.color.set('#ff8a12').lerp(new THREE.Color('#f4e8d6'), frost * 0.85); RO.fruitM.emissiveIntensity = 0.25 * (1 - frost);
   // macro orange: ice shell grows during the reveal, warm glow pulses as each drop freezes
   if (s === 6 || s === 9) { const H = hero; H.light.intensity = 1.2; let pulse = 0;
     H.drops.forEach((d) => { const a = t - d.t0; const r = 0.2 + 0.03 * (s === 9 ? 1 : 0); const end = V.set(Math.cos(d.a) * Math.cos(d.el) * r, Math.sin(d.el) * r * 1.2, Math.sin(d.a) * Math.cos(d.el) * r + 0.04);
@@ -439,12 +442,12 @@ function camera(t, s, cam) {
   else if (s === 2) camKeys(cam, [[[-0.95, 1.45, 5.6], [0.55, 1.6, 8.3]], [[-0.85, 1.5, 6.1], [0.6, 1.62, 8.3]]], u, 44);
   else if (s === 3) camKeys(cam, [[[AISLE_F + 0.4, 1.45, f.z + 3.5], [f.x, 1.3, f.z]], [[AISLE_F + 0.32, 1.4, f.z + 3.0], [f.x, 1.3, f.z]]], u, 44);
   else if (s === 4) camKeys(cam, [[[6.1, 0.85, 14.4], [5.6, 1.0, r.z - 1]], [[6.5, 1.0, 13.6], [5.7, 1.0, r.z - 1]]], u, 46);
-  else if (s === 5) camKeys(cam, [[[-2.1, 1.55, 13.8], [r.x - 0.5, 1.7, r.z]], [[-1.8, 1.6, 13.0], [r.x - 0.4, 1.72, r.z]]], u, 46);
-  else if (s === 6) camKeys(cam, [[[h.x - 0.22, h.y + 0.1, h.z + 1.1], [h.x + 0.06, h.y + 0.02, h.z + 0.05]], [[h.x - 0.12, h.y + 0.07, h.z + 0.88], [h.x + 0.07, h.y + 0.02, h.z + 0.06]]], u, 38);
+  else if (s === 5) camKeys(cam, [[[1.6, 1.6, 14.5], [r.x - 0.9, 1.7, r.z - 0.3]], [[1.35, 1.62, 13.6], [r.x - 0.8, 1.72, r.z - 0.3]]], u, 46);
+  else if (s === 6) camKeys(cam, [[[h.x - 0.2, h.y + 0.1, h.z + 1.3], [h.x + 0.0, h.y + 0.02, h.z + 0.05]], [[h.x - 0.12, h.y + 0.07, h.z + 1.08], [h.x + 0.01, h.y + 0.02, h.z + 0.06]]], u, 38);
   else if (s === 7) camKeys(cam, [[[10.55, 2.7, 1.5], [10.9, 1.5, -17]], [[10.6, 2.3, -0.5], [10.85, 1.3, -14]], [[10.65, 1.9, -2.2], [10.8, 1.2, r.z - 1.5]]], u, 46);
   else if (s === 8) camKeys(cam, [[[5.55, 1.6, 6.4], [4.15, 1.45, 2.5]], [[5.45, 1.55, 6.0], [4.15, 1.45, 2.55]]], u, 40);
   else if (s === 9) { const a = -0.75 + u * 0.75; camKeys(cam, [[[h.x + 0.06 + Math.sin(a) * 0.88, h.y + 0.12, h.z + Math.cos(a) * 0.88], [h.x + 0.06, h.y + 0.01, h.z + 0.04]]], 0, 40); }
-  else { const K = [[[-7.6, 2.0, 25.5], [-8.6, 1.5, 16.3]], [[-7.3, 1.95, 24.7], [-8.4, 1.5, 16.3]], [[-4.6, 1.65, 14.6], [-5.2, 1.35, 10.3]], [[-4.75, 1.6, 14.1], [-5.3, 1.35, 10.3]], [[-0.2, 1.45, 15.1], [1.2, 1.2, 11.6]], [[-0.05, 1.42, 14.6], [1.2, 1.2, 11.6]]];
+  else { const K = [[[-7.6, 2.0, 25.5], [-8.0, 1.5, 16.3]], [[-7.3, 1.95, 24.7], [-7.9, 1.5, 16.3]], [[-4.6, 1.65, 14.6], [-5.2, 1.35, 10.3]], [[-4.75, 1.6, 14.1], [-5.3, 1.35, 10.3]], [[-0.2, 1.45, 15.1], [1.2, 1.2, 11.6]], [[-0.05, 1.42, 14.6], [1.2, 1.2, 11.6]]];
     const S = [0, 0.3, 0.42, 0.6, 0.72, 1]; let i = 0; while (i < 4 && u > S[i + 1]) i++; const w = cl((u - S[i]) / (S[i + 1] - S[i])), e = w * w * (3 - 2 * w);
     cam.position.lerpVectors(V.set(...K[i][0]), V2.set(...K[i + 1][0]), e); clearOf(cam.position, 0.35); cam.lookAt(V.set(...K[i][1]).lerp(V2.set(...K[i + 1][1]), e)); cam.fov = 44; cam.updateProjectionMatrix(); }
 }
