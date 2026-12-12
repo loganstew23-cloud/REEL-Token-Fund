@@ -28,6 +28,15 @@ Y0, Y1 = 62.0, 38.0; XC = (XA + XB) / 2
 cutter = T.box('strip_cut', (6.0, 120.0, 80.0), (XC, Y0 - 60.0, 0), None); cutter.hide_render = True; cutter.display_type = 'WIRE'
 b = strip.modifiers.new('unroll', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = cutter; b.solver = 'FLOAT'
 
+def tug(f):
+    """Snappy tug beats (24 fps standard): 2-frame anticipation (dip, lean back, hands drop), a quick yank forward-up with a
+    small overshoot, then settle. Returns (dip m, lean deg, hand lift m)."""
+    for f0 in (7, 23):
+        k = f - f0
+        if 0 <= k <= 7:
+            return [(-0.04, -5, -0.05), (-0.06, -7, -0.07), (0.03, 12, 0.1), (0.02, 14, 0.12), (0.0, 11, 0.07), (0.0, 9, 0.02), (0.0, 9, 0.0), (0.0, 9, 0.0)][k]
+    return (0.0, 9, 0.0)
+
 def her_y(f):
     u = (f - 1) / (FRAMES - 1); u = 0.12 * u + 0.88 * T.ease(u)
     return Y0 + (Y1 - Y0) * u
@@ -61,21 +70,22 @@ lpiv = bpy.data.objects.new('lip_piv', None); T.link(lpiv); lip.parent = lpiv
 
 for f in range(1, FRAMES + 1):
     y = her_y(f); px = XC + 0.05
-    pz = ice_top(px, y) + 0.005
-    o.place((px, y, pz), rot_z=0.0); o.root.rotation_euler = (math.radians(9), 0, 0)
+    dip, lean, lift = tug(f)
+    pz = ice_top(px, y) + 0.005 + min(0.0, dip)
+    o.place((px, y, pz), rot_z=0.0); o.root.rotation_euler = (math.radians(lean), 0, 0)
     bpy.context.view_layer.update()
     PH = (Y0 - y) / 1.1                                    # one stride cycle per 1.1 m
     legL, legR = T.walk_legs_stride(o, PH % 1.0, 0.11 * o.h)
     sh = T.shoulders(o); bob = 0.02 * math.sin(PH * math.tau * 2)
-    armL = (sh['L'] + Vector((0.17, -0.04, 0.02)), Vector((0.3, 0.2, HAND_Z + 0.04 + bob)))
-    armR = (sh['R'] + Vector((-0.17, -0.04, 0.02)), Vector((-0.3, 0.2, HAND_Z + 0.04 + bob)))
+    armL = (sh['L'] + Vector((0.17, -0.04, 0.02)), Vector((0.3, 0.2, HAND_Z + 0.04 + bob + lift)))
+    armR = (sh['R'] + Vector((-0.17, -0.04, 0.02)), Vector((-0.3, 0.2, HAND_Z + 0.04 + bob + lift)))
     T.pose_true(o, armL=armL, armR=armR, legL=legL, legR=legR)
     o.expr('proud' if f < 44 else 'smile'); T.look(o, 0.0, 0.02)
     o.key(f); T.key_head(o, f, back=-6 + 2 * math.sin(PH * math.tau))
     # the lip rides with her hands; the laid strip starts where the lip touches down
     ly = y + 0.24; lz = (ice_top(XC, ly) + strip_top(XC, ly + LIP_L)) / 2
     pitch = math.atan2(strip_top(XC, ly + LIP_L) - ice_top(XC, ly), LIP_L)
-    lpiv.location = (XC, ly, ice_top(XC, ly) + 0.03); lpiv.rotation_euler = (pitch, 0, 0)
+    lpiv.location = (XC, ly, ice_top(XC, ly) + 0.03 + lift + min(0.0, dip)); lpiv.rotation_euler = (pitch, 0, 0)
     lpiv.keyframe_insert('location', frame=f); lpiv.keyframe_insert('rotation_euler', frame=f)
     cutter.location = (XC, ly + LIP_L - 60.0 - 0.15, 0); cutter.keyframe_insert('location', frame=f)
 

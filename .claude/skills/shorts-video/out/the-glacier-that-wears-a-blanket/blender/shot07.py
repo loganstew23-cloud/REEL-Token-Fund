@@ -33,66 +33,67 @@ o = W.owner(); T.neck_rig(o)
 lan = K.lantern('lantern'); lan.parent = o.limb['handL']; lan.location = (0, 0, -0.02)
 fing = K.finger(o, 'R')
 
-XA, XB = 0.55, 1.78                                          # she walks up the planks and steps over to the ridged wall (cave +x)
-Y0, Y1 = 3.2, 5.55
-def her_x(f): u = min(1.0, (f - 1) / 13.0); return XA + (XB - XA) * T.ease(u)
+XA, XB = 0.55, 1.95                                          # she walks up the planks and steps over to the ridged wall (cave +x)
+Y0, Y1 = 3.2, 5.75
+WALK = 12                                                    # walk keys 1..12 (per frame), then snappy beats with holds
+def her_x(f): u = min(1.0, (f - 1) / (WALK - 1)); return XA + (XB - XA) * T.ease(u)
 def her_y(f):
-    u = min(1.0, (f - 1) / 13.0); return Y0 + (Y1 - Y0) * (0.25 * u + 0.75 * T.ease(u))
-def her_rot(f):
-    # pi = facing up the tunnel (+Y); the camera walks on her -x side, so she turns a little past pi to keep her face to it
-    pts = [(1, math.pi + 0.05), (13, math.pi + 0.12), (17, math.pi + 0.26), (34, math.pi + 0.3), (39, math.pi + 0.3), (55, math.pi + 0.36)]
-    for (fa, ra), (fb, rb) in zip(pts[:-1], pts[1:]):
-        if fa <= f <= fb: return ra + (rb - ra) * T.ease((f - fa) / (fb - fa))
-    return pts[-1][1]
-
+    u = min(1.0, (f - 1) / (WALK - 1)); return Y0 + (Y1 - Y0) * (0.55 * u + 0.45 * T.ease(u))   # brisk, eases only into the stop
 TIP = 2.44                                                    # crest x of the ridges at hand height
-for f in range(1, FRAMES + 1):
-    y = her_y(f); rz = her_rot(f)
-    P = floor(her_x(f), y); o.place(P, rot_z=rz); bpy.context.view_layer.update()
-    sh = T.shoulders(o); h = o.h
-    dist = y - Y0; PH = dist / 1.1
-    walking = f <= 14
-    if walking:
-        legL, legR = T.walk_legs_stride(o, PH % 1.0, 0.1 * h)
-        aL, aR = T.walk_arms(o, PH % 1.0)
-    else:
-        legL, legR = T.stand_legs_spread(o, 0.025)
-        aR = None
-    bob = 0.015 * math.sin(PH * math.tau * 2) if walking else 0.0
-    # lantern hand: held out in front, a little to her left
-    hL = Vector((0.2, -0.24, 0.84 + bob)); armL = T.arm_to(o, 'L', hL, bend=(1, 0.2, -1))
-    # right hand: wall work
-    if walking:
-        armR = aR
-        look = (0.0, 0.0); head = dict(back=-4 + 2 * math.sin(PH * math.tau))
-        expr = 'neutral'
-    elif f <= 26:                                            # run the finger along the ridge crests (walls)
-        u = T.ease((f - 14) / 12.0)
-        wp = LW(TIP - 0.01, 5.05 + 1.25 * u, ZF + 1.16 + 0.04 * math.sin(u * 9))
-        hand = T.to_local(o, wp); armR = T.arm_to(o, 'R', hand, bend=(0, 0.3, -1))
-        look = (-0.18, -0.04); head = dict(back=-6, turn=-20)
-        expr = 'neutral'
-    elif f <= 35:                                            # tap the sharp ridges: three taps
-        tap = (f - 26) % 3; out = 0.0 if tap == 1 else (0.14 if tap == 0 else 0.08)
-        wp = LW(TIP - 0.02 - out, 6.25, ZF + 1.3)
-        hand = T.to_local(o, wp); armR = T.arm_to(o, 'R', hand, bend=(0, 0.3, -1))
-        look = (-0.18, 0.0); head = dict(back=-3, turn=-20, side=-4)
-        expr = 'proud'
-    elif f <= 42:                                            # holds the finger up beside her face: bone dry
-        u = T.ease((f - 35) / 4.0)
-        up = Vector((-0.3, -0.26, 1.34)); hand = T.to_local(o, LW(TIP - 0.15, 6.2, ZF + 1.3)).lerp(up, u)
-        armR = T.arm_to(o, 'R', hand, bend=(-1, 0.4, -1))
-        look = (-0.18 + 0.0 * u, 0.06 * u); head = dict(back=2 * u, turn=-20 + 8 * u)
-        expr = 'proud'
-    else:                                                    # looks at the dry plank floor, then the secret smile
-        u = T.ease((f - 42) / 3.0); v = T.ease((f - 49) / 3.0)
-        up = Vector((-0.3, -0.26, 1.34)); down = Vector((-0.24, -0.12, 0.92))
-        hand = up.lerp(down, u); armR = T.arm_to(o, 'R', hand, bend=(-1, 0.3, -1))
-        look = (0.14 * u * (1 - v) + 0.03 * v, -0.2 * (1 - v) * u + 0.02 * v); head = dict(back=-16 * u * (1 - v) + 1 * v, turn=-12 + 24 * u * (1 - v) + 10 * v, side=7 * v)
-        expr = 'smile' if f >= 49 else 'proud'
-    T.pose_true(o, armL=armL, armR=armR, legL=legL, legR=legR)
-    o.expr(expr); T.look(o, *look)
-    o.key(f); T.key_head(o, f, **head)
+PI = math.pi
+UP = Vector((-0.3, -0.26, 1.34))                             # finger held up beside her face (root space)
+
+def place(f, rz):
+    P = floor(her_x(f), her_y(f)); o.place(P, rot_z=rz); bpy.context.view_layer.update()
+
+def lantern_arm(bob=0.0):
+    return T.arm_to(o, 'L', Vector((0.2, -0.24, 0.84 + bob)), bend=(1, 0.2, -1))
+
+def wall(x, y, z):                                           # a world point on the ridges -> root-space hand
+    return T.to_local(o, LW(x, y, ZF + z))
+
+# 1) walk in with the lantern (planted feet, per-frame keys)
+for f in range(1, WALK + 1):
+    place(f, PI + 0.05 + 0.07 * (f - 1) / (WALK - 1)); h = o.h
+    PH = (her_y(f) - Y0) / 1.1
+    legL, legR = T.walk_legs_stride(o, PH % 1.0, 0.1 * h); aL, aR = T.walk_arms(o, PH % 1.0)
+    T.pose_true(o, armL=lantern_arm(0.015 * math.sin(PH * math.tau * 2)), armR=aR, legL=legL, legR=legR)
+    o.expr('neutral'); T.look(o, 0.0, 0.0); o.key(f); T.key_head(o, f, back=-4 + 2 * math.sin(PH * math.tau))
+
+# 2..6) beats: (frame, rot, right hand (root space; callable after placing), look, head, expr, knee dip)
+B = [
+    (13, PI + 0.16, lambda: Vector((-0.2, -0.06, 0.62)), (0.0, 0.0), dict(back=-2), 'neutral', 0.03),          # stop, settle
+    (14, PI + 0.22, lambda: Vector((-0.16, -0.16, 0.86)), (-0.12, 0.0), dict(back=-3, turn=-12), 'neutral', 0.0),  # anticipate: hand in
+    (16, PI + 0.27, lambda: wall(TIP + 0.03, 5.62, 1.18), (-0.18, -0.04), dict(back=-6, turn=-22), 'neutral', 0.0),  # on the wall (overshoot)
+    (17, PI + 0.27, lambda: wall(TIP - 0.005, 5.64, 1.17), (-0.18, -0.04), dict(back=-6, turn=-20), 'neutral', 0.0),
+    (20, PI + 0.28, lambda: wall(TIP - 0.005, 5.88, 1.14), (-0.18, -0.05), dict(back=-6, turn=-20), 'neutral', 0.0),  # finger runs along the walls
+    (23, PI + 0.28, lambda: wall(TIP - 0.005, 6.15, 1.2), (-0.18, -0.03), dict(back=-5, turn=-21), 'neutral', 0.0),
+    (25, PI + 0.28, lambda: wall(TIP - 0.18, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # pull back: anticipate taps
+    (26, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (27, PI + 0.28, lambda: wall(TIP - 0.12, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
+    (28, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (29, PI + 0.28, lambda: wall(TIP - 0.12, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
+    (30, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (32, PI + 0.28, lambda: wall(TIP - 0.15, 5.98, 1.28), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # hold
+    (33, PI + 0.29, lambda: wall(TIP - 0.2, 5.95, 1.12), (-0.16, -0.02), dict(back=-4, turn=-18), 'proud', 0.02),  # anticipate: dip
+    (36, PI + 0.3, lambda: UP + Vector((0, 0, 0.06)), (-0.18, 0.08), dict(back=4, turn=-13), 'proud', 0.0),        # finger up (overshoot)
+    (37, PI + 0.3, lambda: UP, (-0.18, 0.06), dict(back=2, turn=-12), 'proud', 0.0),
+    (41, PI + 0.3, lambda: UP + Vector((0, 0, 0.01)), (-0.18, 0.06), dict(back=2, turn=-12), 'proud', 0.0),       # hold: bone dry
+    (42, PI + 0.31, lambda: UP + Vector((0, 0, 0.03)), (-0.12, 0.08), dict(back=4, turn=-8), 'proud', 0.0),       # anticipate: head up
+    (44, PI + 0.33, lambda: Vector((-0.24, -0.12, 0.92)), (0.15, -0.22), dict(back=-18, turn=13), 'proud', 0.02),  # looks at the dry floor (overshoot)
+    (45, PI + 0.33, lambda: Vector((-0.24, -0.12, 0.92)), (0.14, -0.2), dict(back=-15, turn=12), 'proud', 0.0),
+    (47, PI + 0.33, lambda: Vector((-0.24, -0.12, 0.92)), (0.14, -0.2), dict(back=-15, turn=12), 'proud', 0.0),   # hold
+    (48, PI + 0.34, lambda: Vector((-0.24, -0.12, 0.9)), (0.1, -0.22), dict(back=-17, turn=10), 'proud', 0.02),    # anticipate
+    (50, PI + 0.37, lambda: Vector((-0.24, -0.1, 0.93)), (0.04, 0.03), dict(back=2, turn=11, side=9), 'smile', 0.0),  # up to us: secret smile (overshoot)
+    (51, PI + 0.36, lambda: Vector((-0.24, -0.1, 0.93)), (0.03, 0.02), dict(back=1, turn=9, side=7), 'smile', 0.0),
+    (FRAMES, PI + 0.36, lambda: Vector((-0.24, -0.1, 0.93)), (0.03, 0.02), dict(back=1, turn=9, side=7), 'smile', 0.0),
+]
+for f, rz, hand_fn, look, head, expr, dip in B:
+    place(f, rz); hand = hand_fn()
+    bend = (0, 0.3, -1) if hand.x < -0.4 else (-1, 0.35, -1)
+    legL, legR = T.stand_legs_spread(o, 0.025, knee_bend=dip)
+    T.pose_true(o, armL=lantern_arm(), armR=T.arm_to(o, 'R', hand, bend=bend), legL=legL, legR=legR)
+    o.expr(expr); T.look(o, *look); o.key(f); T.key_head(o, f, **head)
 
 # camera: walks backwards in front of her up the tunnel, then settles beside the ridges and eases in for the smile
 cam, tgt, fo = T.cam_rig(LW(-0.3, 6.4, 0.45), LW(0.9, 3.2, 0.1), lens=24, fstop=2.8)
@@ -106,7 +107,7 @@ for f, cl, tl, lens in [(1, (0.0, Y0 + 3.3, 0.62), (0.6, Y0 - 0.6, 0.1), 24),
 # a clean glint on the dry fingertip, and tiny ice glints where she taps
 gl = K.sparkle('dry_glint', (0, 0, 0), cam, size=0.11); gl.parent = fing; gl.location = (0, 0, 0.07)
 K.spark_key(gl, 1, 0.0); K.spark_key(gl, 37, 0.0); K.spark_key(gl, 39, 1.0); K.spark_key(gl, 41, 0.9); K.spark_key(gl, 43, 0.0)
-tg = K.sparkle('tap_glint', LW(TIP - 0.03, 6.25, ZF + 1.33), cam, size=0.05)
+tg = K.sparkle('tap_glint', LW(TIP - 0.03, 6.0, ZF + 1.33), cam, size=0.05)
 K.spark_key(tg, 1, 0.0)
 for fc in (27, 30, 33):
     K.spark_key(tg, fc - 1, 0.0); K.spark_key(tg, fc, 0.8); K.spark_key(tg, fc + 1, 0.0)

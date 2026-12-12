@@ -62,7 +62,7 @@ def swing_frame(t, s, far):
     shoulder, 1 strike: head forward and down at chest-low height). far = +1 if the far (away from camera) shoulder is L."""
     h = t.h; sx = far
     Gw = Vector((sx * 0.2 * h, -0.08 * h, t.torso_top + 0.03 * h)); Uw = Vector((sx * 0.2, 0.45, 0.87)).normalized()
-    Gs = Vector((0.0, -0.22 * h, t.hip_z + 0.17 * h)); Us = Vector((0.0, -0.98, 0.16)).normalized()
+    Gs = Vector((0.0, -0.22 * h, t.hip_z + 0.15 * h)); Us = Vector((0.0, -0.8, 0.6)).normalized()   # pick tip leads, into the wall
     A = Uw.cross(Us).normalized()
     ang = Uw.angle(Us); U = (Matrix.Rotation(ang * s, 3, A) @ Uw).normalized()
     G = Gw.lerp(Gs, s) + Vector((0, -0.04 * h, 0.07 * h)) * math.sin(math.pi * s)     # hands arc up and out mid-swing

@@ -189,3 +189,36 @@ def walk_end_posts(walk='her_walk', every=1):
             h = pl.location.z - 0.04 - z0 + 0.15
             out.append(T.box(f'{walk}_xpost{i}{sx}', (0.12, 0.12, h), (q.x, q.y, z0 - 0.15 + h / 2), wood))
     return out
+
+
+# ---------------------------------------------------------------- snappy timing (BLENDER.md "Timing")
+def snap(f, f0, dur=5, ant=2, a_amt=0.12, over=0.1):
+    """Action progress for pose-to-pose acting: 0 before, a small counter-move (anticipation, `ant` key frames before f0),
+    a fast move over `dur` key frames that overshoots to 1 + over at ~70 %, settles, then holds at 1.
+    Use it as a lerp factor between two poses (Vector.lerp extrapolates, so the anticipation and overshoot show)."""
+    if f <= f0 - ant: return 0.0
+    if f < f0: return -a_amt * math.sin((f - (f0 - ant)) / ant * math.pi / 2)
+    u = (f - f0) / float(dur)
+    if u >= 1.0: return 1.0
+    if u < 0.7:
+        w = u / 0.7; return -a_amt + (1 + over + a_amt) * (1 - (1 - w) ** 2)
+    w = (u - 0.7) / 0.3; return 1 + over * (1 - T.ease(w))
+
+
+def mixp(a, b, w):
+    """Blend two (elbow, hand) / (knee, foot) joint pairs."""
+    return (Vector(a[0]).lerp(Vector(b[0]), w), Vector(a[1]).lerp(Vector(b[1]), w))
+
+
+def chain(f, v0, acts, ant=2, a_amt=0.12, over=0.1):
+    """Chained snappy actions: v0, then each (f0, dur, target) in turn (start f0, `dur` key frames, anticipation + overshoot,
+    hold). Works on numbers (angles in radians are fine if close), Vectors and (elbow, hand) pairs."""
+    v = v0
+    for a in acts:
+        f0, dur, tgt = a[:3]; kw = a[3] if len(a) > 3 else {}
+        w = snap(f, f0, dur, kw.get('ant', ant), kw.get('a_amt', a_amt), kw.get('over', over))
+        if w == 0.0: continue
+        if isinstance(v, tuple): v = mixp(v, tgt, w)
+        elif isinstance(v, Vector): v = v.lerp(Vector(tgt), w)
+        else: v = v + (tgt - v) * w
+    return v

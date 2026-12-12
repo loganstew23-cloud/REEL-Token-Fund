@@ -22,8 +22,11 @@ H = W.build(near_trees=True)
 T.anim_setup(FRAMES)
 
 XS = -18.0                     # the seam she sews (shaded seam line of her fleece, right over her cave axis)
-Y_S, SP, CYC = 9.0, 0.25, 8    # first stitch of the shot, stitch spacing (m), frames per stitch
-NST = FRAMES // CYC            # 7 stitches in the shot
+Y_S, SP, CYC = 9.0, 0.2, 6     # first stitch of the shot, stitch spacing (m), key frames per stitch (one snappy action)
+# beats (12 fps keys): stitches 0-4 (f1-30) -> shuffle forward on her knees (f31-36) -> stitches 5-7 (f37-54) -> hold
+SHUF = 31; ST2 = 37
+def stitch_start(k): return 1 + k * CYC if k < 5 else ST2 + (k - 5) * CYC
+NST = 8
 
 _c = {}
 def top(x, y):
@@ -48,9 +51,9 @@ def exitp(k):
 for k in range(-34, 0):
     K.stitch(f'st{k + 40:03d}', exitp(k - 1), entry(k))
 new_st = []
-for k in range(NST + 1):
+for k in range(NST):
     o = K.stitch(f'stn{k}', exitp(k - 1), entry(k)); new_st.append(o)
-    T.vis_key(o, 1, False); T.vis_key(o, 1 + k * CYC + 2, True)
+    T.vis_key(o, 1, False); T.vis_key(o, stitch_start(k) + 2, True)
 
 # blanket after blanket: a fresh folded strip beside her, rolled strips waiting uphill
 fx, fy = XS + 1.05, Y_S + 0.35
@@ -64,55 +67,60 @@ ROT = -math.pi / 2                          # facing -X, the seam in front of he
 FRONT = Vector((-1, 0, 0)); SIDE = Vector((0, -1, 0))   # her left = downhill
 UP = Vector((0, 0, 1))
 
-def body_y(f): return Y_S - 0.12 + (f - 1) / CYC * SP
+B0, B1 = Y_S + 0.4 - 0.12, Y_S + 1.2 - 0.12      # body y for stitches 0-4 and 5-7
+def body_y(f):
+    return B0 + (B1 - B0) * K.snap(f, SHUF + 1, dur=4, ant=1, a_amt=0.08, over=0.06)
+def body_hop(f):
+    return 0.05 * max(0.0, math.sin(math.pi * (f - SHUF - 1) / 4.0)) if SHUF + 1 <= f <= SHUF + 5 else 0.0
 
+PULL = UP * 0.92 + Vector((0.12, -0.6, 0))
 def sew(f):
-    """Needle hand, needle direction (tip), thread anchor, for frame f. One stitch per CYC frames:
-    push in at the entry (0-.25), comes up at the exit (.25-.4), pulled up and out (.4-.8), back over to the next entry (.8-1)."""
-    k = (f - 1) // CYC; u = ((f - 1) % CYC) / CYC
-    E, X, En = entry(k), exitp(k), entry(k + 1)
-    d_in = ((X - E) * 0.5 + Vector((0, 0, -1))).normalized()
-    if u < 0.25:
-        w = T.ease(u / 0.25)
-        tip = (E + UP * 0.02).lerp(E - d_in * 0.0 + d_in * 0.14, w)
-        d = d_in; eye = tip - d * 0.22; hand = eye + d * 0.05; anchor = exitp(k - 1)
-    elif u < 0.4:
-        w = T.ease((u - 0.25) / 0.15)
-        d = ((X - E) * 0.3 + UP).normalized()
-        tip = X + d * (0.08 + 0.08 * w); eye = tip - d * 0.22; hand = tip - d * 0.03; anchor = exitp(k - 1)
-    elif u < 0.8:
-        w = T.ease((u - 0.4) / 0.4)
-        hand = (X + UP * 0.2).lerp(X + UP * 0.92 + Vector((0.12, -0.6, 0)), w)
-        d = (hand - X).normalized(); eye = hand - d * 0.15; anchor = X
-    else:
-        w = T.ease((u - 0.8) / 0.2)
-        hi = X + UP * 0.92 + Vector((0.12, -0.6, 0)); lo = En + UP * 0.24 - d_in * 0.05
-        hand = hi.lerp(lo, w) + UP * 0.06 * math.sin(math.pi * w)
-        d = (hand - X).normalized().lerp(d_in, w).normalized(); eye = hand - d * 0.05; anchor = X
-    return hand, d, eye, anchor, u
+    """One stitch = 6 key frames: r0 ready above the entry (little lift = anticipation), r1 jab in, r2 needle up at the exit,
+    r3 pull up-and-out, r4 overshoot, r5 hold. During the shuffle the needle rests in her hand by her chest.
+    Returns hand, needle direction (to the tip), eye, thread anchor, pull amount."""
+    if f < SHUF: k, r = (f - 1) // CYC, (f - 1) % CYC
+    elif f >= ST2 and f < ST2 + 3 * CYC: k, r = 5 + (f - ST2) // CYC, (f - ST2) % CYC
+    else: k, r = (4 if f < ST2 else 7), None
+    E, X = entry(k), exitp(k)
+    d_in = ((X - E) * 0.5 + Vector((0, 0, -1))).normalized(); d_up = ((X - E) * 0.3 + UP).normalized()
+    if r is None:                                   # shuffle / end hold: needle held up by her chest, thread to the last stitch
+        by = body_y(f); hand = Vector((XS + 0.12, by - 0.32, top(XS + 0.3, by) + 0.62 + body_hop(f)))
+        d = (hand - X).normalized(); return hand, d, hand - d * 0.15, X, 0.6
+    if r == 0:
+        tip = E + UP * 0.16; d = d_in; eye = tip - d * 0.22; return eye + d * 0.05, d, eye, exitp(k - 1), 0.0
+    if r == 1:
+        tip = E + d_in * 0.14; d = d_in; eye = tip - d * 0.22; return eye + d * 0.05, d, eye, exitp(k - 1), 0.0
+    if r == 2:
+        tip = X + d_up * 0.13; d = d_up; eye = tip - d * 0.22; return tip - d * 0.03, d, eye, exitp(k - 1), 0.15
+    amt = {3: 0.72, 4: 1.1, 5: 1.0}[r]
+    hand = X + PULL * amt; d = (hand - X).normalized(); return hand, d, hand - d * 0.15, X, amt
 
 for f in range(1, FRAMES + 1):
     by = body_y(f); bx = XS + 0.36
-    hand, d, eye, anchor, u = sew(f)
-    pull = math.sin(math.pi * max(0.0, min(1.0, (u - 0.4) / 0.4)))
-    lean = 26 - 12 * pull
-    fr = K.kneel(o, (bx, by, top(bx, by)), ROT, lean, hip_h=0.27)
+    hand, d, eye, anchor, pull = sew(f)
+    lean = 27 - 13 * min(pull, 1.0) - 10 * max(0.0, pull - 1.0) + (7 if f == SHUF else 0)   # sits up on the pull; dips before the shuffle
+    fr = K.kneel(o, (bx, by, top(bx, by) + body_hop(f)), ROT, lean, hip_h=0.27)
     bpy.context.view_layer.update()
     legL, legR = K.kneel_legs(o, FRONT, SIDE, top)
     # needle in her left hand (downhill side, pulls the thread back along the finished stitches);
-    # right hand presses the overlap flat just ahead of the stitch, lifts and re-presses each stitch
-    ry = Y_S + ((f - 1) // CYC) * SP + 0.3; lift = 0.05 * math.sin(math.pi * max(0.0, (u - 0.8) / 0.2))
+    # right hand presses the overlap flat just ahead of the stitch (lifts and re-presses on the jab, rides along in the shuffle)
+    kk = (f - 1) // CYC if f < SHUF else (5 + (f - ST2) // CYC if f >= ST2 else 4)
+    ry = Y_S + min(kk, 7) * SP + 0.3
+    if SHUF <= f < ST2: ry = by + 0.45
+    r_ = ((f - 1) % CYC) if f < SHUF else ((f - ST2) % CYC if f >= ST2 else 3)
+    lift = 0.06 if (r_ == 0 or SHUF <= f < ST2) else 0.0
     rhand = Vector((XS - 0.04, ry, flap_top(XS - 0.04, ry) + 0.035 + lift))
     shL, shR = T.shoulders(o)['L'], T.shoulders(o)['R']
     lh, rh = K.to_loc(o, hand), K.to_loc(o, rhand)
     armL = ((shL + lh) / 2 + Vector((0.1, 0.03, -0.03)), lh)
     armR = ((shR + rh) / 2 + Vector((-0.08, 0.02, -0.02)), rh)
     T.pose_true(o, armL=armL, armR=armR, legL=legL, legR=legR)
-    o.expr('neutral'); T.look(o, 0.04 + 0.1 * pull, -0.3 + 0.08 * pull)
-    o.key(f); T.key_head(o, f, back=-5 + 4 * pull, turn=4 + 8 * pull)
+    pw = min(pull, 1.0)
+    o.expr('neutral'); T.look(o, 0.04 + 0.1 * pw, -0.3 + 0.08 * pw)
+    o.key(f); T.key_head(o, f, back=-5 + 4 * pw, turn=4 + 8 * pw)
     # needle (origin = eye) and thread eye -> sag -> anchor
     ndl.location = eye; K.orient(ndl, d); K.key_obj(ndl, f)
-    mid = (eye + anchor) / 2 - UP * (0.03 * (1 - pull))
+    mid = (eye + anchor) / 2 - UP * (0.03 * (1 - pw))
     T.set_tube(thr, [eye, mid, anchor]); K.key_curve(thr, f)
 
 # camera: low and close at her side, sliding slowly uphill along the seam, rising a little; ends looking back down the seam
@@ -133,7 +141,7 @@ if mode == 'dbg':
         s.frame_set(f); bpy.context.view_layer.update()
         hw = o.limb['handL'].matrix_world.translation; print('DBG', f, 'root', tuple(round(v, 2) for v in o.root.matrix_world.translation),
               'rot', tuple(round(math.degrees(v), 1) for v in o.root.rotation_euler), 'handR', tuple(round(v, 2) for v in hw),
-              'want', tuple(round(v, 2) for v in sew(f)[0]), 'head', tuple(round(v, 2) for v in o.head.matrix_world.translation), 'cam', tuple(round(v,2) for v in cam.matrix_world.translation))
+              'want', 0, 'head', tuple(round(v, 2) for v in o.head.matrix_world.translation), 'cam', tuple(round(v,2) for v in cam.matrix_world.translation))
     sys.exit(0)
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))

@@ -81,9 +81,9 @@ def fin_mat():
     m = W.cave_ice_mat().copy(); m.name = 'cave_fin'
     N = m.node_tree.nodes
     ramp = next(n for n in N if n.type == 'VALTORGB'); e = ramp.color_ramp.elements
-    e[0].color = (0.72, 0.93, 1.0, 1); e[1].color = (0.08, 0.42, 0.85, 1)
+    e[0].color = (0.55, 0.86, 1.0, 1); e[1].color = (0.02, 0.24, 0.7, 1)
     p = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); p.inputs['Roughness'].default_value = 0.05
-    p.inputs['Emission Strength'].default_value = 0.75 * T.gain()
+    p.inputs['Emission Strength'].default_value = 0.5 * T.gain()
     return m
 
 
@@ -330,7 +330,7 @@ def brows_up(t, lift=0.12):
         T.set_tube(t.face['brow' + side], [t.surf(u - s * 0.12, 0.36 + lift, 0.004), t.surf(u + s * 0.12, 0.4 + lift, 0.004)])
 
 
-def cave_trough(cave_root, name, mat_name='cave_floor_ice', emit=0.45, base=None):
+def cave_trough(cave_root, name, mat_name='cave_floor_ice', emit=0.3, base=None):
     """world.py bug workaround: the tunnel rises at the full bed slope while the bed starts flatter, so the meadow terrain
     shows as grass inside the tunnel on both sides of the plank floor. This fills the tunnel bottom with an ice bench,
     just under the plank top, wall to wall (its outer edges hide behind the shell)."""

@@ -55,11 +55,8 @@ def feet_world(t, p, rz, half=0.11):
 def rival_frame(f):
     t = rv; tt = t.torso_top
     rz0, rz_hill = 0.12, -0.42
-    if f < 8: rz = rz0
-    elif f < 22: rz = lerp_ang(rz0, rz_hill, seg(f, 8, 16))
-    elif f < 32: rz = lerp_ang(rz_hill, 0.05, seg(f, 22, 30))
-    elif f < 49: rz = 0.05
-    else: rz = lerp_ang(0.05, rz_hill * 0.7, seg(f, 49, 54))
+    # beats: sweep to her hill (f6) -> beckon twice (f14-26) -> arms wide "come see" (f29) -> huge "biggest bed" (f40) -> point again (f49)
+    rz = K.chain(f, rz0, [(7, 5, rz_hill), (27, 4, 0.05), (49, 5, rz_hill * 0.7)])
     p = Vector((RV.x, RV.y, gz(RV.x, RV.y)))
     t.place(p, rz); t.root.rotation_euler = (rad(-3 if 30 <= f < 50 else 0), 0, rz)
     bpy.context.view_layer.update()
@@ -70,30 +67,14 @@ def rival_frame(f):
     wideR = T.point_arm(t, 'R', (-0.85, -0.3, 0.45), 1.0); wideL = T.point_arm(t, 'L', (0.85, -0.3, 0.45), 1.0)
     hugeR = T.point_arm(t, 'R', (-0.75, -0.2, 0.68), 1.05); hugeL = T.point_arm(t, 'L', (0.75, -0.2, 0.68), 1.05)
     hip = T.hand_on_hip(t, 'L')
-    def mix(a, b, w): return (Vector(a[0]).lerp(Vector(b[0]), w), Vector(a[1]).lerp(Vector(b[1]), w))
-    # right arm
-    if f < 4: aR = chest
-    elif f < 8: aR = mix(chest, wind, seg(f, 4, 8))
-    elif f < 14: aR = mix(wind, point, seg(f, 8, 14))
-    elif f < 26:
-        w = math.sin((f - 14) / 12 * math.tau) * 0.06; aR = (point[0], point[1] + Vector((0, 0, w)))   # flourish
-    elif f < 32: aR = mix(point, wideR, seg(f, 26, 32))
-    elif f < 40: aR = wideR
-    elif f < 44: aR = mix(wideR, hugeR, seg(f, 40, 44))
-    elif f < 50: aR = hugeR
-    else: aR = mix(hugeR, point, seg(f, 50, 54))
-    # left arm: hand on hip, then beckons the tourists towards the hill (two arcs), then wide
+    # right arm: chest -> sweep (the wind-up is the anticipation) -> flourish hold -> wide -> huge -> point again
+    aR = K.chain(f, chest, [(6, 5, point, dict(ant=2, a_amt=0.3, over=0.12)), (29, 4, wideR), (40, 4, hugeR, dict(over=0.15)), (49, 5, point)])
+    if 11 <= f < 27: aR = (aR[0], aR[1] + Vector((0, 0, 0.05 * math.sin((f - 11) / 8 * math.tau))))      # showman flourish
+    # left arm: hand on hip, then beckons the tourists towards the hill (two quick arcs), then wide, huge, back to the hip
     bk_lo = (T.shoulders(t)['L'] + Vector((0.2, -0.2, -0.08)), T.shoulders(t)['L'] + Vector((0.34, -0.44, -0.02)))
     bk_hi = (T.shoulders(t)['L'] + Vector((0.24, -0.04, 0.12)), T.shoulders(t)['L'] + Vector((0.42, 0.08, 0.38)))
-    if f < 14: aL = hip
-    elif f < 17: aL = mix(hip, bk_lo, seg(f, 14, 17))
-    elif f < 29:
-        w = 0.5 - 0.5 * math.cos((f - 17) / 6 * math.tau); aL = mix(bk_lo, bk_hi, w)
-    elif f < 32: aL = mix(bk_lo, wideL, seg(f, 29, 32))
-    elif f < 40: aL = wideL
-    elif f < 44: aL = mix(wideL, hugeL, seg(f, 40, 44))
-    elif f < 50: aL = hugeL
-    else: aL = mix(hugeL, hip, seg(f, 50, 54))
+    aL = K.chain(f, hip, [(14, 3, bk_lo), (17, 3, bk_hi), (21, 3, bk_lo, dict(ant=1)), (24, 3, bk_hi, dict(ant=1)),
+                          (29, 4, wideL), (40, 4, hugeL, dict(over=0.15)), (49, 5, hip)])
     legL, legR = K.planted_legs(t, feet_world(t, p, 0.0, 0.16), bend=0.01)
     T.pose_true(t, armL=aL, armR=aR, legL=legL, legR=legR)
     if 30 <= f <= 51: K.talk(t, f, 'laugh', 'grin')
@@ -101,7 +82,7 @@ def rival_frame(f):
     else: t.expr('grin')
     T.look(t, -0.08 if 10 <= f < 26 else 0.0, 0.06 if 10 <= f < 26 else 0.0)
     t.key(f)
-    turn = -22 * seg(f, 9, 15) * (1 - seg(f, 24, 30)) if f < 32 else (-14 * seg(f, 50, 54))
+    turn = K.chain(f, 0.0, [(8, 4, -22.0), (27, 4, 0.0), (49, 5, -14.0)])
     T.key_head(t, f, back=(5 if 40 <= f < 50 else 0) + (2 * math.sin(f * 1.6) if 30 <= f <= 51 else 0), turn=turn)
 
 # ---------------------------------------------------------------- tourists: watch, turn, point, double over laughing
@@ -109,10 +90,11 @@ def tourist_frame(i, t, f):
     p0 = Vector((TP[i][0], TP[i][1], 0)); p = Vector((p0.x, p0.y, gz(p0.x, p0.y)))
     to_rv = T.rot_to((RV - p0).xy); to_hill = T.rot_to((HILL - p0).xy); to_laugh = T.rot_to(LAUGH_DIR[i])
     d = i % 3                                   # small stagger so they are not in lockstep
-    if f < 14 + d: rz = to_rv
-    elif f < 32 + d: rz = lerp_ang(to_rv, to_hill, seg(f, 14 + d, 21 + d))
-    else: rz = lerp_ang(to_hill, to_laugh, seg(f, 32 + d, 37 + d))
-    laugh = seg(f, 31 + d, 36 + d)
+    # beats: watch him -> snap round to her hill (f13) -> point (f19) -> double over laughing, turning back (f31)
+    def near(a, ref): return ref + ((a - ref + math.pi) % math.tau - math.pi)
+    th = near(to_hill, to_rv); tl = near(to_laugh, th)
+    rz = K.chain(f, to_rv, [(13 + d, 4, th), (31 + d, 4, tl)])
+    laugh = max(0.0, K.snap(f, 31 + d, 4, ant=1, a_amt=0.0, over=0.15))
     bounce = math.sin((f + i) * math.pi / 2) if laugh > 0 else 0.0
     lean = laugh * (24 + (8 if i == 4 else 0) + 4 * bounce)
     t.place(p + Vector((0, 0, 0.02 * abs(bounce) * laugh)), rz); t.root.rotation_euler = (rad(lean), 0, rz)
@@ -120,7 +102,7 @@ def tourist_frame(i, t, f):
     legL, legR = K.planted_legs(t, feet_world(t, p, rz), bend=0.02 + 0.07 * laugh)
     hill_l = (K.to_loc(t, HILL) - T.shoulders(t)['R']).normalized()
     hang = (None, None)
-    pt = seg(f, 21 + d, 25 + d) * (1 - seg(f, 30 + d, 33 + d))
+    pt = K.chain(f, 0.0, [(19 + d, 4, 1.0, dict(over=0.12)), (29 + d, 3, 0.0, dict(ant=1))])
     side = 'R' if i in (0, 2, 4) else 'L'
     pa = T.point_arm(t, side, K.to_local_dir(t, (-0.62, 0.45, 0.65)), 1.1)
     rest = {s_: (T.shoulders(t)[s_] + Vector((sx * 0.07 * t.h, 0, -0.14 * t.h)), T.shoulders(t)[s_] + Vector((sx * 0.1 * t.h, -0.02, -0.29 * t.h))) for s_, sx in (('L', 1), ('R', -1))}
@@ -142,7 +124,7 @@ def tourist_frame(i, t, f):
     else: t.expr('neutral')
     T.look(t, 0.0, 0.12 * (1 - laugh) if f >= 15 + d else 0.0)
     t.key(f)
-    T.key_head(t, f, back=(14 * seg(f, 15 + d, 20 + d)) * (1 - laugh) + laugh * (8 + 10 * bounce), turn=0, side=laugh * 6 * bounce)
+    T.key_head(t, f, back=(14 * max(0.0, K.snap(f, 13 + d, 4))) * (1 - min(laugh, 1.0)) + laugh * (8 + 10 * bounce), turn=0, side=laugh * 6 * bounce)
 
 for f in range(1, FRAMES + 1):
     rival_frame(f)

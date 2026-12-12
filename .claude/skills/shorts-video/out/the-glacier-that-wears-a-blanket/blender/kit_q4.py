@@ -236,3 +236,25 @@ def new_frame(cx, name='newframe'):
 
 def sweat_drops(name, n=4):
     return [drop(f'{name}{k}', r=0.035) for k in range(n)]
+
+
+def step_jumps(objs, jump=0.25):
+    """At 24 real fps render_anim inserts in-betweens between every key. Where an object respawns (a drop jumping back to
+    its lip, a stitch or tourist popping in/out, a parked line jumping in), make that key CONSTANT so the in-between holds
+    instead of sliding through the jump. Works on object and object-data (curve point) actions."""
+    def fcs(idb):
+        ad = getattr(idb, 'animation_data', None)
+        if not ad or not ad.action: return []
+        out = []
+        for layer in getattr(ad.action, 'layers', []):
+            for st in layer.strips:
+                for cb in getattr(st, 'channelbags', []): out += list(cb.fcurves)
+        return out
+    for o in objs:
+        for fc in fcs(o) + (fcs(o.data) if o.data is not None else []):
+            kp = fc.keyframe_points
+            for a, b in zip(kp[:-1], kp[1:]):
+                d = b.co[1] - a.co[1]
+                if fc.data_path == 'scale' and abs(d) > 0.3: a.interpolation = 'CONSTANT'
+                elif fc.data_path == 'location' and abs(d) > jump and (fc.array_index != 2 or d > 0): a.interpolation = 'CONSTANT'
+                elif 'points' in fc.data_path and abs(d) > 2.0: a.interpolation = 'CONSTANT'

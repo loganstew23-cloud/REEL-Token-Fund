@@ -59,56 +59,80 @@ for k in range(len(STITCH)):
     o = T.box(f'stitch{k}', (0.13, 0.028, 0.02), STITCH[k] + Vector((0, 0, 0.002)), T.toon('thread', (0.05, 0.05, 0.06))); newst.append(o)
 ndl = K.needle('needle', L=0.4)
 thread = T.tube('thread_line', [(0, 0, 0)] * 3, 0.006, T.toon('thread', (0.05, 0.05, 0.06)))
-CYC = 9; F0 = 3                                            # one stitch every 9 frames: push in, pull up and out, come back
-def sew_state(f):
-    """(stitch index k, phase u 0..1) — u<0.3 push in at k, 0.3..0.65 pull up/out, 0.65..1 come back to k+1."""
-    g = max(0, f - F0); k = min(len(STITCH) - 2, g // CYC); u = (g % CYC) / CYC
-    if f - F0 >= CYC * (len(STITCH) - 1): k, u = len(STITCH) - 2, 0.99
-    return k, u
-OUT = Vector((0.0, 0.0, 0.0))
+# Acting beats (12 fps keys, rendered x2): sew 3 stitches (f3-29) -> wipe the sweat off his brow (f30-40) ->
+# sew 2 more (f41-58) -> yank the thread taut and hold (f59-62). Each stitch = 9 keys: push in (3), pull up with an
+# overshoot (3), come back down to the next stitch (3).
+CYC = 9
+SEW = [(3, 0), (12, 1), (21, 2), (41, 3), (50, 4)]          # (start frame, stitch index)
+WIPE0, TUG0 = 30, 59
+def backout(x, c=1.6): x = max(0.0, min(1.0, x)); return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+def down(P): return P + Vector((0.26, 0.0, 0.34))          # hand just above the seam, needle pointing down into it
+def up(A): return A + Vector((0.36, 0.42, 0.92))           # arm up and out to his right, thread pulled taut
+def beat(f):
+    """-> (kind, stitch k, phase u). kind: sew | wipe | tug | idle"""
+    for f0, k in SEW:
+        if f0 <= f < f0 + CYC: return 'sew', k, (f - f0) / CYC
+    if WIPE0 <= f < WIPE0 + 11: return 'wipe', 3, (f - WIPE0) / 11
+    if f >= TUG0: return 'tug', 5, min(1.0, (f - TUG0) / 3)
+    return 'idle', (3 if f >= WIPE0 else 0), 0.0
 def hand_target(f):
-    k, u = sew_state(f); A = STITCH[k]; B = STITCH[k + 1]
-    down = lambda P: P + Vector((0.26, 0.0, 0.34))           # hand just above the seam, needle pointing down into it
-    up = A + Vector((0.36, 0.42, 0.92))                     # arm up and out to his right, thread pulled taut
-    if u < 0.3:   v = u / 0.3; h = down(A) + Vector((0, 0, -0.07 * math.sin(math.pi * v))); nd = (A - h)
-    elif u < 0.65: v = T.ease((u - 0.3) / 0.35); h = down(A).lerp(up, v); nd = (h - A)
-    else:         v = T.ease((u - 0.65) / 0.35); h = up.lerp(down(B), v); nd = (A - h).lerp(B - h, v) if v > 0.5 else (h - A)
-    return k, u, h, nd.normalized()
+    kind, k, u = beat(f); k = min(k, len(STITCH) - 2); A = STITCH[k]; B = STITCH[k + 1]
+    if kind == 'sew':
+        if u < 0.3:    v = u / 0.3; h = down(A) + Vector((0, 0, -0.08 * math.sin(math.pi * v))); nd = (A - h)       # push in
+        elif u < 0.65: v = backout((u - 0.3) / 0.35); h = down(A).lerp(up(A), v); nd = (h - A)                      # pull up + out
+        else:          v = T.ease((u - 0.65) / 0.35); h = up(A).lerp(down(B), v); nd = (h - A) if v < 0.5 else (B - h)
+        return kind, k, u, h, nd.normalized(), (A if u >= 0.3 else (STITCH[k - 1] if k > 0 else A + Vector((0, -0.12, 0))))
+    if kind == 'tug':                                       # the last stitch done: one hard yank up, then hold
+        A = STITCH[5]; v = backout(u, 2.2); h = down(A).lerp(up(A) + Vector((0.05, 0.1, 0.12)), v)
+        return kind, 5, u, h, (h - A).normalized(), A
+    A = STITCH[3] if f >= WIPE0 else STITCH[0]               # idle / wipe: needle held down at the seam
+    h = down(A) + Vector((0.04, 0, 0.02)); return kind, k, u, h, Vector((0, 0, -1)), (STITCH[2] if f >= WIPE0 else A)
+def wipe_hand(f):
+    """Left hand during the brow wipe, in root space: anticipation dip, swing up to the temple, wipe across, flick out."""
+    rr, hz = r.r, r.head_z
+    temple = Vector((0.36, -0.22, hz + 0.18 * rr)); brow = Vector((0.12, -0.36, hz + 0.42 * rr)); flick = Vector((0.55, -0.2, hz + 0.1))
+    rest = W2L(STITCH[3] + Vector((0.24, -0.22, 0.16)))
+    g = f - WIPE0
+    if g <= 1:   return rest + Vector((0, 0, -0.05 * g))                       # anticipation
+    if g <= 4:   return rest.lerp(temple, backout((g - 1) / 3))               # swing up (overshoot)
+    if g <= 7:   return temple.lerp(brow, T.ease((g - 4) / 3))                # wipe across the brow
+    if g <= 9:   return brow.lerp(flick, backout((g - 7) / 2))                 # flick the sweat away
+    return flick.lerp(rest, T.ease((g - 9) / 2))
 
 for f in range(1, FRAMES + 1):
-    k, u, hw, nd = hand_target(f)
-    rplace(f, bob=0.012 * math.sin(f * 0.7))
-    # kneeling legs, expressed in the leaning root's space: knees on the fleece, shins flat behind
-    G = RZ
+    kind, k, u, hw, nd, anchor = hand_target(f)
+    rplace(f, bob=0.012 * math.sin(f * 0.7) + (0.03 if kind == 'tug' and u > 0.3 else 0.0))
     legs = {}
-    for side, sy in (('L', -1), ('R', 1)):                  # his left = world -Y (downhill)
+    for side, sy in (('L', -1), ('R', 1)):                  # kneeling: knees on the fleece, shins flat behind (his left = world -Y)
         kn = Vector((RX + 0.18, RY + sy * 0.16, rtop(RX + 0.18, RY + sy * 0.16) + 0.06))
         ft = Vector((RX + 0.58, RY + sy * 0.18, rtop(RX + 0.58, RY + sy * 0.18) + 0.03))
         legs[side] = (W2L(kn), W2L(ft))
-    # right hand: needle; left hand: holds the two strip edges flat at the seam
-    sh = T.shoulders(r)
     hR = W2L(hw); eR = T.arm_to(r, 'R', hR, bend=(-0.6, 0.3, 0.4))[0]
-    lw = STITCH[k] + Vector((0.24, -0.22, 0.16 + 0.015 * math.sin(f * 0.5)))
-    hL = W2L(lw); eL = T.arm_to(r, 'L', hL, bend=(0.6, 0.3, 0.3))[0]
+    if kind == 'wipe':
+        hL = wipe_hand(f); eL = T.arm_to(r, 'L', hL, bend=(0.7, 0.2, -0.4))[0]
+    else:
+        kk = 3 if f >= WIPE0 else min(k, 2) if kind != 'tug' else 5
+        hL = W2L(STITCH[kk] + Vector((0.24, -0.22, 0.16 + 0.015 * math.sin(f * 0.5)))); eL = T.arm_to(r, 'L', hL, bend=(0.6, 0.3, 0.3))[0]
     T.pose_true(r, armR=(eR, hR), armL=(eL, hL), legL=legs['L'], legR=legs['R'])
-    r.expr('angry'); T.look(r, 0.0, -0.08 if u < 0.3 or u > 0.8 else 0.04)
+    pulling = kind == 'sew' and 0.3 <= u < 0.75 or kind == 'tug'
+    if kind == 'wipe':
+        r.expr('worried'); T.look(r, 0.06, 0.1); back = -2
+    else:
+        r.expr('angry'); T.look(r, 0.0, 0.04 if pulling else -0.08); back = -14 + (9 if pulling else 0)
     r.key(f)
-    T.key_head(r, f, back=-14 + (10 if 0.35 < u < 0.7 else 0) * math.sin(math.pi * min(1, max(0, (u - 0.35) / 0.35))), turn=12, side=3 * math.sin(f * 0.4))
-    # needle in the hand, thread from the last stitch to the needle's eye
+    T.key_head(r, f, back=back, turn=12, side=3 * math.sin(f * 0.4))
     ndl.location = hw; ndl.rotation_euler = nd.to_track_quat('-Y', 'Z').to_euler()
     ndl.keyframe_insert('location', frame=f); ndl.keyframe_insert('rotation_euler', frame=f)
-    anchor = STITCH[k] if u >= 0.3 else (STITCH[k - 1] if k > 0 else STITCH[0] + Vector((0, -0.12, 0)))
-    mid = (anchor + hw) / 2 + Vector((0, 0, -0.04 if u >= 0.3 and u < 0.65 else -0.1))
+    mid = (anchor + hw) / 2 + Vector((0, 0, -0.03 if pulling else -0.1))
     K.key_wavy(thread, f, [anchor, mid, hw])
-    for j, o in enumerate(newst):                         # a stitch shows once the needle has gone through it
-        on = (j < k) or (j == k and u >= 0.32)
-        K.key_scale(o, f, 1.0 if on else 0.001)
+    done = sum(1 for f0, j in SEW if f >= f0 + 3)            # a stitch shows once the needle has gone through it
+    for j, o in enumerate(newst): K.key_scale(o, f, 1.0 if j < done or (kind == 'tug' and j <= 5) else 0.001)
 
-# sweat flying off his head
-drops = K.sweat_drops('sweat', 4)
+# sweat flying off his head (a steady trickle) + the big drop he flicks off his brow during the wipe
+drops = K.sweat_drops('sweat', 3)
 for j, d in enumerate(drops):
     for f in range(1, FRAMES + 1):
-        age = (f - 1 + j * 4) % 14
+        age = (f - 1 + j * 5) % 15
         rplace(f); hc = T.hand_world(r, (0, 0, r.head_z))
         side = 1 if j % 2 == 0 else -1
         start = hc + Vector((0.0, side * r.r * 0.95, r.r * 0.55))
@@ -117,6 +141,14 @@ for j, d in enumerate(drops):
         sc = 0.001 if age > 9 else (1.0 if age > 1 else 0.6)
         d.location = p; d.keyframe_insert('location', frame=f); K.key_scale(d, f, sc)
         d.rotation_euler = (rad(-side * 40), 0, 0); d.keyframe_insert('rotation_euler', frame=f)
+fling = K.drop('sweat_fling', r=0.05)
+for f in range(1, FRAMES + 1):
+    rplace(f); g = f - (WIPE0 + 8)
+    p0 = T.hand_world(r, wipe_hand(WIPE0 + 8))
+    if g < 0 or g > 7: fling.location = p0; K.key_scale(fling, f, 0.001)
+    else: fling.location = p0 + Vector((0.05, -0.16, 0.08)) * g + Vector((0, 0, -0.5 * 0.03 * g * g)); K.key_scale(fling, f, 1.2)
+    fling.keyframe_insert('location', frame=f)
+STEP_OBJS = [d for d in drops] + [fling] + newst
 
 # a whole stack of rolled blankets beside him (on the bare ice past the strip), lying downhill
 def gtop(x, y): return top(x, y, ('Glacier',))
@@ -142,7 +174,8 @@ for f in range(1, FRAMES + 1):
     T.pose_true(o, armL=(Vector(aL[0]) + Vector((0, 0, breathe)), Vector(aL[1]) + Vector((0, 0, breathe))),
                 armR=(Vector(aR[0]) + Vector((0, 0, breathe)), Vector(aR[1]) + Vector((0, 0, breathe))), legL=legL, legR=legR)
     o.expr('proud' if f < 40 else 'smile'); T.look(o, 0.14, 0.12)
-    o.key(f); T.key_head(o, f, back=14, turn=22, side=-5 + 4 * math.sin(f * 0.25))
+    nod = {41: 3, 42: -9, 43: -12, 44: -4, 45: 1, 46: 0}.get(f, 0)
+    o.key(f); T.key_head(o, f, back=14 + nod, turn=22, side=-5 + 4 * math.sin(f * 0.25))
 
 # ---------------------------------------------------------------- tourists streaming along her boardwalk into her cave
 WALK_A = Vector((W.HER_HOTEL[0] + 4, W.HER_HOTEL[1] + 6)); WALK_B = Vector((W.HER_CAVE_X, W.SNOUT_Y - 4.5))
@@ -177,14 +210,16 @@ cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.0
 KEYS = [
     (1,  PR + Vector((-2.4, -3.0, 0.75)), PR + Vector((-0.35, 0.05, 0.62)), 32, PR + Vector((-0.3, 0, 0.6))),
     (14, PR + Vector((-5.2, -4.6, 1.9)), PR + Vector((-0.5, 0.0, 0.6)), 30, PR + Vector((-0.3, 0, 0.6))),
-    (36, Vector((-2.0, -24.0, 21.5)), Vector((2.0, 4.0, 7.0)), 24, Vector((0.0, 0.0, 7.0))),
-    (FRAMES, Vector((-14.0, -34.0, 22.0)), Vector((-1.0, 3.0, 5.5)), 24, Vector((-6.0, -2.0, 5.0))),
+    (36, Vector((4.0, -16.0, 23.0)), Vector((11.0, 6.0, 12.0)), 24, Vector((12.0, 4.0, 14.0))),
+    (FRAMES, Vector((-30.0, -26.0, 22.0)), Vector((-3.0, 3.0, 6.0)), 24, Vector((-4.0, 0.0, 7.0))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)
 cam.data.dof.aperture_fstop = 7.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=36)
 cam.data.dof.aperture_fstop = 6.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=FRAMES)
 T.smooth_keys()
+# 24 fps renders interpolate between keys: drops that respawn must jump, not fly back up; stitches pop on
+K.step_jumps(STEP_OBJS + [t.root for t in tourists])
 
 D = os.path.dirname(HERE); NN = '11'
 if mode == 'proj':
