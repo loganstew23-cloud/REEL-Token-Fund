@@ -236,7 +236,7 @@ def mervin(name='Mervin'):
         p, n = c.surf(sx * 92, 4, -0.01)
         LP.ball(f'{name}_ear{sx}', 0.07, p + n * 0.025, SK, c.head, (0.45, 0.8, 1.2), seg=7, ring=5)
         LP.ball(f'{name}_earin{sx}', 0.04, p + n * 0.05, LP.mat('EarIn', '#d98a76'), c.head, (0.3, 0.6, 0.9), seg=6, ring=4)
-    HR = LP.mat('Beard', '#e0741c', LP.pix_noise('brd', 8, 0.75, 1.0), 6.0)
+    HR = LP.mat('Beard', '#5a3a24', LP.pix_noise('brd', 8, 0.75, 1.0), 6.0)
     for sx in (1, -1):
         for k, (u, v, L) in enumerate([(70, 40, 0.16), (100, 34, 0.2), (125, 26, 0.17), (85, 52, 0.12), (110, 50, 0.14)]):
             p, n = c.surf(sx * u, v, -0.02)
