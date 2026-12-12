@@ -214,7 +214,7 @@ cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.0
 KEYS = [
     (1,  PR + FW * 2.6 + LT * 1.1 + Vector((0, 0, 0.75)), PR + FW * 0.4 + Vector((0, 0, 0.62)), 32, PR + FW * 0.3 + Vector((0, 0, 0.6))),
     (14, PR + FW * 4.8 + LT * 2.6 + Vector((0, 0, 1.9)), PR + FW * 0.5 + Vector((0, 0, 0.5)), 30, PR + Vector((0, 0, 0.6))),
-    (31, Vector((21.0, -9.0, 25.0)), Vector((17.0, 5.0, 11.0)), 26, PR + Vector((0, 0, 0.6))),
+    (31, Vector((22.5, -9.5, 21.5)), Vector((17.0, 5.0, 11.5)), 26, PR + Vector((0, 0, 0.6))),
     (FRAMES, Vector((26.0, -30.0, 8.0)), Vector((3.5, 2.0, 8.5)), 20, PR + Vector((0, 0, 0.6))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
