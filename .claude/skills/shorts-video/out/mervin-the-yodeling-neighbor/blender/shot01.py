@@ -52,12 +52,12 @@ LP.area('Rim', FEET + Vector((2.0, 5.0, 4.0)), FEET + Vector((0, 0, 2.0)), energ
 
 # ---- camera: low under the roof edge, rises and pushes in, then orbits right
 head = FEET + Vector((0, 0, 2.15))
-C0 = head + Vector((-0.9, -3.3, -2.3))
-cam = LP.camera(C0, head, 24)
-LP.cam_key(cam, 1, C0, head + Vector((0, 0, -0.1)), lens=24)
-LP.cam_key(cam, 30, head + Vector((-0.4, -2.6, -1.0)), head + Vector((0, 0, 0.1)), lens=26)
-LP.cam_key(cam, FRAMES, head + Vector((2.3, -3.3, -1.4)), head + Vector((0, 0, -0.1)), lens=24)
-LP.snowfall('snow', head + Vector((0, -0.5, -0.5)), (10, 10, 7), 420, FRAMES, avoid=[C0, head + Vector((-0.4, -2.6, -1.0)), head + Vector((2.3, -3.3, -1.4))])
+C0 = head + Vector((-1.05, -2.7, -1.9)); C1 = head + Vector((-1.8, -2.35, -0.75)); C2 = head + Vector((-2.45, -1.55, -0.5))
+cam = LP.camera(C0, head, 22)
+LP.cam_key(cam, 1, C0, head + Vector((0, 0, -0.15)), lens=22)          # low 3/4 from his left side: the mouth stays clear of the nose
+LP.cam_key(cam, 30, C1, head + Vector((0, 0, -0.2)), lens=22)
+LP.cam_key(cam, FRAMES, C2, head + Vector((0, 0, -0.25)), lens=22)
+LP.snowfall('snow', head + Vector((0, -0.5, -0.5)), (10, 10, 7), 420, FRAMES, avoid=[C0, C1, C2])
 LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
 LP.moon(C0, Vector((-0.12, 0.5, 0.86)), dist=420, r=30)
 
