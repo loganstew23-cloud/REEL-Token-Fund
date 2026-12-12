@@ -3,7 +3,7 @@
 Every render agent builds to this file so the 4 quarters match. Shared code: `blender/world.py` (import it; never copy or edit it) on top of the skill toolkit (`W.T` = `blender/toolkit.py`). Assets: the skill's `blender/fetch_assets.py` + this video's `blender/fetch_assets.py` (already fetched). Run Blender scripts with `/opt/bpy/bin/python shotNN.py -- <mode> <pct> <spp>` (bpy 5.3, Cycles CPU + OpenImageDenoise). Worked example: `blender/shot01.py` (done by the lead; the approved look).
 
 ## Format
-- 1080x1920, 9:16. Timings: `shots.json` (cut_in / cut_out); video = 50.59 s, exactly the voice length. Frames = round(len x 12), keyed at 12 fps on twos.
+- 1080x1920, 9:16. Timings: `shots.json` (cut_in / cut_out); video = 50.59 s, exactly the voice length. Frames = round(len x 12) in 12 fps key units; `T.render_anim` renders 24 real fps (keys stretched x2, 2x files). Snappy timing per BLENDER.md "Timing".
 - No captions, subtitles, logos or words. The only writing: numbers on props, made with `W.num_sign(name, '3', loc, rot_z, size)` (3 in shot 1, 9 on a wall calendar in shot 8, 70 in shot 10).
 - Colour: `T.reset(exposure=-1.0)`; toon/glow emission auto-scaled by `T.gain()`.
 

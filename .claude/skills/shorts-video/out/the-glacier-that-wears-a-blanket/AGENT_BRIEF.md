@@ -6,7 +6,7 @@ Blender: `cd D/blender && /opt/bpy/bin/python shotNN.py -- <mode> <pct> <spp>` (
 
 ## The user's decisions (do not change)
 - DEFAULT look: flat 2D cel characters (big round white heads, dot eyes, thick black ink outline, thin black stick limbs) on rich lit 3D sets with depth of field. No captions or words anywhere; the only writing is a number on a prop (`W.num_sign`).
-- Motion is keyframed IN BLENDER (no GPU, no image-to-video). Cartoon motion on twos: 12 fps; each shot's frame count = its length x 12 (table below). Every verb in the narration and the prompt's action is visibly acted out (walk = alternating legs with planted feet, laugh = head back + shoulders bounce, dig = pickaxe swings with ice chips, sew = needle in and out along a seam, wave = arm arcs, run = run_keys). The camera keeps moving smoothly (drone feel), never static.
+- Motion is keyframed IN BLENDER (no GPU, no image-to-video). Keys, key stills and frame counts stay in 12 fps units (frames = length x 12, table below); `T.render_anim` stretches every key x2 and renders 24 real fps (every frame a new picture). Timing is snappy, never floaty (BLENDER.md "Timing"): one action = 4-8 key frames with a 1-2 frame anticipation and a small overshoot, then a hold; chain 2-4 actions per shot; ease only on start/stop; camera slow, characters quick. Every verb in the narration and the prompt's action is visibly acted out (walk = alternating legs with planted feet, laugh = head back + shoulders bounce, dig = pickaxe swings with ice chips, sew = needle in and out along a seam, wave = arm arcs, run = run_keys). The camera keeps moving smoothly (drone feel), never static.
 
 ## Your job
 For each of your shots write `D/blender/shotNN.py` (copy the structure of shot01.py: modes `a|b|c|anim|<frame>`, args `-- mode pct spp`, KEYF a=1, b=middle, c=last, outputs `D/renders/shotNN-a.jpg` …, `anim` -> `D/renders/tmp/shotNN/` via `T.render_anim`).
@@ -19,7 +19,7 @@ For each of your shots write `D/blender/shotNN.py` (copy the structure of shot01
 ## Hand back (your final message)
 Per shot: script path, frame count, key frame paths, a one-line note on anything off-spec, and your found-and-fixed list. Keep it short.
 
-## Timings (12 fps)
+## Timings (frames in 12 fps key units; rendered at 24 fps = 2x files)
 | Shot | Time (s) | Frames | Narration |
 |---|---|---|---|
 | 1 | 0.00-5.04 | 60 | A hotel owner wrapped a melting glacier in white blankets the size of 3 football fields. (DONE by the lead) |
