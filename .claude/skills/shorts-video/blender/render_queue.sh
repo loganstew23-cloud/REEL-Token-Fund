@@ -6,7 +6,7 @@ V=$(cd "$1" && pwd); shift; B=$V/blender; LOG=$V/renders/tmp/queue.log; mkdir -p
 SHOTS=${@:-$(ls $B | sed -n 's/^shot\([0-9][0-9]\)\.py$/\1/p')}
 cd $B
 for n in $SHOTS; do
-  NF=$(python3 -c "import json;print(round(json.load(open('$V/shots.json'))[int('$n')-1]['len']*12)*(2 if int('${FPS:-24}')==24 else 1)+(1 if int('${FPS:-24}')==24 else 0))")
+  NF=$(python3 -c "import json;print(round(json.load(open('$V/shots.json'))[int('$n')-1]['len']*12)*(2 if int('${FPS:-24}')==24 else 1))")
   for pass in 1 2 3; do
     d=$V/renders/tmp/shot$n; mkdir -p $d; find $d -name 'f_*.jpg' -size 0 -delete
     have=$(find $d -name 'f_*.jpg' -size +0 | wc -l); [ "$have" -ge "$NF" ] && break
