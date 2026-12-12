@@ -25,7 +25,7 @@ W.fleece(x0=W.SEAM_X, x1=SEW_X, y1=62.0, name='RivalFleece', lump=0.36)         
 K.cut_caves_safe(W.fleece(x0=SEW_X, x1=SEW_X + 4.5, y1=36.0, name='RivalStrip', lump=0.3, cut_caves=False))   # the new strip over his cave
 K.new_frame(W.HIS_CAVE_X)
 import kit_q3 as K3                                         # q3's cave fixes (grass in the tunnel, grey entrance walls)
-for nm in ('her', 'his'): K3.cave_trough(H[nm + '_cave'], nm + '_trough'); K3.entrance_shell(H[nm + '_cave'], nm + '_entry')
+for nm in ('her', 'his'): K3.cave_trough(H[nm + '_cave'], nm + '_trough')   # (no entrance_shell: seen from outside it pokes out of the draped front)
 K.mud_patch(W.HIS_CAVE_X, W.SNOUT_Y - 7.2, rx=5.8, ry=3.4)
 T.anim_setup(FRAMES)
 bpy.context.view_layer.update()
@@ -214,8 +214,8 @@ cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.0
 KEYS = [
     (1,  PR + FW * 2.6 + LT * 1.1 + Vector((0, 0, 0.75)), PR + FW * 0.4 + Vector((0, 0, 0.62)), 32, PR + FW * 0.3 + Vector((0, 0, 0.6))),
     (14, PR + FW * 4.8 + LT * 2.6 + Vector((0, 0, 1.9)), PR + FW * 0.5 + Vector((0, 0, 0.5)), 30, PR + Vector((0, 0, 0.6))),
-    (31, Vector((23.5, -13.0, 11.5)), Vector((16.5, 3.0, 8.0)), 26, PR + Vector((0, 0, 0.6))),
-    (FRAMES, Vector((26.0, -30.0, 8.0)), Vector((2.0, 2.0, 8.0)), 22, PR + Vector((0, 0, 0.6))),
+    (31, Vector((21.0, -9.0, 25.0)), Vector((17.0, 5.0, 11.0)), 26, PR + Vector((0, 0, 0.6))),
+    (FRAMES, Vector((26.0, -30.0, 8.0)), Vector((3.5, 2.0, 8.5)), 20, PR + Vector((0, 0, 0.6))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)

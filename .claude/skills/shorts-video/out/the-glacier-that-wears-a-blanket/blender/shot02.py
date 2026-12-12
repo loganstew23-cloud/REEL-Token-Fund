@@ -21,7 +21,7 @@ s.render.threads_mode = 'FIXED'; s.render.threads = 1
 H = W.build(forest=False, near_trees=False)
 import kit_q3 as K3                      # q3's shared cave work-arounds (same tunnel look in every shot)
 for cn in ('her_cave', 'his_cave'):
-    K3.cave_trough(H[cn], cn + '_trough'); K3.entrance_shell(H[cn], cn + '_entry')
+    K3.cave_trough(H[cn], cn + '_trough')     # (no entrance_shell: seen from outside it pokes out above the arch as a dark band)
 K.smooth_cut_normals(); K.tame_ice_glint()
 W.gravel_road([(0, -22.5), (0, -12), (0, -3.9)], width=4.2, name='road_q1')     # the road runs on up to the ice front between the caves
 T.anim_setup(FRAMES)

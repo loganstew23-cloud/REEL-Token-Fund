@@ -27,7 +27,8 @@ for o in sb:                                                    # sit the bags O
 K.walk_end_posts('her_walk'); K.walk_end_posts('his_walk')
 import kit_q3 as K3                                             # q3's cave workarounds (world.py: grass at the tunnel bottom,
 for _n in ('her', 'his'):                                       # grey first 2.5 m of the bored hole) -- both mouths are in view
-    K3.cave_trough(H[_n + '_cave'], _n + '_trough'); K3.entrance_shell(H[_n + '_cave'], _n + '_entry')
+    K3.cave_trough(H[_n + '_cave'], _n + '_trough')
+    K3.entrance_shell(H[_n + '_cave'], _n + '_entry', y0=(-1.5 if _n == 'her' else -2.6))   # hers starts behind the lifted fleece: no blue hood over the sheets
 T.anim_setup(FRAMES)
 
 _c = {}
@@ -158,7 +159,7 @@ cam, tgt, fo = T.cam_rig(HC + Vector((6.5, -13.5, 2.0)), HC + Vector((-1.0, 1.0,
 for f, loc, look, lens, foc in [
         (1, HC + Vector((5.2, -10.8, 1.5)), HC + Vector((-0.9, 0.2, 1.5)), 31, HC + Vector((-0.6, -1.6, 1.2))),
         (8, HC + Vector((4.4, -11.2, 1.6)), HC + Vector((-1.3, 0.2, 1.55)), 31, HC + Vector((-1.0, -1.6, 1.2))),
-        (27, Vector((1.5, -31.0, 3.2)), Vector((-1.0, 0.0, 7.5)), 24, Vector((0.0, -3.0, 3.0))),
+        (27, Vector((2.0, -19.5, 2.8)), Vector((-1.0, 0.0, 8.0)), 22, Vector((0.0, -3.0, 3.0))),   # past the road's end
         (46, MC + Vector((3.4, -7.6, 1.4)), MC + Vector((0.2, 1.2, 1.35)), 32, MC + Vector((1.2, 0, 0.9))),
         (FRAMES, MC + Vector((2.6, -6.4, 1.15)), MC + Vector((0.1, 1.2, 1.3)), 32, MC + Vector((1.2, 0, 0.9)))]:
     T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
