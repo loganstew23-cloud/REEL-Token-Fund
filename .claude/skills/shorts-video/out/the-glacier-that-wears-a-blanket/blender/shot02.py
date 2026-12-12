@@ -105,13 +105,13 @@ for f in range(1, FRAMES + 1):
         armL = armR = None
         if k == 3: armL, armR = T.hand_on_hip(tt, 'L'), T.hand_on_hip(tt, 'R')
         T.pose_true(tt, armL=armL, armR=armR, legL=legL, legR=legR)
-        tt.expr(MOODS[k]); T.look(tt, 0.13 * w, 0.02)
-        tt.key(f); T.key_head(tt, f, back=2, turn=w * (42 + 5 * k), side=-w * 3)
+        tt.expr(MOODS[k]); T.look(tt, 0.16 * w, 0.02)
+        tt.key(f); T.key_head(tt, f, back=2, turn=w * (30 + 3 * k), side=-w * 3)
 
 # ---------------------------------------------------------------- light + camera (sideways glide, her cave -> tourists -> his cave)
-for P in (PH, PR):
-    T.key_light(P + Vector((0, 0, 1.0)), (0.2, -1.0, 0.55), dist=16, size=10, energy=1800)
-T.key_light(Vector((0, -4.6, 1.2)), (0.25, -1.0, 0.6), dist=16, size=10, energy=1500)
+keys = [T.key_light(P + Vector((0, 0, 1.0)), (0.2, -1.0, 0.55), dist=16, size=10, energy=1800) for P in (PH, PR)]
+keys.append(T.key_light(Vector((0, -4.6, 1.2)), (0.25, -1.0, 0.6), dist=16, size=10, energy=1500))
+for kl in keys: kl.visible_glossy = False          # no white key-light blob mirrored in the glossy bare ice
 def mid_look(P, hit, up):     # frame the digger AND the spot the pick bites (chips fly from there)
     m = P.lerp(Vector((hit.x, hit.y, P.z)), 0.42); return m + Vector((0, 0, up))
 CH = mid_look(PH, HITH, 1.0); CR = mid_look(PR, HITR, 1.15)
@@ -124,7 +124,7 @@ for f in range(1, FRAMES + 1):
     l = (f - 1) / (FRAMES - 1)
     x = -X0 + 2 * X0 * (0.1 * l + 0.9 * smoother(l)); lam = x / X0; mid = 1 - lam * lam
     y = -5.0 - 6.0 * mid
-    loc = Vector((x, y, K.floor_z(x, y) + 1.75 + 0.5 * mid))
+    loc = Vector((x, y, K.floor_z(x, y) + 1.75 - 0.4 * mid))
     wh = 1 - blend(f, 9, 21); wr = blend(f, 35, 47); wt = 1 - wh - wr
     look = CH * wh + CT * wt + CR * wr
     T.cam_key_rig(cam, tgt, f, loc, look, lens=48 - 18 * mid, fo=fo, focus=look)
