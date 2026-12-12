@@ -29,7 +29,8 @@ for i, s in enumerate(shots, 1):
         cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r=24:d={dur:.3f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', clip]
     subprocess.run(cmd, check=True); clips.append(clip)
 lst = os.path.join(tmp, 'clips.txt'); open(lst, 'w').write(''.join(f"file '{c}'\n" for c in clips))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', os.path.join(D, 'voice.mp3'),
+audio = os.path.join(D, 'mix.wav') if os.path.exists(os.path.join(D, 'mix.wav')) else os.path.join(D, 'voice.mp3')   # mix_sfx.py output wins
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', audio,
                 '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
 d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]))
 print(f'wrote {out}  {d:.2f} s' + (f'  MISSING shots (black): {missing}' if missing else ''))
