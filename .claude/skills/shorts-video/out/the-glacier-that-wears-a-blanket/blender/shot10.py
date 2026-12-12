@@ -87,14 +87,14 @@ for k, (x, y) in enumerate(BARE + FLEECE):
     end = Vector((x, y, hz)); start = end + SUNV * 26.0
     b = T.beam(start, end, w0=(0.4, 0), r1=0.26, name=f'beam_in{k}', mat=inc, cam=cam); incs.append(b)
     f0 = 1 + 2 * (k % 2)
-    for f, sc in ((1, 0.0), (f0, 0.0), (f0 + 5, 1.0)):
+    for f, sc in ((1, 0.0), (f0, 0.0), (f0 + 3, 1.1), (f0 + 5, 1.0)):      # strike: quick, a small overshoot, hold
         if f >= 1: K.key_scale(b, f, (1, 1, max(sc, 0.001)))
     if bare:
         g = T.flare(f'soak{k}', 0.55, (x, y, hz), rgb=(1.0, 0.45, 0.12), strength=3.0, star=0.0, cam=cam, core_pow=2.2); glows.append((g, x, y, f0 + 5))
     else:
         r = T.beam(end, end + REFV * 22.0, w0=(0.26, 0), r1=0.5, name=f'beam_out{k}', mat=ref, cam=cam); refl.append(r)
         fr = f0 + 6
-        for f, sc in ((1, 0.001), (fr, 0.001), (fr + 6, 1.0)): K.key_scale(r, f, (1, 1, sc))
+        for f, sc in ((1, 0.001), (fr, 0.001), (fr + 4, 1.12), (fr + 6, 1.0)): K.key_scale(r, f, (1, 1, sc))   # bounce: snap up, overshoot, hold
         sp = T.flare(f'spark{k}', 0.5, end + Vector((0, 0, 0.06)), rgb=(1.0, 0.98, 0.9), strength=6.0, star=1.0, cam=cam, core_pow=3.0)
         sparks.append((sp, fr))
 # soak glows ride down with the melting surface and pulse; sparks pop and twinkle
@@ -105,8 +105,8 @@ for g, x, y, fs in glows:
         K.key_scale(g, f, max(0.001, on * (0.55 + 0.1 * math.sin(f * 0.9 + x))))
 for sp, fs in sparks:
     for f in range(1, FRAMES + 1):
-        on = 0.0 if f < fs else min(1.0, (f - fs + 1) / 3.0)
-        K.key_scale(sp, f, max(0.001, on * (0.5 + 0.15 * math.sin(f * 1.3 + fs))))
+        on = 0.0 if f < fs else {0: 0.5, 1: 1.35, 2: 1.0}.get(f - fs, 1.0)      # pop with overshoot
+        K.key_scale(sp, f, max(0.001, on * (0.5 + 0.12 * math.sin(f * 1.3 + fs))))
 for f in range(1, FRAMES + 1, 2):                          # gentle shimmer in the beams
     K.key_amt(inc, f, 0.9 + 0.1 * math.sin(f * 0.7)); K.key_amt(ref, f, 0.9 + 0.1 * math.sin(f * 0.8 + 1))
 
@@ -160,6 +160,7 @@ for k in range(4):
 
 T.key_light(Vector((0, YW + 1.0, ice(0, YW) + 0.5)), (-0.3, -1.0, 0.7), dist=14, size=10, energy=1400)
 T.smooth_keys()
+K.step_jumps(drops + lines)                                # 24 fps in-betweens: respawning drips and parked lines jump, never slide
 
 D = os.path.dirname(HERE); NN = '10'
 if mode == 'anim':

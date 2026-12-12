@@ -221,9 +221,9 @@ def wet_cave_mat():
     p = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); p.inputs['Roughness'].default_value = 0.03
     p.inputs['Emission Strength'].default_value = 0.6 * T.gain()
     tc = N.new('ShaderNodeTexCoord')
-    wv = N.new('ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 0.9; wv.inputs['Distortion'].default_value = 9
-    L.new(tc.outputs['Object'], wv.inputs['Vector'])
-    mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.7; mr.inputs['From Max'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.6
+    st = N.new('ShaderNodeMapping'); st.inputs['Scale'].default_value = (1.6, 1.6, 0.22); L.new(tc.outputs['Object'], st.inputs['Vector'])  # long vertical melt streaks
+    wv = N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 1.4; wv.inputs['Detail'].default_value = 4; L.new(st.outputs['Vector'], wv.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.52; mr.inputs['From Max'].default_value = 0.72; mr.inputs['To Max'].default_value = 0.5
     L.new(wv.outputs['Fac'], mr.inputs['Value'])
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mr.outputs[0], mx.inputs['Factor'])
     L.new(ramp.outputs['Color'], mx.inputs[6]); mx.inputs[7].default_value = (0.3, 0.24, 0.17, 1)
@@ -250,7 +250,7 @@ def sag_at(y, yc=6.0, wy=5.5, depth=1.5):
 
 
 def drop_mat():
-    return T.toon('melt_drop', (0.62, 0.85, 1.0), emit=0.65)
+    return T.toon('melt_drop', (0.3, 0.62, 0.98), emit=0.7)
 
 
 def drip(name, r=0.05):
@@ -276,17 +276,17 @@ def mud_mat():
     """Muddy brown meltwater: glossy, streaky lighter silt and foam, flow ripples (offset keyable on node 'FLOW')."""
     if 'mud_water' in bpy.data.materials: return bpy.data.materials['mud_water']
     m = bpy.data.materials.new('mud_water'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links
-    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.12; p.inputs['Coat Weight'].default_value = 0.4
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.08; p.inputs['Coat Weight'].default_value = 0.6
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.name = 'FLOW'; L.new(tc.outputs['Object'], mp.inputs['Vector'])
     mp.inputs['Scale'].default_value = (0.5, 0.5, 0.5)
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.2; nz.inputs['Detail'].default_value = 8; nz.inputs['Distortion'].default_value = 1.5
     L.new(mp.outputs['Vector'], nz.inputs['Vector'])
     ramp = N.new('ShaderNodeValToRGB'); L.new(nz.outputs['Fac'], ramp.inputs['Fac']); e = ramp.color_ramp.elements
-    e[0].position = 0.35; e[0].color = (0.2, 0.12, 0.05, 1); e[1].position = 0.75; e[1].color = (0.52, 0.36, 0.2, 1)
-    foam = e.new(0.86); foam.color = (0.82, 0.74, 0.6, 1)
+    e[0].position = 0.3; e[0].color = (0.1, 0.055, 0.02, 1); e[1].position = 0.7; e[1].color = (0.3, 0.18, 0.08, 1)
+    foam = e.new(0.88); foam.color = (0.6, 0.48, 0.32, 1)
     L.new(ramp.outputs['Color'], p.inputs['Base Color'])
     wv = N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 1.6; wv.inputs['Distortion'].default_value = 7; L.new(mp.outputs['Vector'], wv.inputs['Vector'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; L.new(wv.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], p.inputs['Normal'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; L.new(wv.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], p.inputs['Normal'])
     T.add_haze(N, L, p)
     return m
 
@@ -341,4 +341,22 @@ def cave_trough(cave_root, name, mat_name='cave_floor_ice', emit=0.3, base=None)
         p.inputs['Roughness'].default_value = 0.3
     L = W.CAVE_LEN / math.cos(math.atan(W.BED_SLOPE))
     o = T.box(name, (6.9, L, 2.4), (0, L / 2 + 0.05, -0.95 - 1.2), m); o.parent = cave_root
+    return o
+
+
+def entrance_shell(cave_root, name, y0=-2.6, y1=0.4, mat=None):
+    """world.py gap workaround: the glowing shell starts at the timber frame, so the first ~2.5 m of the bored hole shows the
+    glacier's plain grey boolean wall from inside. This short inward-facing tube carries the glowing blue walls to the ice face."""
+    mat = mat or W.cave_ice_mat(); bm = bmesh.new(); segs, rings = 36, 4; vs = []
+    for j in range(rings + 1):
+        yy = y0 + (y1 - y0) * j / rings; row = []
+        for i in range(segs):
+            a = math.tau * i / segs; wob = noise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, yy / 2.5))) * 0.22
+            r = W.CAVE_R * 0.99 + wob; row.append(bm.verts.new((math.cos(a) * r, yy, math.sin(a) * r)))
+        vs.append(row)
+    for j in range(rings):
+        for i in range(segs): bm.faces.new((vs[j][i], vs[j + 1][i], vs[j + 1][(i + 1) % segs], vs[j][(i + 1) % segs]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces: f.normal_flip()
+    o = T.mesh_obj(name, bm, mat, smooth=True); o.parent = cave_root
     return o

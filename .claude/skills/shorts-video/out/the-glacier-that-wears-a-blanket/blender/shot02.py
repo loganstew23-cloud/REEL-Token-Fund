@@ -19,18 +19,18 @@ FRAMES = 57; KEYF = dict(a=1, b=29, c=FRAMES)
 s = T.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct
 s.render.threads_mode = 'FIXED'; s.render.threads = 1
 H = W.build(forest=False, near_trees=False)
-K.cave_fix('her_cave'); K.cave_fix('his_cave'); K.smooth_cut_normals()
+K.cave_fix('her_cave'); K.cave_fix('his_cave'); K.smooth_cut_normals(); K.tame_ice_glint()
 W.gravel_road([(0, -22.5), (0, -12), (0, -3.9)], width=4.2, name='road_q1')     # the road runs on up to the ice front between the caves
 T.anim_setup(FRAMES)
 bpy.context.view_layer.update()
 
 IMP_H = [4, 12, 21, 30, 39, 48]          # her hits
-IMP_R = [8, 17, 26, 34, 47, 55]          # his hits, each answering hers (a duel)
+IMP_R = [8, 17, 26, 34, 47, 56]          # his hits, each answering hers (a duel)
 
 # ---------------------------------------------------------------- the two diggers, placed so the pick lands on the cave wall
 def rot_mat(rot_z, lean_deg): return Euler((math.radians(lean_deg), 0, rot_z)).to_matrix()
 
-def place_digger(t, cx, F, far, y_c=6.2):
+def place_digger(t, cx, F, far, y_c=5.1):
     """Inside the tunnel, 3 m in past the timber frame, at the side wall the pick bites into (ray cast on the shell)."""
     rz = T.rot_to(F); tip = K.tip_local(t, far, 1.0); R = rot_mat(rz, 8.0)
     z0 = K.floor_z(cx + 1.6 * F.x, y_c - 0.6)
@@ -43,9 +43,10 @@ o = W.owner(); T.neck_rig(o)
 rv = W.rival(); T.neck_rig(rv)
 # The timber jambs hide whoever stands behind them, so each digger works the wall on the side the camera sees past the
 # jamb: she hacks at the LEFT wall of her tunnel (camera arrives from the right), he at the RIGHT wall of his (camera
-# arrives from the left) and glares back over his shoulder at her. Both turned 35 degrees towards the camera.
-FH = Vector((-1.0, -math.tan(math.radians(40)), 0)).normalized()
-FR = Vector((1.0, -math.tan(math.radians(40)), 0)).normalized()
+# arrives from the left) and glares back over his shoulder at her. Bodies near side-on to the camera (the swing reads
+# in profile), heads turned to camera on the wind-up.
+FH = Vector((-1.0, -math.tan(math.radians(15)), 0)).normalized()
+FR = Vector((1.0, -math.tan(math.radians(15)), 0)).normalized()
 FAR_H, FAR_R = -1, +1                 # the shoulder away from the camera (wind-up side): her right, his left
 PH, RZH, HITH = place_digger(o, W.HER_CAVE_X, FH, FAR_H)
 PR, RZR, HITR = place_digger(rv, W.HIS_CAVE_X, FR, FAR_R)
@@ -64,7 +65,7 @@ def act_digger(t, pk, P, rz, far, imps, f, turn_sign):
     t.expr('squint' if f in imps else 'angry')
     w = max(0.0, 1.0 - sv)                                   # wound up: head turns to camera, glaring sideways at the other
     T.look(t, 0.1 * turn_sign * w, -0.04 * sv)
-    t.key(f); T.key_head(t, f, back=-12 * sv + 3 * w, turn=turn_sign * 34 * w, side=-turn_sign * 4 * w)
+    t.key(f); T.key_head(t, f, back=-12 * sv + 3 * w, turn=turn_sign * (16 + 20 * w), side=-turn_sign * 4 * w)
     return sv
 
 def chips_for(t, P, rz, far, imps, name, F):
@@ -81,7 +82,7 @@ chips_for(rv, PR, RZR, FAR_R, IMP_R, 'chipR', FR)
 TOUR = [(0, (-1.3, -4.75), -8), (1, (-0.42, -4.45), 4), (2, (0.5, -4.85), -3), (3, (1.38, -4.5), 9)]
 tours = []
 for i, (x, y), rdeg in TOUR:
-    tt = W.tourist(i); T.neck_rig(tt); tours.append((tt, Vector((x, y, K.floor_z(x, y))), math.radians(rdeg)))
+    tt = K.fix_hat(W.tourist(i)); T.neck_rig(tt); tours.append((tt, Vector((x, y, K.floor_z(x, y))), math.radians(rdeg)))
 MOODS = ['worried', 'smile', 'neutral', 'worried']
 
 def watch_target(f, delay):
@@ -115,19 +116,19 @@ for kl in keys: kl.visible_glossy = False          # no white key-light blob mir
 def mid_look(P, hit, up):     # frame the digger AND the spot the pick bites (chips fly from there)
     m = P.lerp(Vector((hit.x, hit.y, P.z)), 0.42); return m + Vector((0, 0, up))
 CH = mid_look(PH, HITH, 1.0); CR = mid_look(PR, HITR, 1.15)
-CT = Vector((0.05, -4.7, K.floor_z(0.05, -4.7) + 1.1))
-X0 = 17.7
+CT = Vector((0.05, -4.7, K.floor_z(0.05, -4.7) + 1.55))
+X0 = 16.3
 def smoother(u): u = max(0.0, min(1.0, u)); return u * u * u * (u * (6 * u - 15) + 10)
 def blend(f, a, b): return smoother((f - a) / float(b - a))
 cam, tgt, fo = T.cam_rig(Vector((-X0, -5.0, 2.5)), CH, lens=36, fstop=3.2)
 for f in range(1, FRAMES + 1):
     l = (f - 1) / (FRAMES - 1)
     x = -X0 + 2 * X0 * (0.1 * l + 0.9 * smoother(l)); lam = x / X0; mid = 1 - lam * lam
-    y = -5.0 - 6.0 * mid
-    loc = Vector((x, y, K.floor_z(x, y) + 1.75 - 0.4 * mid))
+    y = -6.6 - 4.4 * mid                      # ends stand back from the arch so its shaded underside stays small
+    loc = Vector((x, y, K.floor_z(x, y) + 1.8 - 0.45 * mid))
     wh = 1 - blend(f, 9, 21); wr = blend(f, 35, 47); wt = 1 - wh - wr
     look = CH * wh + CT * wt + CR * wr
-    T.cam_key_rig(cam, tgt, f, loc, look, lens=48 - 18 * mid, fo=fo, focus=look)
+    T.cam_key_rig(cam, tgt, f, loc, look, lens=54 - 20 * mid, fo=fo, focus=look)
 T.smooth_keys()
 
 D = os.path.dirname(HERE); NN = '02'

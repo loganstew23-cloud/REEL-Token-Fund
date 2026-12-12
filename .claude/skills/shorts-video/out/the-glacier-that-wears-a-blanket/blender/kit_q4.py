@@ -176,7 +176,7 @@ def needle(name='needle', L=0.32):
     """Big steel sewing needle along local -Y (point at -Y end), eye at the origin end."""
     root = bpy.data.objects.new(name, None); T.link(root)
     steel = T.pbr('needle_steel', rgb=(0.85, 0.86, 0.9), rough=0.15, metal=1.0)
-    sh = T.cyl(name + '_shaft', 0.009, 0.0015, L, (0, -L / 2, 0), steel, seg=12, rot=(rad(90), 0, 0)); sh.parent = root
+    sh = T.cyl(name + '_shaft', 0.015, 0.002, L, (0, -L / 2, 0), steel, seg=12, rot=(rad(90), 0, 0)); sh.parent = root
     bm = bmesh.new(); bmesh.ops.create_circle(bm, segments=16, radius=0.012)
     eye = T.tube(name + '_eye', [(0.012 * math.cos(a), 0.012 + 0.014 * math.sin(a) * 0, 0.012 * math.sin(a)) for a in [i * math.tau / 10 for i in range(11)]],
                  0.003, steel, root); bm.free()

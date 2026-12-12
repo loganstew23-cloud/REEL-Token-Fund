@@ -61,11 +61,13 @@ def swing_frame(t, s, far):
     """Grip point G, handle direction U and swing axis A in root space for swing amount s (0 wind-up over the far
     shoulder, 1 strike: head forward and down at chest-low height). far = +1 if the far (away from camera) shoulder is L."""
     h = t.h; sx = far
-    Gw = Vector((sx * 0.2 * h, -0.08 * h, t.torso_top + 0.03 * h)); Uw = Vector((sx * 0.2, 0.45, 0.87)).normalized()
-    Gs = Vector((0.0, -0.22 * h, t.hip_z + 0.15 * h)); Us = Vector((0.0, -0.8, 0.6)).normalized()   # pick tip leads, into the wall
+    # the swing runs in a plane beside the big head (x = 0.22 h on the far side), so the handle never cuts through it
+    X = sx * max(0.22 * h, t.r * 1.08)
+    Gw = Vector((X, 0.1 * h, t.torso_top - 0.02 * h)); Uw = Vector((0.0, 0.6, 0.79)).normalized()   # cocked up and back
+    Gs = Vector((X, -0.22 * h, t.hip_z + 0.15 * h)); Us = Vector((0.0, -0.8, 0.6)).normalized()     # pick tip leads, into the wall
     A = Uw.cross(Us).normalized()
     ang = Uw.angle(Us); U = (Matrix.Rotation(ang * s, 3, A) @ Uw).normalized()
-    G = Gw.lerp(Gs, s) + Vector((0, -0.04 * h, 0.07 * h)) * math.sin(math.pi * s)     # hands arc up and out mid-swing
+    G = Gw.lerp(Gs, s) + Vector((0, -0.06 * h, 0.07 * h)) * math.sin(math.pi * min(1.0, max(0.0, s)))   # hands arc up mid-swing
     return G, U, A
 
 def pick_matrix(G, U, A):
@@ -153,6 +155,22 @@ def dust_puff(name, f0, origin, out_dir, n=5, seed=0, life=7):
     return out
 
 # ---------------------------------------------------------------- acting helpers
+def fix_hat(t):
+    """Toolkit townsperson hats sit over the eyes: lift and flatten the knit hat (and its bobble) so brows and eyes show,
+    like world.head_cap(). Call BEFORE T.neck_rig (parts keep their names, so the neck carries them)."""
+    hat = bpy.data.objects.get(t.name + '_hat'); bob = bpy.data.objects.get(t.name + '_bob')
+    if hat is None: return t
+    hat.location.z = t.head_z + 0.56 * t.r; hat.scale = (1.0, 1.0, 0.6)
+    if bob is not None: bob.location.z = t.head_z + 1.16 * t.r
+    return t
+
+def tame_ice_glint(rough=0.34):
+    """The glossy ice mirrors the sun as a big white disc when the camera faces the snout head-on: soften it (this shot only)."""
+    m = bpy.data.materials.get('ice')
+    if m:
+        p = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Roughness'].default_value = rough
+        p.inputs['Coat Weight'].default_value = 0.15
+
 def key_extra(o, f, loc=None, scale=None):
     if loc is not None: o.location = loc; o.keyframe_insert('location', frame=f)
     if scale is not None: o.scale = scale; o.keyframe_insert('scale', frame=f)

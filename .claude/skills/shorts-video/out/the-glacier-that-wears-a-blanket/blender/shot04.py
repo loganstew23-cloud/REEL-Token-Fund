@@ -93,7 +93,8 @@ def sew(f):
     if r == 2:
         tip = X + d_up * 0.13; d = d_up; eye = tip - d * 0.22; return tip - d * 0.03, d, eye, exitp(k - 1), 0.15
     amt = {3: 0.72, 4: 1.1, 5: 1.0}[r]
-    hand = X + PULL * amt; d = (hand - X).normalized(); return hand, d, hand - d * 0.15, X, amt
+    by = body_y(f); hi = Vector((XS + 0.46, by - 0.62, top(XS + 0.3, by) + 0.95))   # out to her left side, clear of her body
+    hand = X.lerp(hi, amt); d = (hand - X).normalized(); return hand, d, hand - d * 0.15, X, amt
 
 for f in range(1, FRAMES + 1):
     by = body_y(f); bx = XS + 0.36
@@ -115,9 +116,10 @@ for f in range(1, FRAMES + 1):
     armL = ((shL + lh) / 2 + Vector((0.1, 0.03, -0.03)), lh)
     armR = ((shR + rh) / 2 + Vector((-0.08, 0.02, -0.02)), rh)
     T.pose_true(o, armL=armL, armR=armR, legL=legL, legR=legR)
-    pw = min(pull, 1.0)
-    o.expr('neutral'); T.look(o, 0.04 + 0.1 * pw, -0.3 + 0.08 * pw)
-    o.key(f); T.key_head(o, f, back=-5 + 4 * pw, turn=4 + 8 * pw)
+    hold = pull == 0.6                              # shuffle / end hold: eyes stay down on the seam, she never looks up
+    pw = 0.0 if hold else min(pull, 1.0)
+    o.expr('neutral'); T.look(o, 0.06 + 0.1 * pw, -0.3 + 0.05 * pw)
+    o.key(f); T.key_head(o, f, back=(-13 if hold else -9 + 4 * pw), turn=4 + 8 * pw)
     # needle (origin = eye) and thread eye -> sag -> anchor
     ndl.location = eye; K.orient(ndl, d); K.key_obj(ndl, f)
     mid = (eye + anchor) / 2 - UP * (0.03 * (1 - pw))

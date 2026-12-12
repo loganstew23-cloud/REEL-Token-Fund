@@ -59,12 +59,12 @@ for k in range(len(STITCH)):
     o = T.box(f'stitch{k}', (0.13, 0.028, 0.02), STITCH[k] + Vector((0, 0, 0.002)), T.toon('thread', (0.05, 0.05, 0.06))); newst.append(o)
 ndl = K.needle('needle', L=0.4)
 thread = T.tube('thread_line', [(0, 0, 0)] * 3, 0.006, T.toon('thread', (0.05, 0.05, 0.06)))
-# Acting beats (12 fps keys, rendered x2): sew 3 stitches (f3-29) -> wipe the sweat off his brow (f30-40) ->
-# sew 2 more (f41-58) -> yank the thread taut and hold (f59-62). Each stitch = 9 keys: push in (3), pull up with an
+# Acting beats (12 fps keys, rendered x2): sew a stitch (f2-10) -> wipe the sweat off his brow (f11-21, while the camera
+# is still close) -> sew 4 more (f22-57) -> yank the thread taut and hold (f58-62). Each stitch = 9 keys: push in (3), pull up with an
 # overshoot (3), come back down to the next stitch (3).
 CYC = 9
-SEW = [(3, 0), (12, 1), (21, 2), (41, 3), (50, 4)]          # (start frame, stitch index)
-WIPE0, TUG0 = 30, 59
+SEW = [(2, 0), (22, 1), (31, 2), (40, 3), (49, 4)]          # (start frame, stitch index)
+WIPE0, TUG0 = 11, 58
 def backout(x, c=1.6): x = max(0.0, min(1.0, x)); return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 def down(P): return P + Vector((0.26, 0.0, 0.34))          # hand just above the seam, needle pointing down into it
 def up(A): return A + Vector((0.36, 0.42, 0.92))           # arm up and out to his right, thread pulled taut
@@ -72,9 +72,9 @@ def beat(f):
     """-> (kind, stitch k, phase u). kind: sew | wipe | tug | idle"""
     for f0, k in SEW:
         if f0 <= f < f0 + CYC: return 'sew', k, (f - f0) / CYC
-    if WIPE0 <= f < WIPE0 + 11: return 'wipe', 3, (f - WIPE0) / 11
+    if WIPE0 <= f < WIPE0 + 11: return 'wipe', 1, (f - WIPE0) / 11
     if f >= TUG0: return 'tug', 5, min(1.0, (f - TUG0) / 3)
-    return 'idle', (3 if f >= WIPE0 else 0), 0.0
+    return 'idle', (1 if f >= WIPE0 else 0), 0.0
 def hand_target(f):
     kind, k, u = beat(f); k = min(k, len(STITCH) - 2); A = STITCH[k]; B = STITCH[k + 1]
     if kind == 'sew':
@@ -85,13 +85,13 @@ def hand_target(f):
     if kind == 'tug':                                       # the last stitch done: one hard yank up, then hold
         A = STITCH[5]; v = backout(u, 2.2); h = down(A).lerp(up(A) + Vector((0.05, 0.1, 0.12)), v)
         return kind, 5, u, h, (h - A).normalized(), A
-    A = STITCH[3] if f >= WIPE0 else STITCH[0]               # idle / wipe: needle held down at the seam
-    h = down(A) + Vector((0.04, 0, 0.02)); return kind, k, u, h, Vector((0, 0, -1)), (STITCH[2] if f >= WIPE0 else A)
+    A = STITCH[k]                                           # idle / wipe: needle held down at the seam
+    h = down(A) + Vector((0.04, 0, 0.02)); return kind, k, u, h, Vector((0, 0, -1)), (STITCH[k - 1] if k > 0 else A)
 def wipe_hand(f):
     """Left hand during the brow wipe, in root space: anticipation dip, swing up to the temple, wipe across, flick out."""
     rr, hz = r.r, r.head_z
     temple = Vector((0.36, -0.22, hz + 0.18 * rr)); brow = Vector((0.12, -0.36, hz + 0.42 * rr)); flick = Vector((0.55, -0.2, hz + 0.1))
-    rest = W2L(STITCH[3] + Vector((0.24, -0.22, 0.16)))
+    rest = W2L(STITCH[1] + Vector((0.24, -0.22, 0.16)))
     g = f - WIPE0
     if g <= 1:   return rest + Vector((0, 0, -0.05 * g))                       # anticipation
     if g <= 4:   return rest.lerp(temple, backout((g - 1) / 3))               # swing up (overshoot)
@@ -111,7 +111,7 @@ for f in range(1, FRAMES + 1):
     if kind == 'wipe':
         hL = wipe_hand(f); eL = T.arm_to(r, 'L', hL, bend=(0.7, 0.2, -0.4))[0]
     else:
-        kk = 3 if f >= WIPE0 else min(k, 2) if kind != 'tug' else 5
+        kk = k
         hL = W2L(STITCH[kk] + Vector((0.24, -0.22, 0.16 + 0.015 * math.sin(f * 0.5)))); eL = T.arm_to(r, 'L', hL, bend=(0.6, 0.3, 0.3))[0]
     T.pose_true(r, armR=(eR, hR), armL=(eL, hL), legL=legs['L'], legR=legs['R'])
     pulling = kind == 'sew' and 0.3 <= u < 0.75 or kind == 'tug'
@@ -120,7 +120,7 @@ for f in range(1, FRAMES + 1):
     else:
         r.expr('angry'); T.look(r, 0.0, 0.04 if pulling else -0.08); back = -14 + (9 if pulling else 0)
     r.key(f)
-    T.key_head(r, f, back=back, turn=12, side=3 * math.sin(f * 0.4))
+    T.key_head(r, f, back=back, turn=24, side=3 * math.sin(f * 0.4))
     ndl.location = hw; ndl.rotation_euler = nd.to_track_quat('-Y', 'Z').to_euler()
     ndl.keyframe_insert('location', frame=f); ndl.keyframe_insert('rotation_euler', frame=f)
     mid = (anchor + hw) / 2 + Vector((0, 0, -0.03 if pulling else -0.1))
@@ -136,7 +136,7 @@ for j, d in enumerate(drops):
         rplace(f); hc = T.hand_world(r, (0, 0, r.head_z))
         side = 1 if j % 2 == 0 else -1
         start = hc + Vector((0.0, side * r.r * 0.95, r.r * 0.55))
-        vel = Vector((0.03, side * 0.05, 0.07)); t = age
+        vel = Vector((0.02, side * 0.035, 0.05)); t = age
         p = start + vel * t + Vector((0, 0, -0.5 * 0.012 * t * t))
         sc = 0.001 if age > 9 else (1.0 if age > 1 else 0.6)
         d.location = p; d.keyframe_insert('location', frame=f); K.key_scale(d, f, sc)
@@ -211,7 +211,7 @@ KEYS = [
     (1,  PR + Vector((-2.4, -3.0, 0.75)), PR + Vector((-0.35, 0.05, 0.62)), 32, PR + Vector((-0.3, 0, 0.6))),
     (14, PR + Vector((-5.2, -4.6, 1.9)), PR + Vector((-0.5, 0.0, 0.6)), 30, PR + Vector((-0.3, 0, 0.6))),
     (36, Vector((4.0, -16.0, 23.0)), Vector((11.0, 6.0, 12.0)), 24, Vector((12.0, 4.0, 14.0))),
-    (FRAMES, Vector((-30.0, -26.0, 22.0)), Vector((-3.0, 3.0, 6.0)), 24, Vector((-4.0, 0.0, 7.0))),
+    (FRAMES, Vector((-25.5, -17.5, 14.0)), Vector((-4.8, 4.5, 6.5)), 24, Vector((OX, OY, OZ + 1.0))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)

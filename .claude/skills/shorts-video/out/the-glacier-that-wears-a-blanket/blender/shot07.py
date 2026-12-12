@@ -26,6 +26,7 @@ def floor(x, y): return LW(x, y, ZF if abs(x) < 1.32 else ZF - 0.03) + Vector((0
 
 # the sharp ridges on the tunnel's +x wall (screen left), where she touches
 K.cave_trough(CR, "her_trough")
+K.entrance_shell(CR, "her_entry")
 K.ice_fins(CR, 'her_fin', 3.9, 8.6, side=1, n=12, tip_x=2.42)
 bpy.context.view_layer.update()
 
@@ -64,18 +65,18 @@ for f in range(1, WALK + 1):
 B = [
     (13, PI + 0.16, lambda: Vector((-0.2, -0.06, 0.62)), (0.0, 0.0), dict(back=-2), 'neutral', 0.03),          # stop, settle
     (14, PI + 0.22, lambda: Vector((-0.16, -0.16, 0.86)), (-0.12, 0.0), dict(back=-3, turn=-12), 'neutral', 0.0),  # anticipate: hand in
-    (16, PI + 0.27, lambda: wall(TIP + 0.03, 5.62, 1.18), (-0.18, -0.04), dict(back=-6, turn=-22), 'neutral', 0.0),  # on the wall (overshoot)
-    (17, PI + 0.27, lambda: wall(TIP - 0.005, 5.64, 1.17), (-0.18, -0.04), dict(back=-6, turn=-20), 'neutral', 0.0),
-    (20, PI + 0.28, lambda: wall(TIP - 0.005, 5.88, 1.14), (-0.18, -0.05), dict(back=-6, turn=-20), 'neutral', 0.0),  # finger runs along the walls
-    (23, PI + 0.28, lambda: wall(TIP - 0.005, 6.15, 1.2), (-0.18, -0.03), dict(back=-5, turn=-21), 'neutral', 0.0),
-    (25, PI + 0.28, lambda: wall(TIP - 0.18, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # pull back: anticipate taps
-    (26, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
-    (27, PI + 0.28, lambda: wall(TIP - 0.12, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
-    (28, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
-    (29, PI + 0.28, lambda: wall(TIP - 0.12, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
-    (30, PI + 0.28, lambda: wall(TIP - 0.01, 6.0, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
-    (32, PI + 0.28, lambda: wall(TIP - 0.15, 5.98, 1.28), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # hold
-    (33, PI + 0.29, lambda: wall(TIP - 0.2, 5.95, 1.12), (-0.16, -0.02), dict(back=-4, turn=-18), 'proud', 0.02),  # anticipate: dip
+    (16, PI + 0.27, lambda: wall(TIP + 0.03, 6.08, 1.18), (-0.18, -0.04), dict(back=-6, turn=-22), 'neutral', 0.0),  # on the wall (overshoot)
+    (17, PI + 0.27, lambda: wall(TIP - 0.005, 6.1, 1.17), (-0.18, -0.04), dict(back=-6, turn=-20), 'neutral', 0.0),
+    (20, PI + 0.28, lambda: wall(TIP - 0.005, 6.32, 1.14), (-0.18, -0.05), dict(back=-6, turn=-20), 'neutral', 0.0),  # finger runs along the walls
+    (23, PI + 0.28, lambda: wall(TIP - 0.005, 6.56, 1.2), (-0.18, -0.03), dict(back=-5, turn=-21), 'neutral', 0.0),
+    (25, PI + 0.28, lambda: wall(TIP - 0.18, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # pull back: anticipate taps
+    (26, PI + 0.28, lambda: wall(TIP - 0.01, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (27, PI + 0.28, lambda: wall(TIP - 0.12, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
+    (28, PI + 0.28, lambda: wall(TIP - 0.01, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (29, PI + 0.28, lambda: wall(TIP - 0.12, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),
+    (30, PI + 0.28, lambda: wall(TIP - 0.01, 6.4, 1.3), (-0.18, 0.0), dict(back=-3, turn=-20, side=-4), 'proud', 0.0),  # tap
+    (32, PI + 0.28, lambda: wall(TIP - 0.15, 6.38, 1.28), (-0.18, 0.0), dict(back=-3, turn=-20), 'proud', 0.0),     # hold
+    (33, PI + 0.29, lambda: wall(TIP - 0.2, 6.35, 1.12), (-0.16, -0.02), dict(back=-4, turn=-18), 'proud', 0.02),  # anticipate: dip
     (36, PI + 0.3, lambda: UP + Vector((0, 0, 0.06)), (-0.18, 0.08), dict(back=4, turn=-13), 'proud', 0.0),        # finger up (overshoot)
     (37, PI + 0.3, lambda: UP, (-0.18, 0.06), dict(back=2, turn=-12), 'proud', 0.0),
     (41, PI + 0.3, lambda: UP + Vector((0, 0, 0.01)), (-0.18, 0.06), dict(back=2, turn=-12), 'proud', 0.0),       # hold: bone dry
@@ -100,14 +101,14 @@ cam, tgt, fo = T.cam_rig(LW(-0.3, 6.4, 0.45), LW(0.9, 3.2, 0.1), lens=24, fstop=
 for f, cl, tl, lens in [(1, (0.0, Y0 + 3.3, 0.62), (0.6, Y0 - 0.6, 0.1), 24),
                         (14, (0.45, Y1 + 3.0, 0.6), (1.6, Y1 - 0.4, 0.12), 24),
                         (28, (0.55, Y1 + 2.6, 0.5), (1.95, Y1 + 0.3, 0.2), 26),
-                        (42, (0.7, Y1 + 2.3, 0.45), (1.85, Y1 + 0.1, 0.3), 29),
-                        (FRAMES, (0.85, Y1 + 2.0, 0.4), (1.8, Y1, 0.3), 32)]:
+                        (42, (0.7, Y1 + 2.4, 0.45), (2.0, Y1 + 0.1, 0.3), 28),
+                        (FRAMES, (0.8, Y1 + 2.3, 0.4), (2.12, Y1, 0.28), 30)]:
     T.cam_key_rig(cam, tgt, f, LW(*cl), LW(*tl), lens=lens, fo=fo, focus=floor(her_x(f), her_y(f)) + Vector((0, 0, 1.15)))
 
 # a clean glint on the dry fingertip, and tiny ice glints where she taps
 gl = K.sparkle('dry_glint', (0, 0, 0), cam, size=0.11); gl.parent = fing; gl.location = (0, 0, 0.07)
 K.spark_key(gl, 1, 0.0); K.spark_key(gl, 37, 0.0); K.spark_key(gl, 39, 1.0); K.spark_key(gl, 41, 0.9); K.spark_key(gl, 43, 0.0)
-tg = K.sparkle('tap_glint', LW(TIP - 0.03, 6.0, ZF + 1.33), cam, size=0.05)
+tg = K.sparkle('tap_glint', LW(TIP - 0.03, 6.4, ZF + 1.33), cam, size=0.05)
 K.spark_key(tg, 1, 0.0)
 for fc in (27, 30, 33):
     K.spark_key(tg, fc - 1, 0.0); K.spark_key(tg, fc, 0.8); K.spark_key(tg, fc + 1, 0.0)
@@ -117,6 +118,8 @@ T.smooth_keys()
 
 D = os.path.dirname(HERE); NN = '07'
 if mode == 'probe':
+    for f in (16, 20, 28):
+        s.frame_set(f); print('HAND', f, tuple(round(v,2) for v in o.limb['handR'].matrix_world.translation), tuple(round(v,2) for v in o.limb['handL'].matrix_world.translation), 'cam', tuple(round(v,2) for v in cam.matrix_world.translation))
     for f in (1, 14, 20, 30, 40, 52):
         s.frame_set(f); o_ = bpy.data.objects['owner']; e = bpy.data.objects['owner_eyeL']
         print('PROBE', f, tuple(round(v, 2) for v in o_.rotation_euler), tuple(round(v, 2) for v in e.matrix_world.translation), tuple(round(v,2) for v in o_.location), tuple(round(v,2) for v in cam.matrix_world.translation))

@@ -155,7 +155,7 @@ cam, tgt, fo = T.cam_rig(HC + Vector((6.5, -13.5, 2.0)), HC + Vector((-1.0, 1.0,
 for f, loc, look, lens, foc in [
         (1, HC + Vector((5.2, -10.8, 1.5)), HC + Vector((-0.9, 0.2, 1.5)), 31, HC + Vector((-0.6, -1.6, 1.2))),
         (8, HC + Vector((4.4, -11.2, 1.6)), HC + Vector((-1.3, 0.2, 1.55)), 31, HC + Vector((-1.0, -1.6, 1.2))),
-        (27, Vector((1.0, -30.0, 7.5)), Vector((0.0, 0.0, 5.0)), 26, Vector((0.0, -3.0, 3.0))),
+        (27, Vector((1.5, -31.0, 3.2)), Vector((-1.0, 0.0, 7.5)), 24, Vector((0.0, -3.0, 3.0))),
         (46, MC + Vector((3.4, -7.6, 1.4)), MC + Vector((0.2, 1.2, 1.35)), 32, MC + Vector((1.2, 0, 0.9))),
         (FRAMES, MC + Vector((2.6, -6.4, 1.15)), MC + Vector((0.1, 1.2, 1.3)), 32, MC + Vector((1.2, 0, 0.9)))]:
     T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
