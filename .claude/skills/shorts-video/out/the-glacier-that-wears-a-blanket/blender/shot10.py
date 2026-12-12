@@ -52,7 +52,7 @@ for k, (x, y) in enumerate([(W.SEAM_X - 0.55, y) for y in (32.2, 39.0, 46.0, 56.
     o = T.sphere(f'sbq{k}', 0.32, (x, y, flc(x, y) + 0.1), sbm, scale=(1.2, 0.8, 0.45)); o.rotation_euler = (0, 0, random.Random(k).uniform(0, 3))
 # the 70 sign stuck in the fleece near the crevasse lip
 SX, SY = -4.9, YW + 1.5
-sign = W.num_sign('sign70', '70', (SX, SY, flc(SX, SY) - 0.18), rot_z=T.rot_to((1.6, -7.5)), size=0.72)
+sign = W.num_sign('sign70', '70', (SX, SY, flc(SX, SY) - 0.18), rot_z=T.rot_to((1.6, -7.5)), size=1.3)
 
 # ---------------------------------------------------------------- melt timeline
 def melt(f):

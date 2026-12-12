@@ -200,7 +200,7 @@ def mud_mat():
     p = N['Principled BSDF']; tc = N.new('ShaderNodeTexCoord')
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6; nz.inputs['Detail'].default_value = 8; L.new(tc.outputs['Object'], nz.inputs['Vector'])
     ramp = N.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements
-    e[0].position = 0.35; e[0].color = (0.17, 0.1, 0.05, 1); e[1].position = 0.7; e[1].color = (0.36, 0.24, 0.13, 1); L.new(nz.outputs['Fac'], ramp.inputs['Fac'])
+    e[0].position = 0.3; e[0].color = (0.27, 0.17, 0.09, 1); e[1].position = 0.75; e[1].color = (0.42, 0.29, 0.17, 1); L.new(nz.outputs['Fac'], ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], p.inputs['Base Color'])
     wet = N.new('ShaderNodeMapRange'); wet.inputs['From Min'].default_value = 0.45; wet.inputs['From Max'].default_value = 0.5
     wet.inputs['To Min'].default_value = 0.08; wet.inputs['To Max'].default_value = 0.75; L.new(nz.outputs['Fac'], wet.inputs['Value']); L.new(wet.outputs[0], p.inputs['Roughness'])
@@ -221,6 +221,9 @@ def mud_patch(cx, cy, rx=5.5, ry=3.2, name='mud', names=('Terrain',)):
     for i in range(segs): bm.faces.new((centre, vs[0][i], vs[0][(i + 1) % segs]))
     for j in range(rings - 1):
         for i in range(segs): bm.faces.new((vs[j][i], vs[j][(i + 1) % segs], vs[j + 1][(i + 1) % segs], vs[j + 1][i]))
+    bm.normal_update()
+    for fc in bm.faces:                                 # consistent upward normals (the centre fan was flipped: black blot)
+        if fc.normal.z < 0: fc.normal_flip()
     return T.mesh_obj(name, bm, mud_mat(), smooth=True)
 
 def new_frame(cx, name='newframe'):

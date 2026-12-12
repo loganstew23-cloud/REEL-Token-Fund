@@ -212,10 +212,10 @@ T.key_light(PR + Vector((0, 0, 0.8)), (-0.8, -0.7, 0.6), dist=12, size=8, energy
 T.key_light(Vector((OX, OY, OZ + 1.0)), (0.3, -1.0, 0.6), dist=14, size=9, energy=1500)
 cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.05, 0.55)), lens=30, fstop=3.2)
 KEYS = [
-    (1,  PR + FW * 2.6 + LT * 1.1 + Vector((0, 0, 0.75)), PR + FW * 0.4 + Vector((0, 0, 0.62)), 32, PR + FW * 0.3 + Vector((0, 0, 0.6))),
+    (1,  PR + FW * 3.7 + LT * 1.5 + Vector((0, 0, 0.85)), PR + FW * 0.45 + Vector((0, 0, 0.6)), 30, PR + FW * 0.3 + Vector((0, 0, 0.6))),
     (14, PR + FW * 4.8 + LT * 2.6 + Vector((0, 0, 1.9)), PR + FW * 0.5 + Vector((0, 0, 0.5)), 30, PR + Vector((0, 0, 0.6))),
     (31, Vector((22.5, -9.5, 21.5)), Vector((17.0, 5.0, 11.5)), 26, PR + Vector((0, 0, 0.6))),
-    (FRAMES, Vector((26.0, -30.0, 8.0)), Vector((3.5, 2.0, 8.5)), 20, PR + Vector((0, 0, 0.6))),
+    (FRAMES, Vector((31.0, -9.0, 22.0)), Vector((2.0, 7.0, 9.0)), 22, PR + Vector((0, 0, 0.6))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)
