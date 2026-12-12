@@ -21,6 +21,12 @@ video's own `out/<slug>/blender/` and move anything reusable back into `toolkit.
 - Timing (snappy, never floaty): one action = 4-8 key frames (0.3-0.7 s) with a 1-2 frame anticipation and a small
   overshoot, then a hold; chain 2-4 actions per shot instead of stretching one move over the whole shot. Ease-in/out
   only on start/stop, not between every key; camera moves are slow, characters are quick.
+  Helpers: `T.snap`/`T.chain` (anticipation + overshoot + hold), `T.step_jumps(objs)` after keying anything that respawns
+  or pops (drops, stitches, walkers) so the x2 in-betweens never slide through the jump, `T.key_arc`/`T.hide_key` for
+  thrown props, `T.chip_burst`/`T.dust_puff` impacts, `T.fix_hat(t)` for townsperson hats over the eyes.
+- Render speed (4-core box): ~28-45 s per 24 fps frame at 60%/10 spp; `WORKERS=2 RTHREADS=2` beats 4x1 thread. A 50 s
+  short (~1,200 frames) takes ~10 h, so lock every shot before the queue starts. Background jobs stop at 2 h: re-run
+  the queue (resumable) in chunks until `ALL DONE`.
 - Each shot = one script `shotNN.py` with modes `a|b|c` (key frames -> `renders/shotNN-x.jpg`), `<frame>` (single test frame),
   `anim` (all frames -> `renders/tmp/shotNN/f_####.jpg`). Args: `-- mode pct spp`. Copy `shot_template.py`.
 - Final anim settings: `-- anim 60 12` (60% res, 12 spp + OpenImageDenoise), lean bounces (inside `render_anim`).

@@ -2578,3 +2578,139 @@ def _mix(a, b, u):
 def root_mat(loc, rot_z, lean=0.0):
     from mathutils import Euler
     return Matrix.Translation(Vector(loc)) @ Euler((lean, 0.0, rot_z)).to_matrix().to_4x4()
+
+
+# ====================================================================================================
+# SNAPPY 24 FPS ACTING + FX (lifted from the glacier-blanket short, 2026-12-12)
+#   snap/chain: pose-to-pose actions with anticipation, overshoot and hold (lerp factor / chained targets)
+#   step_jumps: call after keying respawning objects so the x2 in-betweens never slide through a jump
+#   hide_key/const_keys/key_arc: pop-in/out and ballistic props (drops, sweat, chips)
+#   chip_burst/dust_puff: impact fx;  fix_hat: townsperson hats over the eyes (call before neck_rig)
+# ====================================================================================================
+def snap(f, f0, dur=5, ant=2, a_amt=0.12, over=0.1):
+    """Action progress for pose-to-pose acting: 0 before, a small counter-move (anticipation, `ant` key frames before f0),
+    a fast move over `dur` key frames that overshoots to 1 + over at ~70 %, settles, then holds at 1.
+    Use it as a lerp factor between two poses (Vector.lerp extrapolates, so the anticipation and overshoot show)."""
+    if f <= f0 - ant: return 0.0
+    if f < f0: return -a_amt * math.sin((f - (f0 - ant)) / ant * math.pi / 2)
+    u = (f - f0) / float(dur)
+    if u >= 1.0: return 1.0
+    if u < 0.7:
+        w = u / 0.7; return -a_amt + (1 + over + a_amt) * (1 - (1 - w) ** 2)
+    w = (u - 0.7) / 0.3; return 1 + over * (1 - ease(w))
+
+def mixp(a, b, w):
+    """Blend two (elbow, hand) / (knee, foot) joint pairs."""
+    return (Vector(a[0]).lerp(Vector(b[0]), w), Vector(a[1]).lerp(Vector(b[1]), w))
+
+def chain(f, v0, acts, ant=2, a_amt=0.12, over=0.1):
+    """Chained snappy actions: v0, then each (f0, dur, target) in turn (start f0, `dur` key frames, anticipation + overshoot,
+    hold). Works on numbers (angles in radians are fine if close), Vectors and (elbow, hand) pairs."""
+    v = v0
+    for a in acts:
+        f0, dur, tgt = a[:3]; kw = a[3] if len(a) > 3 else {}
+        w = snap(f, f0, dur, kw.get('ant', ant), kw.get('a_amt', a_amt), kw.get('over', over))
+        if w == 0.0: continue
+        if isinstance(v, tuple): v = mixp(v, tgt, w)
+        elif isinstance(v, Vector): v = v.lerp(Vector(tgt), w)
+        else: v = v + (tgt - v) * w
+    return v
+
+def step_jumps(objs, jump=0.25):
+    """At 24 real fps render_anim inserts in-betweens between every key. Where an object respawns (a drop jumping back to
+    its lip, a stitch or tourist popping in/out, a parked line jumping in), make that key CONSTANT so the in-between holds
+    instead of sliding through the jump. Works on object and object-data (curve point) actions."""
+    def fcs(idb):
+        ad = getattr(idb, 'animation_data', None)
+        if not ad or not ad.action: return []
+        out = []
+        for layer in getattr(ad.action, 'layers', []):
+            for st in layer.strips:
+                for cb in getattr(st, 'channelbags', []): out += list(cb.fcurves)
+        return out
+    for o in objs:
+        for fc in fcs(o) + (fcs(o.data) if o.data is not None else []):
+            kp = fc.keyframe_points
+            for a, b in zip(kp[:-1], kp[1:]):
+                d = b.co[1] - a.co[1]
+                if fc.data_path == 'scale' and abs(d) > 0.3: a.interpolation = 'CONSTANT'
+                elif fc.data_path == 'location' and abs(d) > jump and (fc.array_index != 2 or d > 0): a.interpolation = 'CONSTANT'
+                elif 'points' in fc.data_path and abs(d) > 2.0: a.interpolation = 'CONSTANT'
+
+def hide_key(o, f, hidden):
+    for ob in [o] + list(o.children_recursive):
+        ob.hide_render = hidden; ob.keyframe_insert('hide_render', frame=f)
+        ob.hide_viewport = hidden; ob.keyframe_insert('hide_viewport', frame=f)
+
+def const_keys(o):
+    """Constant interpolation on an object's hide keys (so smooth_keys never fades a pop)."""
+    ad = o.animation_data
+    if not ad or not ad.action: return
+    for layer in getattr(ad.action, 'layers', []):
+        for st in layer.strips:
+            for cb in getattr(st, 'channelbags', []):
+                for fc in cb.fcurves:
+                    if fc.data_path.startswith('hide'):
+                        for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+
+def key_arc(o, f0, f1, p0, v0, g=9.8, fps=12, hide_before=True, hide_after=True, step=1):
+    """Ballistic flight from p0 with velocity v0 between f0 and f1 (visible only then)."""
+    p0, v0 = Vector(p0), Vector(v0)
+    for f in range(f0, f1 + 1, step):
+        t = (f - f0) / fps; o.location = p0 + v0 * t + Vector((0, 0, -0.5 * g * t * t)); o.keyframe_insert('location', frame=f)
+    if hide_before: hide_key(o, 1, True); hide_key(o, f0, False)
+    if hide_after: hide_key(o, f1 + 1, True)
+
+def chip_mat():
+    return toon('ice_chip', (0.78, 0.92, 1.0))
+
+def chip_burst(name, f0, origin, out_dir, n=10, seed=0, life=10, speed=(2.2, 4.2), fps=12.0, ground=None):
+    """Chips of ice flying out of the strike point (ballistic, spinning), landing and fading. Keyed every frame."""
+    rnd = random.Random(seed); m = chip_mat(); out = []
+    od = Vector(out_dir).normalized(); side = Vector((-od.y, od.x, 0))
+    for k in range(n):
+        sz = rnd.uniform(0.035, 0.075)
+        o = sphere(f'{name}_{k}', sz, origin, m, scale=(1.0, rnd.uniform(0.5, 0.9), rnd.uniform(0.6, 1.2)), seg=6, ring=4)
+        outline(o, 0.008)
+        v = od * rnd.uniform(*speed) + side * rnd.uniform(-1.6, 1.6) + Vector((0, 0, rnd.uniform(1.0, 3.2)))
+        spin = Vector((rnd.uniform(-9, 9), rnd.uniform(-9, 9), rnd.uniform(-9, 9)))
+        p = Vector(origin); vel = v.copy(); landed = False; gz = ground(p.x, p.y) if ground else origin[2] - 1.0
+        o.scale = (0, 0, 0); o.keyframe_insert('scale', frame=f0 - 1); o.location = origin; o.keyframe_insert('location', frame=f0 - 1)
+        base = o.scale.copy()
+        for j in range(life + 1):
+            f = f0 + j; dt = 1.0 / fps
+            if j > 0 and not landed:
+                p = p + vel * dt; vel.z -= 9.8 * dt
+                gz = ground(p.x, p.y) if ground else gz
+                if p.z < gz + sz * 0.5: p.z = gz + sz * 0.5; landed = True
+            o.location = p; o.rotation_euler = (spin * dt * min(j, 99)).to_tuple() if not landed else o.rotation_euler
+            fade = 1.0 if j < life - 2 else max(0.0, (life - j) / 2.0)
+            o.scale = (fade, fade * 0.7, fade * 0.9)
+            o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f); o.keyframe_insert('scale', frame=f)
+        o.scale = (0, 0, 0); o.keyframe_insert('scale', frame=f0 + life + 1)
+        out.append(o)
+    return out
+
+def dust_puff(name, f0, origin, out_dir, n=5, seed=0, life=7):
+    """Small white frost puffs at the strike (expanding, drifting out, shrinking away)."""
+    rnd = random.Random(seed + 99); m = toon('frost_puff', (0.93, 0.97, 1.0), emit=0.9); out = []
+    od = Vector(out_dir).normalized()
+    for k in range(n):
+        o = sphere(f'{name}_p{k}', 0.07, origin, m, seg=10, ring=6)
+        d = od * rnd.uniform(0.25, 0.6) + Vector((rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0.0, 0.35)))
+        o.scale = (0, 0, 0); o.keyframe_insert('scale', frame=f0 - 1)
+        for j in range(life + 1):
+            u = j / life; o.location = Vector(origin) + d * (1 - (1 - u) ** 2)
+            sc = (0.6 + 1.6 * u) * (1 - u ** 3); o.scale = (sc, sc, sc)
+            o.keyframe_insert('location', frame=f0 + j); o.keyframe_insert('scale', frame=f0 + j)
+        out.append(o)
+    return out
+
+def fix_hat(t):
+    """Toolkit townsperson hats sit over the eyes: lift and flatten the knit hat (and its bobble) so brows and eyes show,
+    like world.head_cap(). Call BEFORE neck_rig (parts keep their names, so the neck carries them)."""
+    hat = bpy.data.objects.get(t.name + '_hat'); bob = bpy.data.objects.get(t.name + '_bob')
+    if hat is None: return t
+    hat.location.z = t.head_z + 0.56 * t.r; hat.scale = (1.0, 1.0, 0.6)
+    if bob is not None: bob.location.z = t.head_z + 1.16 * t.r
+    return t
