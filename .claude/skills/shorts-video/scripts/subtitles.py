@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Burn word-timed Shorts subtitles onto a finished video (only when the user asks for subtitles).
+
+  subtitles.py out/<slug> [in.mp4] [out.mp4]      # default: short_phone.mp4 -> short_phone_subs.mp4
+
+Words come from script.md "## Narration" (exact spelling), timed by ElevenLabs word timestamps of voice.mp3.
+Style: 2-3 word chunks, Inter ExtraBold, white with thick black outline, the spoken word turns yellow, small pop-in;
+placed above the Shorts UI zone (lower third, clear of the bottom 25%).
+"""
+import difflib, os, re, subprocess, sys, pathlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eleven as E
+
+D = pathlib.Path(sys.argv[1]).resolve()
+src = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else D / 'short_phone.mp4'
+dst = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else D / 'short_phone_subs.mp4'
+
+narr = E.section((D / 'script.md').read_text(), 'Narration')
+with open(D / 'voice.mp3', 'rb') as f:
+    r = E.client().speech_to_text.convert(model_id='scribe_v1', file=f, timestamps_granularity='word')
+heard = [w for w in r.words if w.type == 'word']
+htok, htime = [], []
+for w in heard:
+    for t in E.norm(w.text): htok.append(t); htime.append((w.start, w.end))
+
+# script words (display text) -> normalised tokens -> heard times
+words = [w for w in re.split(r'\s+', narr.replace('\n', ' ')) if w]
+wtok = [E.norm(w) for w in words]
+flat = [(i, t) for i, ts in enumerate(wtok) for t in ts]
+sm = difflib.SequenceMatcher(None, [t for _, t in flat], htok, autojunk=False)
+amap = {a + k: b + k for a, b, n in sm.get_matching_blocks() for k in range(n)}
+times = [None] * len(words)
+for k, (i, _) in enumerate(flat):
+    if k in amap:
+        s, e = htime[amap[k]]
+        times[i] = (s, e) if times[i] is None else (times[i][0], e)
+known = [i for i, t in enumerate(times) if t]
+for i, t in enumerate(times):                       # unmatched words: share the gap between matched neighbours
+    if t is None:
+        a = max([j for j in known if j < i], default=None); b = min([j for j in known if j > i], default=None)
+        s = times[a][1] if a is not None else 0.0; e = times[b][0] if b is not None else s + 0.3
+        times[i] = (s, max(e, s + 0.12))
+
+# chunks: 2-3 words, break after punctuation, max ~16 characters
+chunks, cur = [], []
+for i, w in enumerate(words):
+    cur.append(i)
+    txt = ' '.join(words[j] for j in cur)
+    if len(cur) == 3 or re.search(r'[.,!?;:"”]$', w) or len(txt) > 13:
+        chunks.append(cur); cur = []
+if cur: chunks.append(cur)
+
+def ts(t):
+    t = max(0.0, t); return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
+def clean(w): return w.replace('{', '').replace('}', '').upper()
+
+ev = []
+for c, idx in enumerate(chunks):
+    c_end = times[chunks[c + 1][0]][0] if c + 1 < len(chunks) else times[idx[-1]][1] + 0.4
+    c_end = min(c_end, times[idx[-1]][1] + 0.6)
+    for k, wi in enumerate(idx):                     # one event per spoken word: that word yellow
+        s = times[wi][0]
+        e = times[idx[k + 1]][0] if k + 1 < len(idx) else c_end
+        pop = r'{\fscx88\fscy88\t(0,90,\fscx100\fscy100)}' if k == 0 else ''
+        txt = ' '.join((r'{\c&H00E5FF&}' + clean(words[j]) + r'{\c&HFFFFFF&}') if j == wi else clean(words[j]) for j in idx)
+        ev.append(f'Dialogue: 0,{ts(s)},{ts(e)},S,,0,0,0,,{pop}{txt}')
+
+ass = D / 'renders' / 'tmp' / 'subs.ass'
+ass.write_text('\n'.join([
+    '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1080', 'PlayResY: 1920', 'WrapStyle: 0', '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    'Style: S,Inter ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,80,80,560,1', '',
+    '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'] + ev) + '\n')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', f'ass={ass}', '-c:v', 'libx264', '-preset', 'slow',
+                '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', str(dst)], check=True)
+print(f'wrote {dst}  ({len(chunks)} chunks, {len(words) - len(known)} of {len(words)} words untimed)')
