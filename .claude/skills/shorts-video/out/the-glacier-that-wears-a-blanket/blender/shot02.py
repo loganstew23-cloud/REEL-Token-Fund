@@ -19,7 +19,10 @@ FRAMES = 57; KEYF = dict(a=1, b=29, c=FRAMES)
 s = T.reset(samples=spp, exposure=-1.0); s.render.resolution_percentage = pct
 s.render.threads_mode = 'FIXED'; s.render.threads = 1
 H = W.build(forest=False, near_trees=False)
-K.cave_fix('her_cave'); K.cave_fix('his_cave'); K.smooth_cut_normals(); K.tame_ice_glint()
+import kit_q3 as K3                      # q3's shared cave work-arounds (same tunnel look in every shot)
+for cn in ('her_cave', 'his_cave'):
+    K3.cave_trough(H[cn], cn + '_trough'); K3.entrance_shell(H[cn], cn + '_entry')
+K.smooth_cut_normals(); K.tame_ice_glint()
 W.gravel_road([(0, -22.5), (0, -12), (0, -3.9)], width=4.2, name='road_q1')     # the road runs on up to the ice front between the caves
 T.anim_setup(FRAMES)
 bpy.context.view_layer.update()
@@ -117,18 +120,25 @@ def mid_look(P, hit, up):     # frame the digger AND the spot the pick bites (ch
     m = P.lerp(Vector((hit.x, hit.y, P.z)), 0.42); return m + Vector((0, 0, up))
 CH = mid_look(PH, HITH, 1.0); CR = mid_look(PR, HITR, 1.15)
 CT = Vector((0.05, -4.7, K.floor_z(0.05, -4.7) + 1.55))
-X0 = 16.3
+X0 = 15.7
 def smoother(u): u = max(0.0, min(1.0, u)); return u * u * u * (u * (6 * u - 15) + 10)
 def blend(f, a, b): return smoother((f - a) / float(b - a))
 cam, tgt, fo = T.cam_rig(Vector((-X0, -5.0, 2.5)), CH, lens=36, fstop=3.2)
 for f in range(1, FRAMES + 1):
     l = (f - 1) / (FRAMES - 1)
-    x = -X0 + 2 * X0 * (0.1 * l + 0.9 * smoother(l)); lam = x / X0; mid = 1 - lam * lam
-    y = -6.6 - 4.4 * mid                      # ends stand back from the arch so its shaded underside stays small
-    loc = Vector((x, y, K.floor_z(x, y) + 1.8 - 0.45 * mid))
-    wh = 1 - blend(f, 9, 21); wr = blend(f, 35, 47); wt = 1 - wh - wr
+    x = -X0 + 2 * X0 * (0.1 * l + 0.9 * smoother(l))
+    # quick pans between the three beats (her hit -> tourists -> his hit); the camera backs off and widens while it looks
+    # at the tourists, so a pan never stares into the white fleece from close up
+    wh = 1 - blend(f, 10, 17); wr = blend(f, 40, 47); wt = 1 - wh - wr
+    tr = min(1.0, 4 * wh * wt + 4 * wt * wr)          # 1 in the middle of a pan
+    y = -6.6 - 4.4 * max(wt, tr)
+    loc = Vector((x, y, K.floor_z(x, y) + 1.8 - 0.45 * wt + 0.5 * tr))
     look = CH * wh + CT * wt + CR * wr
-    T.cam_key_rig(cam, tgt, f, loc, look, lens=54 - 20 * mid, fo=fo, focus=look)
+    look.z -= 0.6 * tr
+    # mid-pan the frame glides along the blanketed ice front: go wide and focus on whatever the lens actually sees
+    hit = K.ray_hit(loc, look - loc, ('Fleece', 'Glacier', 'Terrain', 'her_cave', 'his_cave', 'road', 'sb'))
+    foc = look if (hit is None or tr < 0.05) else look.lerp(hit, tr)
+    T.cam_key_rig(cam, tgt, f, loc, look, lens=(62 - 28 * wt) * (1 - 0.5 * tr), fo=fo, focus=foc)
 T.smooth_keys()
 
 D = os.path.dirname(HERE); NN = '02'

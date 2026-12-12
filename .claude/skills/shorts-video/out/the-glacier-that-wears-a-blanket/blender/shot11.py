@@ -24,6 +24,8 @@ SEW_X = W.SEAM_X + 4 * 4.5                                  # 16.5: the seam he 
 W.fleece(x0=W.SEAM_X, x1=SEW_X, y1=62.0, name='RivalFleece', lump=0.36)          # his half, part-laid
 K.cut_caves_safe(W.fleece(x0=SEW_X, x1=SEW_X + 4.5, y1=36.0, name='RivalStrip', lump=0.3, cut_caves=False))   # the new strip over his cave
 K.new_frame(W.HIS_CAVE_X)
+import kit_q3 as K3                                         # q3's cave fixes (grass in the tunnel, grey entrance walls)
+for nm in ('her', 'his'): K3.cave_trough(H[nm + '_cave'], nm + '_trough'); K3.entrance_shell(H[nm + '_cave'], nm + '_entry')
 K.mud_patch(W.HIS_CAVE_X, W.SNOUT_Y - 7.2, rx=5.8, ry=3.4)
 T.anim_setup(FRAMES)
 bpy.context.view_layer.update()
@@ -38,18 +40,20 @@ def rtop(x, y): return top(x, y, RN)
 
 # ---------------------------------------------------------------- the rival: kneeling, sewing the seam x = SEW_X
 r = W.rival(); T.neck_rig(r)
-RX, RY = SEW_X + 0.8, 7.6                                 # kneeling on the new strip, facing the seam (-X)
-RZ = rtop(RX, RY); ROT = T.rot_to((-1, 0)); LEAN = rad(22); DROP = 0.31
+FW = Vector((0.55, -0.85, 0.0)).normalized(); RT = Vector((FW.y, -FW.x, 0.0)); LT = -RT   # he faces down the seam, towards the front/camera
+RX, RY = SEW_X - 0.5, 7.6                                 # kneeling on his laid fleece, the seam just in front of him
+RZ = rtop(RX, RY); ROT = T.rot_to((FW.x, FW.y)); LEAN = rad(22); DROP = 0.31
+PR0 = Vector((RX, RY, 0.0))
 def rplace(f, bob=0.0):
     r.root.location = (RX, RY, RZ - DROP + bob); r.root.rotation_euler = (LEAN, 0, ROT); bpy.context.view_layer.update()
 def W2L(p): return T.to_local(r, p)
 # stitch points along the seam (world), uphill = his right
-STEP = 0.13; Y0S = RY - 0.32
-STITCH = [Vector((SEW_X, Y0S + STEP * k, rtop(SEW_X, Y0S + STEP * k) + 0.01)) for k in range(8)]
+STEP = 0.1; Y0S = RY - 0.38                               # new stitches advance down the seam, towards his cave
+STITCH = [Vector((SEW_X, Y0S - STEP * k, rtop(SEW_X, Y0S - STEP * k) + 0.01)) for k in range(8)]
 # old stitches: the seam already sewn from the front edge up to where he kneels
 import bmesh
-bm = bmesh.new(); y = W.SNOUT_Y - 1.0
-while y < Y0S - 0.05:
+bm = bmesh.new(); y = Y0S + STEP                          # the seam already sewn from the top of the strip down to him
+while y < 35.0:
     z = rtop(SEW_X, y) + 0.012
     g = bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.scale(bm, vec=(0.13, 0.028, 0.02), verts=g['verts']); bmesh.ops.translate(bm, vec=(SEW_X, y, z), verts=g['verts'])
     y += STEP
@@ -66,8 +70,8 @@ CYC = 9
 SEW = [(2, 0), (22, 1), (31, 2), (40, 3), (49, 4)]          # (start frame, stitch index)
 WIPE0, TUG0 = 11, 58
 def backout(x, c=1.6): x = max(0.0, min(1.0, x)); return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
-def down(P): return P + Vector((0.26, 0.0, 0.34))          # hand just above the seam, needle pointing down into it
-def up(A): return A + Vector((0.36, 0.42, 0.92))           # arm up and out to his right, thread pulled taut
+def down(P): return P - FW * 0.26 + Vector((0, 0, 0.34))          # hand just above the seam, needle pointing down into it
+def up(A): return A - FW * 0.3 + RT * 0.42 + Vector((0, 0, 0.92))           # arm up and out to his right, thread pulled taut
 def beat(f):
     """-> (kind, stitch k, phase u). kind: sew | wipe | tug | idle"""
     for f0, k in SEW:
@@ -81,9 +85,9 @@ def hand_target(f):
         if u < 0.3:    v = u / 0.3; h = down(A) + Vector((0, 0, -0.08 * math.sin(math.pi * v))); nd = (A - h)       # push in
         elif u < 0.65: v = backout((u - 0.3) / 0.35); h = down(A).lerp(up(A), v); nd = (h - A)                      # pull up + out
         else:          v = T.ease((u - 0.65) / 0.35); h = up(A).lerp(down(B), v); nd = (h - A) if v < 0.5 else (B - h)
-        return kind, k, u, h, nd.normalized(), (A if u >= 0.3 else (STITCH[k - 1] if k > 0 else A + Vector((0, -0.12, 0))))
+        return kind, k, u, h, nd.normalized(), (A if u >= 0.3 else (STITCH[k - 1] if k > 0 else A + Vector((0, STEP, 0))))
     if kind == 'tug':                                       # the last stitch done: one hard yank up, then hold
-        A = STITCH[5]; v = backout(u, 2.2); h = down(A).lerp(up(A) + Vector((0.05, 0.1, 0.12)), v)
+        A = STITCH[5]; v = backout(u, 2.2); h = down(A).lerp(up(A) + RT * 0.1 + Vector((0, 0, 0.12)), v)
         return kind, 5, u, h, (h - A).normalized(), A
     A = STITCH[k]                                           # idle / wipe: needle held down at the seam
     h = down(A) + Vector((0.04, 0, 0.02)); return kind, k, u, h, Vector((0, 0, -1)), (STITCH[k - 1] if k > 0 else A)
@@ -91,7 +95,7 @@ def wipe_hand(f):
     """Left hand during the brow wipe, in root space: anticipation dip, swing up to the temple, wipe across, flick out."""
     rr, hz = r.r, r.head_z
     temple = Vector((0.36, -0.22, hz + 0.18 * rr)); brow = Vector((0.12, -0.36, hz + 0.42 * rr)); flick = Vector((0.55, -0.2, hz + 0.1))
-    rest = W2L(STITCH[1] + Vector((0.24, -0.22, 0.16)))
+    rest = W2L(STITCH[1] - FW * 0.24 + LT * 0.22 + Vector((0, 0, 0.16)))
     g = f - WIPE0
     if g <= 1:   return rest + Vector((0, 0, -0.05 * g))                       # anticipation
     if g <= 4:   return rest.lerp(temple, backout((g - 1) / 3))               # swing up (overshoot)
@@ -103,16 +107,16 @@ for f in range(1, FRAMES + 1):
     kind, k, u, hw, nd, anchor = hand_target(f)
     rplace(f, bob=0.012 * math.sin(f * 0.7) + (0.03 if kind == 'tug' and u > 0.3 else 0.0))
     legs = {}
-    for side, sy in (('L', -1), ('R', 1)):                  # kneeling: knees on the fleece, shins flat behind (his left = world -Y)
-        kn = Vector((RX + 0.18, RY + sy * 0.16, rtop(RX + 0.18, RY + sy * 0.16) + 0.06))
-        ft = Vector((RX + 0.58, RY + sy * 0.18, rtop(RX + 0.58, RY + sy * 0.18) + 0.03))
+    for side, sy in (('L', 1), ('R', -1)):                  # kneeling: knees on the fleece, shins flat behind
+        kn = PR0 - FW * 0.18 + LT * (0.16 * sy); kn.z = rtop(kn.x, kn.y) + 0.06
+        ft = PR0 - FW * 0.58 + LT * (0.18 * sy); ft.z = rtop(ft.x, ft.y) + 0.03
         legs[side] = (W2L(kn), W2L(ft))
     hR = W2L(hw); eR = T.arm_to(r, 'R', hR, bend=(-0.6, 0.3, 0.4))[0]
     if kind == 'wipe':
         hL = wipe_hand(f); eL = T.arm_to(r, 'L', hL, bend=(0.7, 0.2, -0.4))[0]
     else:
         kk = k
-        hL = W2L(STITCH[kk] + Vector((0.24, -0.22, 0.16 + 0.015 * math.sin(f * 0.5)))); eL = T.arm_to(r, 'L', hL, bend=(0.6, 0.3, 0.3))[0]
+        hL = W2L(STITCH[kk] - FW * 0.24 + LT * 0.22 + Vector((0, 0, 0.16 + 0.015 * math.sin(f * 0.5)))); eL = T.arm_to(r, 'L', hL, bend=(0.6, 0.3, 0.3))[0]
     T.pose_true(r, armR=(eR, hR), armL=(eL, hL), legL=legs['L'], legR=legs['R'])
     pulling = kind == 'sew' and 0.3 <= u < 0.75 or kind == 'tug'
     if kind == 'wipe':
@@ -135,8 +139,8 @@ for j, d in enumerate(drops):
         age = (f - 1 + j * 5) % 15
         rplace(f); hc = T.hand_world(r, (0, 0, r.head_z))
         side = 1 if j % 2 == 0 else -1
-        start = hc + Vector((0.0, side * r.r * 0.95, r.r * 0.55))
-        vel = Vector((0.02, side * 0.035, 0.05)); t = age
+        start = hc + LT * (side * r.r * 0.95) + Vector((0, 0, r.r * 0.55))
+        vel = LT * (side * 0.035) - FW * 0.02 + Vector((0, 0, 0.05)); t = age
         p = start + vel * t + Vector((0, 0, -0.5 * 0.012 * t * t))
         sc = 0.001 if age > 9 else (1.0 if age > 1 else 0.6)
         d.location = p; d.keyframe_insert('location', frame=f); K.key_scale(d, f, sc)
@@ -146,7 +150,7 @@ for f in range(1, FRAMES + 1):
     rplace(f); g = f - (WIPE0 + 8)
     p0 = T.hand_world(r, wipe_hand(WIPE0 + 8))
     if g < 0 or g > 7: fling.location = p0; K.key_scale(fling, f, 0.001)
-    else: fling.location = p0 + Vector((0.05, -0.16, 0.08)) * g + Vector((0, 0, -0.5 * 0.03 * g * g)); K.key_scale(fling, f, 1.2)
+    else: fling.location = p0 + (LT * 0.16 + FW * 0.05 + Vector((0, 0, 0.08))) * g + Vector((0, 0, -0.5 * 0.03 * g * g)); K.key_scale(fling, f, 1.2)
     fling.keyframe_insert('location', frame=f)
 STEP_OBJS = [d for d in drops] + [fling] + newst
 
@@ -181,7 +185,7 @@ for f in range(1, FRAMES + 1):
 WALK_A = Vector((W.HER_HOTEL[0] + 4, W.HER_HOTEL[1] + 6)); WALK_B = Vector((W.HER_CAVE_X, W.SNOUT_Y - 4.5))
 PATH = [WALK_A.lerp(WALK_B, 0.62), WALK_B, Vector((W.HER_CAVE_X, W.SNOUT_Y - 1.0)), Vector((W.HER_CAVE_X, W.SNOUT_Y + 7.0))]
 PLEN = T.path_len(PATH)
-TN = ('her_walk', 'her_cave_floor', 'Terrain')
+TN = ('her_walk', 'her_cave_floor', 'her_trough', 'Terrain')
 SPEED = 0.115
 tourists = []
 for i in range(7):
@@ -208,14 +212,14 @@ T.key_light(PR + Vector((0, 0, 0.8)), (-0.8, -0.7, 0.6), dist=12, size=8, energy
 T.key_light(Vector((OX, OY, OZ + 1.0)), (0.3, -1.0, 0.6), dist=14, size=9, energy=1500)
 cam, tgt, fo = T.cam_rig(PR + Vector((-2.6, -1.7, 1.1)), PR + Vector((-0.35, 0.05, 0.55)), lens=30, fstop=3.2)
 KEYS = [
-    (1,  PR + Vector((-2.4, -3.0, 0.75)), PR + Vector((-0.35, 0.05, 0.62)), 32, PR + Vector((-0.3, 0, 0.6))),
-    (14, PR + Vector((-5.2, -4.6, 1.9)), PR + Vector((-0.5, 0.0, 0.6)), 30, PR + Vector((-0.3, 0, 0.6))),
-    (36, Vector((4.0, -16.0, 23.0)), Vector((11.0, 6.0, 12.0)), 24, Vector((12.0, 4.0, 14.0))),
-    (FRAMES, Vector((-25.5, -17.5, 14.0)), Vector((-4.8, 4.5, 6.5)), 24, Vector((OX, OY, OZ + 1.0))),
+    (1,  PR + FW * 2.6 + LT * 1.1 + Vector((0, 0, 0.75)), PR + FW * 0.4 + Vector((0, 0, 0.62)), 32, PR + FW * 0.3 + Vector((0, 0, 0.6))),
+    (14, PR + FW * 4.8 + LT * 2.6 + Vector((0, 0, 1.9)), PR + FW * 0.5 + Vector((0, 0, 0.5)), 30, PR + Vector((0, 0, 0.6))),
+    (31, Vector((23.5, -13.0, 11.5)), Vector((16.5, 3.0, 8.0)), 26, PR + Vector((0, 0, 0.6))),
+    (FRAMES, Vector((26.0, -30.0, 8.0)), Vector((2.0, 2.0, 8.0)), 22, PR + Vector((0, 0, 0.6))),
 ]
 for f, loc, look, lens, foc in KEYS: T.cam_key_rig(cam, tgt, f, loc, look, lens=lens, fo=fo, focus=foc)
 cam.data.dof.aperture_fstop = 3.2; cam.data.dof.keyframe_insert('aperture_fstop', frame=1)
-cam.data.dof.aperture_fstop = 7.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=36)
+cam.data.dof.aperture_fstop = 7.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=31)
 cam.data.dof.aperture_fstop = 6.0; cam.data.dof.keyframe_insert('aperture_fstop', frame=FRAMES)
 T.smooth_keys()
 # 24 fps renders interpolate between keys: drops that respawn must jump, not fly back up; stitches pop on
@@ -225,7 +229,7 @@ D = os.path.dirname(HERE); NN = '11'
 if mode == 'proj':
     from bpy_extras.object_utils import world_to_camera_view as w2c
     print('RZ', RZ, 'ice', W.ice_z(RX, RY), 'bed', W.bed(RX, RY), 'OZ', OZ, 'glac', W.surf_z(RX, RY, names=('Glacier',)))
-    for f in (1, 14, 24, 36, 48, FRAMES):
+    for f in (1, 14, 24, 31, 48, FRAMES):
         s.frame_set(f)
         pts = dict(rival_head=T.hand_world(r, (0, 0, r.head_z)), owner_head=T.hand_world(o, (0, 0, o.head_z)), owner_feet=Vector((OX, OY, OZ)),
                    her_cave=Vector((W.HER_CAVE_X, W.SNOUT_Y - 1.5, OZ + 1.5)), his_cave=Vector((W.HIS_CAVE_X, W.SNOUT_Y - 1.5, W.bed(18, -1.5) + 1.5)),

@@ -19,7 +19,7 @@ def ray_hit(origin, d, names):
         o = loc + d * 0.003
     return None
 
-FLOOR_NAMES = ('Terrain', 'her_cave_floor', 'his_cave_floor', 'her_cave_icefloor', 'his_cave_icefloor', 'road', 'her_walk', 'his_walk', 'his_hotel_deck')
+FLOOR_NAMES = ('Terrain', 'her_cave_floor', 'his_cave_floor', 'her_cave_icefloor', 'his_cave_icefloor', 'her_cave_trough', 'his_cave_trough', 'road', 'her_walk', 'his_walk', 'his_hotel_deck')
 
 def floor_z(x, y, names=FLOOR_NAMES, up=1.6):
     """Ground under (x, y) cast from just above the bed, so a cave roof or a balcony overhead is ignored."""

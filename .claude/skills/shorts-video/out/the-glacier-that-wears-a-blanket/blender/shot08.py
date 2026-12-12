@@ -22,6 +22,8 @@ H = W.build(sun_energy=5.6)
 K.heatwave(H, 5.6)
 T.anim_setup(FRAMES)
 HR = H['his_hotel']; bpy.context.view_layer.update()
+for o in bpy.data.objects:                                  # balcony posts block the close-up (cantilevered balcony here)
+    if o.name.startswith('his_hotel_post'): o.hide_render = True
 def HW(x, y, z): return HR.matrix_world @ Vector((x, y, z))       # hotel-local -> world (hotel faces -Y)
 Z0 = HR.location.z
 

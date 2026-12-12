@@ -25,6 +25,9 @@ bpy.context.view_layer.update()
 for o in sb:                                                    # sit the bags ON the lumpy fleece (analytic height buries them)
     o.location.z = W.surf_z(o.location.x, o.location.y, names=('Fleece', 'Terrain')) + 0.1
 K.walk_end_posts('her_walk'); K.walk_end_posts('his_walk')
+import kit_q3 as K3                                             # q3's cave workarounds (world.py: grass at the tunnel bottom,
+for _n in ('her', 'his'):                                       # grey first 2.5 m of the bored hole) -- both mouths are in view
+    K3.cave_trough(H[_n + '_cave'], _n + '_trough'); K3.entrance_shell(H[_n + '_cave'], _n + '_entry')
 T.anim_setup(FRAMES)
 
 _c = {}

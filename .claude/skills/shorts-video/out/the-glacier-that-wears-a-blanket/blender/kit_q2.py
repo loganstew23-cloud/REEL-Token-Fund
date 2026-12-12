@@ -160,11 +160,12 @@ def swing_legs(t, seat_local_z, phase, amp=1.0):
 
 
 def laugh_face(t):
-    """Open laughing mouth with happy raised brows (inner ends up), never the angry V."""
+    """Open laughing mouth with high, level brows (reads as joy; inner-up reads worried, inner-down reads angry)."""
     t.expr('laugh')
+    for side in 'LR': t.face['eye' + side].scale = (1.45, 0.45, 0.3)          # eyes squeezed shut with laughter
     for side, u in (('L', 0.3), ('R', -0.3)):
         sgn = 1 if side == 'L' else -1
-        T.set_tube(t.face['brow' + side], [t.surf(u - sgn * 0.12, 0.45, 0.004), t.surf(u + sgn * 0.12, 0.39, 0.004)])
+        T.set_tube(t.face['brow' + side], [t.surf(u - sgn * 0.12, 0.44, 0.004), t.surf(u + sgn * 0.12, 0.45, 0.004)])   # high and level: joy, not worry
     return t
 
 

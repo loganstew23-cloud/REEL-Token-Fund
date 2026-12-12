@@ -166,7 +166,7 @@ for k in range(10):
         tt = (f - f0) / 12; p = p0 + v * tt + Vector((0, 0, -4.9 * tt * tt)); gz = W.surf_z(p.x, p.y, names=('Terrain', 'his_walk')) + 0.15
         if p.z <= gz: p.z = gz; c.location = p; K.key_obj(c, f); break
         c.location = p; c.rotation_euler = (tt * 6, tt * 4, k); K.key_obj(c, f)
-dust = T.snow_puffs('icedust', MOUTH + Vector((0, -2.6, 0.8)), n=36, seed=5, r0=1.5, r1=8.0, f0=36, f1=56, rise=4.0, size=(0.7, 1.7))
+dust = T.snow_puffs('icedust', MOUTH + Vector((0, -2.8, 0.5)), n=26, seed=5, r0=1.5, r1=6.5, f0=36, f1=49, rise=2.5, size=(0.35, 0.9))
 for n_ in bpy.data.materials['SnowPuff'].node_tree.nodes:                  # ice dust a little grey: no white glare blobs
     if n_.type == 'BSDF_DIFFUSE': n_.inputs['Color'].default_value = (0.55, 0.6, 0.66, 1)
 dust_in = T.snow_puffs('icedust_in', LW(0, 7.0, ZF + 0.6), n=12, seed=6, r0=0.5, r1=2.2, f0=27, f1=36, rise=1.2, size=(0.3, 0.7))

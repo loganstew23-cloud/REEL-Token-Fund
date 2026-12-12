@@ -35,8 +35,8 @@ _bz = W.surf_z(RV.x, RV.y, names=('road',))
 crate = T.box('soapbox', (1.0, 0.75, 0.46), (RV.x, RV.y, _bz + 0.23), T.pbr('crate_wood', 'wood_planks_grey', scale=0.8, rough=0.8, tint=(0.82, 0.6, 0.38)), bevel=0.02)
 for k, zz in enumerate((0.08, 0.38)):
     T.box(f'crate_slat{k}', (1.02, 0.77, 0.06), (RV.x, RV.y, _bz + zz), T.pbr('crate_slat', 'wood_planks_grey', scale=0.8, rough=0.8, tint=(0.6, 0.42, 0.26)))
-TP = [(-0.3, -31.8), (1.35, -32.05), (-0.8, -29.05), (1.5, -29.25), (2.05, -32.95)]
-LAUGH_DIR = [(0.6, -0.8), (-0.55, -0.85), (0.35, -0.94), (-0.4, -0.92), (-0.85, -0.55)]
+TP = [(-0.3, -31.25), (1.4, -31.45), (-0.8, -29.05), (1.5, -29.25), (2.05, -32.95)]
+LAUGH_DIR = [(0.15, -1.0), (-0.35, -0.94), (0.35, -0.94), (-0.4, -0.92), (-0.85, -0.55)]
 tour = [W.tourist(i) for i in range(len(TP))]
 for t in tour: T.neck_rig(t)
 
@@ -79,7 +79,7 @@ def rival_frame(f):
     T.pose_true(t, armL=aL, armR=aR, legL=legL, legR=legR)
     if 30 <= f <= 51: K.talk(t, f, 'laugh', 'grin')
     elif 8 <= f < 30: t.expr('proud')
-    else: t.expr('grin')
+    else: t.expr('proud' if f > 51 else 'grin')
     T.look(t, -0.08 if 10 <= f < 26 else 0.0, 0.06 if 10 <= f < 26 else 0.0)
     t.key(f)
     turn = K.chain(f, 0.0, [(8, 4, -22.0), (27, 4, 0.0), (49, 5, -14.0)])
@@ -96,7 +96,7 @@ def tourist_frame(i, t, f):
     rz = K.chain(f, to_rv, [(13 + d, 4, th), (31 + d, 4, tl)])
     laugh = max(0.0, K.snap(f, 31 + d, 4, ant=1, a_amt=0.0, over=0.15))
     bounce = math.sin((f + i) * math.pi / 2) if laugh > 0 else 0.0
-    lean = laugh * (24 + (8 if i == 4 else 0) + 4 * bounce)
+    lean = laugh * ((15 if i < 2 else 24) + (8 if i == 4 else 0) + 4 * bounce)   # front pair bends less: faces stay in frame
     t.place(p + Vector((0, 0, 0.02 * abs(bounce) * laugh)), rz); t.root.rotation_euler = (rad(lean), 0, rz)
     bpy.context.view_layer.update()
     legL, legR = K.planted_legs(t, feet_world(t, p, rz), bend=0.02 + 0.07 * laugh)
