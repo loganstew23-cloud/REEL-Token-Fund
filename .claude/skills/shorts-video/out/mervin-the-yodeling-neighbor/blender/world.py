@@ -175,7 +175,7 @@ def mervin(name='Mervin'):
     red-white checked shirt with puffy sleeves, brown leather lederhosen with green embroidered suspenders, knobbly
     knees, green-striped knee socks, chunky boots, hat of 7 rubber ducks. Returns the LPChar with .ducks (bottom first)."""
     skin = '#f1c19c'
-    shirt = LP.mat('MervinShirt', '#ffffff', checker('chk', '#d8322c', '#f3ece0', 8, 2), 9.0)
+    shirt = LP.mat('MervinShirt', '#ffffff', checker('chk', '#2f63b8', '#f3ece0', 8, 2), 9.0)
     leather = LP.mat('Leather', '#7a4a26', LP.pix_noise('lth', 8, 0.8, 1.0), 6.0)
     green = LP.mat('Suspender', '#2f8a3e', LP.pix_noise('sus', 8, 0.85, 1.0), 8.0)
     socks = LP.mat('MervinSocks', '#ffffff', LP.pix_stripes('sock', '#f0ead8', '#2f8a3e', 8, 1, 2), 5.0)
@@ -228,9 +228,10 @@ def mervin(name='Mervin'):
     LP.ball(f'{name}_adam', 0.018, (0, -0.045, 0.12), SK, c.neck, seg=5, ring=4)
     # ---- face: droopy nose, jug ears, wild side hair, brows, curly moustache, bushy beard, blush
     p, n = c.surf(0, 2, -0.01)
-    nr = LP.empty(f'{name}_noseR', p, c.head); nr.rotation_euler = (n + Vector((0, 0, -0.22))).normalized().to_track_quat('Z', 'Y').to_euler()
+    nr = LP.empty(f'{name}_noseR', p, c.head); nr.rotation_euler = (n + Vector((0, 0, -0.06))).normalized().to_track_quat('Z', 'Y').to_euler()
     LP.loft(f'{name}_nose', [(0, 0.06, 0.055), (0.1, 0.05, 0.045), (0.2, 0.052, 0.05), (0.27, 0.068, 0.064), (0.32, 0.05, 0.05), (0.345, 0.0, 0.0)],
             LP.mat('Nose', '#eea383'), nr, seg=7)
+    LP.ball(f'{name}_nosetip', 0.06, (0, 0, 0.335), LP.mat('NoseTip', '#e0675e', floor=0.25), nr, (1, 1, 0.9), seg=7, ring=5)
     for sx in (1, -1):
         p, n = c.surf(sx * 92, 4, -0.01)
         LP.ball(f'{name}_ear{sx}', 0.07, p + n * 0.025, SK, c.head, (0.45, 0.8, 1.2), seg=7, ring=5)
@@ -248,11 +249,18 @@ def mervin(name='Mervin'):
         for k, (u, v, rr) in enumerate([(10, -14, 0.036), (22, -17, 0.033), (33, -13, 0.028), (40, -5, 0.021)]):   # curly moustache
             p, n = c.surf(sx * u, v, 0.012)
             LP.ball(f'{name}_mst{sx}{k}', rr, p, HR, c.head, (1.2, 0.8, 0.8), seg=6, ring=4)
-    p, n = c.surf(0, -80, -0.03)
-    LP.ball(f'{name}_beard', 0.115, p + Vector((0, -0.05, -0.08)), HR, c.head, (1.05, 0.7, 1.25), ico=True)
+    # forked beard: bushy chin base splitting into two braids with yellow beads
+    p, n = c.surf(0, -74, -0.03)
+    LP.ball(f'{name}_beard', 0.1, p + Vector((0, -0.04, -0.05)), HR, c.head, (1.15, 0.7, 0.95), ico=True)
     for sx in (1, -1):
-        p, n = c.surf(sx * 44, -62, -0.02)
-        LP.ball(f'{name}_beardS{sx}', 0.065, p + Vector((0, -0.01, -0.03)), HR, c.head, (1, 0.8, 1.3), ico=True)
+        p, n = c.surf(sx * 44, -60, -0.02)
+        LP.ball(f'{name}_beardS{sx}', 0.06, p + Vector((0, -0.01, -0.03)), HR, c.head, (1, 0.8, 1.2), ico=True)
+        b0 = p + Vector((-sx * 0.02, -0.06, -0.1))
+        for k in range(4):          # braid: stacked faceted knots, tapering, bead at the end
+            q = b0 + Vector((sx * 0.012 * k, -0.01 * k, -0.045 * (k + 1)))
+            LP.ball(f'{name}_braid{sx}{k}', 0.036 - k * 0.004, q, HR, c.head, (1, 0.9, 1.25), seg=6, ring=4)
+        LP.ball(f'{name}_bead{sx}', 0.028, b0 + Vector((sx * 0.05, -0.04, -0.215)), LP.mat('Bead', '#ffd21a', floor=0.4, spec=0.5, rough=0.3), c.head,
+                seg=6, ring=4)
     # ---- duck tower hat on the crown
     top = LP.empty(f'{name}_hat', (0, 0, 1.98 * r), c.head)
     c.ducks = LP.duck_tower(f'{name}_ducks', top, 7, 0.19)
