@@ -343,6 +343,24 @@ def join(name, objs):
         bpy.ops.object.join()
     objs[0].name = name; return objs[0]
 
+def loft(name, rings, m=None, parent=None, loc=(0, 0, 0), seg=8, cap=(True, True), rot=(0, 0, 0)):
+    """Shaped low-poly solid from rings along Z: rings = [(z, rx, ry, cx, cy)] (cx/cy optional). Flat-shaded facets."""
+    bm = bmesh.new(); loops = []
+    for r_ in rings:
+        z, rx, ry = r_[:3]; cx = r_[3] if len(r_) > 3 else 0.0; cy = r_[4] if len(r_) > 4 else 0.0
+        loops.append([bm.verts.new((cx + rx * math.cos(2 * math.pi * k / seg + math.pi / seg), cy + ry * math.sin(2 * math.pi * k / seg + math.pi / seg), z))
+                      for k in range(seg)])
+    for a, b in zip(loops, loops[1:]):
+        for k in range(seg): bm.faces.new([a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]])
+    if cap[0]: bm.faces.new(list(reversed(loops[0])))
+    if cap[1]: bm.faces.new(loops[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _obj(name, bm, m, parent, loc, rot)
+
+def limb_loft(name, length, prof, m, parent, seg=6):
+    """Limb hanging down from its pivot (z 0 .. -length) with a radius profile [(t 0..1, r)] (puffs, cuffs, knobbly knees)."""
+    return loft(name, [(-t * length, r, r) for t, r in prof], m, parent, seg=seg)
+
 # ==================================================================================== CHARACTER
 SKIN = ['#f2c29b', '#e0a57c', '#c98a5e', '#f6d2b0']
 
@@ -351,7 +369,11 @@ class LPChar:
     Pivots are empties, so posing = rotations; key(f) keys everything. Faces -Y; root at the feet on the ground.
     look: skin, shirt, sleeve, forearm, pants, thigh, shin, shoe (display colours or materials), head_r, neck, torso,
     hip, width, belly (1 = straight, >1 round), arm (upper/fore lengths scale), face extras via callbacks."""
-    def __init__(self, name, hip=0.8, torso=0.55, neck=0.08, head_r=0.21, width=0.32, belly=1.0, limb_r=0.055, mats=None, seg=6):
+    def __init__(self, name, hip=0.8, torso=0.55, neck=0.08, head_r=0.21, width=0.32, belly=1.0, limb_r=0.055, mats=None, seg=6,
+                 head_shape=None, torso_shape=None, googly=False, eye_v=10, eye_u=24, mouth_v=-24):
+        """head_shape: loft rings (z, rx, ry, cx, cy) in head_r units, z 0 = bottom of the chin (head centre at z = head_r);
+        torso_shape: loft rings in metres on the spine; googly: 3D eyeballs with pupils (comic) instead of painted dots."""
+        self.googly, self.eye_v, self.eye_u, self.mouth_v = googly, eye_v, eye_u, mouth_v
         self.name = name; self.hip, self.torso, self.neck_l, self.head_r, self.width = hip, torso, neck, head_r, width
         M = {'skin': SKIN[0], 'shirt': '#dddddd', 'sleeve': None, 'fore': None, 'pants': '#555566', 'thigh': None, 'shin': None,
              'shoe': '#2b2420'}
@@ -367,7 +389,9 @@ class LPChar:
         # pelvis block
         box(f'{name}_pelvis', (width * 0.95, width * 0.62 * max(1, belly * 0.8), 0.16), (0, 0, 0.02), self.m['thigh'], self.hips)
         self.spine = empty(f'{name}_spine', (0, 0, 0.06), self.hips)
-        if belly > 1.0:
+        if torso_shape:
+            loft(f'{name}_torso', torso_shape, self.m['shirt'], self.spine, seg=8)
+        elif belly > 1.0:
             ball(f'{name}_torso', 0.5, (0, 0, torso * 0.48), self.m['shirt'], self.spine, (width * belly, width * belly * 0.85, torso * 1.08), seg=8, ring=6)
         else:
             t = cyl(f'{name}_torso', width * 0.42, width * 0.55, torso, (0, 0, torso / 2), self.m['shirt'], seg=seg, parent=self.spine)
@@ -375,7 +399,13 @@ class LPChar:
         self.neck = empty(f'{name}_neck', (0, 0, torso * 0.96), self.spine)
         cyl(f'{name}_neckm', limb_r * 1.15, limb_r * 1.05, neck + 0.06, (0, 0, (neck + 0.06) / 2 - 0.03), self.m['skin'], seg=5, parent=self.neck)
         self.head = empty(f'{name}_head', (0, 0, neck), self.neck)
-        self.headm = ball(f'{name}_headm', head_r, (0, 0, head_r * 0.92), self.m['skin'], self.head, (1.0, 0.95, 1.05), ico=True)
+        if head_shape:
+            self.headm = loft(f'{name}_headm', [(z * head_r, rx * head_r, ry * head_r, *(c * head_r for c in rest)) for z, rx, ry, *rest in head_shape],
+                              self.m['skin'], self.head, (0, 0, -0.08 * head_r), seg=9)
+            self.hc = Vector((0, 0, head_r * 0.92))
+        else:
+            self.headm = ball(f'{name}_headm', head_r, (0, 0, head_r * 0.92), self.m['skin'], self.head, (1.0, 0.95, 1.05), ico=True)
+            self.hc = Vector((0, 0, head_r * 0.92))
         self.face_z = head_r * 0.98
         # arms
         sh = torso * 0.9; sw = width * (0.5 * max(1.0, belly * 0.9)) + limb_r
@@ -406,11 +436,21 @@ class LPChar:
 
     # ---- face (painted-on: flat black shapes just off the head surface)
     def surf(self, u, v, out=0.004):
-        """Point on the head surface: u = left/right angle (deg, + = character's left), v = up/down angle (deg)."""
-        r = self.head_r; c = Vector((0, 0, r * 0.92))
+        """Point on the real head surface (ray cast onto the head mesh) and its normal, in head space.
+        u = left/right angle (deg, + = character's left), v = up/down angle (deg)."""
         d = Vector((math.sin(rad(u)) * math.cos(rad(v)), -math.cos(rad(u)) * math.cos(rad(v)), math.sin(rad(v))))
-        sc = Vector((1.0, 0.95, 1.05)); p = Vector((d.x * sc.x, d.y * sc.y, d.z * sc.z)) * (r + out)
-        return c + p, d
+        hm = self.headm; B = hm.matrix_basis; Bi = B.inverted(); R = B.to_3x3().inverted()
+        o = Bi @ (self.hc + d * self.head_r * 3); dd = (R @ -d).normalized()
+        me = hm.data
+        if not hasattr(self, '_bvh'):
+            from mathutils.bvhtree import BVHTree
+            self._bvh = BVHTree.FromPolygons([v_.co.copy() for v_ in me.vertices], [tuple(p_.vertices) for p_ in me.polygons])
+        hit, n, i, dist = self._bvh.ray_cast(o, dd)
+        if hit is None:
+            return self.hc + d * (self.head_r + out), d
+        nw = (B.to_3x3() @ n).normalized()
+        if nw.dot(d) < 0: nw = -nw
+        return B @ hit + nw * out, nw
 
     def decal(self, name, u, v, w, h, m=None, seg=6, out=0.006, depth=0.01):
         p, d = self.surf(u, v, out)
@@ -418,22 +458,34 @@ class LPChar:
         o.scale = (w, h, 1); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); return o
 
     def _face(self):
-        r = self.head_r
-        self.whites = {}
-        for side, u in (('L', 24), ('R', -24)):
-            self.whites[side] = self.decal(f'white{side}', u, 10, r * 0.36, r * 0.42, m=mat('EyeWhite', '#f7f5ee', floor=0.55), seg=7, out=0.004)
-            self.eyes[side] = self.decal(f'eye{side}', u - 2, 8, r * 0.16, r * 0.2, out=0.012)
+        r = self.head_r; ev, eu, mv = self.eye_v, self.eye_u, self.mouth_v
+        self.whites = {}; self.pupil_rest = {}
+        for side, u in (('L', eu), ('R', -eu)):
+            if self.googly:
+                p, n = self.surf(u, ev, 0.0)
+                w = ball(f'{self.name}_white{side}', r * 0.27, p + n * r * 0.12, mat('EyeWhite', '#f7f5ee', floor=0.55), self.head, seg=8, ring=6)
+                w.rotation_euler = n.to_track_quat('Z', 'Y').to_euler(); w.scale = (1, 1.12, 0.8)
+                pp = p + n * r * 0.36 + Vector((0, 0, -r * 0.02))
+                e = ball(f'{self.name}_eye{side}', r * 0.12, pp, flat_black(), self.head, seg=6, ring=4)
+                e.rotation_euler = w.rotation_euler; self.pupil_rest[side] = pp.copy()
+                self.whites[side] = w; self.eyes[side] = e
+            else:
+                self.whites[side] = self.decal(f'white{side}', u, ev, r * 0.36, r * 0.42, m=mat('EyeWhite', '#f7f5ee', floor=0.55), seg=7, out=0.004)
+                self.eyes[side] = self.decal(f'eye{side}', u - 2, ev - 2, r * 0.16, r * 0.2, out=0.012)
             STEP.add(self.eyes[side].name); STEP.add(self.whites[side].name)
-        self.mouths['line'] = self.decal('m_line', 0, -22, r * 0.34, r * 0.06, seg=4)
+        self.mouths['line'] = self.decal('m_line', 0, mv + 2, r * 0.34, r * 0.06, seg=4)
         self.mouths['smile'] = self._smile()
-        self.mouths['open'] = self.decal('m_open', 0, -26, r * 0.24, r * 0.26, m=mat('MouthDark', '#3a0d10', floor=0.2), seg=6)
-        self.mouths['yell'] = self.decal('m_yell', 0, -27, r * 0.5, r * 0.52, m=mat('MouthDark', '#3a0d10', floor=0.2), seg=6)
+        self.mouths['open'] = self.decal('m_open', 0, mv - 2, r * 0.26, r * 0.28, m=mat('MouthDark', '#3a0d10', floor=0.2), seg=6)
+        self.mouths['yell'] = self.decal('m_yell', 0, mv - 4, r * 0.5, r * 0.55, m=mat('MouthDark', '#3a0d10', floor=0.2), seg=7)
+        tp, tn = self.surf(0, mv + 3, 0.012)
+        self.teeth = box(f'{self.name}_teeth', (r * 0.3, 0.008, r * 0.09), tp, mat('Teeth', '#f6f3e8', floor=0.5), self.head)
+        self.teeth.rotation_euler = tn.to_track_quat('-Y', 'Z').to_euler(); STEP.add(self.teeth.name)
         for o in self.mouths.values(): STEP.add(o.name)
 
     def _smile(self):
         r = self.head_r; pts = []; faces = []
         for i in range(5):
-            u = -24 + i * 12; v = -20 - 7 * math.cos((i - 2) / 2 * math.pi / 2)
+            u = -24 + i * 12; v = self.mouth_v + 4 - 7 * math.cos((i - 2) / 2 * math.pi / 2)
             p, d = self.surf(u, v, 0.006); q, _ = self.surf(u, v - 5, 0.006); pts += [p, q]
         for i in range(4): faces.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
         o = poly(f'{self.name}_m_smile', pts, faces, self.ink, self.head); STEP.add(o.name); return o
@@ -444,11 +496,22 @@ class LPChar:
                  'laugh': 'yell'}.get(kind, 'line')
         for k, o in self.mouths.items(): o.hide_render = k != mouth; o.hide_viewport = o.hide_render
         e = eyes or {'sleep': 'shut', 'laugh': 'shut', 'wide': 'wide'}.get(kind, 'open')
+        self.teeth.hide_render = mouth != 'yell'
         r = self.head_r
         for side, o in self.eyes.items():
             st = 'shut' if wink == side else e
-            o.scale = {'open': (r * 0.17, r * 0.21, 1), 'wide': (r * 0.12, r * 0.15, 1), 'shut': (r * 0.34, r * 0.06, 1)}[st]
-            self.whites[side].scale = {'open': (r * 0.36, r * 0.42, 1), 'wide': (r * 0.46, r * 0.52, 1), 'shut': (r * 0.001, r * 0.001, 1)}[st]
+            if self.googly:
+                self.whites[side].scale = {'open': (1, 1.12, 0.8), 'wide': (1.25, 1.4, 0.9), 'shut': (1.05, 0.14, 0.7)}[st]
+                o.scale = {'open': (1, 1, 1), 'wide': (0.75, 0.75, 0.75), 'shut': (0.001, 0.001, 0.001)}[st]
+            else:
+                o.scale = {'open': (r * 0.17, r * 0.21, 1), 'wide': (r * 0.12, r * 0.15, 1), 'shut': (r * 0.34, r * 0.06, 1)}[st]
+                self.whites[side].scale = {'open': (r * 0.36, r * 0.42, 1), 'wide': (r * 0.46, r * 0.52, 1), 'shut': (r * 0.001, r * 0.001, 1)}[st]
+
+    def look_at(self, dx=0.0, dz=0.0):
+        """Googly pupils roll: dx > 0 = towards its left, dz > 0 = up (fractions of the eyeball)."""
+        if not self.googly: return
+        for side, o in self.eyes.items():
+            o.location = self.pupil_rest[side] + Vector((dx, 0, dz)) * self.head_r * 0.13
 
     # ---- body
     def pose(self, lean=0.0, twist=0.0, side=0.0, nod=0.0, turn=0.0, tilt=0.0, arms=None, legs=None):
@@ -480,8 +543,10 @@ class LPChar:
         self.root.keyframe_insert('location', frame=f); self.root.keyframe_insert('rotation_euler', frame=f)
         self.hips.keyframe_insert('location', frame=f)
         for o in self.all_pivots()[1:]: o.keyframe_insert('rotation_euler', frame=f)
-        for o in list(self.mouths.values()): o.keyframe_insert('hide_render', frame=f)
+        for o in list(self.mouths.values()) + [self.teeth]: o.keyframe_insert('hide_render', frame=f)
         for o in list(self.eyes.values()) + list(self.whites.values()): o.keyframe_insert('scale', frame=f)
+        if self.googly:
+            for o in self.eyes.values(): o.keyframe_insert('location', frame=f)
 
     def bob(self, dz):
         """Raise/lower the hips (squash, jump, crouch) relative to standing."""

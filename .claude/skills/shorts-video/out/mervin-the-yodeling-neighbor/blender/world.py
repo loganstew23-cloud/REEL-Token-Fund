@@ -153,37 +153,108 @@ def sweater_on(house, show=1.0):
     return root
 
 # ------------------------------------------------------------------------------------------- cast
+def strap(name, a, b, w, t, m, parent):
+    """Flat strap (suspender, belt) from point a to b in parent space, its face towards -Y."""
+    a, b = Vector(a), Vector(b); d = b - a
+    o = LP.box(name, (w, t, d.length), (a + b) / 2, m, parent)
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); return o
+
+def checker(name, c1, c2, n=8, cell=2):
+    A = tuple(x for x in LP.lin(c1)); B = tuple(x for x in LP.lin(c2))
+    A = tuple(x ** (1 / 2.2) for x in A); B = tuple(x ** (1 / 2.2) for x in B)
+    return LP._img(name, n, n, lambda x, y: A if ((x // cell) + (y // cell)) % 2 == 0 else B)
+
+MERVIN_HEAD = [(0.0, 0.30, 0.30, 0, -0.12), (0.2, 0.62, 0.6, 0, -0.1), (0.5, 0.88, 0.82, 0, -0.04), (0.85, 0.98, 0.9, 0, 0.0),
+               (1.25, 0.98, 0.92, 0, 0.02), (1.6, 0.86, 0.84, 0, 0.03), (1.9, 0.6, 0.62, 0, 0.04), (2.08, 0.22, 0.24, 0, 0.04)]
+MERVIN_TORSO = [(0.0, 0.14, 0.11), (0.08, 0.16, 0.14, 0, -0.015), (0.2, 0.17, 0.155, 0, -0.035), (0.32, 0.155, 0.125, 0, -0.015),
+                (0.45, 0.16, 0.11), (0.55, 0.19, 0.1), (0.6, 0.13, 0.08), (0.64, 0.06, 0.05)]
+
 def mervin(name='Mervin'):
-    """Tall, skinny: long neck, huge pointy nose, bushy orange beard, green lederhosen + suspenders, striped socks,
-    hat of 7 rubber ducks. Returns the LPChar with .ducks (pivots, bottom first)."""
-    socks = LP.mat('MervinSocks', '#ffffff', LP.pix_stripes('sock', '#e8e2d2', '#c8302a', 8, 1, 2), 4.0)
-    c = LP.LPChar(name, hip=1.0, torso=0.58, neck=0.3, head_r=0.2, width=0.27, limb_r=0.05,
-                  mats={'skin': '#f0c09a', 'shirt': '#efe8da', 'pants': '#2f7d3a', 'thigh': '#2f7d3a', 'shin': socks, 'shoe': '#4a2e1e'})
-    G = LP.mat('Lederhosen', '#2f7d3a')
-    t = c.torso
-    for sx in (1, -1):     # suspenders over the shirt
-        LP.box(f'{name}_susp{sx}', (0.05, 0.03, c.torso * 0.95), (sx * 0.075, -c.width * 0.27, c.torso * 0.5), G, c.spine, rot=(rad(-4), rad(sx * 6), 0))
-    LP.box(f'{name}_bib', (0.2, 0.025, 0.05), (0, -c.width * 0.3, c.torso * 0.62), G, c.spine)
+    """Mervin v2 (user asked for a different, much better character): tall and lanky with a little belly pot, egg head with
+    big googly eyes, huge droopy nose, jug ears, wild orange side-hair, bushy brows, curly moustache and bushy beard;
+    red-white checked shirt with puffy sleeves, brown leather lederhosen with green embroidered suspenders, knobbly
+    knees, green-striped knee socks, chunky boots, hat of 7 rubber ducks. Returns the LPChar with .ducks (bottom first)."""
+    skin = '#f1c19c'
+    shirt = LP.mat('MervinShirt', '#ffffff', checker('chk', '#d8322c', '#f3ece0', 8, 2), 9.0)
+    leather = LP.mat('Leather', '#7a4a26', LP.pix_noise('lth', 8, 0.8, 1.0), 6.0)
+    green = LP.mat('Suspender', '#2f8a3e', LP.pix_noise('sus', 8, 0.85, 1.0), 8.0)
+    socks = LP.mat('MervinSocks', '#ffffff', LP.pix_stripes('sock', '#f0ead8', '#2f8a3e', 8, 1, 2), 5.0)
+    boot = LP.mat('Boot', '#3e2717', LP.pix_noise('bt', 8, 0.8, 1.0), 6.0); sole = LP.mat('Sole', '#1c1512')
+    SK = LP.mat(f'{name}_skin', skin)
+    c = LP.LPChar(name, hip=1.0, torso=0.64, neck=0.24, head_r=0.19, width=0.3, limb_r=0.05, head_shape=MERVIN_HEAD, torso_shape=MERVIN_TORSO,
+                  googly=True, eye_v=16, eye_u=27, mouth_v=-38,
+                  mats={'skin': skin, 'shirt': shirt, 'sleeve': shirt, 'pants': leather, 'thigh': leather, 'shin': socks, 'shoe': boot})
+    r = c.head_r
+    # ---- swap the plain limbs for shaped ones
+    for side in 'LR':
+        for part in ('ua', 'fa', 'th', 'sn', 'ft', 'mit'):
+            o = bpy.data.objects.get(f'{name}_{part}{side}')
+            if o: bpy.data.objects.remove(o)
+        sh, el, hd = c.arm[side]; hp, kn, an = c.leg[side]; sx = 1 if side == 'L' else -1
+        ua, fa = -el.location.z, -hd.location.z; th, sn = -kn.location.z, -an.location.z
+        LP.limb_loft(f'{name}_ua{side}', ua, [(0, 0.06), (0.12, 0.088), (0.55, 0.086), (0.85, 0.064), (1.0, 0.058)], shirt, sh)
+        LP.cyl(f'{name}_cuff{side}', 0.062, 0.062, 0.05, (0, 0, 0.0), LP.mat('Cuff', '#f3ece0'), seg=7, parent=el)
+        LP.limb_loft(f'{name}_fa{side}', fa, [(0, 0.044), (0.45, 0.042), (1.0, 0.034)], SK, el)
+        LP.ball(f'{name}_mit{side}', 0.06, (0, -0.005, -0.055), SK, hd, (0.85, 0.7, 1.15), seg=7, ring=5)
+        LP.ball(f'{name}_thumb{side}', 0.026, (-sx * 0.035, -0.04, -0.03), SK, hd, (1, 1, 1.4), seg=5, ring=4)
+        LP.limb_loft(f'{name}_th{side}', th * 0.78, [(0, 0.09), (0.5, 0.085), (0.92, 0.08), (1.0, 0.088)], leather, hp)
+        LP.limb_loft(f'{name}_thk{side}', th, [(0.74, 0.05), (1.0, 0.048)], SK, hp)
+        LP.ball(f'{name}_knee{side}', 0.062, (0, -0.012, 0), SK, kn, (1, 1, 1.1), seg=7, ring=5)
+        LP.limb_loft(f'{name}_sn{side}', sn - 0.08, [(0, 0.05), (0.15, 0.06), (0.4, 0.064), (1.0, 0.048)], socks, kn)
+        LP.box(f'{name}_sockcuff{side}', (0.13, 0.13, 0.035), (0, 0, -0.02), LP.mat('SockCuff', '#2f8a3e'), kn)
+        # chunky boot: shaft + foot + toe + sole, sole bottom on the ground (ankle pivot is 0.07 up)
+        LP.cyl(f'{name}_bshaft{side}', 0.068, 0.072, 0.16, (0, 0, -0.0), boot, seg=7, parent=an)
+        LP.box(f'{name}_bfoot{side}', (0.14, 0.24, 0.09), (0, -0.05, -0.025), boot, an)
+        LP.ball(f'{name}_btoe{side}', 0.075, (0, -0.16, -0.03), boot, an, (1, 1.1, 0.75), seg=7, ring=4)
+        LP.box(f'{name}_bsole{side}', (0.16, 0.34, 0.03), (0, -0.075, -0.07 + 0.015), sole, an)
+        LP.box(f'{name}_blace{side}', (0.06, 0.012, 0.08), (0, -0.075, 0.03), LP.mat('Lace', '#e8dcc0'), an, rot=(math.radians(-20), 0, 0))
+    # ---- lederhosen: seat, front flap with buttons, suspenders + embroidered chest bar
+    pel = bpy.data.objects[f'{name}_pelvis']; pel.scale = (1.05, 1.25, 1.4)
+    LP.loft(f'{name}_seat', [(-0.1, 0.16, 0.12), (0.0, 0.17, 0.155, 0, -0.01), (0.12, 0.165, 0.15, 0, -0.025)], leather, c.hips, seg=8)
+    flap = LP.box(f'{name}_flap', (0.2, 0.02, 0.14), (0, -0.17, 0.02), leather, c.hips)
+    for bx in (-0.08, 0.08):
+        LP.cyl(f'{name}_btn{bx}', 0.014, 0.014, 0.01, (bx, -0.183, 0.07), LP.mat('Horn', '#e8dcc0'), seg=6, parent=c.hips, rot=(math.radians(90), 0, 0))
+    for sx in (1, -1):
+        strap(f'{name}_susp{sx}', (sx * 0.075, -0.175, 0.12), (sx * 0.1, -0.11, 0.56), 0.045, 0.015, green, c.spine)
+        strap(f'{name}_suspB{sx}', (sx * 0.1, -0.11, 0.56), (sx * 0.08, 0.1, 0.56), 0.045, 0.015, green, c.spine)
+    bar = LP.box(f'{name}_bar', (0.2, 0.016, 0.06), (0, -0.133, 0.4), green, c.spine)
+    for k in range(5):     # embroidered edelweiss on the bar
+        a = k / 5 * 2 * math.pi
+        LP.ball(f'{name}_edel{k}', 0.009, (math.cos(a) * 0.014, -0.01, math.sin(a) * 0.014), LP.mat('Edelweiss', '#ffffff', floor=0.5), bar, seg=4, ring=3)
+    LP.ball(f'{name}_edelC', 0.007, (0, -0.012, 0), LP.mat('EdelC', '#f2c21a', floor=0.5), bar, seg=4, ring=3)
     for sx in (1, -1):     # shirt collar points
-        LP.poly(f'{name}_collar{sx}', [(0, -0.07, 0), (sx * 0.1, -0.06, 0.0), (sx * 0.05, -0.1, -0.08)], [(0, 1, 2)], LP.mat(f'{name}_shirt', '#efe8da'),
-                c.neck, solid=0.015)
-    LP.box(f'{name}_lhtop', (c.width * 0.9, c.width * 0.62, 0.14), (0, 0, 0.05), G, c.spine)
-    # huge pointy nose
-    p, d = c.surf(0, 2, 0.0)
-    nose = LP.cyl(f'{name}_nose', 0.07, 0.0, 0.3, p + d * 0.14, LP.mat('MervinNose', '#f2b08e'), seg=5, parent=c.head)
-    nose.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    # bushy orange beard hanging below the mouth
-    B = LP.mat('Beard', '#e0741c', LP.pix_noise('brd', 8, 0.75, 1.0), 6.0)
-    p, d = c.surf(0, -64, -0.02)
-    LP.ball(f'{name}_beard', 0.115, p + Vector((0, -0.03, -0.06)), B, c.head, (1.0, 0.6, 1.15), ico=True)
+        LP.poly(f'{name}_collar{sx}', [(0, -0.055, 0.0), (sx * 0.085, -0.045, 0.0), (sx * 0.04, -0.085, -0.07)], [(0, 1, 2)], LP.mat('Cuff', '#f3ece0'),
+                c.neck, solid=0.012)
+    LP.ball(f'{name}_adam', 0.018, (0, -0.045, 0.12), SK, c.neck, seg=5, ring=4)
+    # ---- face: droopy nose, jug ears, wild side hair, brows, curly moustache, bushy beard, blush
+    p, n = c.surf(0, 2, -0.01)
+    nr = LP.empty(f'{name}_noseR', p, c.head); nr.rotation_euler = (n + Vector((0, 0, -0.22))).normalized().to_track_quat('Z', 'Y').to_euler()
+    LP.loft(f'{name}_nose', [(0, 0.06, 0.055), (0.1, 0.05, 0.045), (0.2, 0.052, 0.05), (0.27, 0.068, 0.064), (0.32, 0.05, 0.05), (0.345, 0.0, 0.0)],
+            LP.mat('Nose', '#eea383'), nr, seg=7)
     for sx in (1, -1):
-        p, d = c.surf(sx * 46, -50, -0.015)
-        LP.ball(f'{name}_beardS{sx}', 0.06, p, B, c.head, (1, 0.8, 1.2), ico=True)
-    # tiny bushy brows
+        p, n = c.surf(sx * 92, 4, -0.01)
+        LP.ball(f'{name}_ear{sx}', 0.07, p + n * 0.025, SK, c.head, (0.45, 0.8, 1.2), seg=7, ring=5)
+        LP.ball(f'{name}_earin{sx}', 0.04, p + n * 0.05, LP.mat('EarIn', '#d98a76'), c.head, (0.3, 0.6, 0.9), seg=6, ring=4)
+    HR = LP.mat('Beard', '#e0741c', LP.pix_noise('brd', 8, 0.75, 1.0), 6.0)
     for sx in (1, -1):
-        c.decal(f'brow{sx}', sx * 22, 28, c.head_r * 0.3, c.head_r * 0.08, m=B, seg=4, depth=0.02)
-    # duck tower hat on top of the head
-    top = LP.empty(f'{name}_hat', (0, 0, c.head_r * 1.82), c.head)
+        for k, (u, v, L) in enumerate([(70, 40, 0.16), (100, 34, 0.2), (125, 26, 0.17), (85, 52, 0.12), (110, 50, 0.14)]):
+            p, n = c.surf(sx * u, v, -0.02)
+            o = LP.cyl(f'{name}_hair{sx}{k}', 0.05, 0.0, L, p + n * L * 0.45, HR, seg=5, parent=c.head)
+            o.rotation_euler = (n + Vector((0, 0, 0.35))).normalized().to_track_quat('Z', 'Y').to_euler()
+        p, n = c.surf(sx * 27, 34, 0.0)
+        b = LP.box(f'{name}_brow{sx}', (0.1, 0.03, 0.035), p + n * 0.01, HR, c.head)
+        b.rotation_euler = n.to_track_quat('-Y', 'Z').to_euler(); b.rotation_euler.y += math.radians(sx * 14)
+        c.decal(f'blush{sx}', sx * 40, -12, r * 0.3, r * 0.2, m=LP.mat('Blush', '#ef8f8a', floor=0.4), seg=7, out=0.004)
+        for k, (u, v, rr) in enumerate([(10, -14, 0.036), (22, -17, 0.033), (33, -13, 0.028), (40, -5, 0.021)]):   # curly moustache
+            p, n = c.surf(sx * u, v, 0.012)
+            LP.ball(f'{name}_mst{sx}{k}', rr, p, HR, c.head, (1.2, 0.8, 0.8), seg=6, ring=4)
+    p, n = c.surf(0, -80, -0.03)
+    LP.ball(f'{name}_beard', 0.115, p + Vector((0, -0.05, -0.08)), HR, c.head, (1.05, 0.7, 1.25), ico=True)
+    for sx in (1, -1):
+        p, n = c.surf(sx * 44, -62, -0.02)
+        LP.ball(f'{name}_beardS{sx}', 0.065, p + Vector((0, -0.01, -0.03)), HR, c.head, (1, 0.8, 1.3), ico=True)
+    # ---- duck tower hat on the crown
+    top = LP.empty(f'{name}_hat', (0, 0, 1.98 * r), c.head)
     c.ducks = LP.duck_tower(f'{name}_ducks', top, 7, 0.19)
     c.expr('neutral')
     return c
