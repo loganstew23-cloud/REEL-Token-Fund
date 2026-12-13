@@ -256,8 +256,8 @@ LP.area('Q2_key', MP + Vector((1.5, -3.0, 2.6)), MP + Vector((0.6, 0, 1.2)), ene
 
 # ---------------------------------------------------------------- camera: side-on to the arch, follows Mervin, pushes in on the pull, tilts up
 cam = LP.camera((0, 0, 0), (0, 0, 0), 24)
-LP.cam_key(cam, 1, O + Vector((0.0, 0.45, 1.45)), O + Vector((-3.0, 2.05, 1.95)), lens=20)
-LP.cam_key(cam, ALARM + 3, O + Vector((-0.35, 0.1, 1.45)), O + Vector((-2.4, 2.0, 1.85)), lens=20)
+LP.cam_key(cam, 1, O + Vector((0.0, 1.2, 1.45)), O + Vector((-3.0, 2.0, 1.95)), lens=20)
+LP.cam_key(cam, ALARM + 3, O + Vector((-0.4, 0.8, 1.45)), O + Vector((-2.4, 2.0, 1.85)), lens=20)
 LP.cam_key(cam, STOP, O + Vector((-1.5, -1.6, 1.35)), O + Vector((-1.1, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 26, O + Vector((-1.0, -1.35, 1.2)), O + Vector((-0.85, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 40, O + Vector((-0.95, -1.15, 1.2)), O + Vector((-0.8, 2.0, 1.2)), lens=22)
