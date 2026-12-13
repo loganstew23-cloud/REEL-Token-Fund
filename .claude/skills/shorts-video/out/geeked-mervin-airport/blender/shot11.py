@@ -35,9 +35,9 @@ root_w = chain[0].matrix_world.translation.copy()           # near wing root (wo
 tip0 = chain[-1].matrix_world.translation.copy()             # tip at rest (frame 1, bend 0)
 
 # ---- big yellow curved arrows above and below the tip (they face the camera, curl the way the tip swings)
-RA = 3.2; AC = Vector((tip0.x - RA, tip0.y + 0.6, tip0.z))
-A_up = K.curved_arrow('ArrowUp', AC, RA, 166, 122, width=0.5, thick=0.1, head=1.1, rot=(0, 0, rad(180)))
-A_dn = K.curved_arrow('ArrowDn', AC, RA, 194, 238, width=0.5, thick=0.1, head=1.1, rot=(0, 0, rad(180)))
+RA = 2.6; AC = Vector((tip0.x + RA, tip0.y - 0.8, tip0.z))
+A_up = K.curved_arrow('ArrowUp', AC, RA, 162, 112, width=0.42, thick=0.08, head=0.9)
+A_dn = K.curved_arrow('ArrowDn', AC, RA, 198, 248, width=0.42, thick=0.08, head=0.9)
 for f in range(1, FRAMES + 1, 2):
     v = math.cos((f - 1) / PER * 2 * math.pi)          # >0 tip moving up
     for o, sg in ((A_up, 1), (A_dn, -1)):
@@ -59,28 +59,28 @@ duck.scale = (1, 1, 1); duck.keyframe_insert('scale', frame=1)
 
 # ---- camera: low on the tarmac behind the near wing, looking forward across it; slow drift + gentle push
 cam = LP.camera((0, 0, 0), (0, 0, 0), 24)
-LP.cam_key(cam, 1, Vector((P.x - 9.0, 56.0, 6.2)), Vector((P.x - 1.0, 33.0, 3.0)), lens=22)
-LP.cam_key(cam, 26, Vector((P.x - 8.2, 55.4, 6.0)), Vector((P.x - 1.0, 33.0, 3.0)), lens=22.5)
-LP.cam_key(cam, FRAMES, Vector((P.x - 7.4, 54.8, 5.8)), Vector((P.x - 1.0, 33.0, 3.0)), lens=23)
+LP.cam_key(cam, 1, Vector((P.x - 3.2, P.y + 2.4, 4.9)), Vector((P.x - 0.8, P.y + 16.0, 2.6)), lens=18)
+LP.cam_key(cam, 26, Vector((P.x - 3.0, P.y + 2.6, 4.8)), Vector((P.x - 0.9, P.y + 16.0, 2.7)), lens=18)
+LP.cam_key(cam, FRAMES, Vector((P.x - 2.8, P.y + 2.8, 4.7)), Vector((P.x - 1.0, P.y + 16.0, 2.8)), lens=18.5)
 
 # ---- wind streaks blowing left -> right across the frame, windsock flapping the same way
 bpy.context.scene.frame_set(1); bpy.context.view_layer.update()
 Mc = cam.matrix_world.to_3x3(); right = Mc @ Vector((1, 0, 0)); up = Mc @ Vector((0, 0, 1)); fwd = Mc @ Vector((0, 0, -1))
-K.streaks('Wind', cam.location + fwd * 14.0 + up * 2.0, right, up, fwd, FRAMES, n=24, span=(18.0, 16.0), depth=(-6.0, 6.0), speed=1.6)
-ws = K.windsock('Sock', (P.x - 9.5, 47.0, 0), 4, rot_z=math.degrees(math.atan2(right.y, right.x)))
+K.streaks('Wind', cam.location + fwd * 9.0 + up * 1.5, right, up, fwd, FRAMES, n=24, span=(12.0, 14.0), depth=(-4.0, 6.0), speed=1.2)
+ws = K.windsock('Sock', (P.x + 7.0, P.y + 15.0, 0), 4, rot_z=math.degrees(math.atan2(right.y, right.x)))
 K.sock_flap(ws, FRAMES, amp=12, period=6, droop=3)
 # taxiway clutter: a couple of orange cones (one blown over and rolling)
-for k, (dx, dy) in enumerate(((5.5, 49.0), (-6.0, 51.0))):
+for k, (dx, dy) in enumerate(((3.5, P.y + 9.0), (-5.0, P.y + 11.0))):
     c = LP.cyl(f'Cone{k}', 0.2, 0.03, 0.55, (P.x + dx, dy, 0.275), LP.mat('Cone', W.ORANGE, floor=0.4), seg=6)
 cone = bpy.data.objects['Cone1']
 for f in (1, FRAMES):
     a = (f - 1) / (FRAMES - 1)
-    cone.location = (P.x - 6.0 + right.x * 2.2 * a, 51.0 + right.y * 2.2 * a, 0.2); cone.rotation_euler = (rad(90), rad(720 * a), math.atan2(right.y, right.x) + rad(90))
+    cone.location = (P.x - 5.0 + right.x * 2.2 * a, P.y + 11.0 + right.y * 2.2 * a, 0.2); cone.rotation_euler = (rad(90), rad(720 * a), math.atan2(right.y, right.x) + rad(90))
     cone.keyframe_insert('location', frame=f); cone.keyframe_insert('rotation_euler', frame=f)
 LP.LINEAR.add('Cone1')
 
 # ---- light: soft warm fill on the wing from the camera side
-LP.area('WingFill', Vector((P.x - 4, 52, 6)), Vector((P.x - 1, 40, 2.5)), energy=1500, rgb=(1.0, 0.92, 0.8), size=8)
+LP.area('WingFill', Vector((P.x - 6, P.y + 6, 8)), Vector((P.x - 1, P.y + 10, 2.5)), energy=1500, rgb=(1.0, 0.92, 0.8), size=8)
 
 if os.environ.get('Q4REPORT'):
     K.report(cam, {'tip': lambda: chain[-1].matrix_world.translation, 'root': root_w, 'nose': P + Vector((14, 0, 0)), 'tail': P + Vector((-12, 0, 4)),
