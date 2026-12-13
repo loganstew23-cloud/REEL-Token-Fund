@@ -29,15 +29,15 @@ def MP(f, lean=0, side=0, nod=0, turn=0, tilt=0, expr='smile', wink=None, look=(
     mv.place(MF, 16); mv.pose(lean=lean, side=side, nod=nod, turn=turn, tilt=tilt,
                                arms=arms or {'L': (8, 10, 30), 'R': (8, 10, 30)}, legs={'L': (0, 4, 0), 'R': (0, 4, 0)})
     mv.expr(expr, wink=wink); mv.look_at(*look); mv.key(f)
-MP(1, lean=4, side=-14, turn=-10, tilt=-8, expr='neutral', look=(0.6, 0))         # leaning out of frame left
-MP(3, lean=8, side=-18, turn=-12, tilt=-10, expr='neutral', look=(0.6, 0))        # anticipation
-MP(6, lean=14, side=5, turn=4, tilt=6, nod=4, expr='smile', look=(0, 0))          # leans in, overshoot
-MP(8, lean=12, side=2, turn=-6, tilt=2, nod=2, expr='smile')
-MP(10, lean=13, side=3, turn=-10, tilt=8, nod=6, expr='smile', wink='L')            # slow, exaggerated wink: head tips into it
-MP(15, lean=14, side=3, turn=-12, tilt=10, nod=8, expr='smile', wink='L', look=(-0.3, 0))
-MP(17, lean=12, side=2, turn=2, tilt=3, nod=3, expr='smile', look=(0.4, 0))
-MP(22, lean=10, side=0, turn=20, tilt=2, nod=2, expr='smile', look=(0.8, 0))       # glances right at the goose
-MP(FRAMES, lean=8, side=0, turn=22, tilt=0, nod=2, expr='smile', look=(0.8, 0))
+MP(1, lean=-4, side=-14, turn=-10, tilt=-8, expr='neutral', look=(0.6, 0))         # leaning out of frame left
+MP(3, lean=-8, side=-18, turn=-12, tilt=-10, expr='neutral', look=(0.6, 0))        # anticipation
+MP(6, lean=-14, side=5, turn=4, tilt=6, nod=-4, expr='smile', look=(0, 0))          # leans in, overshoot
+MP(8, lean=-12, side=2, turn=-6, tilt=2, nod=-2, expr='smile')
+MP(10, lean=-13, side=3, turn=-10, tilt=8, nod=-6, expr='smile', wink='L')            # slow, exaggerated wink: head tips into it
+MP(15, lean=-14, side=3, turn=-12, tilt=10, nod=-8, expr='smile', wink='L', look=(-0.3, 0))
+MP(17, lean=-12, side=2, turn=2, tilt=3, nod=-3, expr='smile', look=(0.4, 0))
+MP(22, lean=-10, side=0, turn=20, tilt=2, nod=-2, expr='smile', look=(0.8, 0))       # glances right at the goose
+MP(FRAMES, lean=-8, side=0, turn=22, tilt=0, nod=-2, expr='smile', look=(0.8, 0))
 for i, f in enumerate((1, 3, 6, 8, 10, 15, 17, 22, 30, 40, FRAMES)):
     W.duck_wobble(mv, f, amp=(1.0 if i % 2 else -1.0) * (1.4 if f in (6, 8) else 0.6), phase=i * 0.8)
 

@@ -15,6 +15,7 @@ rad = math.radians
 
 s = W.setup(spp, pct, 'night')
 st = W.street(sweater=True)
+import kit_q3 as K3; K3.fix_thermo()                    # same wider porch-thermometer board as shots 7/9 (your porch is in the wide end frame)
 LR = K.mervin_living_room()
 FZ = LR['floor_z']
 T.anim_setup(FRAMES)
@@ -36,7 +37,7 @@ for f in range(1, YODEL_END + 1, 6):                     # sleeping straight thr
     Y(f, chest=0.0 if (f // 6) % 2 == 0 else 0.012)
 SN = [(40, 'sleep', 0.0), (44, 'open', 0.02), (48, 'sleep', 0.0), (52, 'open', 0.02), (FRAMES, 'open', 0.015)]   # whistling snore
 for f, e, ch in SN:
-    Y(f, e, chest=ch, nod=-4 if e == 'open' else 0, eyes='shut')
+    Y(f, e, chest=ch, nod=4 if e == 'open' else 0, eyes='shut')
 hat = LP.empty('YouHat', (0, 0, you.head_r * 1.9), you.head)
 ducks = LP.duck_tower('YouDucks', hat, 5, 0.17, tag=False)
 for f in range(1, FRAMES + 1, 3):                         # tower curls up to the ceiling and trembles to the yodel / snore
@@ -73,7 +74,7 @@ needle_objs, knit = K.needles(mv)
 def M(f, flip, nod, expr='smile'):
     mv.place(SEATPOS, rz, drop=0.37)
     a, b = (88, 70) if flip else (70, 88)
-    mv.pose(lean=6, nod=nod, turn=12, arms={'L': (38, 14, a, 10), 'R': (38, 14, b, 10)}, legs={'L': (82, 6, 82), 'R': (82, 6, 82)})
+    mv.pose(lean=-6, nod=-nod, turn=12, arms={'L': (38, 14, a, 10), 'R': (38, 14, b, 10)}, legs={'L': (82, 6, 82), 'R': (82, 6, 82)})
     mv.expr(expr); mv.key(f)
 for f in range(1, FRAMES + 1, 2):
     beat = ((f - 1) // 4) % 2 == 0
@@ -86,14 +87,14 @@ K.flicker(LR['fire'], FRAMES)
 # ---- outside: snow, chimney smoke, moon
 WIN = LR['win_centre']
 HEAD0 = Vector((4.2, BODY_Y, SEAT + 0.6))                # your face + the duck tower
-ACT = Vector((5.0, 1.2, 1.25))                           # middle of the room action (you, goose, Mervin)
-END = Vector((3.0, -31.0, 5.2)); LOOK_OUT = Vector((5.6, 0.0, 5.0))
+ACT = Vector((5.25, 1.2, 1.3))                            # middle of the room action (you, goose, Mervin)
+END = Vector((2.4, -31.0, 6.6)); LOOK_OUT = Vector((5.6, 0.0, 4.6))
 dl = (WIN - END).normalized()                             # outside line, through the window centre
 S1 = Vector((3.95, -0.55, 1.65))                            # close on you
 W_in = WIN + dl * 0.7
 # path: cubic from S1 to W_in (arriving along -dl), then straight out through the window to END; sampled by arc length
 def cubic(a, b, c, d, t): return a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3
-pts = [cubic(S1, S1 + Vector((-0.1, -1.0, 0.05)), W_in + dl * 1.2, W_in, i / 60) for i in range(61)]
+pts = [cubic(S1, S1 + Vector((1.1, -1.4, 0.15)), W_in + dl * 1.4 + Vector((0.5, 0, 0)), W_in, i / 60) for i in range(61)]   # swing right (reveal Mervin), then out the window
 pts += [W_in.lerp(END, i / 120) for i in range(1, 121)]
 acc = [0.0]
 for p0, p1 in zip(pts, pts[1:]): acc.append(acc[-1] + (p1 - p0).length)
@@ -105,13 +106,15 @@ def at(dist):
     return pts[-1]
 cam = LP.camera(S1, HEAD0, 26); cpath = []
 for f in range(1, FRAMES + 1):
-    u = T.ease((f - 1) / (FRAMES - 1)); c0 = 0.8
+    u = T.ease((f - 1) / (FRAMES - 1)); c0 = 2.0
     dist = c0 * ((1 + Ltot / c0) ** u - 1)
     loc = at(dist)
-    look = HEAD0.lerp(ACT, T.ease(dist / (D_WIN - 0.6))).lerp(LOOK_OUT, T.ease((dist - D_WIN) / 12.0))
+    look = HEAD0.lerp(ACT, T.ease((f - 5) / 15)).lerp(LOOK_OUT, T.ease((dist - D_WIN) / 12.0))   # pan to the room by f20, then to the house
     LP.cam_key(cam, f, loc, look, lens=24); cpath.append(loc.copy())
 LP.snowfall('snow', Vector((4.5, -19.0, 4.0)), (34, 29, 14), 900, FRAMES, avoid=cpath[::2], avoid_r=0.9)
-LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
+import kit_q1 as K1
+K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)       # LP.smoke drifts off the chimney in long shots
+K1.fix_gables()                                                   # world gable_house(ridge='x') leaves gable ends open
 LP.moon(END, Vector((0.35, 0.8, 0.5)), dist=420, r=30)
 
 LP.finish()

@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector, Matrix
 import toolkit as T, lowpoly as LP
 import kit_q2 as K
+import kit_q1 as K1                 # shared fixes from q1: looping chimney smoke, closed gable ends
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
@@ -18,7 +19,7 @@ FRAMES = 39; KEYF = dict(a=1, b=21, c=FRAMES)
 rad = math.radians
 
 s = W.setup(spp, pct, 'day')
-st = W.street()
+st = W.street(); K1.fix_gables()
 M = W.MERVIN_HOUSE
 T.anim_setup(FRAMES)
 RX, RY, RZ = st['mervin']['ridge']; TOP = M['h'] + M['roof_h'] + 0.12
@@ -59,14 +60,14 @@ KB = {'L': (18, -12, 70, 0), 'R': (26, -18, 58, 0)}
 # beat 1: knitting furiously (needles swap every frame), rocking, the knit grows and piles up
 for f in range(1, 12):
     a = 7 * math.sin((f - 1) / 5.5 * math.pi)
-    seated(f, a, lean=12 + (3 if f % 2 else 0), nod=14, turn=(-6 if f % 2 else 6), tilt=(4 if f % 2 else -4),
+    seated(f, a, lean=-12 - (3 if f % 2 else 0), nod=-14, turn=(-6 if f % 2 else 6), tilt=(4 if f % 2 else -4),
            arms=KA if f % 2 else KB, expr='open' if f % 3 else 'smile', look=(0, -0.6))
 for f, sc in ((1, 0.45), (6, 0.75), (11, 1.0)):
     pile.scale = (sc, sc, sc); pile.keyframe_insert('scale', frame=f)
     swatch.scale = (1, 1, 0.4 + 0.6 * sc); swatch.keyframe_insert('scale', frame=f)
 # 12: scoops the pile up (arms down to it), 13: bundle in arms, crouch (anticipation)
-seated(12, 3, lean=40, nod=20, turn=20, arms={'L': (35, 30, 20), 'R': (55, 10, 30)}, expr='wide', look=(0.6, -0.5))
-seated(13, 0, lean=24, nod=-4, arms={'L': (60, -10, 70), 'R': (60, -10, 70)}, expr='smile', bob=-0.1)
+seated(12, 3, lean=-40, nod=-20, turn=20, arms={'L': (35, 30, 20), 'R': (55, 10, 30)}, expr='wide', look=(0.6, -0.5))
+seated(13, 0, lean=-24, nod=4, arms={'L': (60, -10, 70), 'R': (60, -10, 70)}, expr='smile', bob=-0.1)
 for f, sc in ((11, 1.0), (12, 1.0), (13, 0.001)):
     pile.scale = (sc, sc, sc); pile.keyframe_insert('scale', frame=f)
 for f, sc in ((1, 0.001), (12, 0.001), (13, 1.0), (20, 1.0), (21, 0.001)):
@@ -83,13 +84,13 @@ LEAP = [(14, p0 + Vector((0.1, 0.05, 0.4)), 0, -20, {'L': (150, 20, 10), 'R': (1
         (16, p0.lerp(MF, 0.65) + Vector((0, 0, 10.6)), -20, 0, {'L': (60, -10, 70), 'R': (60, -10, 70)}, {'L': (70, 8, 110), 'R': (70, 8, 110)}),
         (17, p0.lerp(MF, 0.92) + Vector((0, 0, 12.4)), -10, 10, {'L': (60, -10, 70), 'R': (60, -10, 70)}, {'L': (40, 8, 60), 'R': (40, 8, 60)})]
 for f, loc, rz, ln, ar, lg in LEAP:
-    free(f, loc, rz, lean=ln, nod=-10, arms=ar, legs=lg, expr='wide')
-free(18, Vector((MF.x, MF.y, mz(0.001))), 0, lean=20, nod=10, arms={'L': (60, -10, 70), 'R': (60, -10, 70)},
+    free(f, loc, rz, lean=-ln, nod=10, arms=ar, legs=lg, expr='wide')
+free(18, Vector((MF.x, MF.y, mz(0.001))), 0, lean=-20, nod=-10, arms={'L': (60, -10, 70), 'R': (60, -10, 70)},
      legs={'L': (40, 10, 70), 'R': (40, 10, 70)}, bob=-0.3, expr='smile')                                      # squash landing
-free(19, Vector((MF.x, MF.y, mz(0.001))), 0, lean=-6, nod=-6, arms={'L': (70, -10, 60), 'R': (70, -10, 60)}, bob=0.03, expr='smile')
-free(20, Vector((MF.x, MF.y, mz(0.001))), 0, lean=10, nod=10, arms={'L': (60, -10, 70), 'R': (60, -10, 70)}, expr='smile')
+free(19, Vector((MF.x, MF.y, mz(0.001))), 0, lean=6, nod=6, arms={'L': (70, -10, 60), 'R': (70, -10, 60)}, bob=0.03, expr='smile')
+free(20, Vector((MF.x, MF.y, mz(0.001))), 0, lean=-10, nod=-10, arms={'L': (60, -10, 70), 'R': (60, -10, 70)}, expr='smile')
 # 21: flings the bundle open -> the sweater appears at the ridge
-free(21, Vector((MF.x, MF.y, mz(0.06))), 0, lean=-10, nod=-14, arms={'L': (150, 40, 10), 'R': (150, 40, 10)}, expr='open')
+free(21, Vector((MF.x, MF.y, mz(0.06))), 0, lean=10, nod=14, arms={'L': (150, 40, 10), 'R': (150, 40, 10)}, expr='open')
 
 # tug, tug, TUG: grab low (lean in), yank back -> sweater scale steps down the house
 SW = [(1, 0.001), (20, 0.001), (21, 0.06)]
@@ -97,12 +98,12 @@ TUGS = [(23, 25, 0.38), (27, 29, 0.72), (31, 33, 1.0)]
 grab = {'L': (70, 4, 10), 'R': (70, 4, 10)}; yank = {'L': (110, 18, 60), 'R': (110, 18, 60)}
 prev = 0.06
 for fg, fy, sv in TUGS:
-    free(fg, Vector((MF.x, MF.y, mz(prev))), 0, lean=42, nod=20, arms=grab, legs={'L': (20, 8, 30), 'R': (20, 8, 30)}, bob=-0.12, expr='neutral')
+    free(fg, Vector((MF.x, MF.y, mz(prev))), 0, lean=-42, nod=-20, arms=grab, legs={'L': (20, 8, 30), 'R': (20, 8, 30)}, bob=-0.12, expr='neutral')
     SW += [(fg, prev), (fy, sv)]
-    free(fy, Vector((MF.x, MF.y, mz(sv))), 0, lean=-14, nod=-8, arms=yank, legs={'L': (-8, 8, 6), 'R': (14, 8, 10)}, bob=0.02, expr='yell')
+    free(fy, Vector((MF.x, MF.y, mz(sv))), 0, lean=14, nod=8, arms=yank, legs={'L': (-8, 8, 6), 'R': (14, 8, 10)}, bob=0.02, expr='yell')
     prev = sv
-free(35, Vector((MF.x, MF.y, mz(1.0))), 0, lean=-4, nod=-10, arms={'L': (160, 40, 10), 'R': (160, 40, 10)}, expr='smile', bob=0.04)   # ta-da
-free(FRAMES, Vector((MF.x, MF.y, mz(1.0))), 0, lean=-2, nod=-8, arms={'L': (150, 45, 15), 'R': (150, 45, 15)}, expr='smile')
+free(35, Vector((MF.x, MF.y, mz(1.0))), 0, lean=4, nod=10, arms={'L': (160, 40, 10), 'R': (160, 40, 10)}, expr='smile', bob=0.04)   # ta-da
+free(FRAMES, Vector((MF.x, MF.y, mz(1.0))), 0, lean=2, nod=8, arms={'L': (150, 45, 15), 'R': (150, 45, 15)}, expr='smile')
 SW += [(35, 1.0), (FRAMES, 1.0)]
 for f, sv in SW:
     sw.scale = (1, 1, sv) if sv > 0.01 else (0.001, 0.001, 0.001)   # not there at all before it is flung open
@@ -153,7 +154,7 @@ LP.cam_key(cam, FRAMES, Vector((-0.6, -15.6, 6.3)), Vector((5.9, -0.8, 6.8)), le
 CAMS = [C0, C0 + Vector((0.15, 0.3, 0.05)), Vector((3.6, -11.0, 4.0)), Vector((1.2, -15.4, 5.8)), Vector((-0.6, -15.6, 6.3)),
         Vector((2.4, -13.2, 4.9)), Vector((0.3, -15.5, 6.0)), Vector((2.8, -9.3, 2.2))]
 LP.snowfall('snow', Vector((5.0, -9.0, 4.0)), (22, 18, 12), 700, FRAMES, flake=(0.03, 0.05), avoid=CAMS, avoid_r=2.6)
-LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
+K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 
 LP.finish()
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]

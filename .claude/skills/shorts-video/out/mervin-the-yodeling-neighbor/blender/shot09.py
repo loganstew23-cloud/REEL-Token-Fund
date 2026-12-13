@@ -10,6 +10,7 @@ import bpy
 from mathutils import Vector
 import toolkit as T, lowpoly as LP
 import kit_q3 as K
+import kit_q1 as K1                               # lead's shared fixes: looping chimney smoke, filled gables
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
@@ -19,9 +20,10 @@ rad = math.radians
 s = W.setup(spp, pct, 'night', fog_start=8, fog_full=70)       # blizzard haze: shorter fog than the clear nights
 LP.sky(W.NIGHT['stops'], ambient=W.NIGHT['amb'], amb_strength=1.0, stars=False)   # blizzard: no stars behind the storm
 st = W.street(sweater=True)
+K1.fix_gables()
 T.anim_setup(FRAMES)
 K.sweater_glow(st)
-LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
+K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 
 # ---- the thermometer: -2 ... bloop, bloop, bloop ... -31 (a small dip past the mark, then it settles exactly on -31)
 th = st['your']['thermo']; set_temp = st['your']['set_temp']; K.fix_thermo()

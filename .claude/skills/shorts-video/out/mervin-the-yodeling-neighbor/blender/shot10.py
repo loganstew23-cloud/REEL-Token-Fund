@@ -55,32 +55,33 @@ LIE_AZ = 80                     # the blast spins you round: the body lies towar
 LIE_RZ = rz_az(LIE_AZ)
 while LIE_RZ - FACE > 180: LIE_RZ -= 360          # spin the short way round
 while LIE_RZ - FACE < -180: LIE_RZ += 360
+# NOTE: LPChar.pose lean>0 bends BACK and nod>0 tilts the head BACK (signs reversed vs its docstring); values below use that.
 def Y(f, loc, rz, lean=0, nod=0, turn=0, tilt=0, side=0, arms=None, legs=None, expr='wide', bob=0.0, rx=0.0, z=0.0):
     you.place(loc + Vector((0, 0, z)), rz); you.root.rotation_euler.x = rad(rx); you.bob(bob)
     you.pose(lean=lean, nod=nod, turn=turn, tilt=tilt, side=side, arms=arms, legs=legs); you.expr(expr); you.key(f)
 slide_legs = {'L': (12, 32, 4), 'R': (-6, 30, 8)}                 # wide surfer stance
-Y(1, P0, TRAV, lean=-6, side=6, arms={'L': (10, 85, 15), 'R': (10, 85, 15)}, legs=slide_legs, bob=-0.1)
-Y(BURST - 2, P0, TRAV, lean=-6, side=6, arms={'L': (10, 85, 15), 'R': (10, 85, 15)}, legs=slide_legs, bob=-0.1)
-Y(7, P0.lerp(P1, 0.5), TRAV, lean=-10, side=12, turn=-20, arms={'L': (-20, 110, 10), 'R': (30, 55, 30)}, legs=slide_legs, bob=-0.12)
-Y(9, P0.lerp(P1, 0.86), TRAV - 10, lean=-4, side=-12, turn=-30, arms={'L': (40, 55, 30), 'R': (-25, 115, 10)}, legs=slide_legs, bob=-0.12)
-Y(11, P1, FACE, lean=18, nod=8, arms={'L': (35, 60, 40), 'R': (35, 60, 40)}, legs={'L': (20, 8, 25), 'R': (-10, 8, 35)}, bob=-0.1)     # skid stop
-Y(12, P1, FACE, lean=28, nod=12, arms={'L': (10, 25, 50), 'R': (10, 25, 50)}, legs={'L': (25, 8, 35), 'R': (0, 8, 40)}, expr='wide', bob=-0.12)  # peeks in
+Y(1, P0, TRAV, lean=6, side=6, arms={'L': (10, 85, 15), 'R': (10, 85, 15)}, legs=slide_legs, bob=-0.1)
+Y(BURST - 2, P0, TRAV, lean=6, side=6, arms={'L': (10, 85, 15), 'R': (10, 85, 15)}, legs=slide_legs, bob=-0.1)
+Y(7, P0.lerp(P1, 0.5), TRAV, lean=10, side=12, turn=-20, arms={'L': (-20, 110, 10), 'R': (30, 55, 30)}, legs=slide_legs, bob=-0.12)
+Y(9, P0.lerp(P1, 0.86), TRAV - 10, lean=4, side=-12, turn=-30, arms={'L': (40, 55, 30), 'R': (-25, 115, 10)}, legs=slide_legs, bob=-0.12)
+Y(11, P1, FACE, lean=-18, nod=-8, arms={'L': (35, 60, 40), 'R': (35, 60, 40)}, legs={'L': (20, 8, 25), 'R': (-10, 8, 35)}, bob=-0.1)     # skid stop
+Y(12, P1, FACE, lean=-28, nod=-12, arms={'L': (10, 25, 50), 'R': (10, 25, 50)}, legs={'L': (25, 8, 35), 'R': (0, 8, 40)}, expr='wide', bob=-0.12)  # peeks in
 # blasted in the face: head snaps back, mouth open, arms fly up
-Y(13, P1 + Vector((0.07, -0.03, 0)), FACE, lean=-18, nod=-40, tilt=10, arms={'L': (70, 125, 50), 'R': (80, 115, 40)}, legs={'L': (5, 8, 10), 'R': (0, 8, 10)},
+Y(13, P1 + Vector((0.07, -0.03, 0)), FACE, lean=18, nod=40, tilt=10, arms={'L': (70, 125, 50), 'R': (80, 115, 40)}, legs={'L': (5, 8, 10), 'R': (0, 8, 10)},
   expr='yell', bob=-0.03)
-Y(14, P1 + Vector((0.16, -0.06, 0)), FACE - 15, lean=-30, nod=-45, tilt=-10, arms={'L': (100, 145, 30), 'R': (110, 135, 30)}, legs={'L': (30, 8, 5), 'R': (20, 8, 5)},
+Y(14, P1 + Vector((0.16, -0.06, 0)), FACE - 15, lean=30, nod=45, tilt=-10, arms={'L': (100, 145, 30), 'R': (110, 135, 30)}, legs={'L': (30, 8, 5), 'R': (20, 8, 5)},
   expr='yell')
 back = Vector((math.cos(rad(LIE_AZ + 180)), math.sin(rad(LIE_AZ + 180)), 0))      # the way you fall
 LIE = P1 + back * 0.25
-Y(16, P1.lerp(LIE, 0.7) , LIE_RZ + 15, lean=-15, nod=-25, arms={'L': (130, 120, 20), 'R': (140, 110, 20)}, legs={'L': (60, 10, 10), 'R': (45, 10, 20)},
+Y(16, P1.lerp(LIE, 0.7) , LIE_RZ + 15, lean=15, nod=25, arms={'L': (130, 120, 20), 'R': (140, 110, 20)}, legs={'L': (60, 10, 10), 'R': (45, 10, 20)},
   expr='wide', rx=-55, z=0.3)
 starfish = lambda d=0: dict(arms={'L': (0, 95 + d, 10), 'R': (0, 100 - d, 10)}, legs={'L': (0, 22, 0), 'R': (0, 25, 0)})
-Y(18, LIE, LIE_RZ, nod=-5, expr='wide', rx=-90, z=0.21, **starfish())   # flat on your back, arms and legs out
-Y(19, LIE, LIE_RZ, lean=-4, nod=-12, expr='wide', rx=-90, z=0.27, **starfish(10))
-Y(20, LIE, LIE_RZ, nod=-4, expr='wide', rx=-90, z=0.21, **starfish())
+Y(18, LIE, LIE_RZ, nod=5, expr='wide', rx=-90, z=0.21, **starfish())   # flat on your back, arms and legs out
+Y(19, LIE, LIE_RZ, lean=4, nod=12, expr='wide', rx=-90, z=0.27, **starfish(10))
+Y(20, LIE, LIE_RZ, nod=4, expr='wide', rx=-90, z=0.21, **starfish())
 for f in (23, 25, FRAMES):           # frozen stiff, tiny shiver
     sh = 2 if f % 2 else -2
-    Y(f, LIE, LIE_RZ, nod=-4 + sh, tilt=sh, expr='wide', rx=-90, z=0.21, **starfish(sh))
+    Y(f, LIE, LIE_RZ, nod=-(-4 + sh), tilt=sh, expr='wide', rx=-90, z=0.21, **starfish(sh))
 
 # ---- water on the floor, then it all freezes around you
 FLOOR_T = O + Vector((0.8, 0.8, 0.0))

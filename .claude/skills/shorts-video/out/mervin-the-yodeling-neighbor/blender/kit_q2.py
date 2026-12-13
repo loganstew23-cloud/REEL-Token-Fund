@@ -35,6 +35,14 @@ def spoon(name, hand, size=1.0, tilt=0.0):
     LP.ball(f'{name}_snow2', 0.04 * s, (0.01 * s, -0.09 * s, -0.32 * s), Sn, root, (1, 0.9, 1), ico=True)
     return root
 
+def spoon_q1(name, hand, tilt=0.0, size=1.0):
+    """Shot 3's spoon (kit_q1.spoon, same look) gripped in a mitten: handle out of the fist along the hand's -Z, bowl
+    opening towards the hand's -Y (up when the forearm points forward); tilt (deg) dips it towards the hand's +Y."""
+    import kit_q1 as K1
+    mount = LP.empty(f'{name}_mount', (0, 0, -0.02), hand, (rad(tilt), 0, 0))
+    sp = K1.spoon(name, size); sp.parent = mount; sp.location = (0, 0, -0.4 * size); sp.rotation_euler = (rad(90), 0, 0)
+    return mount
+
 def breath(name, src, direction, f0, n=6, life=9, size=0.16, travel=0.9, seed=3):
     """White breath puff bursting from world point src at frame f0 along direction: n faceted puffs pop out, swell,
     drift and shrink away over `life` frames."""

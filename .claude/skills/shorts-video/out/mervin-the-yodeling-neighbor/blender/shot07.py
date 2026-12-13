@@ -9,6 +9,7 @@ import bpy
 from mathutils import Vector
 import toolkit as T, lowpoly as LP
 import kit_q3 as K
+import kit_q1 as K1                               # lead's shared fixes: looping chimney smoke, filled gables
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
@@ -17,6 +18,7 @@ rad = math.radians
 
 s = W.setup(spp, pct, 'day')
 st = W.street(sweater=True)
+K1.fix_gables()
 K.fix_thermo()                                    # same wider thermometer board as shot 9
 T.anim_setup(FRAMES)
 yu = W.you()
@@ -86,7 +88,7 @@ cam = LP.camera(C0, look0, 40)
 LP.cam_key(cam, 1, C0, look0, lens=40)
 LP.cam_key(cam, FRAMES, C1, look1, lens=40)
 LP.snowfall('snow', FEET + Vector((2.0, 1.0, 1.0)), (14, 12, 7), 360, FRAMES, avoid=[C0, C1], avoid_r=1.6)
-LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
+K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 
 LP.finish()
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
