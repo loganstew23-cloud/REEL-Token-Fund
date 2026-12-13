@@ -17,6 +17,7 @@ rad = math.radians
 
 s = W.setup(spp, pct, 'day')
 st = W.street(sweater=True)
+K.fix_thermo()                                    # same wider thermometer board as shot 9
 T.anim_setup(FRAMES)
 yu = W.you()
 PORCH_Z = 0.245                                  # top of the porch deck

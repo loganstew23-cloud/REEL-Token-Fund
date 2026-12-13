@@ -385,7 +385,7 @@ def mervin_living_room(win=(3.2, 4.2, 1.1, 2.3), floor_z=0.3):
     # furniture
     out = {}
     out['couch'] = couch('Couch', (4.6, 1.85, floor_z), 0, 2.3)
-    out['chair'] = armchair('Armchair', (6.6, 0.95, floor_z), -55)
+    out['chair'] = armchair('Armchair', (6.05, 0.4, floor_z), -45)
     out['fire'] = fireplace('Fireplace', (6.95, cy + d / 2 - 0.3, floor_z), 0)
     rug('LR_rug', (5.2, 0.5, floor_z), (2.8, 1.8), 4)
     # floor lamp by the armchair

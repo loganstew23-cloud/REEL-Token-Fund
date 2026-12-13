@@ -182,6 +182,7 @@ def thermo_frost(thermo, f0, f1, h=0.7, w=0.22, n=46, seed=41):
         side = i % 4
         if side < 2:     # left / right edge
             x = (-1 if side == 0 else 1) * (w / 2 - rr.uniform(0.0, 0.02)); z = rr.uniform(-h / 2, h / 2); edge_t = abs(z) / (h / 2)
+            if side == 0 and -0.26 < z < -0.13: z += 0.14 if z > -0.2 else -0.1     # keep the -31 label clear
         else:            # top / bottom edge
             z = (-1 if side == 2 else 1) * (h / 2 - rr.uniform(0.0, 0.02)); x = rr.uniform(-w / 2, w / 2); edge_t = abs(x) / (w / 2)
         f = round(f0 + (f1 - f0) * (1 - edge_t) * 0.8 + rr.uniform(0, (f1 - f0) * 0.2))
@@ -229,3 +230,10 @@ def visible(points, frames, cam=None):
             hit, loc, n, i, ob, mtx = s.ray_cast(dg, o, d.normalized(), distance=d.length - 0.05)
             line.append(f"{nm}:{ob.name if hit else 'clear'}")
         print(f'vis f{f}:', ' '.join(line))
+
+THERMO_W = 0.36
+def fix_thermo(name='PorchThermo', w=THERMO_W):
+    """Work-around for LP.thermometer: its board is 0.22 wide but the '-20' and '-31' labels are wider and hang off the
+    edges. Widen the board to w (labels, ticks, column untouched) so every number sits on the white board."""
+    bd = bpy.data.objects[f'{name}_bd']; bd.scale.x = w / 0.22
+    return bd

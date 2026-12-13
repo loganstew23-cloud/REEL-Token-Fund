@@ -64,7 +64,7 @@ g.pose(neck=5, head=12, beak=0, wings=0, turn=-34); g.key(FRAMES)
 
 # ---- Mervin knits in the armchair and nods along
 mv = W.mervin()
-ch = LR['chair']['root']; rz = -55
+ch = LR['chair']['root']; rz = -45
 back = Vector((-math.sin(rad(rz)), math.cos(rad(rz)), 0))
 SEATPOS = ch.location + back * 0.1
 needle_objs, knit = K.needles(mv)
@@ -83,11 +83,11 @@ K.flicker(LR['fire'], FRAMES)
 
 # ---- outside: snow, chimney smoke, moon
 WIN = LR['win_centre']
-HEAD0 = Vector((4.05, BODY_Y, SEAT + 0.7))                # your face + the duck tower
-ACT = Vector((5.5, 1.5, 1.25))                            # middle of the room action (you, goose, Mervin)
+HEAD0 = Vector((3.85, BODY_Y, SEAT + 0.75))               # your face + the duck tower
+ACT = Vector((5.0, 1.2, 1.25))                           # middle of the room action (you, goose, Mervin)
 END = Vector((3.0, -31.0, 5.2)); LOOK_OUT = Vector((5.6, 0.0, 5.0))
 dl = (WIN - END).normalized()                             # outside line, through the window centre
-S1 = Vector((3.95, 0.6, 1.5))                             # close on you
+S1 = Vector((3.7, -0.15, 1.75))                            # close on you
 W_in = WIN + dl * 0.7
 # path: cubic from S1 to W_in (arriving along -dl), then straight out through the window to END; sampled by arc length
 def cubic(a, b, c, d, t): return a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3
@@ -107,7 +107,7 @@ for f in range(1, FRAMES + 1):
     dist = c0 * ((1 + Ltot / c0) ** u - 1)
     loc = at(dist)
     look = HEAD0.lerp(ACT, T.ease(dist / (D_WIN - 0.6))).lerp(LOOK_OUT, T.ease((dist - D_WIN) / 12.0))
-    LP.cam_key(cam, f, loc, look, lens=26); cpath.append(loc.copy())
+    LP.cam_key(cam, f, loc, look, lens=24); cpath.append(loc.copy())
 LP.snowfall('snow', Vector((4.5, -19.0, 4.0)), (34, 29, 14), 900, FRAMES, avoid=cpath[::2], avoid_r=0.9)
 LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
 LP.moon(END, Vector((0.35, 0.8, 0.5)), dist=420, r=30)

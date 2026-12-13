@@ -201,7 +201,7 @@ def knit_pile(name, loc, n=9, seed=4, r=0.55):
     for i in range(n):
         a = rr.uniform(0, 2 * math.pi); d = rr.uniform(0, r * 0.7)
         s = rr.uniform(0.6, 1.0) * r * 0.55
-        LP.ball(f'{name}_{i}', s, (math.cos(a) * d, math.sin(a) * d, s * 0.45), K, root, (1.3, 1.1, 0.7), ico=True)
+        LP.ball(f'{name}_{i}', s, (math.cos(a) * d, math.sin(a) * d, s * 0.7 + (r * 0.25 if d < r * 0.3 else 0)), K, root, (1.25, 1.1, 0.95), ico=True)
     return root
 
 def sweater_rig(root):

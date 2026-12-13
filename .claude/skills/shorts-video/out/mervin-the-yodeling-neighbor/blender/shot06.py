@@ -24,7 +24,7 @@ T.anim_setup(FRAMES)
 RX, RY, RZ = st['mervin']['ridge']; TOP = M['h'] + M['roof_h'] + 0.12
 
 # ---------------------------------------------------------------------------------------------- set: chair, pile, sweater
-CH = Vector((3.7, -4.45, 0.0)); CH_RZ = -18
+CH = Vector((3.0, -4.25, 0.0)); CH_RZ = -18
 chair, rock, seat = K.rocking_chair('Rocker', CH, CH_RZ)
 pile = K.knit_pile('KnitPile', CH + Vector((-0.75, -0.25, 0.0)), n=9, r=0.6)
 sw = W.sweater_on(st['mervin'], 0.001)
@@ -33,9 +33,9 @@ chim = st['mervin']['chimney']
 
 # ---------------------------------------------------------------------------------------------- Mervin
 mv = W.mervin()
-nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(-20), 0, 0))
-nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(-20), 0, 0))
-swatch = K.knit_swatch('Swatch', mv.spine, (0, -0.3, 0.42))
+nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(-35), rad(50), 0))
+nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(-35), rad(-50), 0))
+swatch = K.knit_swatch('Swatch', mv.spine, (0, -0.36, 0.2))
 bund = K.bundle('Bundle', mv.spine, (0, -0.34, 0.3))
 
 def rock_key(f, a):
@@ -54,8 +54,8 @@ def free(f, loc, rz=0, lean=0, nod=0, turn=0, tilt=0, arms=None, legs=None, expr
     mv.place(loc, rz); mv.bob(bob); mv.pose(lean=lean, nod=nod, turn=turn, tilt=tilt, arms=arms, legs=legs)
     mv.expr(expr); mv.look_at(*look); mv.key(f)
 
-KA = {'L': (62, -22, 78, 0), 'R': (48, -14, 96, 0)}          # needles crossed in front of the chest
-KB = {'L': (48, -14, 96, 0), 'R': (62, -22, 78, 0)}
+KA = {'L': (40, -18, 62, 0), 'R': (30, -12, 74, 0)}          # needles crossed in front of the chest
+KB = {'L': (30, -12, 74, 0), 'R': (40, -18, 62, 0)}
 # beat 1: knitting furiously (needles swap every frame), rocking, the knit grows and piles up
 for f in range(1, 12):
     a = 7 * math.sin((f - 1) / 5.5 * math.pi)
@@ -117,6 +117,8 @@ for i, f in enumerate((1, 4, 7, 10, 13, 15, 17, 18, 20, 23, 25, 27, 29, 31, 33, 
 for sx, pv in sleeves.items():
     for f, a in ((1, 80), (31, 80), (33, 50), (34, -14), (36, 8), (37, -3), (FRAMES, 0)):
         pv.rotation_euler = (0, rad(sx * 8 - sx * a), 0); pv.keyframe_insert('rotation_euler', frame=f)
+    for f, sc in ((1, 0.001), (20, 0.001), (21, 1.0)):                # no sleeves before the sweater exists
+        pv.scale = (sc,) * 3; pv.keyframe_insert('scale', frame=f)
 # chimney pops out of the neck hole
 for f, sc in ((1, 1.0), (32, 1.0), (33, 0.85), (34, 1.22), (36, 0.95), (37, 1.0)):
     chim.scale = (1, 1, sc); chim.keyframe_insert('scale', frame=f)
@@ -139,10 +141,10 @@ gk(35, 1.0, neck=20, head=-25, beak=40, wings=70, lean=-10)           # honk
 gk(FRAMES, 1.0, neck=15, head=-15, beak=10, wings=10)
 
 # ---------------------------------------------------------------------------------------------- camera: low + wide -> rise + pull back
-C0 = Vector((2.55, -7.6, 0.5)); L0 = CH + Vector((0.1, 0.1, 1.15))
-cam = LP.camera(C0, L0, 20)
-LP.cam_key(cam, 1, C0, L0, lens=20)
-LP.cam_key(cam, 11, C0 + Vector((0.2, 0.35, 0.05)), L0 + Vector((0.05, 0, 0.05)), lens=20)
+C0 = Vector((2.05, -6.6, 0.45)); L0 = CH + Vector((0.0, 0.1, 1.05))
+cam = LP.camera(C0, L0, 21)
+LP.cam_key(cam, 1, C0, L0, lens=21)
+LP.cam_key(cam, 11, C0 + Vector((0.15, 0.3, 0.05)), L0 + Vector((0.05, 0, 0.05)), lens=22)
 LP.cam_key(cam, 17, Vector((3.6, -11.0, 4.0)), Vector((5.2, -1.6, 8.6)), lens=22)
 LP.cam_key(cam, 24, Vector((4.4, -16.0, 5.6)), Vector((6.0, -1.0, 7.2)), lens=26)
 LP.cam_key(cam, FRAMES, Vector((4.0, -17.2, 6.0)), Vector((6.0, -1.0, 6.9)), lens=26)

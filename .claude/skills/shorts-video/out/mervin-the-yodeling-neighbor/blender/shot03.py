@@ -66,7 +66,7 @@ for h in hits:
     YP(h + 1, P_DOOR, lean=6, arms=rec, ex='yell')                                       # recoil
 YP(19, P_DOOR, lean=2, nod=-4, arms={'L': (10, 10, 20), 'R': (10, 10, 20)}, ex='neutral')
 YP(21, P_DOOR, lean=0, nod=-2, arms={'L': (8, 10, 16), 'R': (8, 10, 16)}, ex='neutral')
-YP(22, P_BACK + Vector((0, 0.15, 0.12)), lean=-14, nod=-10, arms={'L': (60, 50, 60), 'R': (60, 50, 60)}, ex='open', eyes='wide')   # door bursts out: hop back
+YP(22, P_BACK + Vector((0, 0.15, 0.12)), lean=-14, nod=-10, arms={'L': (-25, 70, 80), 'R': (-25, 70, 80)}, ex='open', eyes='wide')   # door bursts out: hop back, arms fly up
 YP(23, P_BACK, lean=-8, nod=-12, arms={'L': (30, 30, 40), 'R': (30, 30, 40)}, ex='neutral', eyes='wide', bob=-0.04)
 YP(25, P_BACK, lean=-4, nod=-16, arms={'L': (10, 12, 20), 'R': (10, 12, 20)}, ex='neutral', eyes='wide')
 YP(27, P_HAND + Vector((0, -0.05, 0)), lean=2, nod=-14, arms={'L': (10, 10, 20), 'R': (50, -2, 30)}, ex='neutral', eyes='wide')
@@ -74,7 +74,8 @@ YP(28, P_HAND, lean=4, nod=-10, arms=HAND_OUT, ex='neutral', eyes='wide')
 YP(HANDOFF, P_HAND, lean=4, nod=-8, arms=HAND_OUT, ex='neutral', eyes='wide')
 YP(HANDOFF + 1, P_HAND, lean=5, nod=-4, arms={'L': (10, 10, 20), 'R': (56, -4, 36)}, ex='neutral', eyes='wide', bob=-0.02)   # weight lands
 YP(HANDOFF + 3, P_HAND, lean=4, nod=-6, arms=HAND_OUT, ex='neutral')
-YP(37, P_HAND, lean=3, nod=4, arms={'L': (10, 10, 20), 'R': (55, -8, 60)}, ex='neutral')        # door slams: look at the spoon
+YP(35, P_HAND, lean=3, nod=4, arms={'L': (10, 10, 20), 'R': (55, -8, 60)}, ex='neutral')      # pull the spoon in to look at it
+YP(37, P_HAND, lean=3, nod=8, arms={'L': (10, 10, 20), 'R': (55, -8, 60)}, ex='neutral')        # door slams: look at the spoon
 YP(39, P_HAND, lean=3, nod=14, arms={'L': (10, 10, 20), 'R': (55, -8, 62)}, ex='neutral', eyes='shut')
 YP(40, P_HAND, lean=3, nod=14, arms={'L': (10, 10, 20), 'R': (55, -8, 62)}, ex='neutral')
 YP(FRAMES, P_HAND, lean=3, nod=16, tilt=6, arms={'L': (10, 10, 20), 'R': (55, -8, 62)}, ex='neutral')
@@ -87,7 +88,7 @@ def DK(f, deg):
     door.rotation_euler = (0, 0, rad(deg)); door.keyframe_insert('rotation_euler', frame=f)
 DK(1, 0)
 for h in hits: DK(h - 1, 0); DK(h, 2.5); DK(h + 1, -0.8)
-DK(20, 0); DK(21, 0); DK(23, -112); DK(24, -100); DK(25, -104); DK(35, -104); DK(37, 4); DK(38, -2); DK(39, 0)
+DK(20, 0); DK(21, 0); DK(23, -112); DK(24, -100); DK(25, -104); DK(37, -104); DK(39, 4); DK(40, -2); DK(41, 0)
 
 # ---------------------------------------------------------------- MERVIN: inside, too tall for his door -> bends down, hands the spoon, nods, shuts
 hold = {'L': (8, 20, 78), 'R': (0, 8, 12)}
@@ -102,6 +103,7 @@ MP(HANDOFF + 2, M_BEND, lean=50, nod=-16, arms={'L': (30, 10, 40), 'R': (0, 8, 1
 MP(33, M_BEND, lean=52, nod=14, arms={'L': (12, 10, 20), 'R': (0, 8, 12)}, ex='smile', look=(0, -0.7))    # nods once
 MP(35, M_BEND, lean=46, nod=-14, arms={'L': (10, 10, 20), 'R': (0, 8, 12)}, ex='smile', look=(0, -0.5))
 MP(37, M_IN, lean=6, nod=4, arms={'L': (10, 10, 20), 'R': (40, -10, 40)}, ex='smile')                    # straightens, pulls the door
+MP(39, M_IN, lean=2, nod=0, arms={'L': (10, 10, 20), 'R': (25, 0, 30)}, ex='smile')
 MP(FRAMES, M_IN, lean=2, nod=0, arms={'L': (10, 10, 20), 'R': (10, 8, 20)}, ex='neutral')
 for i, f in enumerate([1, 21, 23, 25, 27, 30, 33, 35, 37, 39, FRAMES]):
     W.duck_wobble(mv, f, amp=(1.6 if f in (25, 33, 37) else 0.8) * (1 if i % 2 else -1), phase=i * 0.9)
