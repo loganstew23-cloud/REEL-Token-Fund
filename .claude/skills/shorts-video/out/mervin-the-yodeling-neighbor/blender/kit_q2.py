@@ -6,7 +6,7 @@ Built only from lowpoly.py (LP) + world.py (W). Low-poly, pixel textures, flat s
 - kitchen_fix(k)                  Mervin's kitchen: visible sink basin (W hides it under the slab) + taller room for the duck hat
 - drip_cycle(...)                 repeating slow drips from a tap into the sink (keyed)
 - goose_reach(g, target, ...)     solve goose neck/head angles so the beak tip touches a point
-- rocking_chair(name, loc, rz)    low-poly wooden rocking chair; returns pivot (rotate X to rock)
+- rocking_chair(name, loc, rz)    low-poly wooden rocking chair; returns (root, rock pivot, seat point)
 - needles(name, hand)             one huge knitting needle in a hand
 - knit_pile(name, loc)            growing heap of red knit (keyed scale)
 - sweater_rig(root)               sleeve pivots so the sleeves can flop down; returns dict
@@ -21,11 +21,12 @@ import lowpoly as LP
 rad = math.radians
 
 # ------------------------------------------------------------------------------------------- shot 4
-def spoon(name, hand, size=1.0):
+def spoon(name, hand, size=1.0, tilt=0.0):
     """Big silver spoon heaped with snow, gripped in the mitten: handle runs along the hand's -Z (out of the fist),
-    bowl at the end, its hollow towards the hand's -Y (up when the forearm points forward). Returns the spoon root."""
+    bowl at the end, its hollow towards the hand's -Y (up when the forearm points forward). tilt (deg) dips the spoon
+    towards the hand's +Y (keeps it level when the forearm is raised). Returns the spoon root."""
     s = size; St = LP.mat('Spoon', '#c9d2dc', metal=0.7, rough=0.3, floor=0.35); Sn = LP.mat('Snow', '#e9eef8', LP.pix_snow(), 0.5)
-    root = LP.empty(name, (0, 0, -0.03), hand)
+    root = LP.empty(name, (0, 0, -0.03), hand, (rad(tilt), 0, 0))
     LP.box(f'{name}_handle', (0.035 * s, 0.018 * s, 0.26 * s), (0, 0, -0.1 * s), St, root)
     LP.box(f'{name}_neck', (0.028 * s, 0.016 * s, 0.06 * s), (0, -0.006 * s, -0.25 * s), St, root, rot=(rad(-12), 0, 0))
     bowl = LP.ball(f'{name}_bowl', 0.075 * s, (0, -0.012 * s, -0.33 * s), St, root, (1.0, 0.32, 1.3), seg=8, ring=5)
@@ -101,11 +102,11 @@ def kitchen_fix(k, tall=4.0):
         LP.cyl(f'MK_jar{i}', 0.09, 0.09, hh, o + Vector((x, 2.15, 0.98 + hh / 2)), J[i % 3], seg=6)
         LP.cyl(f'MK_jarlid{i}', 0.095, 0.095, 0.03, o + Vector((x, 2.15, 0.98 + hh + 0.015)), LP.mat('JarLid', '#e8e2d0'), seg=6)
 
-def drip_cycle(name, drop, spout_tip, sink_z, f_start, f_end, period=8, seed=1):
+def drip_cycle(name, drop, spout_tip, sink_z, f_start, f_end, period=8, seed=1, big=1.7):
     """Slow drip from a tap: the drop swells at the spout tip, lets go, falls into the sink and splashes; repeats every
     `period` frames from f_start to f_end. Uses W's drop object (keyed location + scale) plus a splash ring."""
     rr = random.Random(seed); tip = Vector(spout_tip); bottom = Vector((tip.x, tip.y, sink_z + 0.02))
-    spl = LP.cyl(f'{name}_spl', 0.05, 0.07, 0.012, (tip.x, tip.y, sink_z + 0.008), LP.glow_mat('Water', '#9fd0ff', 1.2), seg=6)
+    spl = LP.cyl(f'{name}_spl', 0.06, 0.09, 0.012, (tip.x, tip.y, sink_z + 0.008), LP.glow_mat('Water', '#9fd0ff', 1.2), seg=6)
     def K(o, f, loc, sc):
         o.location = loc; o.scale = sc; o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
     hide = (0.001, 0.001, 0.001)
@@ -114,10 +115,10 @@ def drip_cycle(name, drop, spout_tip, sink_z, f_start, f_end, period=8, seed=1):
     f = f_start
     while f + 5 <= f_end + period:
         g = round(f)
-        K(drop, g, tip, (0.35, 0.35, 0.35))
-        K(drop, g + 3, tip + Vector((0, 0, -0.012)), (1.0, 1.0, 1.05))
-        K(drop, g + 4, tip + Vector((0, 0, -0.03)), (0.9, 0.9, 1.35))
-        K(drop, g + 5, bottom, (0.8, 0.8, 1.5))
+        K(drop, g, tip, (0.6 * big, 0.6 * big, 0.6 * big))
+        K(drop, g + 3, tip + Vector((0, 0, -0.015)), (1.0 * big, 1.0 * big, 1.05 * big))
+        K(drop, g + 4, tip + Vector((0, 0, -0.04)), (0.9 * big, 0.9 * big, 1.35 * big))
+        K(drop, g + 5, bottom, (0.8 * big, 0.8 * big, 1.5 * big))
         K(drop, g + 6, bottom, hide)
         K(spl, g + 4, spl.location.copy(), hide); K(spl, g + 5, spl.location.copy(), (1.0, 1.0, 1.0)); K(spl, g + 6, spl.location.copy(), (1.6, 1.6, 0.6))
         K(spl, g + 7, spl.location.copy(), hide)
@@ -128,55 +129,59 @@ def beak_tip(g):
     bpy.context.view_layer.update()
     return g.head.matrix_world @ Vector((0, -0.215 * g.s, 0.025 * g.s))
 
-def goose_reach(g, target, base_kw=None, neck_rng=(-60, 80), head_rng=(-80, 60), lean_rng=(-10, 40)):
-    """Search goose neck/head/lean (pose args) so the beak tip lands on `target` (world). Returns (kw, error m).
+def goose_reach(g, target, base_kw=None, neck_rng=(-40, 90), head_rng=(-80, 60), lean_rng=(-10, 50), turn_rng=(0, 0)):
+    """Search goose neck/head/lean/turn (pose args) so the beak tip lands on `target` (world). Returns (kw, error m).
     Call after g.place(); keys nothing."""
     target = Vector(target); best = None; kw0 = dict(base_kw or {})
-    def err(n, h, l):
-        g.pose(**{**kw0, 'neck': n, 'head': h, 'lean': l}); return (beak_tip(g) - target).length
-    for n in range(neck_rng[0], neck_rng[1] + 1, 10):
-        for h in range(head_rng[0], head_rng[1] + 1, 10):
-            for l in range(lean_rng[0], lean_rng[1] + 1, 10):
-                e = err(n, h, l)
-                if best is None or e < best[0]: best = (e, n, h, l)
-    e, n, h, l = best
+    def err(n, h, l, tr):
+        g.pose(**{**kw0, 'neck': n, 'head': h, 'lean': l, 'turn': tr}); return (beak_tip(g) - target).length
+    for tr in range(turn_rng[0], turn_rng[1] + 1, 15):
+        for n in range(neck_rng[0], neck_rng[1] + 1, 10):
+            for h in range(head_rng[0], head_rng[1] + 1, 20):
+                for l in range(lean_rng[0], lean_rng[1] + 1, 15):
+                    e = err(n, h, l, tr)
+                    if best is None or e < best[0]: best = (e, n, h, l, tr)
+    e, n, h, l, tr = best
     for step in (5, 2.5, 1.0):
         improved = True
         while improved:
             improved = False
-            for dn, dh, dl in ((step, 0, 0), (-step, 0, 0), (0, step, 0), (0, -step, 0), (0, 0, step), (0, 0, -step)):
-                e2 = err(n + dn, h + dh, l + dl)
-                if e2 < e - 1e-5: e, n, h, l = e2, n + dn, h + dh, l + dl; improved = True
-    kw = {**kw0, 'neck': n, 'head': h, 'lean': l}; g.pose(**kw)
+            for d in ((step, 0, 0, 0), (-step, 0, 0, 0), (0, step, 0, 0), (0, -step, 0, 0), (0, 0, step, 0), (0, 0, -step, 0),
+                      (0, 0, 0, step), (0, 0, 0, -step)):
+                if turn_rng[0] == turn_rng[1] and d[3]: continue
+                e2 = err(n + d[0], h + d[1], l + d[2], tr + d[3])
+                if e2 < e - 1e-5: e, n, h, l, tr = e2, n + d[0], h + d[1], l + d[2], tr + d[3]; improved = True
+    kw = {**kw0, 'neck': n, 'head': h, 'lean': l, 'turn': tr}; g.pose(**kw)
     return kw, e
 
 # ------------------------------------------------------------------------------------------- shot 6
-def rocking_chair(name, loc, rot_z=0.0):
-    """Low-poly wooden rocking chair facing -Y. Returns (root, rock pivot): rotate the pivot's X to rock.
-    Seat top at 0.5 m above the rockers' contact point."""
+def rocking_chair(name, loc, rot_z=0.0, R=1.6):
+    """Low-poly wooden rocking chair facing -Y. Returns (root, rock, seat): rotate rock's X to rock (pivot at the rockers'
+    arc centre, so the rockers stay on the ground); `seat` is an empty on the cushion top (parent space for a sitter).
+    Seat top (cushion) at 0.575 m."""
     Wd = LP.mat('ChairWood', '#8a5a34', LP.pix_planks('chw', 16, 4), 3.0); Dk = LP.mat('ChairDark', '#5e3b22')
     root = LP.empty(name, loc, None, (0, 0, rad(rot_z)))
-    rock = LP.empty(f'{name}_rock', (0, 0, 0), root)
+    rock = LP.empty(f'{name}_rock', (0, 0, R), root)
+    body = LP.empty(f'{name}_body', (0, 0, -R), rock)
     for sx in (1, -1):
-        # curved rocker: 5 short flat slats following an arc (contact at y 0)
-        R = 1.6
-        for k in range(6):
+        for k in range(6):            # curved rocker: 6 short slats along an arc of radius R (contact at y 0)
             a0 = rad(-24 + k * 8); a1 = a0 + rad(8)
             p0 = Vector((0, R * math.sin(a0), R - R * math.cos(a0))); p1 = Vector((0, R * math.sin(a1), R - R * math.cos(a1)))
-            seg = LP.box(f'{name}_rk{sx}{k}', (0.05, (p1 - p0).length + 0.02, 0.06), (sx * 0.26, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2 + 0.03), Dk, rock)
+            seg = LP.box(f'{name}_rk{sx}{k}', (0.05, (p1 - p0).length + 0.02, 0.06), (sx * 0.26, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2 + 0.03), Dk, body)
             seg.rotation_euler = (math.atan2(p1.z - p0.z, p1.y - p0.y), 0, 0)
         for y in (-0.22, 0.22):          # legs
-            LP.box(f'{name}_leg{sx}{y}', (0.05, 0.05, 0.42), (sx * 0.26, y, 0.27 + (0.02 if y > 0 else 0.03)), Wd, rock)
-        LP.box(f'{name}_arm{sx}', (0.06, 0.5, 0.04), (sx * 0.27, -0.02, 0.72), Wd, rock)
-        LP.box(f'{name}_armpost{sx}', (0.04, 0.04, 0.24), (sx * 0.27, -0.22, 0.6), Wd, rock)
-    LP.box(f'{name}_seat', (0.58, 0.52, 0.05), (0, 0, 0.5), Wd, rock)
+            LP.box(f'{name}_leg{sx}{y}', (0.05, 0.05, 0.44), (sx * 0.26, y, 0.27 + (0.02 if y > 0 else 0.03)), Wd, body)
+        LP.box(f'{name}_arm{sx}', (0.06, 0.5, 0.04), (sx * 0.27, -0.02, 0.74), Wd, body)
+        LP.box(f'{name}_armpost{sx}', (0.04, 0.04, 0.22), (sx * 0.27, -0.22, 0.62), Wd, body)
+    LP.box(f'{name}_seat', (0.58, 0.52, 0.05), (0, 0, 0.5), Wd, body)
     for sx in (1, -1):
-        LP.box(f'{name}_back{sx}', (0.05, 0.05, 0.75), (sx * 0.26, 0.27, 0.88), Wd, rock, rot=(rad(-10), 0, 0))
+        LP.box(f'{name}_back{sx}', (0.05, 0.05, 0.8), (sx * 0.26, 0.29, 0.9), Wd, body, rot=(rad(-10), 0, 0))
     for k, x in enumerate((-0.12, 0.0, 0.12)):
-        LP.box(f'{name}_slat{k}', (0.07, 0.025, 0.6), (x, 0.28, 0.88), Wd, rock, rot=(rad(-10), 0, 0))
-    LP.box(f'{name}_top', (0.62, 0.06, 0.08), (0, 0.33, 1.25), Dk, rock, rot=(rad(-10), 0, 0))
-    LP.box(f'{name}_cush', (0.5, 0.44, 0.06), (0, 0.0, 0.545), LP.mat('Cushion', '#3d8a4a', LP.pix_noise('csh', 8, 0.8, 1.0), 4), rock)
-    return root, rock
+        LP.box(f'{name}_slat{k}', (0.07, 0.025, 0.62), (x, 0.3, 0.9), Wd, body, rot=(rad(-10), 0, 0))
+    LP.box(f'{name}_top', (0.62, 0.06, 0.08), (0, 0.36, 1.27), Dk, body, rot=(rad(-10), 0, 0))
+    LP.box(f'{name}_cush', (0.5, 0.44, 0.06), (0, 0.0, 0.545), LP.mat('Cushion', '#3d8a4a', LP.pix_noise('csh', 8, 0.8, 1.0), 4), body)
+    seat = LP.empty(f'{name}_seatpt', (0, 0.02, 0.575), body)
+    return root, rock, seat
 
 def needle(name, hand, length=0.9, rot=(0, 0, 0)):
     """Huge wooden knitting needle in a mitten (along the hand's -Z, sticking out both sides of the fist), ball end."""
@@ -217,3 +222,26 @@ def set_constant(obj, frames):
         for k in fc.keyframe_points:
             if round(k.co.x) in frames: k.interpolation = 'CONSTANT'
         fc.update()
+
+def knit_swatch(name, parent, loc, size=(0.34, 0.05, 0.4)):
+    """Flat piece of red knitting hanging off the needles (child of the knitter's spine); key its scale to grow it."""
+    root = LP.empty(name, loc, parent)
+    LP.box(f'{name}_m', size, (0, 0, -size[2] / 2), knit_mat(), root)
+    return root
+
+def bundle(name, parent, loc, r=0.32, seed=7):
+    """Armful of red knitting (the finished sweater, bunched up) - a few big knit lumps."""
+    rr = random.Random(seed); K = knit_mat(); root = LP.empty(name, loc, parent)
+    for i in range(5):
+        LP.ball(f'{name}_{i}', r * rr.uniform(0.55, 0.8), (rr.uniform(-r, r) * 0.6, rr.uniform(-r, r) * 0.4, rr.uniform(-r, r) * 0.5), K, root,
+                (1.2, 0.9, 0.85), ico=True)
+    return root
+
+def sweater_lift(s):
+    """Extra Z lift of the sweater root while it is part-way down (scale s), so W's house ridge snow (which does not squash)
+    never pokes up through the squashed knit; 0 once fully on."""
+    return max(0.0, 0.23 - 0.34 * s)
+
+def sweater_top(s, ridge_snow=10.81, top=10.62):
+    """World Z of the top surface on the ridge for sweater scale s (what feet stand on)."""
+    return max(ridge_snow, top + sweater_lift(s) + 0.34 * s)

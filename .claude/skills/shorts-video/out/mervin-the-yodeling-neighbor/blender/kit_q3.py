@@ -21,22 +21,45 @@ def parent_keep(o, p):
     mw = o.matrix_world.copy(); o.parent = p; o.matrix_parent_inverse = p.matrix_world.inverted(); o.matrix_world = mw
 
 # ------------------------------------------------------------------------------------------------ shot 7
-def goose_in_sleeve(st, sx=-1):
+def goose_in_sleeve(st, sx=-1, scale=1.0, stretch=1.0):
     """W.goose() with only its neck + head (+ bow tie) used: the neck is re-parented to a pivot at the bottom of the
-    sweater cuff, so the head can poke out of the sleeve. Returns (goose, pivot, cuff_bottom, cuff_axis_down)."""
+    sweater cuff, so the head can poke out of the sleeve (key it with key_sleeve_goose). scale: whole puppet (far shots read
+    better), stretch: neck length factor (cartoon periscope neck). Returns (goose, pivot, cuff_bottom, cuff_axis_down)."""
     import world as W
     g = W.goose()
     for o in bpy.data.objects:
         if o.name.startswith(g.name + '_') and o.type == 'MESH':
             keep = any(o.name.startswith(f'{g.name}_{k}') for k in ('n1', 'hm', 'beak', 'eye', 'tie'))
             if not keep: o.hide_render = True; o.hide_viewport = True
+    n1 = bpy.data.objects[f'{g.name}_n1']; n1.scale.z = stretch; n1.location.z = 0.15 * stretch; g.head.location.z = 0.3 * stretch
     bpy.context.view_layer.update()
     cuff = bpy.data.objects[f'SweaterCuff{sx}']
     M = cuff.matrix_world
     bottom = M @ Vector((0, 0, -0.225)); down = (M.to_3x3() @ Vector((0, 0, -1))).normalized()
-    piv = LP.empty('GooseSleevePivot', bottom)
-    g.neck.parent = piv; g.neck.location = (0, 0, 0)
+    piv = LP.empty('GooseSleevePivot', bottom); piv.scale = (scale,) * 3
+    g.neck.parent = piv; g.neck.location = (0, 0, 0); g.neck.rotation_euler = (0, 0, 0)
+    g.neck_len = 0.3 * stretch * scale
     return g, piv, bottom, down
+
+def key_sleeve_goose(g, piv, f, loc, neck_dir, target, tilt=0.0, beak=0.0):
+    """Key the sleeve goose: pivot at loc, straight neck along neck_dir, head level (world up) with the beak aimed at target
+    (horizontal), rolled by tilt degrees; beak opening in degrees."""
+    from mathutils import Quaternion
+    nd = Vector(neck_dir).normalized(); q = nd.to_track_quat('Z', 'Y')
+    piv.location = loc; piv.rotation_mode = 'QUATERNION'; piv.rotation_quaternion = q
+    hp = Vector(loc) + nd * g.neck_len
+    fw = Vector(target) - hp; fw.z = 0; fw.normalize()
+    rd = (-fw).to_track_quat('Y', 'Z') if False else None
+    # head frame: -Y = forward (beak), +Z = up
+    y = -fw; z = Vector((0, 0, 1)); x = y.cross(z).normalized()
+    from mathutils import Matrix as Mx
+    R = Mx((x, y, z)).transposed().to_quaternion()
+    R = Quaternion(fw, rad(tilt)) @ R
+    g.neck.rotation_euler = (0, 0, 0)
+    g.head.rotation_mode = 'QUATERNION'; g.head.rotation_quaternion = q.inverted() @ R
+    g.jaw.rotation_euler = (rad(-beak), 0, 0)
+    piv.keyframe_insert('location', frame=f); piv.keyframe_insert('rotation_quaternion', frame=f)
+    g.head.keyframe_insert('rotation_quaternion', frame=f); g.jaw.keyframe_insert('rotation_euler', frame=f)
 
 # ------------------------------------------------------------------------------------------------ shot 8
 def pipe_rig(name='PipeRig'):
@@ -51,7 +74,7 @@ def frost_pipe(name, pts, f0, f1, r=0.04, step=0.022, rig=None, seed=8):
     """White frost creeping along the polyline pts from pts[0] to pts[-1] between frames f0..f1: a crunchy white coat
     (short fat 6-gon sleeves) plus jagged low-poly crystal shards sticking out, each popping in when the front passes.
     Returns list of (object, frame)."""
-    rr = random.Random(seed); m = frost_mat(); mc = LP.mat('FrostCoat', '#dfeaf8', LP.pix_noise('frc', 8, 0.75, 1.0), 9.0, floor=0.42, spec=0.5, rough=0.3)
+    rr = random.Random(seed); m = frost_mat(); mc = LP.mat('FrostCoat', '#dfeaf8', LP.pix_noise('frc', 8, 0.82, 1.0), 4.0, floor=0.3, spec=0.5, rough=0.3)
     segs = [(Vector(a), Vector(b)) for a, b in zip(pts, pts[1:])]
     total = sum((b - a).length for a, b in segs); out = []; acc = 0.0
     for si, (a, b) in enumerate(segs):
@@ -59,8 +82,9 @@ def frost_pipe(name, pts, f0, f1, r=0.04, step=0.022, rig=None, seed=8):
         for k in range(n):
             u = (k + 0.5) / n; p = a + d * u; t = (acc + L * u) / total
             f = round(f0 + t * (f1 - f0) + rr.uniform(-0.6, 0.6))
-            c = LP.cyl(f'{name}_c{si}_{k}', r + 0.009 + rr.uniform(0, 0.004), r + 0.009 + rr.uniform(0, 0.004), L / n * 1.15, p, mc, seg=6)
-            c.rotation_euler = q.to_euler(); pop(c, f, 1.0, 1.08); out.append((c, f))
+            if rr.random() > 0.22:      # patchy white coat (copper peeks through the gaps)
+                c = LP.cyl(f'{name}_c{si}_{k}', r + 0.004 + rr.uniform(0, 0.005), r + 0.004 + rr.uniform(0, 0.005), L / n * rr.uniform(0.8, 1.15), p, mc, seg=6)
+                c.rotation_euler = q.to_euler(); c.rotation_euler.rotate_axis('Z', rr.uniform(0, 1)); pop(c, f, 1.0, 1.08); out.append((c, f))
             for j in range(rr.choice((1, 2, 2, 3))):
                 ang = rr.uniform(0, 2 * math.pi)
                 rad_dir = (q @ Vector((math.cos(ang), math.sin(ang), 0))).normalized()
@@ -99,7 +123,7 @@ def shudder(rig, f, amp=0.012, n=4):
     rig.location = base; rig.keyframe_insert('location', frame=f + n)
 
 # ------------------------------------------------------------------------------------------------ shot 9
-def blizzard(name, centre, size, n, frames, wind=(10.0, 0.0), fall=3.0, flake=(0.025, 0.06), avoid=(), avoid_r=0.6, seed=21):
+def blizzard(name, centre, size, n, frames, wind=(10.0, 0.0), fall=3.0, flake=(0.025, 0.06), avoid=(), avoid_r=0.6, seed=21, streak=2.6):
     """Dense sideways snow: flakes travel wind[0] m in X (wind[1] in Y) and `fall` m down over the shot at constant speed,
     starting upwind of the box so the box stays full the whole time."""
     rr = random.Random(seed); m = LP.glow_mat('Flake', '#eef2ff', 1.6, fog=True)
@@ -115,7 +139,8 @@ def blizzard(name, centre, size, n, frames, wind=(10.0, 0.0), fall=3.0, flake=(0
         if any(min((p0.lerp(p1, k / 8) - Vector(a)).length for k in range(9)) < avoid_r for a in avoid): continue
         if p1.z < -0.2 and p0.z < 0: continue
         o = proto.copy(); o.name = f'{name}{i}'; LP.link_obj(o); o.hide_render = False
-        s = rr.uniform(*flake); o.scale = (s * 1.6, s * 0.8, s * 0.8)     # stretched along the wind
+        s = rr.uniform(*flake); o.scale = (s * streak, s * 0.7, s * 0.7)   # streaks stretched along the wind
+        o.rotation_euler = (0, math.atan2(fall, math.hypot(*wind)) * 0.8, math.atan2(wind[1], wind[0]))
         o.location = p0; o.keyframe_insert('location', frame=1)
         o.location = p1; o.keyframe_insert('location', frame=frames)
         LP.LINEAR.add(o.name); out.append(o)

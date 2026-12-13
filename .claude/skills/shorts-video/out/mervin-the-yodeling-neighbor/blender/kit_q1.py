@@ -84,9 +84,14 @@ def bedroom():
     LP.box('BedHeadTop', (1.5, 0.16, 0.1), (x, y1 + 0.03, z0 + 1.08), wood)
     LP.box('BedFoot', (1.4, 0.1, 0.55), (x, y0 - 0.03, z0 + 0.3), wood)
     LP.box('Mattress', (1.2, L - 0.08, 0.18), (x, yc, top - 0.09), LP.mat('Sheet', '#e6e8f0', LP.pix_noise('sht', 8, 0.88, 1.0), 2))
-    # blanket over the legs (foot end up to the waist), patchwork purple
-    LP.box('Blanket', (1.3, 1.05, 0.2), (x, y0 + 0.58, top + 0.06), LP.mat('Blanket', '#6a4f8a', LP.pix_bricks('blk', 16), 1.6))
-    LP.box('BlanketFold', (1.32, 0.14, 0.22), (x, y0 + 1.1, top + 0.08), LP.mat('Sheet', '#e6e8f0', LP.pix_noise('sht', 8, 0.88, 1.0), 2))
+    # duvet over you up to the chest: low-poly loft along the bed (ring: offset from the foot end, half-width, height over
+    # the mattress), pivot at the foot end so scaling its local Z pulls it down to the lap when you sit up
+    BL = LP.mat('Quilt', '#ffffff', W.checker('quilt', '#5f4a8e', '#8d6fb0', 8, 2), 2.2)
+    prof = [(0.0, 0.66, 0.3), (0.06, 0.68, 0.44), (0.2, 0.68, 0.44), (0.4, 0.68, 0.42), (0.75, 0.68, 0.4), (0.95, 0.69, 0.42),
+            (1.15, 0.7, 0.46), (1.3, 0.7, 0.44), (1.38, 0.69, 0.32)]
+    duvet = LP.loft('Duvet', [(a, b, c) for a, b, c in prof], BL, None, (x, y0 - 0.02, top - 0.02), seg=8, rot=(rad(-90), 0, 0))
+    fold = LP.loft('DuvetFold', [(1.3, 0.71, 0.45), (1.44, 0.7, 0.34)], LP.mat('Sheet', '#e6e8f0', LP.pix_noise('sht', 8, 0.88, 1.0), 2),
+                   duvet, (0, 0, 0), seg=8)
     PW = LP.mat('Pillow', '#f2f0e8', LP.pix_noise('pil', 8, 0.85, 1.0), 2)
     pillow = LP.ball('PillowUnder', 0.5, (x, y1 - 0.3, top + 0.06), PW, scale=(0.9, 0.42, 0.18), seg=8, ring=4)
     toss = LP.ball('PillowOver', 0.5, (x, y1 - 0.4, top + 0.4), PW, scale=(0.75, 0.38, 0.17), seg=8, ring=4)
@@ -110,12 +115,12 @@ def bedroom():
     CU = LP.mat('Curtain', '#3a4f9a', LP.pix_stripes('cur', '#4560b0', '#34488a', 8, 0, 1), 3)
     wy = -3.0 + 0.15 + 0.06
     for sx in (-1, 1):
-        LP.box(f'Curtain{sx}', (0.35, 0.06, 1.45), (-9.3 + sx * 0.82, wy, 1.6 + 0.05), CU)
+        LP.box(f'Curtain{sx}', (0.35, 0.06, 1.45), (-9.3 + sx * 0.62, wy, 1.6 + 0.05), CU)
     LP.cyl('CurtainRod', 0.025, 0.025, 2.2, (-9.3, wy, 2.42), LP.mat('Brass', '#d9a63a', metal=0.6, rough=0.4), seg=5, rot=(0, rad(90), 0))
     # light: cold moon through the window + warm spill from Mervin's lit house, very dim fill
     LP.area('BRMoon', Vector((-9.3, -2.8, 2.3)), Vector((-9.3, -0.6, 0.6)), energy=55, rgb=(0.55, 0.65, 1.0), size=1.0)
     LP.point('BRWarm', Vector((-7.6, -2.5, 2.2)), 12, (1.0, 0.75, 0.45), 0.4)
-    return dict(bed_top=top, pillow=pillow, toss=toss, clock=clk)
+    return dict(bed_top=top, pillow=pillow, toss=toss, clock=clk, duvet=duvet)
 
 
 def open_window(win):
@@ -191,19 +196,41 @@ def window_pop(win, f, scale_pop=(1.22, 1.3)):
     return pane
 
 
+def smoke_loop(name, base, frames, n=12, period=48, rise=5.0, seed=5, rgb='#9a9cbc'):
+    """Chimney smoke that LOOPS (LP.smoke rises without wrapping, so in shots longer than ~1 s the column lifts off the
+    chimney and floats). Each puff rises, grows, shrinks away at the top and restarts at the chimney."""
+    import random
+    rr = random.Random(seed); m = LP.mat('Smoke', rgb, floor=0.45); out = []
+    for i in range(n):
+        o = LP.ball(f'{name}{i}', 0.3, base, m, ico=True); ph = i / n; jx = rr.uniform(-0.15, 0.15); x0 = Vector(base)
+        def put(f, u):
+            o.location = x0 + Vector((u * 1.6 + jx, u * 0.5, u * rise)); sc = (0.35 + u * 1.1) * (1.0 if u < 0.75 else max(0.02, (1 - u) / 0.25))
+            o.scale = (sc, sc * 0.9, sc * 0.75); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+        wraps = [1 + (k - ph) * period for k in range(1, 50) if 1 < 1 + (k - ph) * period <= frames]
+        samp = {float(f): None for f in range(1, frames + 1, 4)}; samp[float(frames)] = None
+        for fw in wraps:
+            for f in list(samp):
+                if abs(f - fw) < 0.6: del samp[f]
+            samp[fw - 0.02] = 0.9999; samp[fw] = 0.0
+        for f in sorted(samp):
+            put(f, samp[f] if samp[f] is not None else (ph + (f - 1) / period) % 1.0)
+        LP.LINEAR.add(o.name); out.append(o)
+    return out
+
+
 def win_world(win):
     bpy.context.view_layer.update(); return win.matrix_world.translation.copy()
 
 
-def lean_out(c, win, f, frames, seed=0):
+def lean_out(c, win, f, frames, sc=1.0):
     """Neighbour c stands inside behind window `win` (hidden by the wall) and leans out at frame f, hands over the ears,
     shaking the head. The window faces -Y in world (no rotation on street houses)."""
     p = win_world(win); sill = p.z - 0.5
     hip = c.hips.location.z
-    c.place((p.x, p.y + 0.32, sill - hip + 0.05), 0)
+    c.place((p.x, p.y + 0.32 * sc, sill - hip * sc + 0.05), 0); c.root.scale = (sc, sc, sc)
     ears = {'L': (25, 115, 125), 'R': (25, 115, 125)}
     def P(ff, lean, nod=0, turn=0, tilt=0, arms=None, expr='neutral'):
-        c.pose(lean=lean, nod=nod, turn=turn, tilt=tilt, arms=arms); c.expr(expr); c.key(ff)
+        c.pose(lean=-lean, nod=-nod, turn=turn, tilt=tilt, arms=arms)   # LP.pose: lean>0 bends BACK, nod>0 tilts head BACK; c.expr(expr); c.key(ff)
     P(1, 0, arms={'L': (0, 6, 10), 'R': (0, 6, 10)})
     P(f, 0, arms={'L': (0, 6, 10), 'R': (0, 6, 10)})
     P(f + 2, 52, nod=-18, arms=ears, expr='yell')
@@ -212,3 +239,28 @@ def lean_out(c, win, f, frames, seed=0):
     while k <= frames:
         P(k, 46 + (3 if i % 2 else -2), nod=-12, turn=18 if i % 2 else -18, tilt=8 if i % 2 else -8, arms=ears, expr='yell' if i % 2 else 'open')
         k += 3; i += 1
+
+
+# ------------------------------------------------------------------------------------------- reach (tiny IK by search)
+def mitten_pos(c, side):
+    bpy.context.view_layer.update()
+    return bpy.data.objects[f'{c.name}_mit{side}'].matrix_world.translation.copy()
+
+
+def reach(c, side, target, set_body, start=(60, 10, 30), lim=((-40, 180), (-20, 110), (0, 150))):
+    """Find arm angles (fwd, out, elbow) that put the mitten of `side` on `target` (world), with the body posed by
+    set_body(arm_tuple) (it must call c.pose with that arm). Call BEFORE the character has keys. Returns (angles, error m)."""
+    best = list(start)
+    def err(a):
+        set_body(tuple(a)); return (mitten_pos(c, side) - Vector(target)).length
+    e = err(best)
+    for step in (16, 8, 4, 2, 1, 0.5):
+        moved = True
+        while moved:
+            moved = False
+            for i in range(3):
+                for d in (step, -step):
+                    a = best[:]; a[i] = min(lim[i][1], max(lim[i][0], a[i] + d)); ee = err(a)
+                    if ee < e - 1e-5: best, e, moved = a, ee, True
+    set_body(tuple(best))
+    return tuple(best), e
