@@ -52,7 +52,7 @@ for f in range(1, FRAMES + 1, 2):
     gs.place(GL, -8 if f < 30 else -14)
     k = (f // 2) % 2
     gs.pose(neck=8 + 6 * k, head=-6 - 4 * k, turn=-12, beak=(30 if k and f > 30 else 0), wings=10, lean=-4)
-    w = gs.wing['L']; w.rotation_euler = (rad(-35 if k else 20), rad(-95), rad(0))      # waving wing, high
+    w = gs.wing['L']; w.rotation_euler = (rad(-30 if k else 25), rad(-145), rad(0))      # waving wing, high
     gs.key(f)
 
 # ================================================================ beat 1: you and Mervin squashed on the glass
