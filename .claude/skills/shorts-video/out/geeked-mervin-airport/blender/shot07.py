@@ -23,7 +23,7 @@ T.anim_setup(FRAMES)
 BY, BZ = sec['belt_y'], sec['belt_z']
 
 # ---- the belt runs -X: chevron studs ride it the whole shot (same speed as Mervin)
-X0, X1 = O.x + 5.95, O.x + 2.85                    # Mervin's hip x, start -> end
+X0, X1 = O.x + 5.95, O.x + 3.4                    # Mervin's hip x, start -> end
 SPEED = (X0 - X1) / (FRAMES - 1)
 K.belt_studs('Q3_stud', sec, FRAMES, SPEED, n=16)
 
@@ -38,7 +38,7 @@ def P(f, nod=0, turn=0, tilt=0, arms=None, legs=None, expr='smile', look=(0, 0),
 for f in range(1, FRAMES + 1, 2):
     ph = math.sin(f / 6.0 * 2 * math.pi)                  # kick cycle: 6 frames
     ph2 = math.sin(f / 6.0 * 2 * math.pi + math.pi)
-    legs = {'L': (38 + 22 * ph, 6, 45 - 30 * ph), 'R': (38 + 22 * ph2, 6, 45 - 30 * ph2)}
+    legs = {'L': (68 + 8 * ph, 12 + 22 * ph, 20 - 12 * ph), 'R': (68 + 8 * ph2, 12 - 22 * ph, 20 - 12 * ph2)}
     gig = (f // 4) % 2                                    # giggle beat every 4 frames
     expr = 'laugh' if (gig and f < 34) else 'smile'
     arms = {k: (v[0] + (6 if gig else -4), v[1], v[2] + (8 if gig else 0), 0) for k, v in hug.items()}
@@ -47,7 +47,7 @@ for f in range(1, FRAMES + 1, 2):
       look=(-0.5, 0.4), lean=-3 if gig else 2)
 # last frames: a little wave of both boots as they vanish into the flaps
 for i, f in enumerate((FRAMES - 2, FRAMES)):
-    legs = {'L': (55, 10, 20 if i else 60), 'R': (55, 10, 60 if i else 20)}
+    legs = {'L': (75, 34 if i else -8, 10), 'R': (75, -8 if i else 34, 10)}
     P(f, nod=-8, turn=-20, arms=hug, legs=legs, expr='smile', look=(-0.5, 0.4))
 for i, f in enumerate(range(1, FRAMES + 1, 3)):
     W.duck_wobble(mv, f, amp=(1.0 if i % 2 else -1.0) * 0.7, phase=i * 0.8)
@@ -67,23 +67,23 @@ G(34, neck=5, head=0, beak=5, wings=5, turn=10)
 G(FRAMES, neck=0, head=5, turn=20)
 
 # ---- rubber flaps: shoved -X as the duck tower, the body and the boots pass
-K.flap_push(sec['flaps'], [(1, 6), (5, 28), (9, 14), (14, 30), (20, 22), (26, 32), (32, 24), (38, 36), (41, 30), (FRAMES, 34)])
+K.flap_push(sec['flaps'], [(1, 30), (4, 38), (8, 30), (12, 55), (15, 72), (19, 66), (23, 84), (27, 76), (31, 68), (35, 72), (39, 62), (42, 66), (FRAMES, 60)])
 
 # ---- short guard behind the belt: clutches an empty bin, double take, jaw drops, cap pops
 gd = W.guard(1); cap = K.cap_rig(gd)
-GD = Vector((O.x + 4.3, BY - 1.2, 0)); GROT = 62
+GD = Vector((O.x + 4.7, BY - 1.25, 0)); GROT = 70
 bn = K.bin_tray('Q3_bin', (0, -0.52, 0.12), gd.spine, (rad(-10), 0, 0))
 hold = {'L': (58, -12, 38, 0), 'R': (58, -12, 38, 0)}
 def H(f, rz=GROT, lean=0, nod=0, turn=0, tilt=0, expr='neutral', eyes=None, bob=0.0, arms=None, look=(0, 0)):
     gd.place(GD, rz); gd.bob(bob); gd.pose(lean=lean, nod=nod, turn=turn, tilt=tilt, arms=arms or hold)
     gd.expr(expr, eyes=eyes); gd.key(f)
-H(1, turn=-30, nod=5)
-H(5, turn=-40, nod=10)                                    # looks away, bored (anticipation)
-H(7, turn=20, nod=-10, expr='wide', bob=0.06, lean=-6)    # double take
-H(9, turn=15, nod=-6, expr='open', eyes='wide', bob=-0.02, lean=8)
-H(18, turn=25, nod=-4, expr='open', eyes='wide', lean=10)
-H(30, turn=45, nod=0, expr='yell', eyes='wide', lean=14, tilt=6)
-H(FRAMES, turn=55, nod=2, expr='open', eyes='wide', lean=16, tilt=8)
+H(1, rz=55, turn=-25, nod=5)
+H(5, rz=55, turn=-35, nod=10)                             # looks away, bored (anticipation)
+H(7, rz=62, turn=34, nod=-10, expr='wide', bob=0.06, lean=-6)    # double take: head whips to Mervin
+H(9, rz=64, turn=30, nod=-6, expr='open', eyes='wide', bob=-0.02, lean=8)
+H(18, rz=66, turn=32, nod=-4, expr='open', eyes='wide', lean=10)
+H(30, rz=68, turn=36, nod=0, expr='yell', eyes='wide', lean=14, tilt=6)
+H(FRAMES, rz=70, turn=38, nod=2, expr='open', eyes='wide', lean=16, tilt=8)
 for f, z, rx in ((1, 0, 0), (7, 0, 0), (9, 0.35, -25), (12, 0.42, 20), (15, 0.06, 4), (16, 0, 0), (FRAMES, 0, 0)):
     K.key_tf(cap, f, loc=(0, 0, gd.head_r * 1.86 + z), rot=(rad(rx), 0, 0))
 
@@ -92,7 +92,7 @@ tg = W.guard(0)
 for f, kw in ((1, dict(arms={'L': (10, 8, 10), 'R': (10, 8, 10)}, nod=0)), (10, dict(arms={'L': (10, 8, 10), 'R': (10, 8, 10)}, nod=-8)),
               (14, dict(arms={'L': (10, 8, 10), 'R': (95, -28, 125)}, nod=14, expr='sleep')),
               (FRAMES, dict(arms={'L': (10, 8, 10), 'R': (100, -30, 128)}, nod=18, expr='sleep'))):
-    tg.place((O.x + 5.2, BY + 2.6, 0), -20); tg.pose(**{k: v for k, v in kw.items() if k != 'expr'}); tg.expr(kw.get('expr', 'neutral')); tg.key(f)
+    tg.place((O.x + 2.3, BY - 2.2, 0), 40); tg.pose(**{k: v for k, v in kw.items() if k != 'expr'}); tg.expr(kw.get('expr', 'neutral')); tg.key(f)
 for i, (x, y, rz) in enumerate(((O.x + 6.6, BY + 3.4, -40), (O.x + 2.6, BY + 2.6, 15))):
     nb = W.neighbour(i + 2)
     for f, kw in ((1, dict(nod=0, turn=0)), (12, dict(nod=-6, turn=-15)), (FRAMES, dict(nod=-4, turn=-30, lean=8))):
@@ -115,9 +115,9 @@ LP.area('Q3_faceKey', Vector((O.x + 6.0, BY - 3.0, 2.6)), Vector((O.x + 4.0, BY,
 
 # ---- camera: low beside the belt infeed, drifting left with Mervin and pushing in on the flaps
 cam = LP.camera((0, 0, 0), (0, 0, 0), 22)
-LP.cam_key(cam, 1, Vector((O.x + 8.6, BY - 1.9, 1.95)), Vector((O.x + 4.6, BY + 0.2, 1.4)), lens=19)
-LP.cam_key(cam, 22, Vector((O.x + 7.9, BY - 1.9, 1.9)), Vector((O.x + 4.1, BY + 0.2, 1.38)), lens=20)
-LP.cam_key(cam, FRAMES, Vector((O.x + 7.0, BY - 1.8, 1.8)), Vector((O.x + 3.5, BY + 0.2, 1.35)), lens=21)
+LP.cam_key(cam, 1, Vector((O.x + 8.6, BY - 1.9, 1.75)), Vector((O.x + 4.7, BY - 0.25, 1.3)), lens=21)
+LP.cam_key(cam, 22, Vector((O.x + 7.9, BY - 1.9, 1.7)), Vector((O.x + 4.3, BY - 0.2, 1.3)), lens=22)
+LP.cam_key(cam, FRAMES, Vector((O.x + 7.5, BY - 1.75, 1.65)), Vector((O.x + 4.0, BY - 0.1, 1.25)), lens=23)
 
 LP.finish()
 if os.environ.get('Q3CHECK'):

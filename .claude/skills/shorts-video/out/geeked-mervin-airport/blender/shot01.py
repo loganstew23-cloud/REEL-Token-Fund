@@ -113,19 +113,19 @@ M(38, arms=dn_, nod=12, look=(0, -0.5), lean=6)
 # pockets pulled inside out (linings pop out), hands hold the tips out to the sides
 K.pocket_key(pk, 1, 0); K.pocket_key(pk, 39, 0); K.pocket_key(pk, 41, 1.2); K.pocket_key(pk, 42, 1.0)
 for p, sx in ((pk['L'], 1), (pk['R'], -1)):
-    for f, a in ((1, 35), (39, 35), (41, 62), (43, 70), (FRAMES, 66)):
-        p.rotation_euler = (rad(-10), rad(sx * a), 0); p.keyframe_insert('rotation_euler', frame=f)
+    for f, a in ((1, 35), (39, 35), (41, 70), (43, 80), (FRAMES, 76)):
+        p.rotation_euler = (rad(-10), rad(-sx * a), 0); p.keyframe_insert('rotation_euler', frame=f)
 s.frame_set(43); bpy.context.view_layer.update()
 def tip(side):
     o = bpy.data.objects[f'Mervin_pocketM{side}']; bpy.context.view_layer.update()
-    return pk[side].matrix_world @ Vector((0, 0, -0.17))
+    return pk[side].matrix_world @ Vector((0, 0, -0.25))
 def hold_key(f, **kw):
     prev = {'L': (10, 40, 20), 'R': (10, 40, 20)}
     for side in 'LR':
-        pk['L'].scale = pk['R'].scale = (1, 1, 1); pk['L'].rotation_euler.y = rad(70); pk['R'].rotation_euler.y = rad(-70)
+        pk['L'].scale = pk['R'].scale = (1, 1, 1); pk['L'].rotation_euler.y = rad(-80); pk['R'].rotation_euler.y = rad(80)
         def body(a, s_=side):
             arms = dict(prev); arms[s_] = a; M(f, arms=arms, key=False, **kw)
-        sol, err = K.reach(mv, side, tip(side), body, start=prev[side]); prev[side] = sol
+        sol, err = K.reach(mv, side, tip(side), body, start=prev[side]); prev[side] = sol; print("HOLD", side, sol, round(err, 3), tuple(round(v, 2) for v in tip(side)))
     M(f, arms=dict(prev), key=False, **kw); mv.key(f); return prev
 HOLD = hold_key(42, nod=10, look=(0.0, -0.7), lean=4, expr='open')
 # moth flutters out of the left pocket; eyes follow it, slow blink, it lands on the huge nose -> cross-eyed dopey grin
@@ -141,7 +141,7 @@ for i, f in enumerate((31, 34, 38, 42, 46, 50, 54, FRAMES)):
     W.duck_wobble(mv, f, amp=(1 if i % 2 else -1) * 0.5, phase=i)
 
 # ---- moth path (after Mervin's keys so the nose tip is known)
-mo = K.moth('Moth', 1.6)
+mo = K.moth('Moth', 2.3)
 def nose(f):
     s.frame_set(f); bpy.context.view_layer.update(); return bpy.data.objects['Mervin_nosetip'].matrix_world.translation.copy()
 def headp(f):
@@ -149,14 +149,14 @@ def headp(f):
 t44 = (s.frame_set(44), tip('L'))[1]
 n54 = nose(54) + Vector((0, 0, 0.075)); nE = nose(FRAMES) + Vector((0, 0, 0.075)); h48 = headp(48); h50 = headp(50)
 K.moth_fly(mo, [(1, t44, 0), (43, t44, 0), (44, t44 + Vector((0.05, -0.04, 0.05)), 20), (46, t44 + Vector((0.25, -0.35, 0.45)), 60),
-                (48, h48 + Vector((0.35, -0.45, 0.25)), -40), (50, h50 + Vector((-0.1, -0.55, 0.5)), -120),
-                (52, h50 + Vector((-0.25, -0.5, 0.15)), 40), (54, n54, 10), (FRAMES, nE, 10)], 44, FRAMES, land=54)
+                (48, h48 + Vector((0.5, -0.1, 0.42)), -40), (50, h50 + Vector((0.2, -0.4, 0.45)), -120),
+                (52, h50 + Vector((0.05, -0.4, 0.12)), 40), (54, n54, 10), (FRAMES, nE, 10)], 44, FRAMES, land=54)
 K.vis_keys(mo['root'], [(44, FRAMES)], FRAMES)
 K.dust_puff('PocketDust', t44, 43, n=7, life=7)
 
 # ---- You: shuffle in behind (tiny sleepy steps), neck pillow, facepalm at 'no passport'
 yu = W.you(); K.neck_pillow(yu)
-Y0 = Vector((1.9, 13.4, 0)); Y1 = Vector((1.8, 9.1, 0))
+Y0 = Vector((1.9, 13.4, 0)); Y1 = Vector((1.3, 8.65, 0))
 K.pose(yu, 1, loc=Y0, rot=5, expr='sleep', nod=10)
 def shuffle(c, f, i, ph):
     return dict(expr='sleep' if (i // 2) % 2 else 'neutral', nod=12, arms={'L': (-6 * ph, 10, 12), 'R': (6 * ph, 10, 12)})
@@ -192,17 +192,20 @@ W.flicker(h['tubes'][7], [12, 13, 27, 28, 29, 47])
 cam = LP.camera((0, 0, 0), (0, 0, 0), 18)
 LP.cam_key(cam, 1, Vector((1.7, 9.3, 0.45)), Vector((0.45, 12.5, 2.0)), lens=16)
 LP.cam_key(cam, 4, Vector((2.2, 7.6, 0.5)), Vector((0.3, 11.2, 2.3)), lens=16)
-LP.cam_key(cam, 8, Vector((3.0, 5.0, 0.7)), Vector((0.2, 10.0, 2.6)), lens=17)
-LP.cam_key(cam, 22, Vector((3.6, 2.4, 1.0)), Vector((0.2, 7.9, 2.7)), lens=18)
-LP.cam_key(cam, 34, Vector((3.6, 3.2, 1.25)), Vector((0.6, 8.0, 2.1)), lens=20)
-LP.cam_key(cam, FRAMES, Vector((3.1, 4.3, 1.5)), Vector((0.95, 8.2, 1.85)), lens=22)
+LP.cam_key(cam, 8, Vector((3.0, 5.0, 1.2)), Vector((0.1, 9.6, 2.7)), lens=19)
+LP.cam_key(cam, 22, Vector((3.0, 4.0, 1.7)), Vector((0.1, 8.0, 2.65)), lens=20)
+LP.cam_key(cam, 32, Vector((2.4, 5.0, 1.75)), Vector((0.6, 8.0, 2.0)), lens=22)
+LP.cam_key(cam, 44, Vector((2.3, 5.45, 1.75)), Vector((0.78, 8.2, 1.65)), lens=22)
+LP.cam_key(cam, FRAMES, Vector((2.1, 5.8, 1.8)), Vector((0.76, 8.2, 1.72)), lens=23)
 
 LP.finish()
 if os.environ.get('CHECK'):
+    LP.finish
     K.screen({'mervHead': lambda: mv.head.matrix_world.translation, 'towerTop': lambda: tw['cases'][9].matrix_world.translation,
               'you': lambda: yu.head.matrix_world.translation, 'moth': lambda: mo['root'].matrix_world.translation,
               'trolley': lambda: tw['root'].matrix_world.translation}, [1, 4, 8, 16, 24, 30, 38, 44, 50, FRAMES])
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
+if mode == 'none': sys.exit(0)
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))
 else:

@@ -55,12 +55,12 @@ def neck_pillow(c, rgb='#ff4fa3'):
 
 def pockets(c):
     """White pocket linings on Mervin's lederhosen (hidden: scale 0). Returns dict L/R pivots at the hip sides; the lining
-    hangs down-outwards from the pivot (tip at local z -0.2)."""
+    hangs down-outwards from the pivot (tip at local z -0.29)."""
     Wh = LP.mat('PocketLining', '#f4f1e8', LP.pix_noise('pkt', 8, 0.82, 1.0), 6, floor=0.35)
     out = {}
     for side, sx in (('L', 1), ('R', -1)):
-        p = LP.empty(f'{c.name}_pocket{side}', (sx * 0.17, -0.06, 0.06), c.hips, (0, rad(sx * 35), 0))
-        LP.loft(f'{c.name}_pocketM{side}', [(0.0, 0.05, 0.02), (-0.08, 0.075, 0.03), (-0.17, 0.065, 0.028), (-0.21, 0.03, 0.02)], Wh, p, seg=6)
+        p = LP.empty(f'{c.name}_pocket{side}', (sx * 0.17, -0.06, 0.06), c.hips, (0, rad(-sx * 35), 0))
+        LP.loft(f'{c.name}_pocketM{side}', [(0.0, 0.05, 0.02), (-0.1, 0.085, 0.032), (-0.22, 0.075, 0.03), (-0.29, 0.035, 0.02)], Wh, p, seg=6)
         p.scale = (0.001, 0.001, 0.001); out[side] = p
     return out
 
@@ -139,6 +139,7 @@ def lolly(name, parent=None, loc=(0, 0, 0), rot=(0, 0, 0)):
 def fog(name, src, f0, n=14, seed=4, frames=41, to=Vector((0.4, -2.2, -0.5)), r=0.16, life=14, every=1):
     """Icy fog puffs pour out of `src` (world point) from f0, rolling towards `to` (offset) and down, growing then gone."""
     rr = random.Random(seed); M = LP.mat('IceFog', '#e4f6ff', floor=0.75, rough=1.0)
+    pb = next(n for n in M.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); pb.inputs['Alpha'].default_value = 0.45
     for i in range(n):
         o = LP.ball(f'{name}{i}', r * rr.uniform(0.8, 1.4), Vector(src), M, None, seg=6, ring=4, ico=False)
         fs = f0 + (i * every) // 2 + rr.randint(0, 1); fe = min(frames, fs + life + rr.randint(-2, 3))
@@ -172,14 +173,17 @@ def _desc_meshes(root):
     return out
 
 
-def poke(objs, y_wall=11.88, z_max=3.18, x_lim=2.5):
-    """How far (m) any vertex inside the hall (y < y_wall, |x| < x_lim) pokes above z_max (the door header)."""
+def poke(objs, y_wall=(11.86, 12.14), z_max=3.18, x_lim=2.5):
+    """How far (m) any mesh pokes THROUGH the door header (the slab y_wall[0]..y_wall[1], above z_max, |x| < x_lim): a mesh's
+    vertices above z_max must lie all in front of the slab or all behind it."""
     bpy.context.view_layer.update(); worst = 0.0
     for o in objs:
-        mw = o.matrix_world
-        for v in o.data.vertices:
-            p = mw @ v.co
-            if p.y < y_wall and abs(p.x) < x_lim + 0.3 and p.z > z_max: worst = max(worst, p.z - z_max)
+        mw = o.matrix_world; hi = [mw @ v.co for v in o.data.vertices]
+        hi = [p for p in hi if p.z > z_max and abs(p.x) < x_lim + 0.3]
+        if not hi: continue
+        ys = [p.y for p in hi]
+        if min(ys) < y_wall[1] and max(ys) > y_wall[0]:
+            worst = max(worst, max(p.z for p in hi) - z_max)
     return worst
 
 

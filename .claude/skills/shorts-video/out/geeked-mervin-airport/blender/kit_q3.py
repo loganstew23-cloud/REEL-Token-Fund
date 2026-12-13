@@ -118,7 +118,7 @@ def flap_push(flaps, hits, base=0.0):
     for k, fl in enumerate(flaps):
         for f, d in hits:
             v = d * (0.8 + 0.4 * ((k * 37) % 5) / 4)
-            fl.rotation_euler = (0, rad(-v), 0); fl.keyframe_insert('rotation_euler', frame=max(1, f + (k % 3) - 1))
+            fl.rotation_euler = (0, rad(v), 0); fl.keyframe_insert('rotation_euler', frame=max(1, f + (k % 3) - 1))
 
 
 # ================================================================================================ shot 8
