@@ -37,7 +37,7 @@ K.sock_flap(sock, FRAMES, amp=22, period=4.5)
 
 # ---- Mervin: floats to the glass, smooshes face + mittens on it, watches the wing, freezes mid-step
 mv = W.mervin(); RZ = 180
-P0 = Vector((BXC - 0.25, WY - 2.1, 0)); PG = Vector((BXC - 0.1, WY - 0.665, 0))    # PG: standing pressed to the glass
+P0 = Vector((BXC - 0.75, WY - 1.75, 0)); PG = Vector((BXC - 0.1, WY - 0.665, 0))    # PG: standing pressed to the glass
 mv.walk(1, 11, P0, PG, rot_z=RZ, step=5, arms_swing=18, leg_swing=20,
         extra=lambda c, f: (c.expr('smile'), c.pose(lean=-2, nod=4, tilt=8 if (round(f) // 5) % 2 else -6,
                                                     arms={'L': (-15 if (round(f) // 5) % 2 else 15, 12, 25), 'R': (15 if (round(f) // 5) % 2 else -15, 12, 25)},
@@ -84,17 +84,18 @@ LP.area('Q3_winKey', Vector((BXC + 1.5, WY + 2.5, 3.2)), Vector((BXC, WY - 0.7, 
 
 # ---- camera: behind Mervin, three-quarter from his left, the 17 sign above; slow push, snap-zoom at the freeze
 cam = LP.camera((0, 0, 0), (0, 0, 0), 20)
-LP.cam_key(cam, 1, Vector((BXC - 3.0, WY - 3.6, 2.0)), Vector((BXC + 0.3, WY + 1.2, 2.45)), lens=19)
+LP.cam_key(cam, 1, Vector((BXC - 3.1, WY - 3.8, 2.0)), Vector((BXC - 0.1, WY + 0.9, 2.3)), lens=19)
 LP.cam_key(cam, 20, Vector((BXC - 2.8, WY - 3.1, 2.05)), Vector((BXC + 0.3, WY + 1.2, 2.45)), lens=20)
 LP.cam_key(cam, 33, Vector((BXC - 2.7, WY - 2.95, 2.05)), Vector((BXC + 0.3, WY + 1.0, 2.35)), lens=20)
-LP.cam_key(cam, 35, Vector((BXC - 2.65, WY - 2.9, 2.05)), Vector((BXC + 0.2, WY + 0.4, 2.15)), lens=23)
-LP.cam_key(cam, FRAMES, Vector((BXC - 2.6, WY - 2.85, 2.05)), Vector((BXC + 0.2, WY + 0.4, 2.15)), lens=24)
+LP.cam_key(cam, 35, Vector((BXC - 2.65, WY - 2.9, 2.05)), Vector((BXC + 0.65, WY + 0.3, 2.2)), lens=23)
+LP.cam_key(cam, FRAMES, Vector((BXC - 2.6, WY - 2.85, 2.05)), Vector((BXC + 0.65, WY + 0.3, 2.2)), lens=24)
 
 LP.finish()
 if os.environ.get('Q3CHECK'):
     K.screen({'head': lambda: mv.head.matrix_world.translation, 'boot': lambda: mv.leg['L'][2].matrix_world.translation,
               'tip': lambda: pl.wing[-1][-1].matrix_world.translation, 'sign': gt['sign17'].location, 'sock': Vector((O.x + 13.5, WY + 7.5, 3.9))},
              [1, 15, 22, 34, FRAMES], cam)
+if os.environ.get('Q3NORENDER2'): sys.exit()
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))

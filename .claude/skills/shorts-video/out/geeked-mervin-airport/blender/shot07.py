@@ -71,7 +71,7 @@ K.flap_push(sec['flaps'], [(1, 30), (4, 38), (8, 30), (12, 55), (15, 72), (19, 6
 
 # ---- short guard behind the belt: clutches an empty bin, double take, jaw drops, cap pops
 gd = W.guard(1); cap = K.cap_rig(gd)
-GD = Vector((O.x + 4.7, BY - 1.25, 0)); GROT = 70
+GD = Vector((O.x + 3.35, BY - 1.0, 0)); GROT = 70
 bn = K.bin_tray('Q3_bin', (0, -0.52, 0.12), gd.spine, (rad(-10), 0, 0))
 hold = {'L': (58, -12, 38, 0), 'R': (58, -12, 38, 0)}
 def H(f, rz=GROT, lean=0, nod=0, turn=0, tilt=0, expr='neutral', eyes=None, bob=0.0, arms=None, look=(0, 0)):
@@ -84,7 +84,7 @@ H(9, rz=64, turn=30, nod=-6, expr='open', eyes='wide', bob=-0.02, lean=8)
 H(18, rz=66, turn=32, nod=-4, expr='open', eyes='wide', lean=10)
 H(30, rz=68, turn=36, nod=0, expr='yell', eyes='wide', lean=14, tilt=6)
 H(FRAMES, rz=70, turn=38, nod=2, expr='open', eyes='wide', lean=16, tilt=8)
-for f, z, rx in ((1, 0, 0), (7, 0, 0), (9, 0.35, -25), (12, 0.42, 20), (15, 0.06, 4), (16, 0, 0), (FRAMES, 0, 0)):
+for f, z, rx in ((1, 0, 0), (7, 0, 0), (9, 0.55, -40), (12, 0.66, 35), (15, 0.08, 6), (16, 0, 0), (FRAMES, 0, 0)):
     K.key_tf(cap, f, loc=(0, 0, gd.head_r * 1.86 + z), rot=(rad(rx), 0, 0))
 
 # ---- tall guard in the back facepalms; two travellers gawk; the 10-suitcase tower waits by the wall
@@ -92,7 +92,7 @@ tg = W.guard(0)
 for f, kw in ((1, dict(arms={'L': (10, 8, 10), 'R': (10, 8, 10)}, nod=0)), (10, dict(arms={'L': (10, 8, 10), 'R': (10, 8, 10)}, nod=-8)),
               (14, dict(arms={'L': (10, 8, 10), 'R': (95, -28, 125)}, nod=14, expr='sleep')),
               (FRAMES, dict(arms={'L': (10, 8, 10), 'R': (100, -30, 128)}, nod=18, expr='sleep'))):
-    tg.place((O.x + 2.3, BY - 2.2, 0), 40); tg.pose(**{k: v for k, v in kw.items() if k != 'expr'}); tg.expr(kw.get('expr', 'neutral')); tg.key(f)
+    tg.place((O.x + 1.7, O.y + 5.6, 0), -30); tg.pose(**{k: v for k, v in kw.items() if k != 'expr'}); tg.expr(kw.get('expr', 'neutral')); tg.key(f)
 for i, (x, y, rz) in enumerate(((O.x + 6.6, BY + 3.4, -40), (O.x + 2.6, BY + 2.6, 15))):
     nb = W.neighbour(i + 2)
     for f, kw in ((1, dict(nod=0, turn=0)), (12, dict(nod=-6, turn=-15)), (FRAMES, dict(nod=-4, turn=-30, lean=8))):
@@ -125,6 +125,7 @@ if os.environ.get('Q3CHECK'):
               'bootL': lambda: mv.leg['L'][2].matrix_world.translation, 'goose': lambda: g.head.matrix_world.translation,
               'guard': lambda: gd.head.matrix_world.translation, 'flaps': Vector((sec['tunnel_x'] + 1.12, BY, 1.3)),
               'tall': lambda: tg.head.matrix_world.translation, 'lug': Vector((O.x - 0.8, O.y + 6.8, 2.5)), 'nb0': Vector((O.x + 6.6, BY + 3.4, 1.6)), 'nb1': Vector((O.x + 2.6, BY + 2.6, 1.6))}, [1, 12, 24, 34, FRAMES], cam)
+if os.environ.get('Q3NORENDER'): sys.exit()
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))

@@ -59,17 +59,17 @@ def Y(f, loc=YP, rz=180, lean=0, side=0, nod=0, turn=0, tilt=0, arms=None, legs=
 rest = {'L': (8, 10, 15), 'R': (8, 10, 15)}
 point = {'L': (10, 12, 20), 'R': (108, -12, 5)}
 slapA = {'L': (25, 10, 70), 'R': (100, -10, 10)}; slapB = {'L': (-15, 15, 10), 'R': (95, -10, 15)}   # left hand slaps the knee, right keeps pointing
-Y(1, lean=6, nod=6, arms=rest, turn=-6)
-Y(6, lean=14, nod=10, arms={'L': (20, 10, 60), 'R': (20, 10, 60)}, turn=-4)            # leans in, squints
-Y(12, lean=18, nod=12, arms={'L': (20, 10, 60), 'R': (20, 10, 60)}, turn=-2)
-Y(14, lean=-8, nod=-10, arms={'L': (40, 35, 40), 'R': (40, 35, 40)}, expr='wide', bob=0.05)          # jolts back at the red eyes
-Y(16, lean=-4, nod=-4, arms={'L': (30, 25, 40), 'R': (112, -14, 5)}, expr='open', eyes='wide', turn=20, rz=195)
+Y(1, lean=-6, nod=-4, arms=rest, turn=-6)
+Y(6, lean=-14, nod=-8, arms={'L': (20, 10, 60), 'R': (20, 10, 60)}, turn=-4)            # leans in, squints
+Y(12, lean=-18, nod=-10, arms={'L': (20, 10, 60), 'R': (20, 10, 60)}, turn=-2)
+Y(14, lean=10, nod=12, arms={'L': (40, 35, 40), 'R': (40, 35, 40)}, expr='wide', bob=0.05)          # jolts back at the red eyes
+Y(16, lean=4, nod=6, arms={'L': (30, 25, 40), 'R': (112, -14, 5)}, expr='open', eyes='wide', turn=20, rz=195)
 pointS = {'L': (10, 12, 20), 'R': (30, 100, 0)}                                                     # right arm points sideways back at the screen
-Y(18, lean=2, nod=-6, arms=pointS, expr='laugh', turn=25, rz=240)                                   # spins to the guard, points, laughs
-Y(20, lean=10, nod=2, arms=pointS, expr='laugh', turn=30, rz=265, bob=0.02)
+Y(18, lean=6, nod=10, arms=pointS, expr='laugh', turn=25, rz=240)                                   # spins to the guard, points, laughs
+Y(20, lean=-10, nod=-4, arms=pointS, expr='laugh', turn=30, rz=265, bob=0.02)
 slapA = {'L': (25, 10, 70), 'R': (25, 98, 5)}; slapB = {'L': (-15, 15, 10), 'R': (35, 92, 10)}
 for i, f in enumerate(range(22, 32, 2)):                                                              # bend, knee slap, shoulders bounce
-    Y(f, rz=275, lean=26 if i % 2 else 34, nod=0, arms=slapA if i % 2 else slapB, legs={'L': (30 if i % 2 else 10, 0, 40), 'R': (0, 0, 0)},
+    Y(f, rz=275, lean=-30 if i % 2 else 10, nod=-6 if i % 2 else 14, arms=slapA if i % 2 else slapB, legs={'L': (30 if i % 2 else 10, 0, 40), 'R': (0, 0, 0)},
       expr='laugh', turn=30, tilt=8 if i % 2 else -6, bob=0.03 if i % 2 else -0.04)
 FALL = YP + Vector((-0.62, 0.12, 0))
 Y(32, loc=YP.lerp(FALL, 0.45), rz=285, roll=-6, lean=16, side=-4, arms={'L': (40, 40, 30), 'R': (60, 60, 20)}, legs={'L': (25, 10, 30), 'R': (-10, 0, 10)}, expr='laugh', turn=30, tilt=-8)   # stumbles sideways
@@ -85,14 +85,14 @@ for f, fl in ((1, 0), (14, 0), (15, 40), (17, -30), (19, 20), (22, -25), (26, 30
 fold = {'L': (35, -20, 80), 'R': (35, -20, 80)}
 def G(f, loc=GP, rz=180, lean=0, side=0, nod=0, turn=0, tilt=0, arms=fold, expr='neutral', eyes=None):
     gd.place(loc, rz); gd.pose(lean=lean, side=side, nod=nod, turn=turn, tilt=tilt, arms=arms); gd.expr(expr, eyes=eyes); gd.key(f)
-G(1, nod=8)                                                     # arms folded, staring at the screen
-G(14, nod=4, eyes='wide')
-G(16, nod=6)
-G(20, nod=14, turn=-30)                                         # glances down at you, unimpressed
-G(33, nod=16, turn=-38)
-G(35, loc=GP + Vector((-0.06, 0, 0)), side=-5, nod=18, turn=-42, eyes='wide')   # takes the hit, stiff as a plank
-G(37, loc=GP + Vector((-0.03, 0, 0)), side=-3, nod=20, turn=-42)
-G(FRAMES, loc=GP + Vector((-0.03, 0, 0)), side=-3, nod=20, turn=-40, tilt=4)
+G(1, nod=-8)                                                     # arms folded, staring at the screen
+G(14, nod=6, eyes='wide')
+G(16, nod=-6)
+G(20, nod=-14, turn=-30)                                         # glances down at you, unimpressed
+G(33, nod=-16, turn=-38)
+G(35, loc=GP + Vector((-0.06, 0, 0)), side=-5, nod=-18, turn=-42, eyes='wide')   # takes the hit, stiff as a plank
+G(37, loc=GP + Vector((-0.03, 0, 0)), side=-3, nod=-20, turn=-42)
+G(FRAMES, loc=GP + Vector((-0.03, 0, 0)), side=-3, nod=-20, turn=-40, tilt=4)
 
 # ---- light: warm back/side light on you two
 LP.area('Q3_rim', SC + Vector((-1.6, -2.6, 1.4)), SC + Vector((0, -0.9, 0)), energy=160, rgb=(1.0, 0.86, 0.7), size=2.0)

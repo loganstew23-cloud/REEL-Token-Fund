@@ -32,12 +32,12 @@ T.anim_setup(FRAMES)
 W.luggage_tower('Lug', (O.x - 0.8, O.y + 6.8, 0), 10)          # same spot as shot 7
 
 # ---------------------------------------------------------------- alarm: flashing every 2 frames, extra red wash, arch hops
-wash = LP.point('Q2_alarmWash', O + Vector((-2.0, 0.6, 2.6)), 0, (1.0, 0.08, 0.06), 1.0)
+wash = LP.point('Q2_alarmWash', O + Vector((-2.0, 0.6, 3.0)), 0, (1.0, 0.08, 0.06), 1.0)
 for f in range(1, FRAMES + 1):
     on = f >= ALARM and ((f - ALARM) // 2) % 2 == 0
     if f == 1 or f >= ALARM - 1:
         W.alarm_on(sec, f, on)
-        wash.data.energy = 300 if on else 0; wash.data.keyframe_insert('energy', frame=f)
+        wash.data.energy = 650 if on else 0; wash.data.keyframe_insert('energy', frame=f)
 gk3.jitter(sec['arch'], FRAMES, lambda f: 0.025 if f >= ALARM else 0.0, seed=4, rot=3.0, hop=True, f_range=(ALARM, FRAMES))
 LP.LINEAR.add('Q2_alarmWash')
 
@@ -256,8 +256,8 @@ LP.area('Q2_key', MP + Vector((1.5, -3.0, 2.6)), MP + Vector((0.6, 0, 1.2)), ene
 
 # ---------------------------------------------------------------- camera: side-on to the arch, follows Mervin, pushes in on the pull, tilts up
 cam = LP.camera((0, 0, 0), (0, 0, 0), 24)
-LP.cam_key(cam, 1, O + Vector((-0.3, 0.75, 1.5)), O + Vector((-3.0, 2.05, 1.4)), lens=22)
-LP.cam_key(cam, ALARM + 3, O + Vector((-0.55, 0.35, 1.45)), O + Vector((-2.4, 2.0, 1.4)), lens=22)
+LP.cam_key(cam, 1, O + Vector((0.0, 0.45, 1.45)), O + Vector((-3.0, 2.05, 1.95)), lens=20)
+LP.cam_key(cam, ALARM + 3, O + Vector((-0.35, 0.1, 1.45)), O + Vector((-2.4, 2.0, 1.85)), lens=20)
 LP.cam_key(cam, STOP, O + Vector((-1.5, -1.6, 1.35)), O + Vector((-1.1, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 26, O + Vector((-1.0, -1.35, 1.2)), O + Vector((-0.85, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 40, O + Vector((-0.95, -1.15, 1.2)), O + Vector((-0.8, 2.0, 1.2)), lens=22)

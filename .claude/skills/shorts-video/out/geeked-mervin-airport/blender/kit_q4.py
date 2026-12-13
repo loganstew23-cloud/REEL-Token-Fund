@@ -177,9 +177,9 @@ def glass_mat(name='Q4Glass', rgb=(0.75, 0.9, 1.0), alpha=0.14):
 
 def glass_pane(name, x0, x1, y, z0, z1):
     g = LP.box(name, (x1 - x0, 0.02, z1 - z0), ((x0 + x1) / 2, y, (z0 + z1) / 2), glass_mat())
-    G = LP.glow_mat('Glare', '#f4fbff', 0.35)
-    for k, (dx, dz, w) in enumerate(((-0.38, 0.35, 0.07), (-0.2, 0.28, 0.03), (0.36, -0.3, 0.05))):
-        s = LP.box(f'{name}_glare{k}', (w * (x1 - x0), 0.004, (z1 - z0) * 0.4), (dx * (x1 - x0), 0.014, dz * (z1 - z0)), G, g)
+    G = LP.glow_mat('Glare', '#f4fbff', 0.6)
+    for k, (dx, dz, w) in enumerate(((-0.4, 0.38, 0.025), (-0.33, 0.33, 0.012), (0.4, -0.36, 0.02))):
+        s = LP.box(f'{name}_glare{k}', (w * (x1 - x0), 0.004, (z1 - z0) * 0.22), (dx * (x1 - x0), 0.014, dz * (z1 - z0)), G, g)
         s.rotation_euler = (0, rad(35), 0)
     return g
 
@@ -272,8 +272,11 @@ def big_window(plane, k=2, w=0.9, h=1.2, zc=0.55):
     old = bpy.data.objects.get(f'{nm}_win-1_{k}')
     if old: bpy.data.objects.remove(old, do_unlink=True)
     # cutter
-    cut = LP.cyl(f'{nm}_cut', 0.5, 0.5, 1.4, (x, -R - 0.1, zc), LP.mat('Cut', '#000000'), seg=12, parent=root, rot=(rad(90), 0, 0))
-    cut.scale = (w, h, 1); cut.hide_render = True; cut.display_type = 'WIRE'
+    cut = LP.cyl(f'{nm}_cut', 0.5, 0.5, 5.2, (x, 0.0, zc), LP.mat('Cut', '#000000'), seg=12, parent=root, rot=(rad(90), 0, 0))
+    cut.scale = (w, h, 1); cut.display_type = 'WIRE'
+    # NOT hide_render: a render-hidden operand drops out of the render depsgraph and the hole vanishes; make it ray-invisible
+    for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
+        setattr(cut, a, False)
     body = bpy.data.objects[f'{nm}_body']
     mod = body.modifiers.new('hole', 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.object = cut
     try: mod.solver = 'EXACT'
@@ -312,9 +315,9 @@ def big_window(plane, k=2, w=0.9, h=1.2, zc=0.55):
     sm = ring.modifiers.new('t', 'SOLIDIFY'); sm.thickness = 0.04; sm.offset = 0
     # cabin behind the hole
     cab = LP.empty(f'{nm}_cabin', (x, -R + 0.9, zc), root)
-    Wh = LP.mat('CabinWall', '#efe9dc', LP.pix_noise('cab', 8, 0.85, 1.0), 2, floor=0.3)
-    LP.box(f'{nm}_cabBack', (2.6, 0.1, 2.6), (0, 1.5, 0.2), Wh, cab)
-    LP.box(f'{nm}_cabFloor', (2.6, 3.0, 0.1), (0, 0.2, -1.3), LP.mat('CabCarpet', '#3a4a8a', LP.pix_noise('cc', 8, 0.8, 1.0), 2), cab)
+    Wh = LP.mat('CabinWall', '#6fb6e8', LP.pix_stripes('cabst', '#6fb6e8', '#8fd0f4', 8, 1, 2), 3, floor=0.3)
+    LP.box(f'{nm}_cabBack', (2.6, 0.1, 2.2), (0, 1.2, 0.1), Wh, cab)
+    LP.box(f'{nm}_cabFloor', (2.4, 1.6, 0.1), (0, 0.6, -1.25), LP.mat('CabCarpet', '#3a4a8a', LP.pix_noise('cc', 8, 0.8, 1.0), 2), cab)
     S = LP.mat('SeatPink', W.PINK, LP.pix_noise('sp', 8, 0.85, 1.0), 3, floor=0.3)
     LP.box(f'{nm}_seatCush', (0.75, 0.6, 0.16), (0, 0.15, -0.72), S, cab)
     LP.box(f'{nm}_seatBack', (0.75, 0.18, 1.2), (0, 0.5, -0.1), S, cab)
@@ -352,3 +355,44 @@ def bend_up(plane, f, deg):
     """world.Plane.bend sends BOTH wing tips DOWN for +deg (its docstring says up: a = deg * k * -sy rotates the -Y wing
     towards -Z and the +Y wing towards -Z too). This keys the bend so +deg really lifts the tips."""
     plane.bend(f, -deg)
+
+
+def smooth_wing(plane, sy=1, n=16):
+    """Replace one of world.Plane's 5-box wings (stair-stepped when seen up close) with ONE smooth tapered wing mesh
+    (+ engine + winglet in the same mesh) bent by a SimpleDeform BEND modifier, like a diving board. The originals of
+    that side are hidden. Returns (obj, mod); key the bend with wing_bend(). Use only in shots where the wing is close."""
+    nm = plane.name; pv = plane.wing[sy][0]
+    for o in list(pv.children_recursive):
+        if o.type == 'MESH': o.hide_render = True; o.hide_viewport = True
+    bm = bmesh.new(); L = 16.0
+    rows = []
+    for i in range(n + 1):
+        y = L * i / n; c = 4.2 - 2.4 * y / L; xc = -y / 3.2 * 0.95; th = 0.3 - 0.14 * y / L
+        rows.append([bm.verts.new((xc + c / 2, sy * y, th / 2)), bm.verts.new((xc - c / 2, sy * y, th / 2)),
+                     bm.verts.new((xc - c / 2, sy * y, -th / 2)), bm.verts.new((xc + c / 2, sy * y, -th / 2))])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(4): bm.faces.new([a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]])
+    bm.faces.new(rows[0]); bm.faces.new(list(reversed(rows[-1])))
+    # winglet at the tip (teal is applied via a second material slot)
+    yt = sy * L; xt = -L / 3.2 * 0.95
+    wl = [bm.verts.new(p) for p in ((xt + 0.7, yt, 0.0), (xt - 0.7, yt, 0.0), (xt - 0.7, yt + sy * 0.15, 1.6), (xt - 0.2, yt + sy * 0.15, 1.6))]
+    f = bm.faces.new(wl); f.material_index = 1
+    # engine pod under the wing
+    eb = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.85, radius2=0.75, depth=2.8)['verts']
+    bmesh.ops.rotate(bm, verts=eb, cent=(0, 0, 0), matrix=Matrix.Rotation(rad(90), 3, 'Y'))
+    bmesh.ops.translate(bm, verts=eb, vec=Vector((0.3, sy * 4.8, -0.85)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = LP._obj(f'{nm}_smoothWing{sy}', bm, bpy.data.materials.get('PlaneWhite'), pv)
+    o.data.materials.append(bpy.data.materials.get('PlaneTeal'))
+    sm = o.modifiers.new('slab', 'SOLIDIFY'); sm.thickness = 0.0
+    o.modifiers.remove(sm)
+    # SimpleDeform BEND about local Z curls the local X extent in the local XY plane: give it an origin whose X = span
+    # (+Y*sy), Y = up, Z = chord axis, so the wing curls up/down along its span from the root.
+    org = LP.empty(f'{nm}_bendOrg{sy}', (0, 0, 0), pv)
+    org.rotation_euler = Matrix((Vector((0, sy, 0)), Vector((0, 0, 1)), Vector((sy, 0, 0)))).transposed().to_euler()
+    mod = o.modifiers.new('bend', 'SIMPLE_DEFORM'); mod.deform_method = 'BEND'; mod.deform_axis = 'Z'; mod.origin = org; mod.angle = 0.0
+    return o, mod
+
+
+def wing_bend(mod, f, deg, sign=1.0):
+    mod.angle = rad(deg) * sign; mod.id_data.keyframe_insert(f'modifiers["{mod.name}"].angle', frame=f)

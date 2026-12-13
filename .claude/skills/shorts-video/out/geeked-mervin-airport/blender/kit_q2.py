@@ -20,15 +20,21 @@ import lowpoly as LP
 rad = math.radians
 
 
-def fix_arch(sec):
-    """Posts 0.25 (X) x 0.7 (Y) at y +-0.55 left only a 0.4 m slot. Rebuild them as 0.6 (X) x 0.16 (Y) panels at y +-0.6
-    (clear opening 1.04 m), top beam 0.6 deep. Same arch empty, same alarm."""
+def fix_arch(sec, h=3.7):
+    """Posts 0.25 (X) x 0.7 (Y) at y +-0.55 left only a 0.4 m slot, and the 2.35 m beam cuts Mervin's 7-duck hat. Rebuild them
+    as 0.6 (X) x 0.16 (Y) panels at y +-0.6 (clear opening 1.04 m) and raise the whole arch to h (default 3.7 m, an oversized
+    tacky detector). Same place, same arch empty, same alarm (moved up with the beam)."""
+    sz = (h - 0.15) / 2.4
     for sx in (-1, 1):
         p = bpy.data.objects[f'Sec_archPost{sx}']
-        p.scale = (0.6 / 0.25, 0.16 / 0.7, 1.0); p.location = (0, sx * 0.6, 1.2)
+        p.scale = (0.6 / 0.25, 0.16 / 0.7, sz); p.location = (0, sx * 0.6, 1.2 * sz)
     t = bpy.data.objects['Sec_archTop']; t.scale = (0.6 / 0.3, 1.0, 1.0)
-    # a black-and-yellow hazard stripe inside the top beam so the opening reads (dumb tacky detail)
-    LP.box('Sec_archStripe', (0.62, 1.06, 0.06), (0, 0, 2.33), LP.mat('Hazard', '#ffffff', LP.pix_stripes('haz', '#ffd21a', '#1c1c20', 8, 0, 2), 6.0),
+    t.location.z = h - 0.15
+    for nm in ('Sec_alarm', 'Sec_alarmOff'):
+        bpy.data.objects[nm].location.z = h + 0.22; bpy.data.objects[nm].scale = (2.0, 2.0, 1.6)
+    sec['alarm_light'].location.z = h + 0.25
+    # a black-and-yellow hazard stripe under the top beam so the opening reads (dumb tacky detail)
+    LP.box('Sec_archStripe', (0.62, 1.06, 0.06), (0, 0, h - 0.32), LP.mat('Hazard', '#ffffff', LP.pix_stripes('haz', '#ffd21a', '#1c1c20', 8, 0, 2), 6.0),
            sec['arch'])
     return sec
 
@@ -47,6 +53,9 @@ def bin_helmet(c, tilt=8.0, depth=0.24, rim=1.8):
         LP.box(f'{c.name}_binSlot{sx}', (0.02, 0.12, 0.035), (sx * (bx - (bx - tx) * 0.07 / depth + 0.012), 0, 0.07), LP.mat('BinSlot', '#25282c'), root)
     hat = bpy.data.objects[f'{c.name}_hat']
     hat.parent = root; hat.location = (0, 0, depth + 0.01); hat.rotation_euler = (0, 0, 0)
+    for o in c.head.children:              # hair tufts high on the crown would poke through the bin walls: tuck them in
+        if o.name.startswith(f'{c.name}_hair') and o.location.z > rim * r - 0.08:
+            o.scale = (0.75, 0.75, 0.45)
     return root
 
 
