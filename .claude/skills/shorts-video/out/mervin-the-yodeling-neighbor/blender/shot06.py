@@ -33,8 +33,8 @@ chim = st['mervin']['chimney']
 
 # ---------------------------------------------------------------------------------------------- Mervin
 mv = W.mervin()
-nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(-35), rad(50), 0))
-nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(-35), rad(-50), 0))
+nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(20), rad(55), 0))
+nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(20), rad(-55), 0))
 swatch = K.knit_swatch('Swatch', mv.spine, (0, -0.36, 0.2))
 bund = K.bundle('Bundle', mv.spine, (0, -0.34, 0.3))
 
@@ -54,8 +54,8 @@ def free(f, loc, rz=0, lean=0, nod=0, turn=0, tilt=0, arms=None, legs=None, expr
     mv.place(loc, rz); mv.bob(bob); mv.pose(lean=lean, nod=nod, turn=turn, tilt=tilt, arms=arms, legs=legs)
     mv.expr(expr); mv.look_at(*look); mv.key(f)
 
-KA = {'L': (40, -18, 62, 0), 'R': (30, -12, 74, 0)}          # needles crossed in front of the chest
-KB = {'L': (30, -12, 74, 0), 'R': (40, -18, 62, 0)}
+KA = {'L': (26, -18, 58, 0), 'R': (18, -12, 70, 0)}          # needles crossed in front of the chest
+KB = {'L': (18, -12, 70, 0), 'R': (26, -18, 58, 0)}
 # beat 1: knitting furiously (needles swap every frame), rocking, the knit grows and piles up
 for f in range(1, 12):
     a = 7 * math.sin((f - 1) / 5.5 * math.pi)
@@ -105,7 +105,8 @@ free(35, Vector((MF.x, MF.y, mz(1.0))), 0, lean=-4, nod=-10, arms={'L': (160, 40
 free(FRAMES, Vector((MF.x, MF.y, mz(1.0))), 0, lean=-2, nod=-8, arms={'L': (150, 45, 15), 'R': (150, 45, 15)}, expr='smile')
 SW += [(35, 1.0), (FRAMES, 1.0)]
 for f, sv in SW:
-    sw.scale = (1, 1, sv); sw.location.z = TOP + K.sweater_lift(sv)
+    sw.scale = (1, 1, sv) if sv > 0.01 else (0.001, 0.001, 0.001)   # not there at all before it is flung open
+    sw.location.z = TOP + K.sweater_lift(sv)
     sw.keyframe_insert('scale', frame=f); sw.keyframe_insert('location', frame=f)
 # the chair keeps rocking, empty
 for f, a in ((14, -9), (17, 8), (20, -6), (24, 4), (28, -2), (33, 1), (FRAMES, 0)):
@@ -115,9 +116,9 @@ for i, f in enumerate((1, 4, 7, 10, 13, 15, 17, 18, 20, 23, 25, 27, 29, 31, 33, 
 
 # sleeves: flung out while the knit comes down, flop down (overshoot) once the hem lands
 for sx, pv in sleeves.items():
-    for f, a in ((1, 80), (31, 80), (33, 50), (34, -14), (36, 8), (37, -3), (FRAMES, 0)):
+    for f, a in ((1, 85), (32, 85), (33, 55), (34, -14), (36, 8), (37, -3), (FRAMES, 0)):
         pv.rotation_euler = (0, rad(sx * 8 - sx * a), 0); pv.keyframe_insert('rotation_euler', frame=f)
-    for f, sc in ((1, 0.001), (20, 0.001), (21, 1.0)):                # no sleeves before the sweater exists
+    for f, sc in ((1, 0.001), (31, 0.001), (32, 1.0)):                # sleeves pop out flung wide as the hem lands
         pv.scale = (sc,) * 3; pv.keyframe_insert('scale', frame=f)
 # chimney pops out of the neck hole
 for f, sc in ((1, 1.0), (32, 1.0), (33, 0.85), (34, 1.22), (36, 0.95), (37, 1.0)):
@@ -146,10 +147,12 @@ cam = LP.camera(C0, L0, 21)
 LP.cam_key(cam, 1, C0, L0, lens=21)
 LP.cam_key(cam, 11, C0 + Vector((0.15, 0.3, 0.05)), L0 + Vector((0.05, 0, 0.05)), lens=22)
 LP.cam_key(cam, 17, Vector((3.6, -11.0, 4.0)), Vector((5.2, -1.6, 8.6)), lens=22)
-LP.cam_key(cam, 24, Vector((4.4, -16.0, 5.6)), Vector((6.0, -1.0, 7.2)), lens=26)
-LP.cam_key(cam, FRAMES, Vector((4.0, -17.2, 6.0)), Vector((6.0, -1.0, 6.9)), lens=26)
+LP.cam_key(cam, 24, Vector((1.2, -15.4, 5.8)), Vector((5.9, -1.0, 7.1)), lens=26)
+LP.cam_key(cam, FRAMES, Vector((-0.6, -15.6, 6.3)), Vector((5.9, -0.8, 6.8)), lens=27)
 
-LP.snowfall('snow', Vector((5.0, -9.0, 4.0)), (22, 18, 12), 700, FRAMES, flake=(0.03, 0.05))
+CAMS = [C0, C0 + Vector((0.15, 0.3, 0.05)), Vector((3.6, -11.0, 4.0)), Vector((1.2, -15.4, 5.8)), Vector((-0.6, -15.6, 6.3)),
+        Vector((2.4, -13.2, 4.9)), Vector((0.3, -15.5, 6.0)), Vector((2.8, -9.3, 2.2))]
+LP.snowfall('snow', Vector((5.0, -9.0, 4.0)), (22, 18, 12), 700, FRAMES, flake=(0.03, 0.05), avoid=CAMS, avoid_r=2.6)
 LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
 
 LP.finish()

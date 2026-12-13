@@ -23,12 +23,14 @@ YODEL_END = 38
 # ---- you: asleep on the couch under a knitted blanket, head on a pillow, a tower of rubber ducks on your head
 you = W.you()
 K.hide('You_cap')                                        # the duck hat replaces the nightcap tonight
+for t in ('You_tuft1', 'You_tuft2'):                      # front tufts poke over the face when lying (read as a moustache)
+    K.hide(t)
 SEAT = FZ + 0.56; BODY_Y = 1.8
 FEET = Vector((5.42, BODY_Y, SEAT + 0.1))
-LIE = K.lie_matrix(180, roll_deg=-22, pitch_deg=16)
+LIE = K.lie_matrix(180, roll_deg=-30, pitch_deg=16)
 def Y(f, expr='sleep', chest=0.0, nod=0.0, eyes=None):
     you.place(FEET + Vector((0, 0, chest)), 0); you.root.rotation_euler = LIE
-    you.pose(nod=nod, arms={'L': (0, 18, 25), 'R': (0, 18, 25)}, legs={'L': (0, 3, 4), 'R': (0, 3, 4)})
+    you.pose(nod=nod, arms={'L': (6, 3, 8), 'R': (6, 3, 8)}, legs={'L': (0, 3, 4), 'R': (0, 3, 4)})   # arms tucked under the blanket
     you.expr(expr, eyes=eyes); you.key(f)
 for f in range(1, YODEL_END + 1, 6):                     # sleeping straight through the yodel: slow breathing
     Y(f, chest=0.0 if (f // 6) % 2 == 0 else 0.012)
@@ -43,8 +45,8 @@ for f in range(1, FRAMES + 1, 3):                         # tower curls up to th
         p.rotation_euler = (rad(15 + k * 3 * math.sin(f * 1.3 + i)), rad(k * 4 * math.sin(f * 0.9 + i * 0.7)), 0)
         p.keyframe_insert('rotation_euler', frame=f)
 Knit = LP.mat('KnitGreen', '#ffffff', LP.pix_knit('knitG', '#2f8a3e', '#f4f0e6'), 1.6)
-blanket = LP.ball('Blanket', 1.0, (4.87, BODY_Y - 0.02, SEAT + 0.17), Knit, ico=True, scale=(0.66, 0.44, 0.2))
-LP.box('BlanketHem', (0.06, 0.9, 0.3), (4.23, BODY_Y - 0.02, SEAT + 0.12), LP.mat('KnitRibG', '#26702f'), rot=(0, rad(10), 0))
+blanket = LP.ball('Blanket', 1.0, (4.85, BODY_Y - 0.03, SEAT + 0.2), Knit, ico=True, scale=(0.72, 0.47, 0.24))
+LP.cyl('BlanketHem', 0.07, 0.07, 0.86, (4.2, BODY_Y - 0.03, SEAT + 0.22), LP.mat('KnitRibG', '#26702f'), seg=6, rot=(rad(90), 0, 0))   # folded-over top edge
 LP.ball('Pillow', 1.0, (3.95, BODY_Y + 0.05, SEAT + 0.16), LP.mat('Pillow', '#f0e6d2', LP.pix_noise('pil', 8, 0.9, 1.0), 3), ico=True, scale=(0.22, 0.34, 0.14),
         rot=(0, rad(-30), 0))
 
@@ -83,11 +85,11 @@ K.flicker(LR['fire'], FRAMES)
 
 # ---- outside: snow, chimney smoke, moon
 WIN = LR['win_centre']
-HEAD0 = Vector((3.85, BODY_Y, SEAT + 0.75))               # your face + the duck tower
+HEAD0 = Vector((4.2, BODY_Y, SEAT + 0.6))                # your face + the duck tower
 ACT = Vector((5.0, 1.2, 1.25))                           # middle of the room action (you, goose, Mervin)
 END = Vector((3.0, -31.0, 5.2)); LOOK_OUT = Vector((5.6, 0.0, 5.0))
 dl = (WIN - END).normalized()                             # outside line, through the window centre
-S1 = Vector((3.7, -0.15, 1.75))                            # close on you
+S1 = Vector((3.95, -0.55, 1.65))                            # close on you
 W_in = WIN + dl * 0.7
 # path: cubic from S1 to W_in (arriving along -dl), then straight out through the window to END; sampled by arc length
 def cubic(a, b, c, d, t): return a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3

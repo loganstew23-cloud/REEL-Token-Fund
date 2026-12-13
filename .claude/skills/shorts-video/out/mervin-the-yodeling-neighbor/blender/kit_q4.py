@@ -398,7 +398,7 @@ def mervin_living_room(win=(3.2, 4.2, 1.1, 2.3), floor_z=0.3):
     LP.box('LR_picbg', (0.76, 0.02, 0.56), (0, -0.035, 0), LP.mat('PicBg', '#8ec5e8'), fr)
     LP.duck('LR_picduck', 0.34, fr, (0, -0.05, -0.2), 0).scale = (1, 0.15, 1)
     # warm room light (ceiling) + soft fill from the window side
-    LP.point('LR_ceilL', (5.2, 0.6, floor_z + 2.6), 90, (1.0, 0.78, 0.5), 0.6)
+    LP.point('LR_ceilL', (5.2, 0.6, floor_z + 2.1), 45, (1.0, 0.78, 0.5), 1.0)
     LP.area('LR_fill', (3.7, -2.2, floor_z + 2.0), (4.3, 1.8, floor_z + 0.8), 60, (1.0, 0.85, 0.7), 2.0)
     out['floor_z'] = floor_z; out['win_centre'] = Vector(((x0 + x1) / 2, -M['d'] / 2, (z0 + z1) / 2))
     return out

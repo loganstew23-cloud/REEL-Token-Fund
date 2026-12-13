@@ -58,7 +58,8 @@ LP.cam_key(cam, 1, C0, head + Vector((0, 0, -0.15)), lens=22)          # low 3/4
 LP.cam_key(cam, 30, C1, head + Vector((0, 0, -0.2)), lens=22)
 LP.cam_key(cam, FRAMES, C2, head + Vector((0, 0, -0.25)), lens=22)
 LP.snowfall('snow', head + Vector((0, -0.5, -0.5)), (10, 10, 7), 420, FRAMES, avoid=[C0, C1, C2])
-LP.smoke('smoke', st['mervin']['smoke_base'], FRAMES)
+import kit_q1 as K
+K.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 LP.moon(C0, Vector((-0.12, 0.5, 0.86)), dist=420, r=30)
 
 LP.finish()

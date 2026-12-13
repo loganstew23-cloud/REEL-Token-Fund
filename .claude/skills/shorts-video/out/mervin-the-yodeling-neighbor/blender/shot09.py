@@ -34,9 +34,9 @@ MARK = th.matrix_world @ Vector((0, 0, -0.35 + 0.08 + (-31 + 40) / 70 * (0.35 - 
 
 # ---- the mailbox frosts over: frost plates creep up its sides, a white crust grows over the round top
 MB = Vector((-9.2, -6.2, 0.0))
-K.frost_box('MailFrost', MB + Vector((0, 0, 1.12)), (0.3, 0.5, 0.28), 2, 13, n=44, faces=('-y', '+x', '-x', '+y'), cap=False)
+K.frost_box('MailFrost', MB + Vector((0, 0, 1.12)), (0.3, 0.5, 0.28), 2, 7, n=44, faces=('-y', '+x', '-x', '+y'), cap=False)
 crust = LP.cyl('MailCrust', 0.168, 0.168, 0.54, MB + Vector((0, 0, 1.262)), LP.mat('Snow', '#e9eef8', LP.pix_snow(), 0.5), seg=6, rot=(rad(90), 0, 0))
-for f, sc in ((1, 0.85), (3, 0.85), (9, 0.97), (14, 1.0)):
+for f, sc in ((1, 0.85), (2, 0.85), (5, 0.97), (7, 1.0)):
     crust.scale = (sc, 0.62 * sc if sc < 1 else 0.68, 1.0 if sc >= 0.97 else 0.9); crust.keyframe_insert('scale', frame=f)
 
 # ---- light: warm porch lamp is on (world), cold rim from the storm, a little fill on the thermometer
@@ -49,7 +49,7 @@ C1 = TH + Vector((-1.2, -3.0, 0.1)); L1 = TH + Vector((0.15, 0, 0.0))
 C2 = TH + Vector((-0.3, -0.92, 0.0)); L2 = MARK.lerp(TH, 0.62)
 cam = LP.camera(C0, L0, 18)
 LP.cam_key(cam, 1, C0, L0, lens=18)
-LP.cam_key(cam, 5, C0.lerp(C1, 0.08), L0.lerp(L1, 0.1), lens=18.5)
+LP.cam_key(cam, 6, C0.lerp(C1, 0.06), L0.lerp(L1, 0.06), lens=18.5)
 LP.cam_key(cam, 20, C1, L1, lens=24)
 LP.cam_key(cam, 34, C2, L2, lens=30)
 LP.cam_key(cam, FRAMES, C2 + (TH - C2) * 0.07, L2, lens=31)
