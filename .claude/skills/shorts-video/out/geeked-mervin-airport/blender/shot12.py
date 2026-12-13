@@ -1,6 +1,6 @@
 """SHOT 12 (43.72-47.56 s): So the plane leaves for Hawaii, carrying only Mervin's goose in your window seat.
 The payoff, two beats in one move. Beat 1 (f1-19): outside the terminal, close on the glass: you and Mervin press your
-faces flat to the window (Mervin's huge nose squashed, hands splayed, greasy prints), Mervin still hugging the trash can
+faces flat to the window (Mervin's huge nose squashed, hands splayed), Mervin still hugging the trash can
 with one arm and one leg; your eyes follow the plane rolling away. Whip (f19-27): the camera spins round after the plane
 and catches up with one oversized window. Beat 2 (f27-57): close on that window as the plane (rolling +X, left -> right)
 flaps its wings and lifts off: the goose sits in your window seat in tiny pink sunglasses and a flower lei, waving a wing.
@@ -52,8 +52,8 @@ for f in range(1, FRAMES + 1, 2):
     gs.place(GL, -8 if f < 30 else -14)
     k = (f // 2) % 2
     gs.pose(neck=8 + 6 * k, head=-6 - 4 * k, turn=-12, beak=(30 if k and f > 30 else 0), wings=10, lean=-4)
-    w = gs.wing['L']; w.rotation_euler = (rad(-30 if k else 25), rad(-145), rad(0))      # waving wing, high
-    gs.key(f)
+    w = gs.wing['L']; w.rotation_euler = (rad(120), rad(-55 if k else -25), rad(-30 if k else 20)); w.scale = (1.8, 1.8, 1.8)      # wing tip (it points back) swung up + wagged      # waving wing, high
+    gs.key(f); w.keyframe_insert('scale', frame=f)
 
 # ================================================================ beat 1: you and Mervin squashed on the glass
 X0 = 297.25; X1 = 300.0
@@ -73,7 +73,7 @@ def press(c, f, x, front_obj, lean, arms, legs, expr, eyes, look, head_sc, nod=0
     tip = front_obj.matrix_world.translation.y + (0.05 if front_obj == noset else c.head_r * 0.95)
     c.root.location.y += GY - tip; c.root.keyframe_insert('location', frame=f)
 
-HUG = lambda arm_fwd: {'L': (arm_fwd, 22, 30, 0), 'R': (35, 55, 85, 0)}         # left hand up on the glass, right arm round the can
+HUG = lambda arm_fwd: {'L': (arm_fwd, 62, 30, 0), 'R': (35, 55, 85, 0)}         # left hand up on the glass, right arm round the can
 MLEG = {'L': (0, 3, 0), 'R': (25, 40, 70)}                                     # right leg hooked round the can
 def nose_sq(f, k):
     nose.scale = (1.35, 1.35, k); nose.keyframe_insert('scale', frame=f)
@@ -89,15 +89,10 @@ YARMS = {'L': (92, 48, 35), 'R': (92, 48, 35)}
 for f, ex, eyes, look in ((1, 'neutral', 'open', (0.0, 0.0)), (3, 'neutral', 'open', (0.0, 0.0)), (7, 'neutral', 'open', (-0.5, 0.1)),
                           (10, 'neutral', 'shut', (-0.6, 0.1)), (11, 'neutral', 'open', (-0.7, 0.15)), (15, 'line', 'open', (-0.85, 0.2)), (19, 'neutral', 'open', (-0.95, 0.25))):
     press(yo, f, X0 + 0.75, yo.head, -4, YARMS if f > 1 else {'L': (40, 10, 30), 'R': (40, 10, 30)}, {'L': (0, 4, 0), 'R': (0, 4, 0)}, ex, eyes, look,
-          (1.14, 0.8, 1.0) if f > 1 else (1, 1, 1), nod=-4)
-# greasy prints on the glass (outside view), appear as the faces and mittens hit it
-for k, (x, z, sz) in enumerate(((X1 - 1.05, 1.98, (0.3, 0.22)), (X1 - 1.4, 2.35, (0.12, 0.14)), (X0 + 0.75, 1.32, (0.34, 0.26)),
-                                (X0 + 0.45, 1.6, (0.1, 0.12)), (X0 + 1.05, 1.62, (0.1, 0.12)), (X1 - 0.75, 2.6, (0.09, 0.11)))):
-    sm = K.smudge(f'Print{k}', (x, YB + 0.015, z), sz); K.key_vis(sm, 1, False); K.key_vis(sm, 4, True)
-
+          (1.14, 0.8, 1.0) if f > 1 else (1, 1, 1), nod=14 if f > 1 else 0)
 # ================================================================ camera
 cam = LP.camera((0, 0, 0), (0, 0, 0), 22)
-C1 = Vector((X0 + 0.55, YB + 2.7, 1.8)); L1 = Vector((X0 + 1.3, YB, 1.72))
+C1 = Vector((X0 + 0.55, YB + 2.6, 1.55)); L1 = Vector((X0 + 1.3, YB, 1.72))
 LP.cam_key(cam, 1, C1 + Vector((-0.25, 0.25, 0.05)), L1, lens=22)
 LP.cam_key(cam, 19, C1 + Vector((0.15, -0.25, -0.02)), L1 + Vector((0.1, 0, 0)), lens=23)
 # window camera relative to the plane (rides along, pitches with it)

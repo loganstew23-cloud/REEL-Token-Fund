@@ -84,7 +84,7 @@ p0 = M0.translation.copy()
 bpy.context.scene.frame_set(POP + 6); bpy.context.view_layer.update()
 cp = cam.matrix_world.translation.copy(); cq = cam.matrix_world.to_3x3()
 p_end = cp + cq @ Vector((-0.12, -0.32, -0.35))                 # just below-left of the lens, in front of it
-p_mid = p0.lerp(p_end, 0.45) + Vector((0, 0, 0.35))
+p_mid = p0.lerp(p_end, 0.5) + cq @ Vector((0.05, 0.12, 0))      # arcs across the frame in front of his face
 for f in range(1, FRAMES + 1):
     if f < POP:
         t = None
