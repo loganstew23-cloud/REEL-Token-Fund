@@ -1,0 +1,212 @@
+[
+ {
+  "sfx": "jack",
+  "t": 0.17,
+  "vol": 0.5
+ },
+ {
+  "sfx": "boing",
+  "t": 1.75,
+  "vol": 0.35
+ },
+ {
+  "sfx": "boing",
+  "t": 2.17,
+  "vol": 0.3
+ },
+ {
+  "sfx": "giggle",
+  "t": 2.25,
+  "vol": 0.45
+ },
+ {
+  "sfx": "boing",
+  "t": 2.58,
+  "vol": 0.35
+ },
+ {
+  "sfx": "squish",
+  "t": 3.5,
+  "vol": 0.5
+ },
+ {
+  "sfx": "honk",
+  "t": 3.58,
+  "vol": 0.35
+ },
+ {
+  "sfx": "whoosh",
+  "t": 4.59,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 5.76,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 6.26,
+  "vol": 0.3
+ },
+ {
+  "sfx": "honk",
+  "t": 6.59,
+  "vol": 0.3
+ },
+ {
+  "sfx": "slide_up",
+  "t": 6.76,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 7.26,
+  "vol": 0.3
+ },
+ {
+  "sfx": "jelly",
+  "t": 9.61,
+  "vol": 0.45
+ },
+ {
+  "sfx": "boing",
+  "t": 9.77,
+  "vol": 0.35
+ },
+ {
+  "sfx": "boing",
+  "t": 10.27,
+  "vol": 0.35
+ },
+ {
+  "sfx": "chitter",
+  "t": 10.69,
+  "vol": 0.5
+ },
+ {
+  "sfx": "squeak",
+  "t": 11.77,
+  "vol": 0.3
+ },
+ {
+  "sfx": "giggle",
+  "t": 12.95,
+  "vol": 0.55
+ },
+ {
+  "sfx": "squish",
+  "t": 14.7,
+  "vol": 0.4
+ },
+ {
+  "sfx": "truck",
+  "t": 15.16,
+  "vol": 0.55
+ },
+ {
+  "sfx": "jelly",
+  "t": 15.82,
+  "vol": 0.5
+ },
+ {
+  "sfx": "honk",
+  "t": 16.07,
+  "vol": 0.35
+ },
+ {
+  "sfx": "laugh",
+  "t": 20.2,
+  "vol": 0.5
+ },
+ {
+  "sfx": "honk_laugh",
+  "t": 20.29,
+  "vol": 0.4
+ },
+ {
+  "sfx": "laugh",
+  "t": 20.95,
+  "vol": 0.45
+ },
+ {
+  "sfx": "ripple",
+  "t": 23.02,
+  "vol": 0.5
+ },
+ {
+  "sfx": "ripple",
+  "t": 24.6,
+  "vol": 0.4
+ },
+ {
+  "sfx": "quake",
+  "t": 27.85,
+  "vol": 0.6
+ },
+ {
+  "sfx": "crash",
+  "t": 30.6,
+  "vol": 0.6
+ },
+ {
+  "sfx": "trumpet",
+  "t": 32.32,
+  "vol": 0.55
+ },
+ {
+  "sfx": "stampede",
+  "t": 32.65,
+  "vol": 0.6
+ },
+ {
+  "sfx": "trumpet",
+  "t": 33.99,
+  "vol": 0.45
+ },
+ {
+  "sfx": "lullaby",
+  "t": 35.7,
+  "vol": 0.35
+ },
+ {
+  "sfx": "snore",
+  "t": 36.45,
+  "vol": 0.3
+ },
+ {
+  "sfx": "trumpet",
+  "t": 38.12,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 40.08,
+  "vol": 0.4
+ },
+ {
+  "sfx": "quake",
+  "t": 40.41,
+  "vol": 0.45
+ },
+ {
+  "sfx": "squish",
+  "t": 40.75,
+  "vol": 0.4
+ },
+ {
+  "sfx": "snore",
+  "t": 44.45,
+  "vol": 0.45
+ },
+ {
+  "sfx": "lullaby",
+  "t": 45.86,
+  "vol": 0.35
+ },
+ {
+  "sfx": "chitter",
+  "t": 47.53,
+  "vol": 0.3
+ }
+]
