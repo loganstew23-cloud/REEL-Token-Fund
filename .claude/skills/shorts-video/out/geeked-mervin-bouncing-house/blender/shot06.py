@@ -36,13 +36,14 @@ K.smoke_follow('smoke', H, FRAMES)
 
 # ---------------------------------------------------------------- YOU: point + talk, then crack up: bend, knee slaps, cap flops
 y = W.you(); YF = Vector((1.35, -5.75, 0.08)); YRZ = -38
-def YP(f, lean=0, nod=0, turn=0, tilt=0, side=0, arms=None, legs=None, ex='neutral', eyes=None, bob=0.0, key=True):
-    y.place(YF, YRZ); y.bob(bob)
+LRZ = 4                          # laughing: turned 3/4 so the bend reads as a silhouette
+def YP(f, lean=0, nod=0, turn=0, tilt=0, side=0, arms=None, legs=None, ex='neutral', eyes=None, bob=0.0, key=True, rz=None):
+    y.place(YF, YRZ if rz is None else rz); y.bob(bob)
     y.pose(lean=-lean, nod=-nod, turn=turn, tilt=tilt, side=side, arms=arms, legs=legs or {'L': (4, 6, 6), 'R': (-4, 6, 6)})
     y.expr(ex, eyes=eyes)
     if key: y.key(f)
 # solve the knee slap (right mitten onto the right knee) in the bent laugh pose before any keys
-BENT = dict(lean=42, nod=-20, tilt=8, ex='laugh', bob=-0.06, legs={'L': (14, 8, 24), 'R': (14, 8, 24)})
+BENT = dict(rz=LRZ, lean=50, nod=-24, tilt=8, ex='laugh', bob=-0.06, legs={'L': (14, 8, 24), 'R': (14, 8, 24)})
 YP(0, arms={'L': (30, 40, 60), 'R': (20, 10, 30)}, key=False, **BENT); bpy.context.view_layer.update()
 knee = y.leg['R'][0].matrix_world.translation.lerp(y.leg['R'][1].matrix_world.translation, 0.8) + (y.root.matrix_world.to_3x3() @ Vector((0, -0.12, 0.0)))
 SLAP, e = K.reach2(y, 'R', knee, lambda a: YP(0, arms={'L': (30, 40, 60), 'R': a}, key=False, **BENT))
@@ -51,16 +52,16 @@ talk = [(1, 'open', 0), (3, 'neutral', 1), (5, 'open', 0), (7, 'smile', 1), (9, 
 for f, ex, k in talk:
     YP(f, lean=-4, nod=-10, turn=30 if k else 38, tilt=6 if k else -4, arms={'L': (-15 + 6 * k, 95, 5), 'R': (20 + 8 * k, 10, 40)}, ex=ex,
        bob=0.01 * k)
-YP(LAUGH - 1, lean=-10, nod=-22, turn=-10, arms={'L': (40, 60, 90), 'R': (40, 30, 90)}, ex='smile', eyes='shut', bob=0.03)      # inhale
-up_ = dict(lean=26, nod=-28, tilt=-6, ex='laugh', bob=-0.02, legs={'L': (10, 8, 16), 'R': (10, 8, 16)})
+YP(LAUGH - 1, rz=LRZ * 0.6 + YRZ * 0.4, lean=-10, nod=-22, turn=-10, arms={'L': (40, 60, 90), 'R': (40, 30, 90)}, ex='smile', eyes='shut', bob=0.03)      # inhale
+up_ = dict(rz=LRZ, lean=26, nod=-28, tilt=-6, ex='laugh', bob=-0.02, legs={'L': (10, 8, 16), 'R': (10, 8, 16)})
 for i, f in enumerate(range(LAUGH + 1, FRAMES + 1, 3)):
     if i % 2 == 0: YP(f, arms={'L': (30, 40, 60), 'R': SLAP}, **BENT)                                  # SLAP
-    else: YP(f, arms={'L': (60, 50, 80), 'R': (60, 30, 70)}, turn=-14 if i % 4 == 1 else 6, **up_)     # up, shaking
+    else: YP(f, arms={'L': (30, 25, 100), 'R': (30, 25, 100)}, turn=-14 if i % 4 == 1 else 6, **up_)     # up, shaking, mittens on the belly
 for f, fl in ((1, 0.0), (LAUGH, 0.0), (LAUGH + 1, 0.6), (LAUGH + 3, 1.05), (LAUGH + 5, 0.9), (FRAMES, 1.0)):
     P2.cap_key(y, f, fl)
 
 # ---------------------------------------------------------------- GOOSE at your feet: honk-laughs with you, wings flapping
-g = W.goose(); g.place(Vector((2.35, -5.55, 0.08)), 30)
+g = W.goose(); g.place(Vector((2.65, -6.25, 0.08)), -20)
 g.pose(neck=0, head=0, turn=-20); g.key(1); g.key(LAUGH)
 for i, f in enumerate(range(LAUGH + 2, FRAMES + 1, 2)):
     up = i % 2 == 0
@@ -75,7 +76,7 @@ NB = [  # (index, feet, height scale, start offset, act)
     (3, Vector((14.6, -5.4, 0.08)), 1.2, 3, 'slap'),
     (4, Vector((16.0, -3.4, 0.0)), 1.0, 4, 'roll'),
     (5, Vector((18.0, -4.6, 0.0)), 1.05, 5, 'point')]
-CAM0 = Vector((-1.0, -9.5, 0.6))                    # the street lamp at x -1.5 stays just behind the camera
+CAM0 = Vector((-3.2, -9.4, 0.6))                    # the street lamp at x -1.5 stays just off the left edge
 nbs = []
 for i, loc, hs, off, act in NB:
     c = W.neighbour(i, hs); nbs.append(c)
@@ -127,16 +128,16 @@ for i, r in enumerate(RC):
 LP.area('StreetFill', Vector((4.0, -14.0, 6.0)), Vector((6.0, -4.0, 1.5)), energy=500, rgb=(1.0, 0.9, 0.78), size=6)
 LP.area('YouKey', YF + Vector((-1.8, -3.0, 2.2)), YF + Vector((0, 0, 0.9)), energy=120, rgb=(1.0, 0.88, 0.72), size=2)
 cam = LP.camera((0, 0, 0), (0, 0, 0), 20)
-LP.cam_key(cam, 1, CAM0, Vector((4.2, -2.6, 3.9)), lens=19)
-LP.cam_key(cam, LAUGH, CAM0 + Vector((0.2, 0.25, 0.0)), Vector((4.5, -2.6, 3.7)), lens=19)
-LP.cam_key(cam, STREET + 4, CAM0 + Vector((0.45, 0.2, 0.05)), Vector((7.6, -3.4, 3.3)), lens=20)
-LP.cam_key(cam, FRAMES, CAM0 + Vector((0.65, 0.3, 0.08)), Vector((8.0, -3.4, 3.2)), lens=21)
+LP.cam_key(cam, 1, CAM0, Vector((5.4, -3.6, 3.8)), lens=19)
+LP.cam_key(cam, LAUGH, CAM0 + Vector((0.15, 0.2, 0.0)), Vector((5.6, -3.6, 3.6)), lens=19)
+LP.cam_key(cam, STREET + 4, CAM0 + Vector((0.3, 0.3, 0.05)), Vector((7.4, -4.2, 3.3)), lens=20)
+LP.cam_key(cam, FRAMES, CAM0 + Vector((0.45, 0.45, 0.08)), Vector((8.6, -4.2, 2.9)), lens=23)
 for k in range(2):                 # leaves drift across the lawn
     K.leaves_burst(f'DLeaf{k}_', (3.0 + 8 * k, -4.6, 0.0), 4 + 14 * k, n=5, seed=20 + k, spread=(3.0, 0.8), up=0.9, life=18)
 
 LP.finish()
 if os.environ.get('DRY'):
-    pts = [('you', lambda: y.head.matrix_world.translation), ('ridge', lambda: Vector(H['ridge'])), ('merv', lambda: mv.head.matrix_world.translation),
+    pts = [('lamp', Vector((-1.5, -6.6, 2.5))), ('you', lambda: y.head.matrix_world.translation), ('ridge', lambda: Vector(H['ridge'])), ('merv', lambda: mv.head.matrix_world.translation),
            ('goose', lambda: g.head.matrix_world.translation)] + [(f'nb{i}', (lambda c=c: c.head.matrix_world.translation)) for i, c in enumerate(nbs)]
     K.screen(cam, pts, [1, LAUGH, 20, STREET + 4, 33, FRAMES], s)
     raise SystemExit(0)

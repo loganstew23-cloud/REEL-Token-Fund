@@ -39,8 +39,8 @@ def YP(f, p, rz=180, lean=0, nod=0, turn=0, tilt=0, arms=None, legs=None, ex='ye
     K.ground_to(you, ground_z(p))
     you.key(f)
 
-POINT_UP = (146, 50, 0)                     # right arm stabbing up at the house
-FIST = lambda k: (62 + 12 * k, 58, 100 + 28 * k)   # left fist shaking (k = -1 / +1)
+POINT_UP = (177, -24, 3)               # (solved with prev_k1.reach: straight up, a little out)                     # right arm stabbing up at the house
+FIST = lambda k: (102 + 12 * k, -40, 100 + 28 * k)   # left fist shaking (k = -1 / +1)
 talk = lambda f: 'yell' if (f // 2) % 2 == 0 else 'open'
 # stomps: a step every 3 frames; contact (both feet down, wide) -> knee up -> slam
 steps = [1, 4, 7, 10, 13]
@@ -70,12 +70,12 @@ YP(31, P_STOP, lean=18, nod=-20, arms={'L': FIST(1), 'R': (POINT_UP[0] - 14, POI
 # "for raccoons": whip round to the right, point DOWN at them, fist shake; then freeze, slowly lower the arm
 P_R = P_STOP + Vector((0.12, 0.05, 0)); RZ = 132
 YP(33, P_STOP, rz=170, lean=10, nod=-6, arms={'L': FIST(-1), 'R': (100, 20, 10)}, ex='yell', legs={'L': (14, 8, 6), 'R': (-14, 8, 6)})
-YP(35, P_R, rz=RZ - 6, lean=26, nod=18, turn=10, arms={'L': FIST(1), 'R': (62, 4, 0)}, ex='yell', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)}, bob=-0.03)
-YP(36, P_R, rz=RZ, lean=24, nod=16, turn=8, arms={'L': FIST(-1), 'R': (58, 4, 0)}, ex='open', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
+YP(35, P_R, rz=RZ - 6, lean=26, nod=18, turn=10, arms={'L': FIST(1), 'R': (69, 38, 1)}, ex='yell', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)}, bob=-0.03)
+YP(36, P_R, rz=RZ, lean=24, nod=16, turn=8, arms={'L': FIST(-1), 'R': (66, 38, 1)}, ex='open', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
 for f, k in ((38, 1), (40, -1), (42, 1), (44, -1)):
-    YP(f, P_R, rz=RZ, lean=26 + 2 * k, nod=18, turn=8, arms={'L': FIST(k), 'R': (56 + 6 * k, 4, 0)}, ex=talk(f), legs={'L': (18, 10, 12), 'R': (-16, 10, 6)},
+    YP(f, P_R, rz=RZ, lean=26 + 2 * k, nod=18, turn=8, arms={'L': FIST(k), 'R': (66 + 6 * k, 38, 1)}, ex=talk(f), legs={'L': (18, 10, 12), 'R': (-16, 10, 6)},
        bob=-0.02 * k)
-YP(46, P_R, rz=RZ, lean=20, nod=14, turn=8, arms={'L': (40, 20, 60), 'R': (50, 6, 6)}, ex='yell', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
+YP(46, P_R, rz=RZ, lean=20, nod=14, turn=8, arms={'L': (40, 20, 60), 'R': (55, 30, 8)}, ex='yell', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
 YP(48, P_R, rz=RZ, lean=16, nod=12, turn=8, tilt=-10, arms={'L': (20, 16, 30), 'R': (34, 8, 20)}, ex='open', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
 YP(51, P_R, rz=RZ, lean=14, nod=12, turn=8, tilt=-14, arms={'L': (12, 14, 24), 'R': (20, 10, 30)}, ex='neutral', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
 YP(FRAMES, P_R, rz=RZ, lean=14, nod=12, turn=8, tilt=-14, arms={'L': (12, 14, 24), 'R': (18, 10, 30)}, ex='neutral', legs={'L': (18, 10, 12), 'R': (-16, 10, 6)})
@@ -107,7 +107,7 @@ for i, (gx, gy, gz, sc, hat) in enumerate(GAPS):
     rc = W.raccoon(f'Racc{i}', (0, 0, 0), -90, sc)
     K.party_hat(f'Racc{i}_hat', rc['head'], (-0.01 * sc, 0, 0.12 * sc), hat, size=sc * 0.9, rot=(rad(12 * (1 if i % 2 else -1)), rad(-10), 0))
     head_off = Vector((0, -0.28 * sc, 0.32 * sc))
-    out = Vector((gx, gy, gz)) - head_off; hid = out + Vector((0, 0.5, -0.5))      # tucked below the lawn behind the balls
+    out = Vector((gx, gy, gz)) - head_off; hid = out + Vector((0, 0.5, -1.0))      # tucked below the lawn behind the balls (party hat too)
     def RK(f, loc, rz=-90, tilt=0, nod=0):
         rc['root'].location = loc; rc['root'].rotation_euler = (0, 0, rad(rz)); rc['root'].keyframe_insert('location', frame=f)
         rc['root'].keyframe_insert('rotation_euler', frame=f)
