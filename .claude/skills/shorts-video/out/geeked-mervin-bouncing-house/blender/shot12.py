@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector
 import toolkit as T, lowpoly as LP
 import kit_q4 as K
+import kit_q3 as K3        # fix_elephant: saddle cloth + numbers on it (matches shot 9)
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
@@ -71,7 +72,7 @@ for i, f in enumerate(range(1, FRAMES + 1, 4)):
 LIE = dict(legs=(80, -80, 80, -80), bob=-0.55)
 ELE = {}
 def ele(num, s, x, y, rz, lying, on=None):
-    e = W.Elephant(f'Ele{num}', num, s, (x, y, O.z), rz); K.elephant_sleep(e); K.blanket_show(e); e.lying = lying; e.on = on; ELE[num] = e
+    e = W.Elephant(f'Ele{num}', num, s, (x, y, O.z), rz); K.elephant_sleep(e); K3.fix_elephant(e); e.lying = lying; e.on = on; ELE[num] = e
     return e
 ele(1, 0.66, 399.0, CY - 0.05, 0, True)           # back left on the floor, head on the left couch arm
 ele(2, 0.58, 398.95, CY - 0.05, 0, True, on=1)    # asleep ON TOP of number 1 (elephant puppy pile)

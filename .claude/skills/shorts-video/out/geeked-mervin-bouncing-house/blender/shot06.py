@@ -75,7 +75,7 @@ NB = [  # (index, feet, height scale, start offset, act)
     (3, Vector((14.6, -5.4, 0.08)), 1.2, 3, 'slap'),
     (4, Vector((16.0, -3.4, 0.0)), 1.0, 4, 'roll'),
     (5, Vector((18.0, -4.6, 0.0)), 1.05, 5, 'point')]
-CAM0 = Vector((-3.5, -8.6, 0.6))
+CAM0 = Vector((-1.0, -9.5, 0.6))                    # the street lamp at x -1.5 stays just behind the camera
 nbs = []
 for i, loc, hs, off, act in NB:
     c = W.neighbour(i, hs); nbs.append(c)
@@ -127,10 +127,10 @@ for i, r in enumerate(RC):
 LP.area('StreetFill', Vector((4.0, -14.0, 6.0)), Vector((6.0, -4.0, 1.5)), energy=500, rgb=(1.0, 0.9, 0.78), size=6)
 LP.area('YouKey', YF + Vector((-1.8, -3.0, 2.2)), YF + Vector((0, 0, 0.9)), energy=120, rgb=(1.0, 0.88, 0.72), size=2)
 cam = LP.camera((0, 0, 0), (0, 0, 0), 20)
-LP.cam_key(cam, 1, CAM0, Vector((4.6, -3.6, 3.4)), lens=20)
-LP.cam_key(cam, LAUGH, CAM0 + Vector((0.25, 0.15, 0.0)), Vector((4.8, -3.6, 3.2)), lens=20)
-LP.cam_key(cam, STREET + 4, CAM0 + Vector((0.4, 0.0, 0.05)), Vector((7.4, -4.0, 2.9)), lens=21)
-LP.cam_key(cam, FRAMES, CAM0 + Vector((0.6, 0.1, 0.08)), Vector((7.8, -4.0, 2.8)), lens=22)
+LP.cam_key(cam, 1, CAM0, Vector((4.2, -2.6, 3.9)), lens=19)
+LP.cam_key(cam, LAUGH, CAM0 + Vector((0.2, 0.25, 0.0)), Vector((4.5, -2.6, 3.7)), lens=19)
+LP.cam_key(cam, STREET + 4, CAM0 + Vector((0.45, 0.2, 0.05)), Vector((7.6, -3.4, 3.3)), lens=20)
+LP.cam_key(cam, FRAMES, CAM0 + Vector((0.65, 0.3, 0.08)), Vector((8.0, -3.4, 3.2)), lens=21)
 for k in range(2):                 # leaves drift across the lawn
     K.leaves_burst(f'DLeaf{k}_', (3.0 + 8 * k, -4.6, 0.0), 4 + 14 * k, n=5, seed=20 + k, spread=(3.0, 0.8), up=0.9, life=18)
 

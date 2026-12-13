@@ -243,7 +243,7 @@ def dawn():
     bpy.context.scene.view_settings.exposure = 0.15
 
 
-def blanket_show(E, zs=0.93):
+def blanket_show(E, zs=0.93):   # superseded by kit_q3.fix_elephant (kept for reference)
     """world.py's elephant blanket sits almost exactly on the body surface, so from above (and on many facets) the red
     blanket disappears into the grey body. Raise its top a little (sides, trim and numbers untouched) so it reads."""
     b = bpy.data.objects[f'{E.name}_blanket']; b.scale = (b.scale.x, b.scale.y, zs)

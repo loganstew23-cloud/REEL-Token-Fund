@@ -13,6 +13,7 @@ from mathutils import Vector
 import toolkit as T, lowpoly as LP
 import kit_q4 as K
 import prev_k1 as K1
+import kit_q3 as K3        # fix_elephant: saddle cloth + numbers on it (matches shot 9)
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
@@ -96,7 +97,7 @@ for i, (x, rz) in enumerate(((-2.08, -70), (-1.04, -105), (1.04, -85))):
 # ---- elephants bouncing past far behind (on the shaking street behind the houses)
 eles = []
 for i, (num, y, f0) in enumerate(((3, 9.0, 4), (6, 11.0, 24))):
-    e = W.Elephant(f'CutEle{num}', num, 1.0, (0, 0, 0), 0); e.root.parent = Q; eles.append((e, y, f0, i))
+    e = W.Elephant(f'CutEle{num}', num, 1.0, (0, 0, 0), 0); K3.fix_elephant(e); e.root.parent = Q; eles.append((e, y, f0, i))
 
 # ---- keys -----------------------------------------------------------------------------------------------------------
 # Keys on HALF frames too (render_anim doubles every key, so x.5 lands on a real 24 fps in-between).
