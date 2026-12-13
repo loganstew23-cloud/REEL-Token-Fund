@@ -1,11 +1,14 @@
 """Story props + helpers for shots 4-6 (render agent q2) of 'Mervin, the Yodeling Neighbor' (low-poly).   import kit_q2 as K
 Built only from lowpoly.py (LP) + world.py (W). Low-poly, pixel textures, flat shading.
-- spoon(name, hand)               big silver spoon heaped with snow, held in a mitten (continuity from shot 3)
+- spoon_q1(name, hand, tilt)      shot 3's spoon (kit_q1.spoon) gripped in a mitten (used in shot 4; spoon() is an older own model)
+- spoon(name, hand)               own big silver spoon heaped with snow (unused)
 - breath(name, ...)               white breath puff burst from a mouth (keyed)
 - cap_key(c, f, flop)             'You' nightcap: 0 = normal, 1 = flopped forward over one eye
 - kitchen_fix(k)                  Mervin's kitchen: visible sink basin (W hides it under the slab) + taller room for the duck hat
 - drip_cycle(...)                 repeating slow drips from a tap into the sink (keyed)
 - goose_reach(g, target, ...)     solve goose neck/head angles so the beak tip touches a point
+- mouth_world(c, s, f)            mouth point in world at frame f (mouth decals can be viewport-hidden)
+- knit_swatch / bundle / sweater_lift / sweater_top / set_constant   shot 6 helpers
 - rocking_chair(name, loc, rz)    low-poly wooden rocking chair; returns (root, rock pivot, seat point)
 - needles(name, hand)             one huge knitting needle in a hand
 - knit_pile(name, loc)            growing heap of red knit (keyed scale)

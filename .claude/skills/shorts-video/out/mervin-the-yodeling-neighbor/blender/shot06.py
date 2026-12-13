@@ -34,8 +34,8 @@ chim = st['mervin']['chimney']
 
 # ---------------------------------------------------------------------------------------------- Mervin
 mv = W.mervin()
-nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(20), rad(55), 0))
-nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(20), rad(-55), 0))
+nL = K.needle('NeedleL', mv.arm['L'][2], 0.95, (rad(-15), rad(45), 0))
+nR = K.needle('NeedleR', mv.arm['R'][2], 0.95, (rad(-15), rad(-45), 0))
 swatch = K.knit_swatch('Swatch', mv.spine, (0, -0.36, 0.2))
 bund = K.bundle('Bundle', mv.spine, (0, -0.34, 0.3))
 
@@ -90,13 +90,13 @@ free(18, Vector((MF.x, MF.y, mz(0.001))), 0, lean=-20, nod=-10, arms={'L': (60, 
 free(19, Vector((MF.x, MF.y, mz(0.001))), 0, lean=6, nod=6, arms={'L': (70, -10, 60), 'R': (70, -10, 60)}, bob=0.03, expr='smile')
 free(20, Vector((MF.x, MF.y, mz(0.001))), 0, lean=-10, nod=-10, arms={'L': (60, -10, 70), 'R': (60, -10, 70)}, expr='smile')
 # 21: flings the bundle open -> the sweater appears at the ridge
-free(21, Vector((MF.x, MF.y, mz(0.06))), 0, lean=10, nod=14, arms={'L': (150, 40, 10), 'R': (150, 40, 10)}, expr='open')
+free(21, Vector((MF.x, MF.y, mz(0.2))), 0, lean=10, nod=14, arms={'L': (150, 40, 10), 'R': (150, 40, 10)}, expr='open')
 
 # tug, tug, TUG: grab low (lean in), yank back -> sweater scale steps down the house
-SW = [(1, 0.001), (20, 0.001), (21, 0.06)]
+SW = [(1, 0.001), (20, 0.001), (21, 0.2)]
 TUGS = [(23, 25, 0.38), (27, 29, 0.72), (31, 33, 1.0)]
 grab = {'L': (70, 4, 10), 'R': (70, 4, 10)}; yank = {'L': (110, 18, 60), 'R': (110, 18, 60)}
-prev = 0.06
+prev = 0.2
 for fg, fy, sv in TUGS:
     free(fg, Vector((MF.x, MF.y, mz(prev))), 0, lean=-42, nod=-20, arms=grab, legs={'L': (20, 8, 30), 'R': (20, 8, 30)}, bob=-0.12, expr='neutral')
     SW += [(fg, prev), (fy, sv)]
@@ -106,7 +106,8 @@ free(35, Vector((MF.x, MF.y, mz(1.0))), 0, lean=4, nod=10, arms={'L': (160, 40, 
 free(FRAMES, Vector((MF.x, MF.y, mz(1.0))), 0, lean=2, nod=8, arms={'L': (150, 45, 15), 'R': (150, 45, 15)}, expr='smile')
 SW += [(35, 1.0), (FRAMES, 1.0)]
 for f, sv in SW:
-    sw.scale = (1, 1, sv) if sv > 0.01 else (0.001, 0.001, 0.001)   # not there at all before it is flung open
+    # not there at all before it is flung open (a squashed shell would show as a flat red plate at the ridge)
+    sw.scale = (0.001,) * 3 if sv < 0.01 else (1, 1, sv)
     sw.location.z = TOP + K.sweater_lift(sv)
     sw.keyframe_insert('scale', frame=f); sw.keyframe_insert('location', frame=f)
 # the chair keeps rocking, empty
@@ -134,7 +135,7 @@ gk(1, 0.001, neck=10, head=-10)
 gk(12, 0.001, neck=15, head=-15, beak=30)
 gk(18, 0.001, neck=0, head=0, wings=60, lean=-10)                     # flaps as Mervin lands
 gk(20, 0.001, neck=10, head=-5, wings=0)
-prev = 0.06
+prev = 0.2
 for fg, fy, sv in TUGS:
     gk(fg, prev, neck=-30, head=40, beak=8, lean=30, wings=20)        # bites the knit
     gk(fy, sv, neck=15, head=-20, beak=8, lean=-15, wings=55)         # yanks back, flapping
@@ -156,6 +157,12 @@ CAMS = [C0, C0 + Vector((0.15, 0.3, 0.05)), Vector((3.6, -11.0, 4.0)), Vector((1
 LP.snowfall('snow', Vector((5.0, -9.0, 4.0)), (22, 18, 12), 700, FRAMES, flake=(0.03, 0.05), avoid=CAMS, avoid_r=2.6)
 K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 
+# attic window glows through the pulled-down knit as a yellow crescent: hide it once the sweater covers the gable
+for nm in ('MervinAttic', 'MervinAtticF'):
+    o = bpy.data.objects.get(nm)
+    if o:
+        for f, h in ((1, False), (24, False), (25, True)):
+            o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
 LP.finish()
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

@@ -15,6 +15,7 @@ rad = math.radians
 
 s = W.setup(spp, pct, 'night')
 mk = W.mervin_kitchen()
+import kit_q2 as K2; K2.kitchen_fix(mk)   # visible basin, 4 m walls, lamp on cord: matches shot 5
 O = mk['origin']
 T.anim_setup(FRAMES)
 TX = [O.x + x for x in (-1.2, -0.4, 0.4, 1.2)]

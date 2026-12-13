@@ -17,6 +17,8 @@ s = W.setup(spp, pct, 'night')
 st = W.street(sweater=True)
 import kit_q3 as K3; K3.fix_thermo()                    # same wider porch-thermometer board as shots 7/9 (your porch is in the wide end frame)
 LR = K.mervin_living_room()
+# world.py's left sweater sleeve + cuff reach x 3.32, i.e. through the leaning wall and into this room: hang it 0.5 m further out
+bpy.data.objects['SweaterSleeve-1'].location.x -= 0.5
 FZ = LR['floor_z']
 T.anim_setup(FRAMES)
 YODEL_END = 38
@@ -122,6 +124,18 @@ LP.finish()
 for fc in LP.fcurves(cam):
     for k in fc.keyframe_points: k.interpolation = 'LINEAR'
 
+if os.environ.get('Q4HIDE'):
+    for n in os.environ['Q4HIDE'].split(','): K.hide(n)
+if mode == 'who':                                         # debug: which meshes sit by the window, inside the room
+    bpy.context.view_layer.update()
+    for n in ('SweaterSleeve1', 'SweaterSleeve-1', 'SweaterCuff-1'):
+        o = bpy.data.objects[n]; vs = [o.matrix_world @ v.co for v in o.data.vertices]
+        print('BB', n, [round(min(v[i] for v in vs), 2) for i in range(3)], [round(max(v[i] for v in vs), 2) for i in range(3)])
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and not o.hide_render:
+            c = o.matrix_world.translation
+            if 2.4 < c.x < 3.6 and -3.3 < c.y < -1.5 and 0.5 < c.z < 3.5: print('WHO', o.name, tuple(round(v, 2) for v in c), o.active_material.name if o.active_material else None)
+    sys.exit(0)
 if mode == 'proj':
     K.report(cam, dict(head=lambda: you.head.matrix_world @ Vector((0, 0, 0.2)), duckTop=lambda: ducks[-1].matrix_world.translation,
                        goose=lambda: g.head.matrix_world.translation, mervin=lambda: mv.head.matrix_world.translation,
