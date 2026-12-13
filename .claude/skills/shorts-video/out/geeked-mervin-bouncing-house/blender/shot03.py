@@ -105,7 +105,7 @@ POP = [34, 36, 38]
 racs = []
 for i, (gx, gy, gz, sc, hat) in enumerate(GAPS):
     rc = W.raccoon(f'Racc{i}', (0, 0, 0), -90, sc)
-    K.party_hat(f'Racc{i}_hat', rc['head'], (-0.01 * sc, 0, 0.12 * sc), hat, size=sc * 0.9, rot=(rad(12 * (1 if i % 2 else -1)), rad(-10), 0))
+    K.party_hat(f'Racc{i}_hat', rc['head'], (-0.01 * sc, 0, 0.12 * sc), hat, size=sc * 0.9, rot=(rad(12 * (1 if i % 2 else -1)), rad(24), 0))   # tipped forward, clear of the ball above
     head_off = Vector((0, -0.28 * sc, 0.32 * sc))
     out = Vector((gx, gy, gz)) - head_off; hid = out + Vector((0, 0.5, -1.0))      # tucked below the lawn behind the balls (party hat too)
     def RK(f, loc, rz=-90, tilt=0, nod=0):
