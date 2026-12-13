@@ -1,162 +1,172 @@
 [
-{
-"sfx": "yodel",
-"t": 0.0,
-"vol": 0.85
-},
-{
-"sfx": "squeak",
-"t": 0.6,
-"vol": 0.3
-},
-{
-"sfx": "squeak",
-"t": 1.6,
-"vol": 0.3
-},
-{
-"sfx": "squeak",
-"t": 2.8,
-"vol": 0.3
-},
-{
-"sfx": "squeak",
-"t": 3.9,
-"vol": 0.3
-},
-{
-"sfx": "honk",
-"t": 1.67,
-"vol": 0.35
-},
-{
-"sfx": "honk",
-"t": 2.33,
-"vol": 0.3
-},
-{
-"sfx": "moo",
-"t": 5.99,
-"vol": 0.3
-},
-{
-"sfx": "boing",
-"t": 6.39,
-"vol": 0.3
-},
-{
-"sfx": "boing",
-"t": 6.69,
-"vol": 0.3
-},
-{
-"sfx": "boing",
-"t": 6.99,
-"vol": 0.3
-},
-{
-"sfx": "boing",
-"t": 7.29,
-"vol": 0.3
-},
-{
-"sfx": "boing",
-"t": 7.59,
-"vol": 0.3
-},
-{
-"sfx": "cowbell_knock",
-"t": 9.4,
-"vol": 0.5
-},
-{
-"sfx": "ting",
-"t": 11.35,
-"vol": 0.5
-},
-{
-"sfx": "kazoo",
-"t": 15.93,
-"vol": 0.5
-},
-{
-"sfx": "honk",
-"t": 17.63,
-"vol": 0.45
-},
-{
-"sfx": "plink",
-"t": 18.13,
-"vol": 0.4
-},
-{
-"sfx": "plink",
-"t": 18.63,
-"vol": 0.4
-},
-{
-"sfx": "plink",
-"t": 19.13,
-"vol": 0.4
-},
-{
-"sfx": "plink",
-"t": 19.63,
-"vol": 0.4
-},
-{
-"sfx": "knit",
-"t": 20.57,
-"vol": 0.45
-},
-{
-"sfx": "slide_up",
-"t": 22.07,
-"vol": 0.45
-},
-{
-"sfx": "honk_laugh",
-"t": 27.33,
-"vol": 0.45
-},
-{
-"sfx": "ice",
-"t": 27.73,
-"vol": 0.5
-},
-{
-"sfx": "musicbox",
-"t": 29.63,
-"vol": 0.35
-},
-{
-"sfx": "wind",
-"t": 31.18,
-"vol": 0.45
-},
-{
-"sfx": "bloops",
-"t": 32.78,
-"vol": 0.45
-},
-{
-"sfx": "burst",
-"t": 35.67,
-"vol": 0.6
-},
-{
-"sfx": "drips",
-"t": 37.61,
-"vol": 0.4
-},
-{
-"sfx": "goose_yodel",
-"t": 43.33,
-"vol": 0.5
-},
-{
-"sfx": "snore",
-"t": 45.53,
-"vol": 0.4
-}
+ {
+  "sfx": "yodel",
+  "t": 0.0,
+  "vol": 0.85
+ },
+ {
+  "sfx": "squeak",
+  "t": 0.6,
+  "vol": 0.3
+ },
+ {
+  "sfx": "honk",
+  "t": 1.58,
+  "vol": 0.35
+ },
+ {
+  "sfx": "squeak",
+  "t": 1.6,
+  "vol": 0.3
+ },
+ {
+  "sfx": "honk",
+  "t": 2.25,
+  "vol": 0.3
+ },
+ {
+  "sfx": "squeak",
+  "t": 2.8,
+  "vol": 0.3
+ },
+ {
+  "sfx": "squeak",
+  "t": 3.9,
+  "vol": 0.3
+ },
+ {
+  "sfx": "moo",
+  "t": 5.84,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 7.42,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 7.76,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 8.09,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 8.34,
+  "vol": 0.3
+ },
+ {
+  "sfx": "boing",
+  "t": 8.67,
+  "vol": 0.3
+ },
+ {
+  "sfx": "cowbell_knock",
+  "t": 9.7,
+  "vol": 0.5
+ },
+ {
+  "sfx": "ting",
+  "t": 11.37,
+  "vol": 0.5
+ },
+ {
+  "sfx": "kazoo",
+  "t": 15.93,
+  "vol": 0.5
+ },
+ {
+  "sfx": "plink",
+  "t": 17.3,
+  "vol": 0.4
+ },
+ {
+  "sfx": "honk",
+  "t": 17.38,
+  "vol": 0.45
+ },
+ {
+  "sfx": "plink",
+  "t": 18.05,
+  "vol": 0.4
+ },
+ {
+  "sfx": "plink",
+  "t": 18.8,
+  "vol": 0.4
+ },
+ {
+  "sfx": "plink",
+  "t": 19.55,
+  "vol": 0.4
+ },
+ {
+  "sfx": "knit",
+  "t": 20.57,
+  "vol": 0.45
+ },
+ {
+  "sfx": "slide_up",
+  "t": 21.65,
+  "vol": 0.45
+ },
+ {
+  "sfx": "boing",
+  "t": 23.24,
+  "vol": 0.35
+ },
+ {
+  "sfx": "honk",
+  "t": 23.4,
+  "vol": 0.4
+ },
+ {
+  "sfx": "honk_laugh",
+  "t": 27.01,
+  "vol": 0.45
+ },
+ {
+  "sfx": "ice",
+  "t": 27.73,
+  "vol": 0.5
+ },
+ {
+  "sfx": "musicbox",
+  "t": 29.63,
+  "vol": 0.35
+ },
+ {
+  "sfx": "wind",
+  "t": 31.18,
+  "vol": 0.45
+ },
+ {
+  "sfx": "bloops",
+  "t": 32.78,
+  "vol": 0.45
+ },
+ {
+  "sfx": "burst",
+  "t": 35.74,
+  "vol": 0.6
+ },
+ {
+  "sfx": "drips",
+  "t": 37.61,
+  "vol": 0.4
+ },
+ {
+  "sfx": "goose_yodel",
+  "t": 43.33,
+  "vol": 0.5
+ },
+ {
+  "sfx": "snore",
+  "t": 45.78,
+  "vol": 0.4
+ }
 ]
