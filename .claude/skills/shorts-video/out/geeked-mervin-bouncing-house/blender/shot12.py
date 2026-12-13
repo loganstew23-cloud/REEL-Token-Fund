@@ -1,8 +1,7 @@
 """SHOT 12 (44.28-49.25 s): So you sleep in Mervin's bouncy castle, between 7 elephants and 3 raccoons.
 Mervin's living room at dawn (warm lamp, grey-blue-pink dawn through the window). Close on you asleep sitting up on the
 couch, snoring, eye bags, a raccoon curled on your nightcap and two on your lap; the camera pulls back and up to reveal the
-7 numbered circus elephants asleep all around you, filling the room (two resting their heads on the couch arms, trunks
-draped over you), the goose asleep on top of the tallest one, and Mervin red-eyed and grinning, rocking in the armchair.
+7 numbered circus elephants asleep all around you, filling the room piled two-high like sleeping puppies, a tipped circus stool and peanuts on the floor), the goose asleep on top of the tallest one, and Mervin red-eyed and grinning, rocking in the armchair.
 The whole room sways gently.
 usage: /opt/bpy/bin/python shot12.py -- a|b|c|anim|<frame>|proj [pct] [spp]"""
 import sys, os, math

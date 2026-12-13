@@ -79,14 +79,14 @@ def pass_frame(run, x):
 # ---- things knocked flying: Mervin's purple mailbox (elephant 3), a south mailbox (elephant 5), leaf pile 2 explodes (elephant 3)
 e3run = E[3][1]; e5run = E[5][1]
 fm = pass_frame(e3run, W.MERVIN_HOUSE['x'] - 1.8 + 1.6)
-if fm and fm <= FRAMES: K.fling([bpy.data.objects['MailMervin']], fm, Vector((-0.55, 0.12, 0.42)), (14, 9, 31), FRAMES, g=-0.06)
+if fm and fm <= FRAMES: K.fling([bpy.data.objects['MailMervin']], fm, Vector((-0.55, 0.12, 0.42)), (14, 9, 31), FRAMES, g=-0.06, land_z=0.15)
 smb = min((o for o in bpy.data.objects if o.name.startswith('srMail') and o.parent is None), key=lambda o: abs(o.location.x - 0.0))
 fs = pass_frame(e5run, smb.location.x + 1.5)
-if fs and fs <= FRAMES: K.fling([smb], fs, Vector((-0.45, -0.15, 0.38)), (-18, 7, -25), FRAMES, g=-0.06)
+if fs and fs <= FRAMES: K.fling([smb], fs, Vector((-0.45, -0.15, 0.38)), (-18, 7, -25), FRAMES, g=-0.06, land_z=0.15)
 fy_ = pass_frame(e3run, -9.2 + 1.6)                      # your own mailbox goes too, late, as the camera whips round
 if fy_ and fy_ <= FRAMES:
     my = bpy.data.objects['MailYou']; my.animation_data_clear()
-    K.fling([my], fy_, Vector((-0.5, 0.15, 0.45)), (-20, 12, 35), FRAMES, g=-0.06)
+    K.fling([my], fy_, Vector((-0.5, 0.15, 0.45)), (-20, 12, 35), FRAMES, g=-0.06, land_z=0.15)
 pile = bpy.data.objects['LeafPile2']; fp = pass_frame(e3run, pile.location.x + 1.8)
 if fp and fp <= FRAMES:
     for f, sc in ((1, 1.0), (fp - 1, 1.0), (fp + 1, 0.15)): K.key_tf(pile, f, sc=sc)

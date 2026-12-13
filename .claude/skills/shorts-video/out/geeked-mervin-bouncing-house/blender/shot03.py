@@ -39,8 +39,8 @@ def YP(f, p, rz=180, lean=0, nod=0, turn=0, tilt=0, arms=None, legs=None, ex='ye
     K.ground_to(you, ground_z(p))
     you.key(f)
 
-POINT_UP = (158, 12, 4)                     # right arm stabbing up at the house
-FIST = lambda k: (78 + 10 * k, 34, 105 + 25 * k)   # left fist shaking (k = -1 / +1)
+POINT_UP = (146, 50, 0)                     # right arm stabbing up at the house
+FIST = lambda k: (62 + 12 * k, 58, 100 + 28 * k)   # left fist shaking (k = -1 / +1)
 talk = lambda f: 'yell' if (f // 2) % 2 == 0 else 'open'
 # stomps: a step every 3 frames; contact (both feet down, wide) -> knee up -> slam
 steps = [1, 4, 7, 10, 13]
@@ -58,7 +58,7 @@ for i, f in enumerate(steps):
 P_STOP = PA.lerp(PB, 0.82)
 # "that's not a house": plant, lean in, jab up x2 + fist shake
 for f, k, jab in ((15, 1, 0), (17, -1, 14), (19, 1, 0), (20, -1, 14)):
-    YP(f, P_STOP, lean=16 + jab * 0.4, nod=-22, arms={'L': FIST(k), 'R': (POINT_UP[0] - jab, 12, 4)}, ex=talk(f),
+    YP(f, P_STOP, lean=16 + jab * 0.4, nod=-22, arms={'L': FIST(k), 'R': (POINT_UP[0] - jab, POINT_UP[1], 0)}, ex=talk(f),
        legs={'L': (14, 8, 6), 'R': (-14, 8, 6)}, bob=-0.03 + 0.03 * (jab > 0))
 # "bouncy castle": the house boings -> you flinch back, arms up, then step in
 YP(22, P_STOP, lean=8, nod=-26, arms={'L': FIST(1), 'R': POINT_UP}, ex='open', legs={'L': (14, 8, 6), 'R': (-14, 8, 6)})
@@ -66,7 +66,7 @@ YP(24, P_STOP + Vector((0, -0.25, 0)), lean=-16, nod=-30, arms={'L': (150, 50, 3
    legs={'L': (-10, 10, 20), 'R': (30, 10, 10)}, bob=0.05)
 YP(26, P_STOP + Vector((0, -0.3, 0)), lean=-10, nod=-28, arms={'L': (120, 40, 50), 'R': (130, 40, 40)}, ex='yell', legs={'L': (-6, 10, 10), 'R': (16, 10, 6)})
 YP(29, P_STOP + Vector((0, -0.12, 0)), lean=14, nod=-20, arms={'L': FIST(-1), 'R': POINT_UP}, ex='yell', legs={'L': (20, 8, 10), 'R': (-14, 8, 6)})
-YP(31, P_STOP, lean=18, nod=-20, arms={'L': FIST(1), 'R': (POINT_UP[0] - 14, 12, 4)}, ex='open', legs={'L': (14, 8, 6), 'R': (-14, 8, 6)})
+YP(31, P_STOP, lean=18, nod=-20, arms={'L': FIST(1), 'R': (POINT_UP[0] - 14, POINT_UP[1], 0)}, ex='open', legs={'L': (14, 8, 6), 'R': (-14, 8, 6)})
 # "for raccoons": whip round to the right, point DOWN at them, fist shake; then freeze, slowly lower the arm
 P_R = P_STOP + Vector((0.12, 0.05, 0)); RZ = 132
 YP(33, P_STOP, rz=170, lean=10, nod=-6, arms={'L': FIST(-1), 'R': (100, 20, 10)}, ex='yell', legs={'L': (14, 8, 6), 'R': (-14, 8, 6)})

@@ -526,13 +526,8 @@ def fix_elephant(e, lat_cut=-27.0, lat_trim=-18.0):
         n = bpy.data.objects[f'{nm}_num{sy}']
         zn = 0.3 * s; yn = R.y * math.sqrt(max(0.0, 1 - ((zn - z0) / R.z) ** 2)) + 0.03 * s
         n.location = (0, sy * yn, zn); n.scale = (1.3, 1.3, 1.3)
-        if n.data.body.strip() == '1':          # a lone '1' reads as a bar: give it a flag and a foot (serif 1)
-            bpy.context.view_layer.update()
-            xs = [c[0] for c in n.bound_box]; ys = [c[1] for c in n.bound_box]
-            x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); hgt = y1 - y0; cx = (x0 + x1) / 2; w = x1 - x0
-            fl = LP.box(f'{nm}_oneFlag{sy}', (hgt * 0.36, w * 0.9, 0.01), (cx - hgt * 0.13, y1 - hgt * 0.13, 0), gold, n)
-            fl.rotation_euler = (0, 0, rad(35))
-            LP.box(f'{nm}_oneFoot{sy}', (hgt * 0.5, w * 0.8, 0.01), (cx, y0 + w * 0.4, 0), gold, n)
+        if n.data.body.strip() == '1':          # a lone '1' is thin: a bit bigger and bolder (small extrude), plain digit only
+            n.scale = (1.6, 1.6, 1.6); n.data.extrude = 0.02 * s; n.data.offset = 0.012 * s
     return bl
 
 
