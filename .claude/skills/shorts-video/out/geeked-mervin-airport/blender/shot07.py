@@ -93,7 +93,7 @@ for f, kw in ((1, dict(arms={'L': (10, 8, 10), 'R': (10, 8, 10)}, nod=0)), (10, 
               (14, dict(arms={'L': (10, 8, 10), 'R': (95, -28, 125)}, nod=14, expr='sleep')),
               (FRAMES, dict(arms={'L': (10, 8, 10), 'R': (100, -30, 128)}, nod=18, expr='sleep'))):
     tg.place((O.x + 5.2, BY + 2.6, 0), -20); tg.pose(**{k: v for k, v in kw.items() if k != 'expr'}); tg.expr(kw.get('expr', 'neutral')); tg.key(f)
-for i, (x, y, rz) in enumerate(((O.x + 6.4, BY + 1.9, -40), (O.x + 2.6, BY + 2.6, 15))):
+for i, (x, y, rz) in enumerate(((O.x + 6.6, BY + 3.4, -40), (O.x + 2.6, BY + 2.6, 15))):
     nb = W.neighbour(i + 2)
     for f, kw in ((1, dict(nod=0, turn=0)), (12, dict(nod=-6, turn=-15)), (FRAMES, dict(nod=-4, turn=-30, lean=8))):
         nb.place((x, y, 0), rz); nb.pose(arms={'L': (20, 10, 40), 'R': (20, 10, 40)}, **kw); nb.expr('open' if f > 1 else 'neutral', eyes='wide'); nb.key(f)
@@ -115,16 +115,16 @@ LP.area('Q3_faceKey', Vector((O.x + 6.0, BY - 3.0, 2.6)), Vector((O.x + 4.0, BY,
 
 # ---- camera: low beside the belt infeed, drifting left with Mervin and pushing in on the flaps
 cam = LP.camera((0, 0, 0), (0, 0, 0), 22)
-LP.cam_key(cam, 1, Vector((O.x + 8.6, BY - 1.9, 1.95)), Vector((O.x + 4.6, BY + 0.2, 1.15)), lens=19)
-LP.cam_key(cam, 22, Vector((O.x + 7.9, BY - 1.9, 1.9)), Vector((O.x + 4.1, BY + 0.2, 1.15)), lens=20)
-LP.cam_key(cam, FRAMES, Vector((O.x + 7.0, BY - 1.8, 1.8)), Vector((O.x + 3.5, BY + 0.2, 1.15)), lens=21)
+LP.cam_key(cam, 1, Vector((O.x + 8.6, BY - 1.9, 1.95)), Vector((O.x + 4.6, BY + 0.2, 1.4)), lens=19)
+LP.cam_key(cam, 22, Vector((O.x + 7.9, BY - 1.9, 1.9)), Vector((O.x + 4.1, BY + 0.2, 1.38)), lens=20)
+LP.cam_key(cam, FRAMES, Vector((O.x + 7.0, BY - 1.8, 1.8)), Vector((O.x + 3.5, BY + 0.2, 1.35)), lens=21)
 
 LP.finish()
 if os.environ.get('Q3CHECK'):
     K.screen({'head': lambda: mv.head.matrix_world.translation, 'hip': lambda: mv.hips.matrix_world.translation,
               'bootL': lambda: mv.leg['L'][2].matrix_world.translation, 'goose': lambda: g.head.matrix_world.translation,
               'guard': lambda: gd.head.matrix_world.translation, 'flaps': Vector((sec['tunnel_x'] + 1.12, BY, 1.3)),
-              'tall': lambda: tg.head.matrix_world.translation, 'lug': Vector((O.x - 0.8, O.y + 6.8, 2.5)), 'nb0': Vector((O.x + 6.4, BY + 1.9, 1.6)), 'nb1': Vector((O.x + 2.6, BY + 2.6, 1.6))}, [1, 12, 24, 34, FRAMES], cam)
+              'tall': lambda: tg.head.matrix_world.translation, 'lug': Vector((O.x - 0.8, O.y + 6.8, 2.5)), 'nb0': Vector((O.x + 6.6, BY + 3.4, 1.6)), 'nb1': Vector((O.x + 2.6, BY + 2.6, 1.6))}, [1, 12, 24, 34, FRAMES], cam)
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))
