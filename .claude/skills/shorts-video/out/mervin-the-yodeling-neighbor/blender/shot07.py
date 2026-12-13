@@ -24,7 +24,7 @@ T.anim_setup(FRAMES)
 yu = W.you()
 PORCH_Z = 0.245                                  # top of the porch deck
 FEET = Vector((-6.65, -4.3, PORCH_Z))
-CAM_ANG = int(os.environ.get("CA", 210))                                     # camera direction seen from you (deg): close, front-left of the porch
+CAM_ANG = int(os.environ.get("CA", 213))                                     # camera direction seen from you (deg): close, front-left of the porch
 FACE = CAM_ANG - 270 - 2                          # body faces the camera; left arm points screen-right at the sweater house
 
 # ---- you: point + talk ("Nice sweater, Mervin. Does your house get cold feet too?"), then laugh: bend over, slap knee
@@ -88,11 +88,11 @@ LP.area('FaceKey', FEET + Vector((-2.5, -4.0, 2.4)), FEET + Vector((0, 0, 1.0)),
 
 # ---- camera: low on the front path, the sweater house behind you; drifts slowly in towards you
 def cpos(ang, d, z): return FEET + Vector((math.cos(rad(ang)) * d, math.sin(rad(ang)) * d, z))
-C0 = cpos(CAM_ANG, 4.6, 1.95); C1 = cpos(CAM_ANG - 1, 4.0, 1.85)
+C0 = cpos(CAM_ANG, 3.8, 1.95); C1 = cpos(CAM_ANG - 1, 3.25, 1.85)
 look0 = FEET + Vector((2.1, 0.65, 1.82)); look1 = FEET + Vector((1.8, 0.55, 1.62))
-cam = LP.camera(C0, look0, 29)
-LP.cam_key(cam, 1, C0, look0, lens=29)
-LP.cam_key(cam, FRAMES, C1, look1, lens=29)
+cam = LP.camera(C0, look0, 24)
+LP.cam_key(cam, 1, C0, look0, lens=24)
+LP.cam_key(cam, FRAMES, C1, look1, lens=24)
 LP.snowfall('snow', FEET + Vector((2.0, 1.0, 1.0)), (14, 12, 7), 360, FRAMES, avoid=[C0, C1], avoid_r=1.2)
 K1.smoke_loop('smoke', st['mervin']['smoke_base'], FRAMES)
 
