@@ -38,7 +38,7 @@ for f, x, ry, rx in ((1, 0, 0, 0), (29, 0, 0, 0), (30, 0.004, 3, 0), (31, -0.003
                      (41, 0, 6, 1), (45, 0, -5, -1), (49, 0, 6.5, 1), (53, 0, -5.5, -1), (FRAMES, 0, -4, -1)):
     K.key_tf(cup, f, loc=C + Vector((x, 0, 0.004 if f in (30, 32) else 0)), rot=(rad(rx), rad(ry), 0))
     if f >= 37:                                   # water sloshes: the surface lags behind the glass's sway (counter-tilt, overshoot)
-        water.rotation_euler = (rad(-rx * 0.5), rad(-ry * 0.75), 0); water.keyframe_insert('rotation_euler', frame=f + 1)
+        water.rotation_euler = (rad(-rx * 0.3), rad(-ry * 0.4), 0); water.keyframe_insert('rotation_euler', frame=f + 1)
 water.rotation_euler = (0, 0, 0); water.keyframe_insert('rotation_euler', frame=1); water.keyframe_insert('rotation_euler', frame=37)
 
 LEAF = Vector((C.x + 0.42, C.y + 0.0, 1.092))
