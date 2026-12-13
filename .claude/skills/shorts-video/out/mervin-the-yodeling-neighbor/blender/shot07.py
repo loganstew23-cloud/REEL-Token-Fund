@@ -34,7 +34,7 @@ def P(f, lean=0, nod=0, turn=0, tilt=0, twist=0, side=0, arms=None, legs=None, e
     yu.pose(lean=-lean, nod=-nod, turn=turn, tilt=tilt, twist=twist, side=side, arms=arms, legs=legs or {'L': (0, 4, 0), 'R': (0, 4, 0)})
     yu.expr(expr); yu.key(f)
 
-LR = FACE - 40
+LR = FACE - 18
 hipR = (12, 30, 70)                               # right fist on the hip
 point = lambda up=0, fw=-8: {'L': (fw, 150 + up, 0), 'R': hipR}
 P(1, turn=38, nod=-4, arms={'L': (0, 10, 10), 'R': hipR}, expr='smile')
@@ -52,7 +52,7 @@ P(23, turn=-6, nod=0, tilt=-8, side=2, arms=point(2, -2), expr='open')          
 P(25, turn=-8, nod=-10, lean=-10, tilt=0, arms={'L': (30, 60, 40), 'R': (20, 40, 40)}, expr='smile', bob=0.02)   # wind-up: lean back
 P(27, turn=30, nod=-16, lean=-14, arms={'L': (40, 60, 60), 'R': (30, 45, 50)}, expr='laugh', bob=0.03, rot=LR + 6)
 # bend over laughing, right mitten slaps the right knee (x3), left hand clutches the belly
-LR = FACE - 40                                     # laugh: body swings side-on so the bend + knee slap read, face turned to us
+LR = FACE - 18                                     # laugh: body swings side-on so the bend + knee slap read, face turned to us
 slap = {'L': (62, 14, 105), 'R': (30, 12, 4)}; lift = {'L': (62, 14, 105), 'R': (88, 30, 45)}
 bend = {'L': (14, 0, 22), 'R': (18, 0, 26)}
 for f, a, ln, nd, b in ((29, lift, 38, -22, -0.05), (31, slap, 56, -30, -0.09), (33, lift, 40, -24, -0.06), (35, slap, 58, -32, -0.09),
@@ -63,7 +63,7 @@ for f in range(1, FRAMES + 1, 2):                 # floppy nightcap tip bounces 
 
 # ---- goose: pokes its head out from under the sweater's ribbed hem at the near front corner (the sleeves hang out of view
 #      behind your house from this close camera), swivels to you, stares (no blink), honks back after the laugh
-GS, GN = 2.0, 1.5                                   # puppet x2 + cartoon periscope neck: reads at ~11 m
+GS, GN = 2.4, 1.5                                   # puppet x2 + cartoon periscope neck: reads at ~11 m
 g, piv, _cuff, _down = K.goose_in_sleeve(st, -1, GS, GN)
 L = g.neck_len
 HEM = Vector((2.25, -2.75, 0.22))                   # west (your-side) face of the sweater hem, near the front corner
