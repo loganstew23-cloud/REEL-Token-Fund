@@ -256,8 +256,8 @@ LP.area('Q2_key', MP + Vector((1.5, -3.0, 2.6)), MP + Vector((0.6, 0, 1.2)), ene
 
 # ---------------------------------------------------------------- camera: side-on to the arch, follows Mervin, pushes in on the pull, tilts up
 cam = LP.camera((0, 0, 0), (0, 0, 0), 24)
-LP.cam_key(cam, 1, O + Vector((-4.1, -1.3, 1.55)), O + Vector((-2.75, 2.0, 1.3)), lens=22)
-LP.cam_key(cam, ALARM + 2, O + Vector((-3.3, -1.5, 1.45)), O + Vector((-2.2, 2.0, 1.3)), lens=22)
+LP.cam_key(cam, 1, O + Vector((-0.3, 0.75, 1.5)), O + Vector((-3.0, 2.05, 1.4)), lens=22)
+LP.cam_key(cam, ALARM + 3, O + Vector((-0.55, 0.35, 1.45)), O + Vector((-2.4, 2.0, 1.4)), lens=22)
 LP.cam_key(cam, STOP, O + Vector((-1.5, -1.6, 1.35)), O + Vector((-1.1, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 26, O + Vector((-1.0, -1.35, 1.2)), O + Vector((-0.85, 2.0, 1.15)), lens=22)
 LP.cam_key(cam, 40, O + Vector((-0.95, -1.15, 1.2)), O + Vector((-0.8, 2.0, 1.2)), lens=22)
@@ -267,7 +267,7 @@ gk3.shake(cam, FRAMES, lambda f: (0.012, 0.5) if f >= ALARM else (0.0, 0.0), see
 LP.finish()
 gk2.screen(cam, [('mvHead', lambda: mv.head.matrix_world.translation), ('hem', lambda: K.hem(mv, 'L')), ('tg', lambda: tg.head.matrix_world.translation), ('grip', lambda: sw['root'].matrix_world.translation),
                  ('sg', lambda: sg.head.matrix_world.translation), ('you', lambda: y.head.matrix_world.translation),
-                 ('swordTip', lambda: sw['tip'].matrix_world.translation), ('deskTL', O + Vector((-0.2, 0.0, 1.0))), ('deskBL', O + Vector((-0.2, 0.0, 0.0)))], [1, 10, STOP, 30, POP, FRAMES], s)
+                 ('swordTip', lambda: sw['tip'].matrix_world.translation), ('deskTL', O + Vector((-0.2, 0.0, 1.0))), ('deskBL', O + Vector((-0.2, 0.0, 0.0)))], [1, 5, 9, 12, STOP, 30, POP, FRAMES], s)
 D = os.path.dirname(HERE); NN = os.path.basename(__file__)[4:6]
 if mode == 'dry':
     pass

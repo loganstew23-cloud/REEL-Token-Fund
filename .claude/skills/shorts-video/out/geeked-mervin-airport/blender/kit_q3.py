@@ -156,7 +156,7 @@ def screen_frame(sec, rgb='#ff4fa3'):
 
 
 # ================================================================================================ shot 9
-def glass_mat(name='Q3WinGlass', rgb=(0.75, 0.9, 1.0), alpha=0.12):
+def glass_mat(name='Q3WinGlass', rgb=(0.75, 0.9, 1.0), alpha=0.07):
     """Window glass: mostly transparent with a faint cool tint + gloss. No fog (the plane must stay clear)."""
     m = bpy.data.materials.get(name)
     if m: return m
@@ -174,9 +174,9 @@ def glass_mat(name='Q3WinGlass', rgb=(0.75, 0.9, 1.0), alpha=0.12):
 def glass_pane(name, x0, x1, y, z0, z1):
     """One glass pane in a window bay (between mullions) + two faint diagonal glare streaks so it reads as glass."""
     g = LP.box(name, (x1 - x0, 0.02, z1 - z0), ((x0 + x1) / 2, y, (z0 + z1) / 2), glass_mat())
-    G = LP.glow_mat('Glare', '#f4fbff', 0.35)
-    for k, (dx, dz, w) in enumerate(((-0.35, 0.35, 0.09), (-0.15, 0.25, 0.04))):
-        s = LP.box(f'{name}_glare{k}', (w * (x1 - x0), 0.004, (z1 - z0) * 0.5), (dx * (x1 - x0), -0.014, dz * (z1 - z0)), G, g)
+    G = LP.glow_mat('Glare', '#f4fbff', 0.25)
+    for k, (dx, dz, w) in enumerate(((-0.38, 0.36, 0.025), (-0.3, 0.33, 0.012))):
+        s = LP.box(f'{name}_glare{k}', (w * (x1 - x0), 0.004, (z1 - z0) * 0.22), (dx * (x1 - x0), -0.014, dz * (z1 - z0)), G, g)
         s.rotation_euler = (0, rad(35), 0)
     return g
 

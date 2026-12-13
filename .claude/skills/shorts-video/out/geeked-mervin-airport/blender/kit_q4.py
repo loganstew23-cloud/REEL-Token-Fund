@@ -349,7 +349,6 @@ def goose_lei(g):
 
 
 def bend_up(plane, f, deg):
-    """world.Plane.bend sends the NEAR wing (-Y) tip DOWN for +deg (rotation sign bug: a = deg * k * -sy with sy = -1
-    rotates -Y towards -Z). This keys both wings so +deg really lifts both tips."""
-    plane.bend(f, deg, side=1)
-    plane.bend(f, -deg, side=-1)
+    """world.Plane.bend sends BOTH wing tips DOWN for +deg (its docstring says up: a = deg * k * -sy rotates the -Y wing
+    towards -Z and the +Y wing towards -Z too). This keys the bend so +deg really lifts the tips."""
+    plane.bend(f, -deg)

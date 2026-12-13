@@ -37,28 +37,28 @@ K.sock_flap(sock, FRAMES, amp=22, period=4.5)
 
 # ---- Mervin: floats to the glass, smooshes face + mittens on it, watches the wing, freezes mid-step
 mv = W.mervin(); RZ = 180
-P0 = Vector((BXC - 0.25, WY - 2.1, 0)); PG = Vector((BXC - 0.1, WY - 0.62, 0))    # PG: standing pressed to the glass
+P0 = Vector((BXC - 0.25, WY - 2.1, 0)); PG = Vector((BXC - 0.1, WY - 0.665, 0))    # PG: standing pressed to the glass
 mv.walk(1, 11, P0, PG, rot_z=RZ, step=5, arms_swing=18, leg_swing=20,
-        extra=lambda c, f: (c.expr('smile'), c.pose(lean=-2, nod=-4, tilt=8 if (round(f) // 5) % 2 else -6,
+        extra=lambda c, f: (c.expr('smile'), c.pose(lean=-2, nod=4, tilt=8 if (round(f) // 5) % 2 else -6,
                                                     arms={'L': (-15 if (round(f) // 5) % 2 else 15, 12, 25), 'R': (15 if (round(f) // 5) % 2 else -15, 12, 25)},
                                                     legs={'L': (16 if (round(f) // 5) % 2 else -16, 0, 14), 'R': (-16 if (round(f) // 5) % 2 else 16, 0, 14)})))
-press = {'L': (112, 22, 38), 'R': (112, 22, 38)}
+press = {'L': (92, 30, 88), 'R': (92, 30, 88)}
 def P(f, loc=PG, lean=0, nod=0, turn=0, tilt=0, side=0, arms=press, legs=None, expr='smile', eyes=None, look=(0, 0), bob=0.0):
     mv.place(loc, RZ); mv.bob(bob); mv.pose(lean=lean, side=side, nod=nod, turn=turn, tilt=tilt, arms=arms, legs=legs)
     mv.expr(expr, eyes=eyes); mv.look_at(*look); mv.key(f)
-P(13, lean=8, nod=-6, arms={'L': (80, 25, 40), 'R': (80, 25, 40)}, expr='smile')                       # leans in
-P(15, lean=16, nod=-2, expr='open', look=(0, 0.2), bob=-0.02)                                        # SPLAT on the glass
-P(17, lean=14, nod=-4, expr='smile', look=(0, 0.4))
+P(13, lean=-8, nod=4, arms={'L': (80, 25, 40), 'R': (80, 25, 40)}, expr='smile')                       # leans in (lean<0 = forward)
+P(15, lean=-16, nod=2, expr='open', look=(0, 0.2), bob=-0.02)                                        # SPLAT on the glass
+P(17, lean=-14, nod=4, expr='smile', look=(0, 0.4))
 for i, f in enumerate((19, 21, 23, 25)):                                                             # eyes + head follow the bobbing tip, giggling
     up = i % 2 == 0
-    P(f, lean=14, nod=-10 if up else 2, tilt=6 if up else -4, expr='laugh' if i == 1 else 'smile', look=(0.1, 0.8 if up else -0.6), bob=0.01 if up else -0.01)
-P(27, lean=13, nod=-12, expr='open', eyes='wide', look=(0.1, 0.9))                                    # ...the wing is bending...
-P(29, lean=10, nod=-12, expr='wide', look=(0.1, -0.5))
-P(31, loc=PG + Vector((0, -0.2, 0)), lean=-6, nod=-14, arms={'L': (60, 30, 20), 'R': (60, 30, 20)}, expr='wide', look=(0, 0.6), bob=0.03)   # recoils
+    P(f, lean=-14, nod=8 if up else -2, tilt=6 if up else -4, expr='laugh' if i == 1 else 'smile', look=(0.1, 0.8 if up else -0.6), bob=0.01 if up else -0.01)
+P(27, lean=-13, nod=10, expr='open', eyes='wide', look=(0.1, 0.9))                                    # ...the wing is bending...
+P(29, lean=-10, nod=10, expr='wide', look=(0.1, -0.5))
+P(31, loc=PG + Vector((0, -0.2, 0)), lean=8, nod=12, arms={'L': (60, 30, 20), 'R': (60, 30, 20)}, expr='wide', look=(0, 0.6), bob=0.03)   # recoils
 FR = PG + Vector((0, -0.32, 0))
-freeze = dict(lean=-8, nod=-12, tilt=3, arms={'L': (40, 70, 0), 'R': (40, 70, 0)}, legs={'L': (62, 6, 88), 'R': (0, 0, 0)}, expr='wide', look=(0, 0.6))
+freeze = dict(lean=8, nod=10, tilt=3, arms={'L': (40, 70, 0), 'R': (40, 70, 0)}, legs={'L': (62, 6, 88), 'R': (0, 0, 0)}, expr='wide', look=(0, 0.6))
 P(33, loc=FR, **{**freeze, 'legs': {'L': (40, 4, 60), 'R': (0, 0, 0)}, 'arms': {'L': (35, 55, 10), 'R': (35, 55, 10)}})   # mid-step...
-P(34, loc=FR, **{**freeze, 'lean': -11, 'arms': {'L': (44, 78, 0), 'R': (44, 78, 0)}, 'legs': {'L': (68, 6, 94), 'R': (0, 0, 0)}}, bob=0.04)  # SNAP (overshoot)
+P(34, loc=FR, **{**freeze, 'lean': 11, 'arms': {'L': (44, 78, 0), 'R': (44, 78, 0)}, 'legs': {'L': (68, 6, 94), 'R': (0, 0, 0)}}, bob=0.04)  # SNAP (overshoot)
 P(35, loc=FR, **freeze, bob=0.02)
 P(FRAMES, loc=FR, **freeze, bob=0.02)
 K.tremble(mv.root, 36, FRAMES, amp=0.012, seed=5, rot=1.2)
@@ -76,6 +76,7 @@ nose = bpy.data.objects['Mervin_nosetip'].matrix_world.translation; hl = K.hand_
 for nm, p, sz in (('Q3_smNose', nose, (0.2, 0.14)), ('Q3_smL', hl, (0.13, 0.17)), ('Q3_smR', hr, (0.13, 0.17))):
     o = K.smudge(nm, (p.x, GLY - 0.014, p.z), sz)
     K.key_vis(o, 1, False); K.key_vis(o, 15, True)
+if os.environ.get('Q3NORENDER'): print('touch check: nose y', round(nose.y, 3), 'hands y', round(hl.y, 3), round(hr.y, 3), 'glass y', round(GLY, 3)); sys.exit()
 print('touch check: nose y', round(nose.y, 3), 'hands y', round(hl.y, 3), round(hr.y, 3), 'glass y', round(GLY, 3))
 
 # ---- light: warm window light on Mervin's face
@@ -83,11 +84,11 @@ LP.area('Q3_winKey', Vector((BXC + 1.5, WY + 2.5, 3.2)), Vector((BXC, WY - 0.7, 
 
 # ---- camera: behind Mervin, three-quarter from his left, the 17 sign above; slow push, snap-zoom at the freeze
 cam = LP.camera((0, 0, 0), (0, 0, 0), 20)
-LP.cam_key(cam, 1, Vector((BXC - 2.6, WY - 4.4, 2.0)), Vector((BXC + 0.2, WY + 1.4, 2.5)), lens=19)
-LP.cam_key(cam, 20, Vector((BXC - 2.3, WY - 3.9, 2.05)), Vector((BXC + 0.2, WY + 1.4, 2.5)), lens=20)
-LP.cam_key(cam, 33, Vector((BXC - 2.15, WY - 3.7, 2.05)), Vector((BXC + 0.2, WY + 1.2, 2.4)), lens=20)
-LP.cam_key(cam, 35, Vector((BXC - 2.1, WY - 3.6, 2.05)), Vector((BXC + 0.1, WY + 0.6, 2.2)), lens=23)
-LP.cam_key(cam, FRAMES, Vector((BXC - 2.0, WY - 3.5, 2.05)), Vector((BXC + 0.1, WY + 0.6, 2.2)), lens=24)
+LP.cam_key(cam, 1, Vector((BXC - 3.0, WY - 3.6, 2.0)), Vector((BXC + 0.3, WY + 1.2, 2.45)), lens=19)
+LP.cam_key(cam, 20, Vector((BXC - 2.8, WY - 3.1, 2.05)), Vector((BXC + 0.3, WY + 1.2, 2.45)), lens=20)
+LP.cam_key(cam, 33, Vector((BXC - 2.7, WY - 2.95, 2.05)), Vector((BXC + 0.3, WY + 1.0, 2.35)), lens=20)
+LP.cam_key(cam, 35, Vector((BXC - 2.65, WY - 2.9, 2.05)), Vector((BXC + 0.2, WY + 0.4, 2.15)), lens=23)
+LP.cam_key(cam, FRAMES, Vector((BXC - 2.6, WY - 2.85, 2.05)), Vector((BXC + 0.2, WY + 0.4, 2.15)), lens=24)
 
 LP.finish()
 if os.environ.get('Q3CHECK'):

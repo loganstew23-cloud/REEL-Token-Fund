@@ -35,7 +35,7 @@ root_w = chain[0].matrix_world.translation.copy()           # near wing root (wo
 tip0 = chain[-1].matrix_world.translation.copy()             # tip at rest (frame 1, bend 0)
 
 # ---- big yellow curved arrows above and below the tip (they face the camera, curl the way the tip swings)
-RA = 3.2; AC = Vector((tip0.x + RA, tip0.y + 0.6, tip0.z))
+RA = 3.2; AC = Vector((tip0.x - RA, tip0.y + 0.6, tip0.z))
 A_up = K.curved_arrow('ArrowUp', AC, RA, 166, 122, width=0.5, thick=0.1, head=1.1, rot=(0, 0, rad(180)))
 A_dn = K.curved_arrow('ArrowDn', AC, RA, 194, 238, width=0.5, thick=0.1, head=1.1, rot=(0, 0, rad(180)))
 for f in range(1, FRAMES + 1, 2):
@@ -59,9 +59,9 @@ duck.scale = (1, 1, 1); duck.keyframe_insert('scale', frame=1)
 
 # ---- camera: low on the tarmac behind the near wing, looking forward across it; slow drift + gentle push
 cam = LP.camera((0, 0, 0), (0, 0, 0), 24)
-LP.cam_key(cam, 1, Vector((P.x - 3.0, 57.5, 1.2)), Vector((P.x - 1.5, 26.6, 4.2)), lens=24)
-LP.cam_key(cam, 26, Vector((P.x - 2.2, 56.8, 1.3)), Vector((P.x - 1.3, 26.6, 4.2)), lens=24.5)
-LP.cam_key(cam, FRAMES, Vector((P.x - 1.4, 56.0, 1.4)), Vector((P.x - 1.1, 26.6, 4.2)), lens=25)
+LP.cam_key(cam, 1, Vector((P.x - 9.0, 56.0, 6.2)), Vector((P.x - 1.0, 33.0, 3.0)), lens=22)
+LP.cam_key(cam, 26, Vector((P.x - 8.2, 55.4, 6.0)), Vector((P.x - 1.0, 33.0, 3.0)), lens=22.5)
+LP.cam_key(cam, FRAMES, Vector((P.x - 7.4, 54.8, 5.8)), Vector((P.x - 1.0, 33.0, 3.0)), lens=23)
 
 # ---- wind streaks blowing left -> right across the frame, windsock flapping the same way
 bpy.context.scene.frame_set(1); bpy.context.view_layer.update()

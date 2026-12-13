@@ -125,7 +125,7 @@ def hold_key(f, **kw):
         pk['L'].scale = pk['R'].scale = (1, 1, 1); pk['L'].rotation_euler.y = rad(-80); pk['R'].rotation_euler.y = rad(80)
         def body(a, s_=side):
             arms = dict(prev); arms[s_] = a; M(f, arms=arms, key=False, **kw)
-        sol, err = K.reach(mv, side, tip(side), body, start=prev[side]); prev[side] = sol; print("HOLD", side, sol, round(err, 3), tuple(round(v, 2) for v in tip(side)))
+        sol, err = K.reach(mv, side, tip(side), body, start=prev[side]); prev[side] = sol
     M(f, arms=dict(prev), key=False, **kw); mv.key(f); return prev
 HOLD = hold_key(42, nod=10, look=(0.0, -0.7), lean=4, expr='open')
 # moth flutters out of the left pocket; eyes follow it, slow blink, it lands on the huge nose -> cross-eyed dopey grin
@@ -200,7 +200,6 @@ LP.cam_key(cam, FRAMES, Vector((2.1, 5.8, 1.8)), Vector((0.76, 8.2, 1.72)), lens
 
 LP.finish()
 if os.environ.get('CHECK'):
-    LP.finish
     K.screen({'mervHead': lambda: mv.head.matrix_world.translation, 'towerTop': lambda: tw['cases'][9].matrix_world.translation,
               'you': lambda: yu.head.matrix_world.translation, 'moth': lambda: mo['root'].matrix_world.translation,
               'trolley': lambda: tw['root'].matrix_world.translation}, [1, 4, 8, 16, 24, 30, 38, 44, 50, FRAMES])
