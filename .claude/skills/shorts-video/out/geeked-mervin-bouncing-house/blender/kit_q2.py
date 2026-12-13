@@ -186,7 +186,7 @@ def leaves_burst(name, centre, f0, n=14, seed=3, spread=(2.5, 1.2), up=2.2, life
 
 def exhaust(name, pipe, f0, f1, every=3, seed=5, frames=None):
     """Dark puffs from a moving exhaust pipe (an empty): each puff pops at the pipe's world spot and swells, rises, fades."""
-    r = random.Random(seed); m = LP.mat('Exhaust', '#5a5a62', floor=0.4); out = []; sc = bpy.context.scene
+    r = random.Random(seed); m = LP.mat('Exhaust', '#9a9aa2', floor=0.5); out = []; sc = bpy.context.scene
     for k, f in enumerate(range(f0, f1, every)):
         sc.frame_set(f); bpy.context.view_layer.update(); p = pipe.matrix_world.translation.copy()
         o = LP.ball(f'{name}{k}', 0.25, p, m, ico=True)
@@ -207,3 +207,84 @@ def screen(cam, pts, frames, scene):
             P = p() if callable(p) else p
             v = world_to_camera_view(scene, cam, Vector(P)); row.append(f'{nm}=({v.x:.2f},{v.y:.2f},{v.z:.1f})')
         print('SCREEN f', f, ' '.join(row))
+
+
+def reach2(c, side, target, set_body, lim=((-40, 180), (-20, 110), (0, 150)), step=6, start=None):
+    """Arm solve with fast forward kinematics (no depsgraph updates in the loop): the body is posed once by set_body(any arm)
+    (it must call c.pose with that arm), then a grid over (fwd, out, elbow) + local refine finds the angles that put the
+    mitten of `side` on `target` (world). Call before the character has keys. Leaves the body posed with the result.
+    Returns (angles, error m)."""
+    from mathutils import Euler
+    sh, el, hd = c.arm[side]; sx = 1 if side == 'L' else -1
+    mit = bpy.data.objects[f'{c.name}_mit{side}']
+    set_body((0, 8, 10)); bpy.context.view_layer.update()
+    P = sh.parent.matrix_world.copy(); T_ = Vector(target)
+    tail = hd.matrix_parent_inverse @ hd.matrix_basis @ mit.matrix_parent_inverse @ mit.matrix_basis
+    def err(a):
+        sh.rotation_euler = Euler((rad(-a[0]), rad(-a[1] * sx), 0), 'ZYX'); el.rotation_euler = (rad(-a[2]), 0, 0)
+        Mw = P @ sh.matrix_parent_inverse @ sh.matrix_basis @ el.matrix_parent_inverse @ el.matrix_basis @ tail
+        return (Mw.translation - T_).length
+    def refine(best, be, steps):
+        for st in steps:
+            moved = True
+            while moved:
+                moved = False
+                for i in range(3):
+                    for dd in (st, -st):
+                        t = best[:]; t[i] = min(lim[i][1], max(lim[i][0], t[i] + dd)); d = err(t)
+                        if d < be - 1e-6: best, be, moved = t, d, True
+        return best, be
+    if start is not None:                                  # continuity: refine from the previous key's arm
+        best, be = refine(list(start), err(list(start)), (8, 4, 2, 1, 0.5))
+        if be < 0.08: set_body(tuple(best)); return tuple(best), be
+    best, be = None, 1e9
+    for a in range(lim[0][0], lim[0][1] + 1, step):
+        for b in range(lim[1][0], lim[1][1] + 1, step):
+            for e in range(lim[2][0], lim[2][1] + 1, step):
+                d = err((a, b, e))
+                if d < be: best, be = [a, b, e], d
+    best, be = refine(best, be, (3, 1.5, 0.5))
+    set_body(tuple(best))
+    return tuple(best), be
+
+
+# ------------------------------------------------------------------------------------------- shots 5-6: one continuous jelly wobble
+WOB = dict(t0=11.0, P=7.0, A=7.5, k=0.04, ramp=5.0)        # t in shot-5 key frames (shot 6 frame f -> t = 46 + f)
+def wobble_at(t, fade_end=None):
+    """Mervin's house jelly wobble at time t (shot-5 key frames): (roll deg, shift x m, squash). Starts when the truck's
+    rumble arrives (t0), swells over `ramp`, then dies away exponentially; squash pumps at double rate. fade_end: force it
+    to rest by that t (shot 6 ending)."""
+    w = WOB; u = t - w['t0']
+    if u <= 0: return 0.0, 0.0, 0.0
+    env = min(1.0, u / w['ramp']) * math.exp(-w['k'] * max(0.0, u - w['ramp']))
+    if fade_end is not None: env *= max(0.0, min(1.0, (fade_end - t) / 12.0))
+    ph = 2 * math.pi * u / w['P']
+    roll = w['A'] * env * math.sin(ph)
+    dx = -0.3 * env * math.sin(ph - 0.9)                     # the bed slides a little against the lean (jelly lag)
+    sq = 0.07 * env * math.cos(2 * ph)
+    return roll, dx, sq
+
+
+def key_wobble(H, frames, t_of_f, fade_end=None, chimney_lag=1.4, chimney_amp=1.8):
+    """Key the wobble every frame on MervinFloat + balls (via jelly) + an extra lagging sway on the chimney."""
+    keys = []
+    for f in range(1, frames + 1):
+        r, dx, sq = wobble_at(t_of_f(f), fade_end); keys.append((f, r, dx, sq))
+    jelly(H['float'], H['balls'], keys)
+    ch = H['chimney']; r0 = ch.rotation_euler.copy()
+    for f in range(1, frames + 1):
+        r, _, _ = wobble_at(t_of_f(f) - chimney_lag, fade_end)
+        ch.rotation_euler = (r0.x, r0.y + rad(r * (chimney_amp - 1.0)), r0.z); ch.keyframe_insert('rotation_euler', frame=f)
+    return keys
+
+
+def smoke_follow(name, H, frames):
+    """Chimney smoke that rides along with the swaying chimney (prev_k1.smoke_loop puffs under an anchor that copies the
+    chimney top's world position, not its rotation, so the column stays upright)."""
+    import prev_k1 as K1
+    tip = LP.empty(f'{name}_tip', (0, 0, 4.1), H['chimney'])
+    anc = LP.empty(f'{name}_anchor', H['smoke_base'])
+    c = anc.constraints.new('COPY_LOCATION'); c.target = tip
+    puffs = K1.smoke_loop(name, Vector((0, 0, 0)), frames)
+    for p in puffs: p.parent = anc
+    return puffs

@@ -38,29 +38,28 @@ def vis_keys(o, ranges, frames, recursive=True):
 
 
 # ================================================================================================ camera shake
-def shake(cam, frames, amp_fn, seed=3, rot_scale=1.0, every=1):
-    """Hard camera shake on top of the keyed path: delta_location (m) and delta_rotation_euler (deg) keyed every `every`
-    frames with random jolts. amp_fn(f) -> amplitude in metres (rotation = amp * 6 deg * rot_scale)."""
-    rr = random.Random(seed)
+def shake(cam, frames, amp_fn, seed=3, every=1):
+    """Hard camera shake on top of the keyed path: delta_location / delta_rotation_euler keyed every `every` frames with random
+    jolts (alternating sign so it reads as shaking, not drifting). amp_fn(f) -> (metres, degrees)."""
+    rr = random.Random(seed); sg = 1
     for f in range(1, frames + 1, every):
-        a = amp_fn(f)
-        cam.delta_location = (rr.uniform(-a, a), rr.uniform(-a, a) * 0.6, rr.uniform(-a, a))
-        cam.delta_rotation_euler = (rad(rr.uniform(-a, a) * 6 * rot_scale), rad(rr.uniform(-a, a) * 3 * rot_scale), rad(rr.uniform(-a, a) * 6 * rot_scale))
+        a, r = amp_fn(f); sg = -sg
+        cam.delta_location = (sg * rr.uniform(0.4, 1) * a, rr.uniform(-a, a) * 0.5, -sg * rr.uniform(0.3, 1) * a)
+        cam.delta_rotation_euler = (rad(-sg * rr.uniform(0.3, 1) * r), rad(rr.uniform(-r, r) * 0.6), rad(sg * rr.uniform(0.3, 1) * r))
         cam.keyframe_insert('delta_location', frame=f); cam.keyframe_insert('delta_rotation_euler', frame=f)
 
 
-def jitter(o, frames, amp_fn, seed=5, rot=0.0, z_only=False, base_loc=None, base_rot=None, every=1):
-    """Ground-shake jitter of a prop: small random location (and rotation, deg) offsets every frame around its rest pose."""
-    rr = random.Random(seed); L0 = Vector(base_loc) if base_loc is not None else o.location.copy()
-    R0 = Euler(base_rot) if base_rot is not None else o.rotation_euler.copy()
-    for f in range(1, frames + 1, every):
-        a = amp_fn(f)
-        d = Vector((0, 0, abs(rr.uniform(0, a)))) if z_only else Vector((rr.uniform(-a, a), rr.uniform(-a, a), abs(rr.uniform(0, a))))
-        o.location = L0 + d; o.keyframe_insert('location', frame=f)
-        if rot:
-            o.rotation_euler = (R0.x + rad(rr.uniform(-rot, rot) * a / max(1e-4, a if a else 1)), R0.y + rad(rr.uniform(-rot, rot)) * (1 if a else 0), R0.z)
-            if not a: o.rotation_euler = R0
-            o.keyframe_insert('rotation_euler', frame=f)
+def jitter(o, frames, amp_fn, seed=5, rot=0.0, hop=True, f_range=None):
+    """Ground-shake jitter of a prop around its current (rest) pose: amp_fn(f) metres of random sideways rattle and little
+    hops (up only, every other frame), rot degrees of random rocking. Only inside f_range=(a, b) if given."""
+    rr = random.Random(seed); L0 = o.location.copy(); R0 = o.rotation_euler.copy()
+    for f in range(1, frames + 1):
+        a = amp_fn(f) if (f_range is None or f_range[0] <= f <= f_range[1]) else 0.0
+        o.location = L0 + Vector((rr.uniform(-a, a), rr.uniform(-a, a), (rr.uniform(0.3, 1) * a * 1.5 if (hop and f % 2) else 0)))
+        k = a / max(1e-6, max(amp_fn(x) for x in range(1, frames + 1)) or 1)
+        o.rotation_euler = (R0.x + rad(rr.uniform(-rot, rot) * k), R0.y + rad(rr.uniform(-rot, rot) * k), R0.z + rad(rr.uniform(-rot, rot) * k * 0.5))
+        o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+    o.location = L0; o.rotation_euler = R0
 
 
 # ================================================================================================ shot 7
@@ -79,14 +78,29 @@ def open_glass(st):
             k2 = (k + 1) % seg; bm.faces.new((a[k], a[k2], b[k2], b[k]))
     bm.faces.new(list(reversed(ob))); bm.faces.new(ib)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    G = LP.mat('Q3Glass', '#bfe0f0', rough=0.08, spec=1.0, floor=0.35)
-    LP._obj('Q3CupMesh', bm, G, cup)
-    wz = 0.115; rw = r0 - t + (r1 - r0) * wz / h
+    LP._obj('Q3CupMesh', bm, glass_mat(), cup)
+    wz = 0.115; rw = (r0 - t + (r1 - r0) * wz / h) * 0.93      # 0.93: the flat inner wall faces sit at cos(18 deg) of the ring radius
     water = LP.empty('Q3Water', (0, 0, wz), cup)
-    LP.cyl('Q3WaterTop', rw - 0.001, rw - 0.001, 0.004, (0, 0, 0), LP.mat('Q3WaterM', '#3a86d6', LP.pix_noise('wtr', 8, 0.8, 1.0), 40, rough=0.04, spec=1.0, floor=0.45),
-           seg=seg, parent=water)
-    LP.cyl('Q3WaterBody', rw - 0.002, r0 - t - 0.001, wz - t, (0, 0, -(wz - t) / 2 - 0.002), LP.mat('Q3WaterDeep', '#1f5ea8', floor=0.3), seg=seg, parent=water)
+    LP.cyl('Q3WaterTop', rw, rw, 0.004, (0, 0, 0), LP.mat('Q3WaterM', '#2f7fe0', LP.pix_noise('wtr', 8, 0.8, 1.0), 40, rough=0.2, spec=0.35, floor=0.7),
+           seg=seg, parent=water, rot=(0, 0, math.pi / seg))
+    LP.cyl('Q3WaterBody', rw, (r0 - t) * 0.92, wz - t, (0, 0, -(wz - t) / 2 - 0.002), LP.mat('Q3WaterDeep', '#2a6cc4', floor=0.55), seg=seg, parent=water,
+           rot=(0, 0, math.pi / seg))
     return dict(cup=cup, water=water, top_z=base.z + h, r_in=rw)
+
+
+def glass_mat(name='Q3Glass', rgb='#cdeaf6', clear=0.55):
+    """See-through low-poly glass: glossy pale-blue Principled mixed with Transparent (so the water level shows), with fog."""
+    key = ('q3g', name)
+    if key in LP._M: return LP._M[key]
+    m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links
+    p = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); out = next(n for n in N if n.type == 'OUTPUT_MATERIAL')
+    p.inputs['Base Color'].default_value = (*LP.lin(rgb), 1); p.inputs['Roughness'].default_value = 0.08
+    p.inputs['Emission Color'].default_value = (*LP.lin(rgb), 1); p.inputs['Emission Strength'].default_value = 0.25
+    tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); mx.inputs['Fac'].default_value = clear
+    L.new(p.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2])
+    LP._fog(N, L, mx, out)
+    m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
+    LP._M[key] = m; return m
 
 
 def annulus(name, r_in, r_out, m, parent, seg=14, z=0.0):
@@ -102,7 +116,7 @@ def annulus(name, r_in, r_out, m, parent, seg=14, z=0.0):
 def ripples(water, r_max, starts, life=7, seed=2, name='Rip', strong=None):
     """Expanding rings on the water surface: one ring per start frame, growing 0 -> r_max over `life` frames, then gone.
     strong: set of start frames whose rings are brighter/thicker."""
-    m = LP.mat('RippleLight', '#d8f0ff', floor=0.9, spec=1.0, rough=0.05); out = []
+    m = LP.glow_mat('RippleLight', '#e4f6ff', 1.3, fog=True); out = []
     for i, f0 in enumerate(starts):
         big = strong and f0 in strong
         o = annulus(f'{name}{i}', 0.80 if not big else 0.70, 1.0, m, water, z=0.0032 + 0.0002 * i)
@@ -168,18 +182,19 @@ def house_jelly(st, keys, balls_squash=True):
 
 
 # ================================================================================================ shot 8
-def window_clock(st, hour=3, minute=0):
-    """Round alarm clock with two bells and little feet, standing on a sill board in front of your lit right window (3:00).
-    Returns its root (pivot under its feet: jitter / hop it)."""
+def window_clock(st, hour=3, minute=0, win='L'):
+    """Round red alarm clock with two gold bells and little feet, standing on a sill board in front of your lit bedroom
+    window ('L', x -9.3) or right window ('R'), showing 3:00. Returns dict(root, body (rattle it), bells, sill)."""
     Y = W.YOUR_HOUSE; fy = -Y['d'] / 2 - 0.02
-    root_h = st['your']['root']
-    x, z = Y['x'] + 2.3, 1.6 - 0.55 - 0.04
+    x, z = Y['x'] + (2.3 if win == 'R' else -2.3), 1.6 - 0.55 - 0.04
     sill = LP.box('Q3Sill', (1.5, 0.3, 0.07), (x, Y['y'] + fy - 0.13, z), LP.mat('Frame_#f4efe2', '#f4efe2'))
     root = LP.empty('Q3Clock', (x, Y['y'] + fy - 0.18, z + 0.035))
     Rm = LP.mat('ClockRed', '#c8302a', LP.pix_noise('ckr', 8, 0.85, 1.0), 6.0, rough=0.4, spec=0.6, floor=0.3)
     body = LP.empty('Q3ClockBody', (0, 0, 0.36), root)
     LP.cyl('Q3ClockCase', 0.3, 0.3, 0.16, (0, 0.04, 0), Rm, seg=12, parent=body, rot=(rad(90), 0, 0))
-    LP.clock('Q3ClockFace', body, (0, -0.045, 0), r=0.25, hour=hour, minute=minute, rim='#c8302a')
+    # LP.clock draws its hands mirrored left-right (hour=3 points at the 9): pass the mirrored time so it READS hour:minute
+    mh, mm = (12 - hour - (1 if minute else 0)) % 12, (60 - minute) % 60
+    LP.clock('Q3ClockFace', body, (0, -0.045, 0), r=0.25, hour=mh, minute=mm, rim='#c8302a')
     St = LP.mat('NeedleSteel', '#c9ced6', metal=0.6, rough=0.3)
     bells = []
     for sx in (1, -1):
@@ -188,7 +203,6 @@ def window_clock(st, hour=3, minute=0):
         bells.append(b)
         LP.cyl(f'Q3Foot{sx}', 0.04, 0.05, 0.12, (sx * 0.17, 0.04, -0.3), St, seg=5, parent=body, rot=(0, rad(sx * 20), 0))
     LP.box('Q3Hammer', (0.03, 0.03, 0.16), (0, 0.04, 0.33), St, body)
-    root.parent = None
     return dict(root=root, body=body, bells=bells, sill=sill)
 
 
@@ -218,77 +232,107 @@ def car_info(car):
                 cab_top=cab.matrix_world @ Vector((0, 0, 0.62)), fwd=(car.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized())
 
 
-def crumple_car(car, f_hit, frames=None, final=False):
-    """The chimney lands on the car: cabin squashes (Z 1 -> 0.32 overshoot -> 0.45), body slams down on its springs, wheels
-    splay out, glass roof dents. final=True: just set the crumpled state from frame 1 (later shots)."""
-    cab = bpy.data.objects[f'{car.name}_cabin']; body = bpy.data.objects[f'{car.name}_body']
+CRUSH = dict(cab=(1.06, 1.12, 0.45), drop=-0.08, splay=14)    # final crumpled state (shot 8 end, shot 9 on)
+
+def crumple_car(car, f_hit=None, final=False):
+    """The chimney lands on the car: cabin squashes (Z 1 -> 0.3 overshoot -> 0.45), wheels splay out. Returns the car root's
+    extra drop keys [(f, dz)] (springs slam down then settle) for the caller to add to its own car keys.
+    final=True: set the crumpled state statically (later shots)."""
+    cab = bpy.data.objects[f'{car.name}_cabin']
     wheels = [bpy.data.objects[f'{car.name}_w{i}'] for i in range(4)]
+    side = lambda w: 1 if w.location.y > 0 else -1
     if final:
-        cab.scale = (1.06, 1.12, 0.45); car.location.z -= 0.08
-        for i, w in enumerate(wheels): w.rotation_euler.x = rad(90 + (14 if w.location.y > 0 else -14))
-        return
-    L0 = car.location.copy()
-    for f, s, dz, spl in ((1, (1, 1, 1), 0, 0), (f_hit - 1, (1, 1, 1), 0, 0), (f_hit, (1.12, 1.2, 0.3), -0.22, 22), (f_hit + 1, (1.04, 1.1, 0.5), -0.05, 10),
-                          (f_hit + 2, (1.08, 1.13, 0.4), -0.12, 16), (f_hit + 4, (1.06, 1.12, 0.45), -0.08, 14)):
-        cab.scale = s; cab.keyframe_insert('scale', frame=f)
-        car.location = L0 + Vector((0, 0, dz)); car.keyframe_insert('location', frame=f)
+        cab.scale = CRUSH['cab']; car.location.z += CRUSH['drop']
+        for w in wheels: w.rotation_euler = (rad(90 + side(w) * CRUSH['splay']), 0, 0)
+        return []
+    seq = ((1, (1, 1, 1), 0, 0), (f_hit - 1, (1, 1, 1), 0, 0), (f_hit, (1.14, 1.22, 0.28), -0.25, 24), (f_hit + 1, (1.04, 1.1, 0.52), -0.02, 8),
+           (f_hit + 2, (1.08, 1.14, 0.4), -0.13, 17), (f_hit + 4, CRUSH['cab'], CRUSH['drop'], CRUSH['splay']))
+    for f, sc, dz, spl in seq:
+        cab.scale = sc; cab.keyframe_insert('scale', frame=f)
         for w in wheels:
-            w.rotation_euler = (rad(90 + (spl if w.location.y > 0 else -spl)), 0, 0); w.keyframe_insert('rotation_euler', frame=f)
-    car.location = L0
+            w.rotation_euler = (rad(90 + side(w) * spl), 0, 0); w.keyframe_insert('rotation_euler', frame=f)
+    return [(f, dz) for f, sc, dz, spl in seq]
 
 
 def car_eyes(car, f_look, f_hit):
-    """The car 'sees it coming': headlamps grow wide (scared eyes) and the nose lifts just before the hit, then pop dark."""
+    """The car 'sees it coming': headlamps swell into scared eyes just before the hit, squint shut on impact, then glow dim."""
     lamps = [bpy.data.objects[f'{car.name}_lamp{sy}'] for sy in (1, -1)]
     for lp in lamps:
-        for f, s in ((1, 1.0), (f_look - 1, 1.0), (f_look, 1.9), (f_look + 1, 1.6), (f_hit - 1, 1.7), (f_hit, 0.6), (f_hit + 1, 0.9)):
+        for f, s in ((1, 1.0), (f_look - 1, 1.0), (f_look, 2.1), (f_look + 1, 1.7), (f_hit - 1, 1.9), (f_hit, 0.5), (f_hit + 2, 0.9)):
             lp.scale = (s,) * 3; lp.keyframe_insert('scale', frame=f)
-    R0 = car.rotation_euler.copy()
-    fwd = car.matrix_world.to_3x3() @ Vector((1, 0, 0))
-    # nose up = rotate about the car's local Y (pitch)
-    for f, a in ((1, 0), (f_look - 1, 0), (f_look + 1, -7), (f_hit - 1, -8), (f_hit, 4), (f_hit + 2, -1), (f_hit + 4, 0)):
-        car.rotation_mode = 'XYZ'
-        Mr = Matrix.Rotation(R0.z, 3, 'Z') @ Matrix.Rotation(rad(a), 3, 'Y')
-        car.rotation_euler = Mr.to_euler('XYZ'); car.keyframe_insert('rotation_euler', frame=f)
-    car.rotation_euler = R0
 
 
-def chimney_crash(st, f_crack, f_tip, f_fly, f_hit, target, end_rot):
-    """Your chimney: wobbles and cracks at its base (crack shards pop), tips over, breaks free and flies in an arc onto
-    `target` (world point of its centre at impact), lands lying on its side with world rotation end_rot (radians XYZ), bounces
-    once and settles. Returns the chimney object (detached from the house root)."""
-    ch = st['your']['chimney']; cap = bpy.data.objects['YourChimneyCap']
+def detach_keep(o):
+    bpy.context.view_layer.update(); mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw; return o
+
+
+def chimney_crash(st, f_crack, f_tip, f_fly, f_hit, target, end_rot, arc=1.6):
+    """Your chimney: wobbles and cracks at its base, tips towards the target, breaks free and flies in an arc onto `target`
+    (world point of its centre at impact), lands lying with world rotation end_rot (radians XYZ), bounces once and settles.
+    Returns (chimney, base point). The chimney is detached from the house root (do not shake the house root)."""
+    ch = st['your']['chimney']
     bpy.context.view_layer.update(); base = ch.matrix_world.translation.copy(); R0 = ch.matrix_world.to_euler()
-    detach(ch)
-    # pivot at the base: centre is 1.1 m up the local Z
+    detach_keep(ch)
     d = Vector(target) - base; dirh = Vector((d.x, d.y, 0)).normalized()
-    tipax = Vector((0, 0, 1)).cross(dirh).normalized()           # rotation axis for tipping towards the car
-    def tip_rot(a):
-        return (Matrix.Rotation(rad(a), 3, tipax) @ R0.to_matrix()).to_euler('XYZ')
-    for f, a in ((1, 0), (f_crack - 4, 0), (f_crack - 3, 4), (f_crack - 2, -3), (f_crack - 1, 5), (f_crack, -2), (f_crack + 1, 6),
-                 (f_crack + 2, 3), (f_tip - 1, 8), (f_tip, 22), (f_fly, 48)):
+    tipax = Vector((0, 0, 1)).cross(dirh).normalized()
+    tip_rot = lambda a: (Matrix.Rotation(rad(a), 3, tipax) @ R0.to_matrix()).to_euler('XYZ')
+    for f, a in ((1, 0), (f_crack - 5, 0), (f_crack - 4, 4), (f_crack - 3, -3), (f_crack - 2, 5), (f_crack - 1, -2), (f_crack, 7),
+                 (f_crack + 1, 3), (f_tip - 1, 9), (f_tip, 24), (f_fly, 50)):
         key_tf(ch, f, loc=base, rot=tip_rot(a))
-    # flight: from the tipped pose to the impact pose along an arc (base point moves so the centre follows a parabola)
-    c_at = lambda loc, rot: loc + rot.to_matrix() @ Vector((0, 0, 1.1))
-    c0 = c_at(base, tip_rot(48)); c1 = Vector(target)
-    rot_end = Euler(end_rot)
+    c0 = base + tip_rot(50).to_matrix() @ Vector((0, 0, 1.1)); c1 = Vector(target)
+    q0 = tip_rot(50).to_quaternion(); q1 = Euler(end_rot).to_quaternion()
     n = f_hit - f_fly
     for i in range(1, n + 1):
         u = i / n
-        c = c0.lerp(c1, u) + Vector((0, 0, 1.6 * 4 * u * (1 - u)))
-        q = tip_rot(48).to_quaternion().slerp(rot_end.to_quaternion(), u ** 1.3)
-        e = q.to_euler('XYZ'); loc = c - e.to_matrix() @ Vector((0, 0, 1.1))
-        key_tf(ch, f_fly + i, loc=loc, rot=e)
-    # bounce + settle on the crushed cabin
-    for k, (dz, da) in enumerate(((0.35, 6), (0.0, -2), (0.1, 2), (0.0, 0))):
-        f = f_hit + 1 + k * 1 + (k // 2)
-        e = (rot_end.to_matrix() @ Matrix.Rotation(rad(da), 3, 'X')).to_euler('XYZ')
-        loc = c1 + Vector((0, 0, dz)) - e.to_matrix() @ Vector((0, 0, 1.1))
-        key_tf(ch, f, loc=loc, rot=e)
-    # the cap pops off at impact and tumbles to the ground
-    capc = cap.copy(); capc.data = cap.data; LP.link_obj(capc); capc.parent = None
-    cap_rest = lambda f: None
-    return ch, cap
+        c = c0.lerp(c1, u) + Vector((0, 0, arc * 4 * u * (1 - u)))
+        e = q0.slerp(q1, u ** 1.2).to_euler('XYZ')
+        key_tf(ch, f_fly + i, loc=c - e.to_matrix() @ Vector((0, 0, 1.1)), rot=e)
+    for f, dz, da in ((f_hit + 1, 0.0, 0), (f_hit + 2, 0.32, 7), (f_hit + 4, -0.02, -2), (f_hit + 5, 0.06, 1), (f_hit + 6, 0.0, 0)):
+        e = (Euler(end_rot).to_matrix() @ Matrix.Rotation(rad(da), 3, 'X')).to_euler('XYZ')
+        key_tf(ch, f, loc=c1 + Vector((0, 0, dz)) - e.to_matrix() @ Vector((0, 0, 1.1)), rot=e)
+    return ch, base
+
+
+def chimney_rest(st, target, end_rot):
+    """Shot 9+: the chimney already lies on the crushed car (static)."""
+    ch = st['your']['chimney']; detach_keep(ch)
+    e = Euler(end_rot); ch.rotation_euler = e; ch.location = Vector(target) - e.to_matrix() @ Vector((0, 0, 1.1))
+    return ch
+
+
+def roof_stub(st, base):
+    """Broken stub left on the roof where the chimney stood (jagged low brick ring)."""
+    B = LP.mat('Brick', '#9a4a3a', LP.pix_bricks('brk', 16), 2.0)
+    stub = LP.box('Q3ChimStub', (0.76, 0.76, 0.22), Vector(base) + Vector((0, 0, 0.06)), B)
+    for k, (dx, dy, h) in enumerate(((-0.26, -0.26, 0.3), (0.26, -0.24, 0.18), (0.24, 0.26, 0.36), (-0.26, 0.26, 0.24))):
+        LP.box(f'Q3ChimStub{k}', (0.22, 0.22, h), (dx, dy, h / 2 - 0.05), B, stub)
+    return stub
+
+
+CHIM_END_ROT = (0.0, math.radians(90), math.radians(8))      # chimney lying across the crushed car (long axis ~X)
+
+def crash_target(car):
+    """World centre of the fallen chimney on the crushed cabin (shared by shot 8's crash and the aftermath of later shots)."""
+    ci = car_info(car)
+    top = Vector((ci['cab'].x, ci['cab'].y, 1.0 + 0.62 * CRUSH['cab'][2] + CRUSH['drop']))
+    return top + Vector((0.0, 0.05, 0.4)), top
+
+
+def aftermath(st, seed=9):
+    """After shot 8: car crushed, chimney lying across it, broken stub on the roof, bricks on the roof and on the lawn/sidewalk."""
+    car = st['car']; bpy.context.view_layer.update()
+    target, top = crash_target(car)
+    base = st['your']['chimney'].matrix_world.translation.copy()
+    crumple_car(car, final=True)
+    chimney_rest(st, target, CHIM_END_ROT); roof_stub(st, base)
+    B = LP.mat('Brick', '#9a4a3a', LP.pix_bricks('brk', 16), 2.0); rr = random.Random(seed)
+    for i, (dx, dy, rz) in enumerate(((-0.45, -0.75, 20), (0.5, -0.9, -35), (0.1, 0.65, 70))):
+        LP.box(f'RoofBrick{i}', (0.26, 0.125, 0.08), top + Vector((dx, dy, 0.04)), B, rot=(0, 0, rad(rz)))
+    for i in range(16):
+        a = rr.uniform(0, 2 * math.pi); v = (Vector((math.cos(a), math.sin(a), 0)) + Vector((-0.5, -0.7, 0))).normalized() * rr.uniform(1.4, 4.0)
+        p = Vector((top.x, top.y, 0)) + v
+        LP.box(f'LawnBrick{i}', (0.32, 0.15, 0.1), (p.x, p.y, 0.05 if p.y > -5.0 or p.y < -6.4 else 0.19), B, rot=(0, 0, rr.uniform(0, 6.28)))
+    return target
 
 
 def crack_bits(name, centre, f0, n=8, seed=4, size=0.12, spread=1.2, ground=0.0, m=None):
@@ -337,11 +381,11 @@ def bricks_burst(name, centre, f0, n=14, seed=9, ground=0.0, spread=3.2, dir_bia
 
 def dust_puff(name, centre, f0, n=9, seed=12, r=0.5, spread=1.6, life=10, rgb='#8d8a96'):
     """Grey dust balls billowing out from the impact and fading (shrinking) away."""
-    rr = random.Random(seed); m = LP.mat('Q3Dust', rgb, floor=0.45); out = []
+    rr = random.Random(seed); m = glass_mat('Q3Dust', rgb, clear=0.45); out = []
     for i in range(n):
-        o = LP.ball(f'{name}{i}', r, centre, m, ico=True)
+        o = LP.ball(f'{name}{i}', r, centre, m, scale=(1.0, 1.0, 0.7), ico=True)
         a = rr.uniform(0, 2 * math.pi); v = Vector((math.cos(a), math.sin(a), rr.uniform(0.1, 0.6))) * spread * rr.uniform(0.6, 1.0)
-        for f, u, s in ((1, 0, 0.001), (f0 - 1, 0, 0.001), (f0, 0.1, 0.5), (f0 + life * 0.4, 0.7, 1.1), (f0 + life, 1.0, 0.001)):
+        for f, u, s in ((1, 0, 0.001), (f0 - 1, 0, 0.001), (f0, 0.05, 0.25), (f0 + 1, 0.3, 0.8), (f0 + life * 0.5, 0.75, 1.1), (f0 + life, 1.0, 0.001)):
             key_tf(o, round(f), loc=Vector(centre) + v * u, sc=s)
         out.append(o)
     return out
@@ -456,3 +500,69 @@ def leaf_spray(name, centre, f0, n=24, seed=5, spread=3.0, up=2.5, life=12, fram
             key_tf(o, round(f), loc=Vector(centre) + v * u + Vector((0, 0, z)), rot=(sp * u * 6, sp * u * 4, sp * u * 9))
         out.append(o)
     return out
+
+
+def fix_elephant(e, lat_cut=-27.0, lat_trim=-18.0):
+    """Work-around for W.Elephant: its blanket ellipsoid sits INSIDE the body on the sides (only a small red patch shows),
+    the gold trims float ~0.15-0.4 m off the flank, and the numbers are half buried. Rebuild the blanket as a saddle cloth that
+    really covers the back and flanks (bigger than the body in Y/Z, shorter in X so chest and rump stay grey), open at the hem,
+    whose lowest band of faces is the gold trim; hide the floating trims; put the numbers on the cloth surface."""
+    s = e.s; nm = e.name
+    bl = bpy.data.objects[f'{nm}_blanket']; red = bl.active_material
+    gold = LP.mat('Gold', '#e8b830', metal=0.4, rough=0.35, floor=0.35)
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=20, radius=1.0)
+    R = Vector((1.42, 1.3, 1.25)) * s; z0 = 0.02 * s
+    for v in bm.verts: v.co = Vector((v.co.x * R.x, v.co.y * R.y, v.co.z * R.z + z0))
+    zc = math.sin(rad(lat_cut)) * R.z + z0 - 1e-3; zt = math.sin(rad(lat_trim)) * R.z + z0 - 1e-3
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc], context='VERTS')
+    me = bl.data; me.clear_geometry(); bm.to_mesh(me); bm.free()
+    if len(me.materials) < 2: me.materials.append(gold)
+    for p in me.polygons:
+        cz = sum(me.vertices[i].co.z for i in p.vertices) / len(p.vertices)
+        p.material_index = 1 if cz < zt + 0.02 * s else 0
+    bl.location = (0, 0, 0); bl.scale = (1, 1, 1); bl.rotation_euler = (0, 0, 0)
+    for sy in (1, -1):
+        bpy.data.objects[f'{nm}_trim{sy}'].hide_render = True; bpy.data.objects[f'{nm}_trim{sy}'].hide_viewport = True
+        n = bpy.data.objects[f'{nm}_num{sy}']
+        zn = 0.3 * s; yn = R.y * math.sqrt(max(0.0, 1 - ((zn - z0) / R.z) ** 2)) + 0.03 * s
+        n.location = (0, sy * yn, zn); n.scale = (1.3, 1.3, 1.3)
+        if n.data.body.strip() == '1':          # a lone '1' reads as a bar: give it a flag and a foot (serif 1)
+            bpy.context.view_layer.update()
+            xs = [c[0] for c in n.bound_box]; ys = [c[1] for c in n.bound_box]
+            x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); hgt = y1 - y0; cx = (x0 + x1) / 2; w = x1 - x0
+            fl = LP.box(f'{nm}_oneFlag{sy}', (hgt * 0.36, w * 0.9, 0.01), (cx - hgt * 0.13, y1 - hgt * 0.13, 0), gold, n)
+            fl.rotation_euler = (0, 0, rad(35))
+            LP.box(f'{nm}_oneFoot{sy}', (hgt * 0.5, w * 0.8, 0.01), (cx, y0 + w * 0.4, 0), gold, n)
+    return bl
+
+
+def star(name, r, m, parent, loc, rot=(0, 0, 0), pts=5, inner=0.45, depth=0.03):
+    """Flat 5-point star (faces local -Y after rot=(90deg,0,0) style placement: built in the XZ plane facing -Y)."""
+    vs = []
+    for k in range(pts * 2):
+        a = math.pi / 2 + k * math.pi / pts; rr_ = r if k % 2 == 0 else r * inner
+        vs.append((rr_ * math.cos(a), 0, rr_ * math.sin(a)))
+    faces = [(k, (k + 1) % (2 * pts), 2 * pts) for k in range(2 * pts)]
+    o = LP.poly(name, vs + [(0, 0, 0)], faces, m, parent, loc, solid=depth); o.rotation_euler = rot; return o
+
+
+def wagon_dress(wg):
+    """Circus dressing for W.circus_wagon (it reads as a plain red box from behind): gold frames and a big gold star on each
+    back door, a row of glowing bulbs along the roof edges, gold scallops under the roof. All parented (doors: to the door)."""
+    nm = wg.name; Au = LP.mat('Gold', '#e8b830', metal=0.4, rough=0.35, floor=0.35); Bu = LP.glow_mat('Bulb', '#ffd36a', 4.0)
+    for side, sy in (('L', 1), ('R', -1)):
+        d = bpy.data.objects[f'{nm}_door{side}']
+        # door panel: centre (0, -sy*0.75, 1.67) in hinge space, 0.12 thick along X, outer face at +x 0.06
+        for k, (sz, loc) in enumerate((((0.04, 1.3, 0.08), (0.08, -sy * 0.75, 3.15)), ((0.04, 1.3, 0.08), (0.08, -sy * 0.75, 0.2)),
+                                       ((0.04, 0.08, 3.0), (0.08, -sy * 0.12, 1.67)), ((0.04, 0.08, 3.0), (0.08, -sy * 1.38, 1.67)))):
+            LP.box(f'{nm}_dframe{side}{k}', sz, loc, Au, d)
+        st_ = star(f'{nm}_star{side}', 0.42, Au, d, (0.08, -sy * 0.75, 1.9)); st_.rotation_euler = (0, 0, rad(90))
+    for k in range(11):                                        # bulbs on the roof edge (both long sides + the door end)
+        x = -3.0 + k * 0.6
+        for sy in (1, -1):
+            LP.ball(f'{nm}_bulb{sy}{k}', 0.1, (x, sy * 1.72, 4.42), Bu, wg, seg=6, ring=4)
+    for k in range(5):
+        LP.ball(f'{nm}_bulbE{k}', 0.1, (3.22, -1.4 + k * 0.7, 4.42), Bu, wg, seg=6, ring=4)
+    for sy in (1, -1):                                         # gold scallops under the roof edge
+        for k in range(10):
+            LP.cyl(f'{nm}_scal{sy}{k}', 0.3, 0.3, 0.05, (-2.7 + k * 0.6, sy * 1.68, 4.3), Au, seg=8, parent=wg, rot=(rad(90), 0, 0)).scale = (1, 0.5, 1)
