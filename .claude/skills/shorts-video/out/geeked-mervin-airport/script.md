@@ -5,7 +5,9 @@ Length: 45 s (Step 1 = 2). Topic from user: airport trip ruined by geeked Mervin
 True: airliner wings are designed to flex; in flight the tips bend up and down in gusts, and in strength tests they bend up many feet without breaking. Airport metal detectors and X-ray belts are real; people never ride the belt.
 Invented: Mervin, you, the goose, the guards, the sword, the frozen passport, the missed flight.
 
-## Narration (156 words)
+Narration word count: 156.
+
+## Narration
 Your geeked neighbor Mervin shows up at the airport with 10 suitcases and no passport. Your Hawaii flight leaves gate 17 in 40 minutes, but Mervin is too geeked to hurry. So you race home, and his passport is frozen in the ice tray. Then the metal detector screams, and guards pull a 4-foot sword from Mervin's pants. "Sir, this is an airport, not a castle," a guard jokes. Mervin giggles, too geeked to explain. Then he rides the X-ray belt himself, hugging his goose like luggage. "Even his skeleton is geeked," you laugh at the red-eyed X-ray. But at gate 17, Mervin sees the wing bending in the wind and freezes. He hugs a trash can, screaming the plane is broken, too geeked to board. You see, airplane wings are built to bend, so they flex in wind instead of snapping. So the plane leaves for Hawaii, carrying only Mervin's goose in your window seat.
 
 ## Shots
