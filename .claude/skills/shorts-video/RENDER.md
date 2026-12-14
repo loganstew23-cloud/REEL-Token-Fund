@@ -21,6 +21,7 @@ Write `out/<slug>/CONTRACT.md` (world height field and layout, sun, cast with on
 4. Render `a|b|c` key frames, hunt and fix flaws (floating parts, clipping, hidden props, continuity), hand back a found-and-fixed list.
 
 ## The lead
+- Renders with 3 cloud render helper sessions + this session (always): `HELPERS.md`.
 - Runs ONE resumable queue for all anim frames: `bash blender/render_queue.sh out/<slug>` (60% res, 12 spp, 4 single-thread workers). Re-run it after any restart or kill: finished frames are skipped.
 - Reviews a contact sheet per finished shot and fixes flaws unasked; re-renders only shots that changed.
 - Assembles: `python3 blender/assemble.py out/<slug>` → `short_phone.mp4` (length = voice length). Music and SFX only if the user asks.
