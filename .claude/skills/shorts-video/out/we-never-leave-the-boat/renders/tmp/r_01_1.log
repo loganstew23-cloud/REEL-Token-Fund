@@ -1,0 +1,5 @@
+00:00.385  cycles           | WARNING CUEW initialization failed: Error opening the library
+/home/user/REEL-Token-Fund/.claude/skills/shorts-video/out/we-never-leave-the-boat/blender/shot01.py:41: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  am = bpy.data.materials.new('Atmo'); am.use_nodes = True; an = am.node_tree; an.nodes.clear()
+00:55.343  render           | Saved: '/home/user/REEL-Token-Fund/.claude/skills/shorts-video/out/we-never-leave-the-boat/renders/tmp/shot01/f_0002.jpg'
+01:48.986  render           | Saved: '/home/user/REEL-Token-Fund/.claude/skills/shorts-video/out/we-never-leave-the-boat/renders/tmp/shot01/f_0003.jpg'
