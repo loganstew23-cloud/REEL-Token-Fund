@@ -52,7 +52,7 @@ K.exhale('breath', tuple(mpos + Vector((0, 12, 0))), (0.55, 1.0, 0.35), 15, 30, 
 # ---------------------------------------------------------------- camera: on the face, then back along the arm
 cam = B.cam((60, -300, 300), (0, -630, 275), lens=38); cam.data.clip_start = 1.0; cam.data.clip_end = 30000
 T.cam_key(cam, 1, Vector((120, 40, 236)), Vector((0, -640, 196)), lens=36, focus=690.0, fstop=5.6)
-T.cam_key(cam, 12, Vector((90, -186, 220)), Vector((0, -640, 226)), lens=36, focus=465.0)
+T.cam_key(cam, 12, Vector((110, -10, 232)), Vector((0, -640, 202)), lens=36, focus=640.0)
 T.cam_key(cam, 24, Vector((150, 200, 170)), Vector((0, -480, 150)), lens=28, focus=700.0)
 T.cam_key(cam, FRAMES, Vector((92, 520, 108)), Vector((6, -60, 62)), lens=26, focus=560.0)
 
