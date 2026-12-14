@@ -160,9 +160,9 @@ K.glint('chairGlint2', P + Vector((3.3, -0.7, 0.75)), 23, size=0.4)
 # =========================================================================== CAMERAS + CUTS
 T.anim_setup(FRAMES)
 camA = B.cam(D.w((0.55, 0.3, 1.55)), D.w((0, 3.2, 0.8)), lens=24, focus=2.4, fstop=3.5); camA.name = 'CamChute'
-T.cam_key(camA, 1, D.w((0.55, 0.25, 1.58)), D.w((-0.05, 3.2, 0.75)), lens=24, focus=2.6, fstop=3.5)
-T.cam_key(camA, 3, D.w((0.53, 0.55, 1.55)), D.w((-0.05, 3.1, 0.75)), lens=25, focus=2.3)
-T.cam_key(camA, 5, D.w((0.5, -0.5, 1.45)), D.w((-0.05, 2.4, 0.7)), lens=22, focus=2.6)
+T.cam_key(camA, 1, D.w((0.55, -0.35, 1.6)), D.w((-0.05, 3.2, 0.75)), lens=26, focus=2.9, fstop=3.5)
+T.cam_key(camA, 4, D.w((0.53, -0.1, 1.58)), D.w((-0.05, 3.1, 0.75)), lens=27, focus=2.6)
+T.cam_key(camA, 6, D.w((0.5, -0.9, 1.5)), D.w((-0.05, 2.4, 0.7)), lens=23, focus=2.8)
 T.cam_key(camA, 8, D.w((0.45, -2.2, 1.4)), D.w((0.0, 1.0, 0.5)), lens=20, focus=2.8)
 T.cam_key(camA, 12, D.w((0.4, -3.6, 1.35)), D.w((0.0, -0.5, 0.4)), lens=20, focus=2.6)
 cl = K.point('CamFill', (0, 0.25, 0.1), 0.0, (1.0, 0.82, 0.6), 0.4, camA)       # soft fill riding with the chute camera

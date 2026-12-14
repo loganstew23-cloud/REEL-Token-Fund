@@ -14,7 +14,7 @@ import kit_q1 as K
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
-FRAMES = 54; CUT = 26; KEYF = dict(a=8, b=23, c=44)
+FRAMES = 54; CUT = 26; KEYF = dict(a=8, b=23, c=40)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
@@ -62,15 +62,21 @@ for i in range(16):                                       # pastel city blocks b
 for i in range(5):                                        # far tall blocks + a crane, so the city goes on
     h = rr.uniform(26, 40); T.box(f'TFar{i}', (8, 8, h), (X0 - 24 + i * 12, 34, Z0 + h / 2), B.mat(f'TB{(i + 3) % 8}', cols[(i + 3) % 8]))
 T.box('TCrane', (1.2, 1.2, 40), (X0 + 14, 26, Z0 + 20), B.mat('Crane', '#f0b52a')); T.box('TCraneJ', (24, 1.2, 1.2), (X0 + 8, 26, Z0 + 39), B.mat('Crane', '#f0b52a'))
-R, WD = 3.0, 2.4; CZ = Z0 + R + 0.38; FEET = CZ - R + 0.03
-XS = [X0 - 10.5, X0 - 3.5, X0 + 3.5, X0 + 10.5]
+R, WD = 2.4, 2.0; CZ = Z0 + R + 0.38; FEET = CZ - R + 0.03
+XS = [X0 - 9.0, X0 - 3.0, X0 + 3.0, X0 + 9.0]
 drums = []
 for i, (x, col) in enumerate(zip(XS, ['#e8b13a', '#e06b4f', '#5fb2d9', '#7cc46a'])):
     drums.append(K.hamster_wheel(f'HW{i}', (x, 0, CZ), R, WD, col))
-T.cyl('Shaft', 0.22, 0.22, 34, (X0 + 3, 0, CZ), B.mat('DarkSteel', '#3a3d44', rough=0.5, metal=0.3), seg=12, rot=(0, rad(90), 0))
-g1 = K.gear('Gear1', (X0 + 15.5, 0, CZ), r=1.3, teeth=14); g2 = K.gear('Gear2', (X0 + 15.5, 0, CZ - 1.3 - 2.5 - 0.15), r=2.5, teeth=26, col='#b0883a')
-T.box('GearSlot', (2.2, 6.0, 0.08), (X0 + 15.5, 0, Z0 + 0.01), B.mat('Soot2', '#120c0a'))      # the big gear goes down into the hull
-T.box('GearFrame', (0.4, 0.4, 4.2), (X0 + 16.6, 0, Z0 + 2.1), B.mat('DarkSteel', '#3a3d44'))
+Mds = B.mat('DarkSteel', '#3a3d44', rough=0.5, metal=0.3); gears = []
+for i, x in enumerate(XS):                                # each drum: axle stub -> gear box -> chain down through the deck to the paddle shaft
+    gx = x + WD / 2 + 1.3
+    T.cyl(f'Stub{i}', 0.18, 0.18, 1.4, (x + WD / 2 + 0.7, 0, CZ), Mds, seg=10, rot=(0, rad(90), 0))
+    gears.append(K.gear(f'GearA{i}', (gx, 0, CZ), r=0.7, teeth=12))
+    gears.append(K.gear(f'GearB{i}', (gx, 0, Z0 + 0.55), r=0.95, teeth=14, col='#b0883a'))
+    T.box(f'Chain{i}', (0.12, 0.12, CZ - Z0 - 0.55), (gx + 0.3, 0.75, (CZ + Z0 + 0.55) / 2), Mds)
+    T.box(f'Chain{i}b', (0.12, 0.12, CZ - Z0 - 0.55), (gx + 0.3, -0.75, (CZ + Z0 + 0.55) / 2), Mds)
+    T.box(f'GearSlot{i}', (0.8, 2.2, 0.03), (gx, 0, Z0 + 0.01), B.mat('Soot2', '#120c0a'))
+    T.box(f'GearPost{i}', (0.3, 0.3, CZ - Z0), (gx + 0.55, 0, (CZ + Z0) / 2), Mds)
 # runners: worker (hard hat), chef (white hat + apron), doctor (white coat), mail carrier (blue cap + bag)
 wk = W.worker(0, 'runWorker')
 chef = B.Blocky('chef', 1.78, shirt='#fbfbf8', pants='#3b3b3b', skin=B.SKINS[1], shoes='#2b2b2b', hat=('top', '#ffffff'), apron='#ffffff', hair='#2a1d14')
@@ -85,9 +91,9 @@ for i, (c, x) in enumerate(zip(runners, XS)):
     B.run(c, CUT, FRAMES + 2, (x, 0.15, FEET), (x, 0.15, FEET), period=6 if i % 2 else 7, expr=['determined', 'grin', 'yell', 'determined'][i])
     c.face(CUT, ['determined', 'grin', 'yell', 'determined'][i]); c.face(CUT + 14, ['yell', 'determined', 'determined', 'yell'][i])
 for i, d in enumerate(drums):                              # drums turn (bottom slides backwards under the feet), shaft gears
-    K.spin_var(d, [(CUT, 0), (FRAMES + 2, 8.5 * (FRAMES + 2 - CUT))])
-K.spin_var(g1, [(CUT, 0), (FRAMES + 2, 8.5 * (FRAMES + 2 - CUT))])
-K.spin_var(g2, [(CUT, 0), (FRAMES + 2, -8.5 * (FRAMES + 2 - CUT) * 1.3 / 2.5)])
+    K.spin_var(d, [(CUT, 0), (FRAMES + 2, 10 * (FRAMES + 2 - CUT))])
+for k, g in enumerate(gears):
+    K.spin_var(g, [(CUT, 0), (FRAMES + 2, (1 if k % 2 == 0 else -0.74) * 10 * (FRAMES + 2 - CUT))])
 B.clouds(centre=(X0, 300, 0), n=8, r=(200, 700), z=(120, 220), size=(40, 80), seed=13)
 
 # ================================================================ camera: A (push towards the stern + shark) | cut | B (low track)
@@ -99,8 +105,8 @@ T.cam_key(cam, 17, Vector((93, -150, 21)), Vector((36, -282, 12)), lens=26, focu
 T.cam_key(cam, CUT, Vector((88, -170, 24)), Vector((34, -280, 15)), lens=28, focus=150, fstop=11)
 CB = CUT + 0.25                     # hard cut lands between real 24 fps frames -> no motion-blur smear across it
 def track(f, x, z=1.3):             # low, beside the row, looking 3/4 into each drum's open face as it slides past
-    T.cam_key(cam, f, Vector((x, -7.6, Z0 + z)), Vector((x + 7.0, 0.15, Z0 + 1.25)), lens=30, focus=10.4, fstop=5.6)
-track(CB, X0 - 17.8, 1.0); track(40, X0 - 11.0, 1.4); track(FRAMES, X0 - 3.6, 1.2)
+    T.cam_key(cam, f, Vector((x, -5.5, Z0 + z)), Vector((x + 5.2, 0.15, Z0 + 1.6)), lens=28, focus=7.4, fstop=5.6)
+track(CB, XS[0] - 5.8, 0.6); track(40, XS[1] - 5.2, 0.85); track(FRAMES, XS[2] - 4.8, 0.7)
 
 B.finish()
 K.relinear()

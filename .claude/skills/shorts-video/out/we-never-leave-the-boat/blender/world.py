@@ -250,7 +250,7 @@ def palm(name, loc, h=7.0, parent=None):
 
 def smoke(name, base, f0=1, f1=80, n=10, rise=40.0, size=8.0, rgb='#b4b4ba', drift=(0, -1.2, 0), seed=1):
     """Low-poly smoke puffs rising from a stack (loop over f0..f1, 12fps units)."""
-    r = random.Random(seed); Ms = M(f'Smoke{rgb}', rgb, rough=1.0, haze=True); out = []
+    r = random.Random(seed); Ms = M(f'Smoke{rgb}', rgb, rough=1.0, emit=0.45, haze=True); out = []
     for i in range(n):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
         o = T.mesh_obj(f'{name}_{i}', bm, Ms); o.visible_shadow = False
@@ -368,7 +368,8 @@ def boiler_room(lit=True, chute_open=False, name='Boiler'):
     T.box('BLeft', (0.6, 20, 9), (-15.3, 0, 4.5), Mwall).parent = root
     T.box('BRight', (0.6, 20, 9), (15.3, 0, 4.5), Mwall).parent = root
     T.box('BCeil', (34, 20, 0.5), (0, 0, 8.6), M('BoilerCeil', '#3d2a22', rough=0.9)).parent = root
-    for x in range(-14, 15, 4):   # riveted ribs
+    for x in range(-14, 15, 4):   # riveted ribs (none at x=+-6: the gauge/'120°' sign and the '14 HRS' board hang there)
+        if abs(x) == 6: continue
         T.box(f'BRib{x}', (0.5, 0.4, 9), (x, 7.9, 4.5), Mriv).parent = root
         for z in range(1, 9, 2): T.sphere(f'BRv{x}_{z}', 0.09, (x + 0.35, 7.68, z), Mriv).parent = root
     # furnace: big iron block with arched glowing mouth

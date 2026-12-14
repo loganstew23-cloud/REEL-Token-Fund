@@ -149,8 +149,9 @@ def hamster_wheel(name, loc, r=3.0, w=2.4, col='#e8b13a', parent=None, open_side
     for k in range(ns):
         a = 2 * math.pi * k / ns
         T.box(f'{name}_sl{k}', (w, 0.42, 0.1), (0, math.sin(a) * (r + 0.02), -math.cos(a) * (r + 0.02)), Mslat, rot=(a, 0, 0)).parent = rot
-    T.cyl(name + '_hub', 0.32, 0.32, w + 0.6, (0, 0, 0), Mst, seg=12, rot=(0, rad(90), 0)).parent = rot
-    for sx in (-1, 1):   # A-frame stands outside the rims, feet on the floor
+    T.cyl(name + '_hub', 0.32, 0.32, 0.9, (-open_side * (w / 2 + 0.2), 0, 0), Mst, seg=12, rot=(0, rad(90), 0)).parent = rot   # axle stub on the closed face only (runner's head stays clear)
+    for sx in (-1, 1):   # A-frame stand outside the CLOSED rim (the open face stays clear), feet on the floor
+        if sx == open_side: continue
         x = sx * (w / 2 + 0.45)
         for sy in (-1, 1):
             p0 = Vector((x, sy * r * 0.55, -r - 0.38)); p1 = Vector((x, 0, 0)); d = p1 - p0

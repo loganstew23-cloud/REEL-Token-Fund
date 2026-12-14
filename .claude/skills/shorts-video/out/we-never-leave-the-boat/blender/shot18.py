@@ -30,7 +30,7 @@ K.area('PoolBounce', (0, 1.0, 0.6), (0, 1.0, 4.0), 900, size=10, color=(0.3, 0.8
 
 # ---- open chute grate in the deck floor
 HC = (-2.0, -5.3); HS = (1.3, 1.9)
-K.cut_hole(bpy.data.objects['DFloor0'], HC, HS, depth=6.0, name='Chute', shaft_mat=B.mat('ShaftSoot', '#0b0908', rough=0.95))
+K.cut_hole(bpy.data.objects['DFloor0'], HC, HS, depth=6.0, name='Chute', shaft_mat=B.glow('ShaftVoid', '#000000', 0.0))   # bottomless black chute
 K.frame_rim(HC, HS, B.mat('ChuteRim', '#4a4644', rough=0.5, metal=0.6), 'ChuteRim')
 K.grate_lid(HC, HS, hinge_side=1, open_deg=180, name='ChuteGrate')
 
