@@ -182,8 +182,8 @@ def party_props(H):
     lg.rotation_euler = (rad(-14), rad(8), rad(200)); out.append(lg)
     for k, (x, y, c) in enumerate(((24.2, 330.6, '#ff9f43'), (25.3, 331.6, '#f72585'), (21.4, 332.2, '#ffd166'))):
         out.append(W.BW.drink(f'partyDrink{k}', (x, y, gz(x, y)), H['root'], c))
-    bz = gz(23.0, 332.4)
-    b = T.cyl('partyBottle', 0.16, 0.16, 0.7, (23.0, 332.4, bz + 0.16), M('BottleGreen', '#1f6b3a', rough=0.15), seg=14, rot=(0, rad(90), rad(30)))
+    bz = gz(16.6, 330.4)
+    b = T.cyl('partyBottle', 0.16, 0.16, 0.7, (16.6, 330.4, bz + 0.16), M('BottleGreen', '#1f6b3a', rough=0.15), seg=14, rot=(0, rad(90), rad(30)))
     b.parent = H['root']; nk = T.cyl('partyBottleNeck', 0.07, 0.07, 0.3, (0, 0, 0.48), Mg, seg=10); nk.parent = b; out.append(b)
     iz = gz(26.8, 330.2)
     bk = T.cyl('partyBucket', 0.38, 0.3, 0.55, (26.8, 330.2, iz + 0.27), Mg, seg=18); bk.parent = H['root']; out.append(bk)
