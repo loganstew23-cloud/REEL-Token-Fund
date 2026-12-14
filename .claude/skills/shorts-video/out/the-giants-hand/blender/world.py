@@ -23,19 +23,44 @@ _sp = importlib.util.spec_from_file_location('boatworld', os.path.join(HERE, '..
 BW = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(BW)
 B.NO_FACE = False
 rad = math.radians; M = B.mat
-LAVA_Z = -9.0
-TILT = 7.0
+LAVA_Z = -26.0
+FINGERS = ((-66, 118), (-22, 150), (22, 166), (66, 128))     # (x centre, length) of each finger, width 30, clear gaps
+TILT = 9.0
 
 # ==================================================================================== SKY + LIGHT
-def lava_sky(elev=14, azim=150, energy=3.0):
+def lava_sky(elev=18, azim=-70, energy=3.2):
     """Hazy orange world: B.sunny with a dusk palette (sun glow + cirrus), warm low sun, plus an orange 'lava bounce' sun
     from below so undersides of the hand and the giant glow."""
-    sun = B.sunny(elev=elev, azim=azim, energy=energy, top='#3e2d5c', mid='#b4564a', horizon='#ffb46e', amb=0.55)
+    sun = B.sunny(elev=elev, azim=azim, energy=energy, top='#3e2d5c', mid='#b4564a', horizon='#ffb46e', amb=0.85)
     sun.data.color = (1.0, 0.78, 0.55)
     T.HAZE[:] = [B.lin('#e8946a'), 900.0, 12000.0, 0.6]
     up = bpy.data.lights.new('LavaBounce', 'SUN'); up.energy = 1.3; up.color = (1.0, 0.42, 0.12); up.angle = rad(20)
     o = bpy.data.objects.new('LavaBounce', up); T.link(o); o.rotation_euler = (rad(180 - 20), 0, rad(20))
     return sun
+
+def lava_night():
+    """Night version (shot 3): deep blue-purple sky, cool moon, the lava's orange glow lights everything from below."""
+    moon = B.night(moon_energy=0.4)
+    T.HAZE[:] = [B.lin('#3a2340'), 900.0, 12000.0, 0.55]
+    up = bpy.data.lights.new('LavaBounce', 'SUN'); up.energy = 2.2; up.color = (1.0, 0.38, 0.1); up.angle = rad(25)
+    o = bpy.data.objects.new('LavaBounce', up); T.link(o); o.rotation_euler = (rad(180 - 20), 0, rad(20))
+    return moon
+
+def lava_splash(name, origin, f0, n=14, spread=(10, 6), rise=10.0, size=1.6, dur=10, seed=1, parent=None):
+    """Glowing lava blobs thrown up from origin at f0, arcing out and falling back over dur frames (12 fps keys)."""
+    rr = random.Random(seed); out = []
+    for i in range(n):
+        b = T.sphere(f'{name}{i}', 1.0, origin, lava_mat(), seg=10, ring=6)
+        if parent: b.parent = parent
+        vx, vy = rr.uniform(-spread[0], spread[0]), rr.uniform(-spread[1], spread[1]) + spread[1] * 0.6; h = rise * rr.uniform(0.6, 1.2); sc = size * rr.uniform(0.5, 1.2)
+        d0 = f0 + rr.randint(0, 3)
+        for k, t in enumerate((0.0, 0.25, 0.5, 0.75, 1.0)):
+            b.location = (origin[0] + vx * t, origin[1] + vy * t, origin[2] + 4 * h * t * (1 - t))
+            sz = 0.01 if t in (0.0, 1.0) else sc; b.scale = (sz, sz, sz * 1.2)
+            b.keyframe_insert('location', frame=d0 + t * dur); b.keyframe_insert('scale', frame=d0 + t * dur)
+        b.scale = (0.01,) * 3; b.keyframe_insert('scale', frame=max(1, d0 - 1))
+        out.append(b)
+    return out
 
 def smoke_clouds(centre=(0, 0, 0), n=10, r=(500, 2200), z=(180, 420), size=(60, 140), seed=4):
     """Dark grey volcanic smoke clouds (B.cloud shapes, sooty material)."""
@@ -146,13 +171,15 @@ def _blob(name, size, loc, parent=None, rot=(0, 0, 0), sub=2):
     if parent: o.parent = parent
     return o
 
-def giant(head=(0, -760, 150), name='Giant'):
+def giant(head=(0, -760, 250), name='Giant'):
     """Head + shoulders + chest out of the lava, looking toward his raised hand (+Y). Returns dict(root, head, lids)."""
     root = B.empty(name, head)
     hd = _blob(name + '_head', (300, 260, 330), (0, 0, 0), root, sub=3)
     _blob(name + '_brow', (300, 70, 60), (0, 118, 70), root)
     _blob(name + '_nose', (70, 90, 110), (0, 150, -10), root)
     _blob(name + '_jaw', (240, 200, 110), (0, 40, -150), root)
+    _blob(name + '_mouth', (130, 20, 14), (0, 140, -95), root, sub=1)                # tired flat mouth line
+    for s in (-1, 1): _blob(f'{name}_cheek{s}', (90, 70, 80), (s * 95, 105, -40), root)
     for s in (-1, 1):
         _blob(f'{name}_ear{s}', (50, 90, 120), (s * 160, -10, 0), root)
         _blob(f'{name}_shoulder{s}', (380, 300, 260), (s * 330, -60, -330), root)
@@ -174,25 +201,33 @@ def hand(seed=7, detail=1.0, crowd_n=500, name='Hand'):
     shack, ...). Pivot = wrist top (0,0,0). Default pose: tilted up TILT deg."""
     r = random.Random(seed); H = {}
     root = B.empty(name, (0, 0, 0)); root.rotation_euler = (rad(TILT), 0, 0)
-    palm = _blob('Palm', (170, 190, 34), (0, 85, -17), root, sub=2)
+    palm = _blob('Palm', (178, 190, 34), (0, 85, -17), root, sub=2)
     wrist = _blob('Wrist', (150, 80, 32), (0, -30, -18), root, sub=2)
     arm = _blob('Forearm', (140, 330, 120), (0, -210, -110), root, rot=(rad(28), 0, 0), sub=2)
     H['fingers'] = []
-    for i, (x, ln) in enumerate(((-60, 120), (-20, 150), (20, 165), (60, 130))):
-        f = _blob(f'Finger{i}', (34, ln, 30), (x, 170 + ln / 2 - 6, -15), root, sub=2); H['fingers'].append(f)
+    for i, (x, ln) in enumerate(FINGERS):
+        f = _blob(f'Finger{i}', (30, ln, 28), (x, 170 + ln / 2 - 6, -14), root, sub=2); H['fingers'].append(f)
+        _blob(f'FingerTip{i}', (30, 26, 34), (x, 170 + ln - 10, -10), root, rot=(rad(-18), 0, 0), sub=2)       # tip curls up a little
+        for k, fy in enumerate((170 + ln * 0.33, 170 + ln * 0.62)):                                           # knuckle creases
+            T.box(f'Crease{i}_{k}', (31, 1.2, 1.0), (x, fy, 0.25), M('Crease', '#5a4a3e', rough=0.9)).parent = root
     th = _blob('Thumb', (36, 110, 30), (110, 60, -15), root, rot=(0, 0, rad(-55)), sub=2)
     # flat 'ground' skins on top of the walkable surfaces (so feet sit at z 0 and crowds ray-cast them)
     Mg = M('HandGround', '#a8957c', rough=0.9); Mgr = M('PalmStreet', '#c9b89a', rough=0.85)
     for nm, sz, loc in (('PalmTop', (156, 176, 0.4), (0, 85, 0.2)), ('WristTop', (136, 62, 0.4), (0, -30, 0.2))):
-        T.box(nm, sz, loc, Mgr if nm == 'PalmTop' else Mg).parent = root
-    for i, (x, ln) in enumerate(((-60, 120), (-20, 150), (20, 165), (60, 130))):
-        T.box(f'FingerTop{i}', (26, ln - 14, 0.4), (x, 170 + ln / 2 - 6, 0.2), M('FingerPave', '#efe6d2', rough=0.5)).parent = root
+        T.box(nm, sz, loc, Mgr if nm == 'PalmTop' else M('WristDirt', '#7a6450', rough=0.95)).parent = root
+    for k, (x0, y0, x1, y1) in enumerate(((-75, 150, 40, 120), (-75, 115, 30, 70), (10, 150, 30, 10))):     # palm lines (heart, head, life)
+        ln_ = math.hypot(x1 - x0, y1 - y0)
+        T.box(f'PalmLine{k}', (3.0, ln_, 0.5), ((x0 + x1) / 2, (y0 + y1) / 2, 0.3), M('PalmLine', '#6a5444', rough=0.9),
+              rot=(0, 0, math.atan2(-(x1 - x0), y1 - y0))).parent = root
+    for i, (x, ln) in enumerate(FINGERS):
+        T.box(f'FingerTop{i}', (24, ln - 30, 0.4), (x, 170 + ln / 2 - 14, 0.2), M('FingerPave', '#efe6d2', rough=0.5)).parent = root
     H['palm'] = palm; H['root'] = root
     # ---- wrist: the poor district (shacks, laundry lines, pipes, stairs down to the lava)
-    for i in range(int(26 * detail)):
+    for i in range(int(34 * detail)):
         x = r.uniform(-62, 62); y = r.uniform(-56, -8)
         if abs(x - toby_shack()[0]) < 9 and abs(y - toby_shack()[1]) < 9: continue
-        BW.house(f'shack{i}', x, y, 0.4, r.uniform(4, 6), r.uniform(4, 6), r.uniform(3, 4.2), r, root, shack=True)
+        BW.house(f'shack{i}', x, y, 0.4, r.uniform(3.5, 5), r.uniform(3.5, 5), r.uniform(2.6, 3.6), r, root, shack=True)
+        if r.random() < 0.5: T.cyl(f'shackpipe{i}', 0.15, 0.15, 3, (x + 1.5, y + 1.2, 4.2), M('RustPipe', '#8a4a2f', metal=0.3), seg=6).parent = root
     sx, sy = toby_shack()
     BW.house('TobyShack', sx, sy, 0.4, 5.5, 5.0, 3.8, r, root, shack=True)
     for i in range(10):     # laundry lines between shacks
@@ -214,24 +249,30 @@ def hand(seed=7, detail=1.0, crowd_n=500, name='Hand'):
                     BW.house(f'ph{gx}_{gy}_{k}', x + (k - 0.5) * 9, y, 0.4, 7, 8, 5, r, root, face=0)
     # ---- fingertips: the rich (gold mansions, pools, glass towers); tower 37 on the middle finger
     Mgold = M('Gold', '#e0b23a', rough=0.25, metal=0.9); Mglass = M('TowerGlass', '#8cc8ec', rough=0.08, metal=0.4); Mw = M('MansionW', '#fbf8f0', rough=0.4)
-    for i, (x, ln) in enumerate(((-60, 120), (-20, 150), (20, 165), (60, 130))):
+    for i, (x, ln) in enumerate(FINGERS):
         y0 = 170 + ln * 0.45; y1 = 170 + ln - 14
         for k in range(3):
             y = y0 + (y1 - y0) * k / 2.5
+            if i == 2 and y > 262: continue                  # middle tip: Mayor's house + tower 37 only
             h = r.uniform(14, 34)
             B.rbox(f'mansion{i}_{k}', (16, 14, h * 0.4), (x, y, 0.4 + h * 0.2), Mw, root, 0.5)
-            tw = B.rbox(f'goldtower{i}_{k}', (8, 8, h), (x + r.choice((-5, 5)), y + 2, 0.4 + h * 0.4 + h / 2), Mgold if r.random() < 0.6 else Mglass, root, 0.4)
+            tw = B.rbox(f'goldtower{i}_{k}', (8, 8, h), (x + r.choice((-4, 4)), y + 2, 0.4 + h * 0.4 + h / 2), Mgold if r.random() < 0.6 else Mglass, root, 0.4)
+            for fl in range(int(h / 5)):
+                T.box(f'gtfloor{i}_{k}_{fl}', (8.3, 8.3, 0.35), (tw.location.x, y + 2, 0.4 + h * 0.4 + 3 + fl * 5), M('TowerFrame', '#fff6dc', rough=0.4)).parent = root
             T.box(f'pool{i}_{k}', (9, 5, 0.3), (x - 3, y - 8, 0.5), M('PoolWater', '#38d0e6', rough=0.05)).parent = root
         for k in range(4):
-            BW.palm(f'tippalm{i}_{k}', (x + r.choice((-10, 10)), y0 + k * 12, 0.4), 6 + r.uniform(0, 2), root)
+            BW.palm(f'tippalm{i}_{k}', (x + r.choice((-9, 9)), y0 + k * 12, 0.4), 6 + r.uniform(0, 2), root)
     # Tower 37 (solid gold, the heaviest) + the Mayor's balcony, on the middle finger's tip
-    t37 = B.rbox('Tower37', (12, 12, 52), (20, 318, 0.4 + 26), Mgold, root, 0.6); H['tower37'] = t37
-    T.box('Tower37cap', (13, 13, 2), (20, 318, 53.4), Mgold).parent = t37
-    H['n37'] = number('37', (0, -6.25, 12), size=9, parent=t37, rot=(rad(90), 0, 0), c='#3a2a10')
-    bal = B.rbox('MayorHouse', (20, 16, 18), (20, 292, 9.4), Mw, root, 0.6)
-    T.box('Balcony', (14, 5, 0.6), (20, 282.5, 12.0), Mgold).parent = root
-    T.box('BalconyRail', (14, 0.3, 1.2), (20, 280.2, 12.9), Mgold).parent = root
-    H['balcony'] = Vector((20, 283.5, 12.3))           # Mayor stands here (hand space)
+    t37 = B.rbox('Tower37', (12, 12, 52), (22, 312, 0.4 + 26), Mgold, root, 0.6); H['tower37'] = t37
+    T.box('Tower37cap', (13, 13, 2), (0, 0, 27), Mgold).parent = t37
+    for fl in range(9): T.box(f't37floor{fl}', (12.3, 12.3, 0.4), (0, 0, -22 + fl * 5.5), M('Gold2', '#f3cd55', rough=0.2, metal=0.9)).parent = t37
+    H['n37'] = number('37', (0, -6.25, 8), size=8, parent=t37, rot=(rad(90), 0, 0), c='#3a2a10')
+    bal = B.rbox('MayorHouse', (20, 14, 16), (22, 290, 8.4), Mw, root, 0.6)
+    for cx in (-7, -2.5, 2.5, 7): T.cyl(f'MayorCol{cx}', 0.5, 0.5, 11.5, (22 + cx, 282.6, 6.2), Mw, seg=10).parent = root
+    T.box('MayorRoofGold', (21, 15, 1.2), (22, 290, 17.0), Mgold).parent = root
+    T.box('Balcony', (16, 5, 0.6), (22, 280.5, 12.0), Mgold).parent = root
+    T.box('BalconyRail', (16, 0.3, 1.2), (22, 278.2, 12.9), Mgold).parent = root
+    H['balcony'] = Vector((22, 280.5, 12.3))           # Mayor stands here (hand space), facing -Y down the hand
     # wrist gate sign '9,000'
     gate = B.rbox('WristGate', (2, 2, 9), (-14, -58, 4.9), M('GateWood', '#6b4a2f'), root, 0.2)
     B.rbox('WristGate2', (2, 2, 9), (14, -58, 4.9), M('GateWood', '#6b4a2f'), root, 0.2)
