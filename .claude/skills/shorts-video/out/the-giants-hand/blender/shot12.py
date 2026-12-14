@@ -104,9 +104,9 @@ T.cam_key(cam, 19, Vector((40, 408, 14)), Vector((24, 366, -22)), lens=22, focus
 def chk(f, loc, look, lens, focus):
     L = K.hw(H, loc); A = K.hw(H, look); T.cam_key(cam, f, L, A, lens=lens, focus=(K.hw(H, focus) - L).length)
 # then up to them: just past the curled tip, low, looking back up at the faces (the slope hides the floor)
-chk(27, (22.8, 335.8, 6.3), (22.7, 326.4, 9.6), 28, (22.6, 326.6, 8.6))
-chk(40, (23.0, 335.1, 6.5), (22.9, 326.4, 9.8), 30, (22.8, 326.6, 8.6))
-chk(FRAMES, (23.3, 334.5, 6.6), (23.1, 326.4, 9.9), 31, (23.2, 326.8, 8.6))
+chk(27, (22.8, 335.4, 6.2), (22.7, 326.4, 10.7), 30, (22.6, 326.6, 8.6))
+chk(40, (23.0, 334.9, 6.4), (22.9, 326.4, 10.8), 31, (22.8, 326.6, 8.6))
+chk(FRAMES, (23.3, 334.4, 6.5), (23.1, 326.4, 10.9), 32, (23.2, 326.8, 8.6))
 # molten-gold glow from the lava below the tip, warm on their shocked faces
 gl = bpy.data.lights.new('MeltGlow', 'POINT'); gl.color = (1.0, 0.5, 0.15); gl.energy = 1.4e4; gl.shadow_soft_size = 6
 go = bpy.data.objects.new('MeltGlow', gl); T.link(go); go.parent = H['root']; go.location = (22.5, 346.0, -8.0)
