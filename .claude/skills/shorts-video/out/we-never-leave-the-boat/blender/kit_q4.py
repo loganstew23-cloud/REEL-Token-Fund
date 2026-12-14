@@ -158,9 +158,10 @@ def cut_hole(floor_obj, center, size, depth=3.0, name='Hole', shaft_mat=None):
     cutter = T.box(name + '_cutter', (size[0], size[1], 2.0), (center[0], center[1], 0.0)); cutter.hide_render = True; cutter.hide_viewport = True
     b = floor_obj.modifiers.new('hole', 'BOOLEAN'); b.object = cutter; b.operation = 'DIFFERENCE'; b.solver = 'EXACT'
     Ms = shaft_mat or M('ShaftDark', '#17130f', rough=0.9)
-    x, y = center; sx, sy = size; t = 0.08; z = -depth / 2
-    for nm, sz, p in (('n', (sx + 2 * t, t, depth), (x, y + sy / 2 + t / 2, z)), ('s', (sx + 2 * t, t, depth), (x, y - sy / 2 - t / 2, z)),
-                      ('e', (t, sy, depth), (x + sx / 2 + t / 2, y, z)), ('w', (t, sy, depth), (x - sx / 2 - t / 2, y, z)),
+    x, y = center; sx, sy = size; t = 0.08; z = -depth / 2 - 0.001
+    # walls sit just INSIDE the cut (inner faces in front of the slab's cut faces, top flush with the deck) so no tile face shows
+    for nm, sz, p in (('n', (sx, t, depth), (x, y + sy / 2 - t / 2 - 0.005, z)), ('s', (sx, t, depth), (x, y - sy / 2 + t / 2 + 0.005, z)),
+                      ('e', (t, sy, depth), (x + sx / 2 - t / 2 - 0.005, y, z)), ('w', (t, sy, depth), (x - sx / 2 + t / 2 + 0.005, y, z)),
                       ('b', (sx, sy, t), (x, y, -depth))):
         T.box(f'{name}_{nm}', sz, p, Ms)
     return cutter

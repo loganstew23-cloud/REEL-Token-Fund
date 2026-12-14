@@ -32,19 +32,19 @@ wheel = K.open_wheel(H, 2)                                   # starboard stern w
 K.spin_var(wheel, [(1, 0), (8, 70), (14, 110), (19, 126), (22, 129), (FRAMES, 129)])   # slowing ... stopped
 others = [w for i, w in enumerate(H['wheels']) if i != 2]
 K.spin_var(others[0], [(1, 0), (22, 100), (FRAMES, 100)]); K.spin_var(others[1], [(1, 0), (22, 100), (FRAMES, 100)]); K.spin_var(others[2], [(1, 0), (22, 100), (FRAMES, 100)])
-spl = K.splash('paddle', (63, -103, 1), 1, 14, n=12, spread=(8, 18), rise=8, size=2.6, seed=4)
+spl = K.splash('paddle', (63, -108, 0.5), 1, 14, n=12, spread=(8, 10), rise=4.5, size=1.7, seed=4)   # where the paddles leave the water
 for o in spl:                                              # spray dies as the wheel stops
     o.keyframe_insert('scale', frame=15); o.scale = (0.001,) * 3; o.keyframe_insert('scale', frame=18)
 B.clouds(centre=(0, -600, 0), n=10, r=(300, 1400), z=(150, 300), size=(45, 95), seed=11)
-SH = W.shark('sharkW', 140, (32, -330, -24), rot_z=182)
+SH = W.shark('sharkW', 140, (44, -330, -24), rot_z=182)
 W.swim(SH, 1, CUT + 4, period=16, amp=8)
 r0 = SH['root']
 for f, y, z, rx in ((1, -330, -26, 0), (8, -308, -13, -4), (15, -284, -4, -12), (20, -268, 9, -26), (23, -262, 13, -30), (CUT, -260, 11, -27)):
-    r0.location = (32, y, z); r0.rotation_euler = (rad(rx), 0, rad(182)); r0.keyframe_insert('location', frame=f); r0.keyframe_insert('rotation_euler', frame=f)
+    r0.location = (44, y, z); r0.rotation_euler = (rad(rx), 0, rad(182)); r0.keyframe_insert('location', frame=f); r0.keyframe_insert('rotation_euler', frame=f)
 j = SH['jaw']
 for f, a in ((1, 0), (15, 0), (20, 34), (23, 42), (24, -2), (25, 0)):     # +x opens; SNAP on "catch us"
     j.rotation_euler = (rad(a), 0, 0); j.keyframe_insert('rotation_euler', frame=f)
-K.splash('sharkspray', (32, -272, 0), 15, CUT, n=10, spread=(30, 14), rise=12, size=3.5, seed=6)
+K.splash('sharkspray', (44, -272, 0), 15, CUT, n=10, spread=(30, 14), rise=12, size=3.5, seed=6)
 
 # ================================================================ B: the treadmill deck (own set far from the ship)
 X0, Z0 = 4000.0, 36.7

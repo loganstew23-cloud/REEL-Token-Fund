@@ -15,6 +15,7 @@ import world as W
 import bpy, bmesh, random
 from mathutils import Vector, Euler
 import toolkit as T, blocky as B
+import kit_q3 as K3
 import kit_q4 as K
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -67,36 +68,6 @@ for i in range(16):
     for f, loc, sc in ((SNAP_F - 1, c0, 0.01), (SNAP_F + 1, c0 + Vector((math.cos(a) * 6, math.sin(a) * 6, up)), rr.uniform(2.5, 4.5)),
                        (SNAP_F + 5, c0 + Vector((math.cos(a) * 11, math.sin(a) * 11, up * 0.5)), rr.uniform(2, 3)), (SNAP_F + 8, c0 + Vector((math.cos(a) * 13, math.sin(a) * 13, -2)), 0.01)):
         o.location = loc; o.scale = (sc, sc, sc * 0.8); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
-
-# =========================================================================== CHUTE (far west)
-D = K.Duct((-5000, 0, 100), slope=24, y0=-7, y1=11)
-chair1 = W.lounger('JamChair', (0, 0, 0), 0, gold=True, parent=D.root)
-JAM_LOC = Vector((0.0, 3.35, 0.62)); JAM_ROT = (Euler((rad(-35), 0, 0)).to_matrix() @ Euler((rad(30), 0, rad(90))).to_matrix()).to_euler()
-for f, loc, rot in ((1, JAM_LOC, JAM_ROT), (3, JAM_LOC + Vector((0, -0.05, 0.02)), JAM_ROT),
-                    (4, Vector((0.05, 2.75, 0.95)), (JAM_ROT[0] + 0.5, JAM_ROT[1] - 0.3, JAM_ROT[2] + 0.4)),
-                    (6, Vector((-0.1, 1.7, 0.75)), (JAM_ROT[0] + 1.2, JAM_ROT[1] - 0.6, JAM_ROT[2] + 0.9)),
-                    (8, Vector((0.0, -0.4, 0.6)), (JAM_ROT[0] + 2.0, JAM_ROT[1] - 0.9, JAM_ROT[2] + 1.4)),
-                    (12, Vector((0.0, -5.2, 0.5)), (JAM_ROT[0] + 3.4, JAM_ROT[1] - 1.4, JAM_ROT[2] + 2.0))):
-    chair1.location = loc; chair1.rotation_euler = rot; chair1.keyframe_insert('location', frame=f); chair1.keyframe_insert('rotation_euler', frame=f)
-coal = K.coal_plug(D.root, 3.75, 8.0, n=150, seed=4)
-K.coal_plug(D.root, 8.0, 8.0, n=0, name='plugback', mass=True)
-rc = random.Random(8)
-for o in coal:                                   # the avalanche: lumps nearest the jam go first, tumble down the duct
-    y = o.location.y; f0 = 4 + int((y - 3.75) * 0.7); dur = rc.randint(6, 9)
-    o.keyframe_insert('location', frame=f0); o.keyframe_insert('rotation_euler', frame=f0)
-    o.location = (o.location.x * 0.8, y - rc.uniform(9.5, 12.0), rc.uniform(0.15, 0.6)); o.rotation_euler = Vector(o.rotation_euler) + Vector((rc.uniform(-9, 9), rc.uniform(-9, 9), rc.uniform(-4, 4)))
-    o.keyframe_insert('location', frame=f0 + dur); o.keyframe_insert('rotation_euler', frame=f0 + dur)
-L1 = W.louis('louis'); L1.root.parent = D.root
-torch1, beam1 = K.flashlight(L1, 'R', energy=650, spot=36, name='torch1')
-K.gkey(L1, 1, (-0.15, 1.95, 0), 180, 'pull_a', 'determined', la=(75, 0), ra=(75, 0), le=15, re=15, body=(18, 0, 0), head=(-10, 0, 0))
-K.gkey(L1, 3, (-0.15, 1.98, 0), 180, 'pull_a', 'angry', la=(80, 0), ra=(80, 0), le=10, re=10, body=(26, 0, 0), head=(-14, 0, 0))
-K.gkey(L1, 4, (-0.15, 1.8, 0), 180, 'pull_b', 'yell', la=(55, 0), ra=(55, 0), le=60, re=60, body=(-32, 0, 0), head=(-18, 0, 0))
-K.gkey(L1, 6, (-0.15, 1.1, 0), 180, 'stand', 'scream', la=(150, 30), ra=(150, 30), le=40, re=40, ll=(70, 8), rl=(50, 8), lk=20, rk=40, body=(-70, 0, 0), head=(-10, 0, 0))
-K.gkey(L1, 8, (-0.1, -0.9, 0), 180, 'stand', None, la=(165, 35), ra=(140, 30), le=30, re=50, ll=(80, 10), rl=(60, 10), lk=30, rk=10, body=(-78, 0, 0), head=(-14, 0, 6))
-K.gkey(L1, 12, (0.0, -5.0, 0), 180, 'stand', None, la=(160, 40), ra=(160, 20), le=50, re=20, ll=(60, 10), rl=(85, 10), lk=40, rk=10, body=(-82, 0, 0), head=(-8, 0, -6))
-K.point('DuctBounce', D.w((0.4, 2.6, 1.5)), 26.0, (1.0, 0.78, 0.4), 0.5)
-K.point('DuctHatch', D.w((0, -4.0, 0.7)), 70.0, (1.0, 0.55, 0.25), 0.6)
-K.glint('ripGlint', D.w((0.3, 2.9, 1.1)), 4, size=0.4)
 
 # =========================================================================== BOILER ROOM (far east)
 P = Vector((5000, 0, 100))
@@ -157,14 +128,55 @@ for i, o in enumerate(spill):
     o.rotation_euler = (0, 0, 0); o.keyframe_insert('rotation_euler', frame=f0); o.rotation_euler = (rb.uniform(-6, 6), rb.uniform(-6, 6), 0); o.keyframe_insert('rotation_euler', frame=f0 + 4)
 K.glint('chairGlint2', P + Vector((3.3, -0.7, 0.75)), 23, size=0.4)
 
+# =========================================================================== CHUTE: the boiler room's own hollow duct (kit_q3, as shots 14-15)
+bpy.context.view_layer.update()
+C = K3.hollow_chute(HB); duct = C['duct']; FL = C['floor']; LC = C['L']
+yt = lambda t: -LC / 2 + t * LC                          # duct-local y at axis fraction t; up-slope = -Y
+def dw(p): return duct.matrix_world @ Vector(p)
+chair1 = W.lounger('JamLounger', (0, yt(0.31), FL + 0.55), 0, gold=True, parent=duct)
+JL = Vector((0, yt(0.31), FL + 0.55)); JR = Vector((rad(-38), rad(12), rad(62)))
+for f, loc, rot in ((1, JL, JR), (3, JL + Vector((0, 0.05, 0.02)), JR + Vector((0.05, 0, 0))),
+                    (4, Vector((0.05, yt(0.37), FL + 0.8)), JR + Vector((0.5, -0.3, 0.4))),
+                    (6, Vector((-0.1, yt(0.45), FL + 0.65)), JR + Vector((1.2, -0.6, 0.9))),
+                    (8, Vector((0.0, yt(0.56), FL + 0.55)), JR + Vector((2.0, -0.9, 1.4))),
+                    (12, Vector((0.0, yt(0.72), FL + 0.5)), JR + Vector((3.4, -1.4, 2.0)))):
+    chair1.location = loc; chair1.rotation_euler = rot; chair1.keyframe_insert('location', frame=f); chair1.keyframe_insert('rotation_euler', frame=f)
+coal = []
+for seed, n, rng, hz, nm in ((11, 30, (0.12, 0.27), None, 'JamCoal'), (5, 70, (0.04, 0.27), 1.7, 'JamCoalB')):   # same heap as shot 15
+    rr = random.Random(seed)
+    for i in range(n):
+        tt = rr.uniform(*rng); x = rr.uniform(-0.75, 0.75) if hz is None else rr.uniform(-0.8, 0.8)
+        z = FL + (rr.uniform(0.05, 0.9) * (0.27 - tt) / 0.15 if hz is None else rr.uniform(0.05, hz) * min(1.0, (0.29 - tt) / 0.12))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rr.uniform(0.12, 0.22) if hz is None else rr.uniform(0.14, 0.24))
+        o = T.mesh_obj(f'{nm}{i}', bm, B.mat('CoalLump', '#1c1b1d', rough=0.85)); o.parent = duct
+        o.location = (x, yt(tt), z); o.rotation_euler = (rr.random() * 3, rr.random() * 3, rr.random() * 3); coal.append((o, tt))
+rc = random.Random(8)
+for o, tt in coal:                                 # the avalanche: lumps nearest the jam go first and tumble down the duct
+    f0 = 4 + int((0.27 - tt) * 22); dur = rc.randint(5, 8)
+    o.keyframe_insert('location', frame=f0); o.keyframe_insert('rotation_euler', frame=f0)
+    o.location = (o.location.x * 0.8, yt(min(0.97, tt + rc.uniform(0.42, 0.62))), FL + rc.uniform(0.15, 0.45))
+    o.rotation_euler = Vector(o.rotation_euler) + Vector((rc.uniform(-9, 9), rc.uniform(-9, 9), rc.uniform(-4, 4)))
+    o.keyframe_insert('location', frame=f0 + dur); o.keyframe_insert('rotation_euler', frame=f0 + dur)
+coal = [o for o, _ in coal]
+L1 = W.louis('louis'); L1.root.parent = duct
+TR1 = K3.flashlight(L1, 'L', energy=160, spot_deg=38, name='Torch1'); K3.beam_cone(TR1, 3.4, 0.9, 0.9, name='TorchBeam1')
+K.gkey(L1, 1, (-0.2, yt(0.405), FL), 0, 'pull_a', 'determined', la=(75, 0), ra=(75, 0), le=15, re=15, body=(18, 0, 0), head=(-10, 0, 0))
+K.gkey(L1, 3, (-0.2, yt(0.40), FL), 0, 'pull_a', 'angry', la=(80, 0), ra=(80, 0), le=10, re=10, body=(26, 0, 0), head=(-14, 0, 0))
+K.gkey(L1, 4, (-0.2, yt(0.415), FL), 0, 'pull_b', 'yell', la=(55, 0), ra=(55, 0), le=60, re=60, body=(-32, 0, 0), head=(-18, 0, 0))
+K.gkey(L1, 6, (-0.2, yt(0.47), FL), 0, 'stand', 'scream', la=(150, 30), ra=(150, 30), le=40, re=40, ll=(70, 8), rl=(50, 8), lk=20, rk=40, body=(-70, 0, 0), head=(-10, 0, 0))
+K.gkey(L1, 8, (-0.15, yt(0.58), FL), 0, 'stand', None, la=(165, 35), ra=(140, 30), le=30, re=50, ll=(80, 10), rl=(60, 10), lk=30, rk=10, body=(-78, 0, 0), head=(-14, 0, 6))
+K.gkey(L1, 12, (-0.1, yt(0.76), FL), 0, 'stand', None, la=(160, 40), ra=(160, 20), le=50, re=20, ll=(60, 10), rl=(85, 10), lk=40, rk=10, body=(-82, 0, 0), head=(-8, 0, -6))
+K.point('DuctBounce', dw((0.3, yt(0.36), 0.4)), 26.0, (1.0, 0.78, 0.4), 0.5)
+K.glint('ripGlint', dw((0.2, yt(0.33), FL + 0.9)), 4, size=0.4)
+
 # =========================================================================== CAMERAS + CUTS
 T.anim_setup(FRAMES)
-camA = B.cam(D.w((0.55, 0.3, 1.55)), D.w((0, 3.2, 0.8)), lens=24, focus=2.4, fstop=3.5); camA.name = 'CamChute'
-T.cam_key(camA, 1, D.w((0.55, -0.35, 1.6)), D.w((-0.05, 3.2, 0.75)), lens=26, focus=2.9, fstop=3.5)
-T.cam_key(camA, 4, D.w((0.53, -0.1, 1.58)), D.w((-0.05, 3.1, 0.75)), lens=27, focus=2.6)
-T.cam_key(camA, 6, D.w((0.5, -0.9, 1.5)), D.w((-0.05, 2.4, 0.7)), lens=23, focus=2.8)
-T.cam_key(camA, 8, D.w((0.45, -2.2, 1.4)), D.w((0.0, 1.0, 0.5)), lens=20, focus=2.8)
-T.cam_key(camA, 12, D.w((0.4, -3.6, 1.35)), D.w((0.0, -0.5, 0.4)), lens=20, focus=2.6)
+camA = B.cam(dw((0.5, yt(0.62), 0.6)), dw((0.1, yt(0.31), -0.3)), lens=26); camA.name = 'CamChute'; camA.data.clip_start = 0.02
+camA.parent = duct                                     # keyed in duct space: up = the duct's up
+for f, cp, lk, lens, fo in ((1, (0.5, yt(0.6), 0.6), (0.05, yt(0.31), -0.3), 26, 2.9), (4, (0.5, yt(0.585), 0.62), (0.05, yt(0.32), -0.3), 27, 2.6),
+                            (6, (0.5, yt(0.68), 0.6), (0.0, yt(0.45), -0.45), 23, 2.6), (8, (0.45, yt(0.8), 0.55), (0.0, yt(0.58), -0.55), 21, 2.4),
+                            (12, (0.4, yt(0.93), 0.5), (0.0, yt(0.74), -0.6), 20, 2.0)):
+    T.cam_key(camA, f, Vector(cp), Vector(lk), lens=lens, focus=fo, fstop=3.5)
 cl = K.point('CamFill', (0, 0.25, 0.1), 0.0, (1.0, 0.82, 0.6), 0.4, camA)       # soft fill riding with the chute camera
 for f, e in ((1, 6.0), (4, 10.0), (6, 45.0), (12, 45.0)): cl.data.energy = e; cl.data.keyframe_insert('energy', frame=f)
 camB = B.cam(P + Vector((-2.2, -4.4, 1.3)), P + Vector((1.0, 2.6, 2.0)), lens=19, focus=6.0, fstop=4); camB.name = 'CamBoiler'
@@ -180,6 +192,10 @@ T.cam_key(camC, SNAP_F, Vector((41, -262, 7)), Vector((-4, -256, 19)), lens=21)
 T.cam_key(camC, 46, Vector((39, -259, 7)), Vector((-4, -246, 14)), lens=22)
 T.cam_key(camC, FRAMES, Vector((38, -256, 7)), Vector((-4, -242, 13)), lens=23)
 K.cuts([(1, camA), (13, camB), (26, camC)])
+for f, e in ((1, 0.1), (13, -1.0)):
+    s.view_settings.exposure = e; s.keyframe_insert('view_settings.exposure', frame=f)
+for fc in B._fcurves(s.animation_data.action):
+    for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 B.finish()
 for o in coal + [chair1]: K.linear(o)
 B.shake(camA, 4, 12, amp=0.02, freq=7)
