@@ -38,7 +38,7 @@ K.crowd(H, 260, 14, 130, seed=21, bias=1.8)          # mostly off-screen here: f
 t = W.toby(); t.root.parent = H['root']
 SCR = dict(la=(150, 12), ra=(55, 12), le=15, re=40, ll=(75, 0), rl=(-25, 0), lk=95, rk=20, body=(52, 0, 0), head=(-40, 0, 0), lift=-0.22)
 SCR2 = dict(la=(55, 12), ra=(150, 12), le=40, re=15, ll=(-25, 0), rl=(75, 0), lk=20, rk=95, body=(52, 0, 0), head=(-40, 0, 0), lift=-0.22)
-a0, a1 = Vector((33.2, 292.0, 0.4)), Vector((32.8, 300.0, 0.4))
+a0, a1 = Vector((33.1, 295.4, 0.4)), Vector((32.8, 300.3, 0.4))
 for k, f in enumerate(range(1, 13, 2)):
     p = a0.lerp(a1, (f - 1) / 11.0)
     t.at(f, tuple(p), 183, 'stand', None, **(SCR if k % 2 == 0 else SCR2))
@@ -87,9 +87,9 @@ tkey(37, -90, centre=(22, 350, -22.5)); tkey(39, -91, centre=(22, 350.5, -28.0))
 
 # ---------------------------------------------------------------- the splash (f37) + flash
 LZ = W.LAVA_Z
-K.hot(W.lava_splash('splA', (22, 350, LZ), 37, n=34, spread=(40, 30), rise=70, size=7.5, dur=13, seed=4))
-K.hot(W.lava_splash('splB', (22, 328, LZ), 37, n=18, spread=(30, 14), rise=45, size=5.5, dur=11, seed=8))
-K.hot(W.lava_splash('splC', (22, 374, LZ), 37, n=18, spread=(30, 20), rise=50, size=5.5, dur=11, seed=12))
+K.hot(W.lava_splash('splA', (22, 350, LZ), 37, n=16, spread=(34, 26), rise=42, size=4.2, dur=12, seed=4))
+K.hot(W.lava_splash('splB', (22, 328, LZ), 37, n=7, spread=(26, 12), rise=26, size=3.0, dur=10, seed=8))
+K.hot(W.lava_splash('splC', (22, 374, LZ), 37, n=7, spread=(26, 16), rise=28, size=3.0, dur=10, seed=12))
 K.wave_ring('splashRing', (22, 350, LZ + 0.5), 37, 43, r0=34, r1=90, h0=14, h1=4)
 fl = bpy.data.lights.new('SplashFlash', 'POINT'); fl.color = (1.0, 0.55, 0.15); fl.shadow_soft_size = 20
 fo = bpy.data.objects.new('SplashFlash', fl); T.link(fo); fo.location = (22, 350, LZ + 25)
@@ -102,12 +102,12 @@ def ck(f, loc, look, lens, focus, hand=True):
     L = K.hw(H, loc) if hand else Vector(loc); A = K.hw(H, look) if hand else Vector(look)
     F = K.hw(H, focus) if (hand and focus is not None and len(focus) == 3) else focus
     T.cam_key(cam, f, L, A, lens=lens, focus=F)
-ck(1, (36.0, 288.4, 1.5), (30.0, 302.0, 9.0), 18, (33.2, 292.4, 0.8))
-ck(8, (36.2, 292.6, 1.7), (30.0, 304.5, 7.0), 19, (33.0, 297.2, 0.8))
-ck(14, (31.6, 300.4, 1.5), (26.0, 309.0, 4.5), 19, (28.6, 303.3, 0.9))
-ck(19, (29.9, 301.7, 1.0), (25.0, 311.0, 4.6), 17, (27.4, 304.8, 1.0))
-ck(22, (29.7, 302.0, 1.1), (24.9, 311.4, 5.2), 17, (27.4, 305.0, 1.0))
-ck(25, (34.5, 300.0, 4.5), (24.0, 312.0, 16.0), 17, (28.0, 312.0, 14.0))
+ck(1, (39.6, 292.2, 3.0), (31.2, 300.6, 3.4), 34, (33.1, 295.6, 0.9))
+ck(9, (38.4, 295.4, 2.8), (30.2, 303.4, 3.6), 34, (32.9, 298.8, 0.9))
+ck(15, (36.4, 299.6, 2.4), (28.6, 306.4, 4.2), 33, (28.4, 303.3, 0.9))
+ck(19, (35.6, 300.8, 2.3), (28.2, 307.0, 4.4), 32, (27.6, 304.8, 1.0))
+ck(22, (35.4, 301.1, 2.4), (28.1, 307.3, 4.6), 32, (27.6, 305.2, 1.0))
+ck(25, (40.0, 299.0, 7.0), (25.0, 312.0, 15.0), 26, (28.0, 312.0, 12.0))
 ck(29, (41.0, 300.0, 14.0), (23.0, 320.0, 22.0), 19, (28.0, 318.0, 22.0))
 for f, cen, off in ((32, (22, 313, 112), (50, -18, 12)), (34, (22, 329, 80), (50, -18, 10)), (36, (22, 344, 18), (48, -22, 14)),
                     (37, (22, 350, -18), (46, -24, 28)), (40, (22, 351, -14), (45, -27, 24)), (43, (22, 352, -12), (44, -30, 20))):

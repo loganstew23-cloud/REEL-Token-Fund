@@ -22,7 +22,7 @@ s = B.reset(spp=spp, pct=pct)
 W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES); W.giant()
-H = W.hand(crowd_n=420); R = H['root']
+H = W.hand(crowd_n=200); R = H['root']
 W.smoke_clouds(centre=(0, -400, 0))
 K.dry_line(-2.6)                                            # same lava level as shots 04/06
 R.location.z = -18; R.rotation_euler.x = rad(9)

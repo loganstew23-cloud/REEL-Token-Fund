@@ -31,8 +31,13 @@ TILT = 9.0
 def lava_sky(elev=18, azim=-70, energy=3.2):
     """Hazy orange world: B.sunny with a dusk palette (sun glow + cirrus), warm low sun, plus an orange 'lava bounce' sun
     from below so undersides of the hand and the giant glow."""
-    sun = B.sunny(elev=elev, azim=azim, energy=energy, top='#3e2d5c', mid='#b4564a', horizon='#ffb46e', amb=0.85)
+    sun = B.sunny(elev=elev, azim=azim, energy=energy, top='#553a70', mid='#b4564a', horizon='#ffb46e', amb=0.85)
     sun.data.color = (1.0, 0.78, 0.55)
+    for n in bpy.context.scene.world.node_tree.nodes:        # cirrus: warm and faint, not white streaks on purple
+        if n.type == 'MIX' and n.data_type == 'RGBA' and tuple(n.inputs[7].default_value)[:3] == (1.0, 1.0, 1.0):
+            n.inputs[7].default_value = (*B.lin('#e0a090'), 1)
+            fac = n.inputs['Factor'].links[0].from_node
+            if fac.type == 'MATH': fac.inputs[1].default_value = 0.18
     T.HAZE[:] = [B.lin('#e8946a'), 900.0, 12000.0, 0.6]
     up = bpy.data.lights.new('LavaBounce', 'SUN'); up.energy = 1.3; up.color = (1.0, 0.42, 0.12); up.angle = rad(20)
     o = bpy.data.objects.new('LavaBounce', up); T.link(o); o.rotation_euler = (rad(180 - 20), 0, rad(20))
@@ -167,6 +172,23 @@ def stone_mat():
     L.new(em.outputs[0], p.inputs['Emission Strength'])
     T.add_haze(N, L, p); B._M['GiantStone'] = m; return m
 
+def _grain(m, c2, scale=0.12, brick=None):
+    """Give a flat B.mat ground some texture: noise patches toward c2, optional tile/cobble grid (brick = tile size m)."""
+    if m.get('grain'): return m
+    nt = m.node_tree; N, L = nt.nodes, nt.links; p = N['Principled BSDF']; c1 = tuple(p.inputs['Base Color'].default_value)
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 6; L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); L.new(nz.outputs['Fac'], mr.inputs['Value']); mr.inputs['From Min'].default_value = 0.35; mr.inputs['From Max'].default_value = 0.7
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mr.outputs[0], mx.inputs['Factor']); mx.inputs[6].default_value = c1; mx.inputs[7].default_value = (*B.lin(c2), 1)
+    out = mx.outputs[2]
+    if brick:
+        bk = N.new('ShaderNodeTexBrick'); L.new(tc.outputs['Object'], bk.inputs['Vector']); bk.inputs['Scale'].default_value = 1.0 / brick
+        bk.inputs['Mortar Size'].default_value = 0.03; bk.inputs['Brick Width'].default_value = 1.0; bk.inputs['Row Height'].default_value = 0.5
+        mo = N.new('ShaderNodeMix'); mo.data_type = 'RGBA'; mo.blend_type = 'MULTIPLY'; mo.inputs['Factor'].default_value = 0.35
+        L.new(out, mo.inputs[6]); mo.inputs[7].default_value = (0.62, 0.56, 0.5, 1); bk.inputs['Mortar'].default_value = (0, 0, 0, 1)
+        L.new(bk.outputs['Fac'], mo.inputs['Factor']); out = mo.outputs[2]
+    L.new(out, p.inputs['Base Color']); m['grain'] = 1; return m
+
 def _blob(name, size, loc, parent=None, rot=(0, 0, 0), sub=2):
     """Rounded stone lump (subdivided bevelled box, smooth): fingers, palm, head parts."""
     o = T.box(name, size, loc, stone_mat(), rot=rot)
@@ -219,7 +241,8 @@ def hand(seed=7, detail=1.0, crowd_n=500, name='Hand'):
             T.box(f'Crease{i}_{k}', (31, 1.2, 1.0), (x, fy, 0.25), M('Crease', '#5a4a3e', rough=0.9)).parent = root
     th = _blob('Thumb', (36, 110, 30), (110, 60, -15), root, rot=(0, 0, rad(-55)), sub=2)
     # flat 'ground' skins on top of the walkable surfaces (so feet sit at z 0 and crowds ray-cast them)
-    Mg = M('HandGround', '#a8957c', rough=0.9); Mgr = M('PalmStreet', '#c9b89a', rough=0.85)
+    Mg = M('HandGround', '#a8957c', rough=0.9); Mgr = _grain(M('PalmStreet', '#c9b89a', rough=0.85), '#a8957a', 0.1, brick=2.5)
+    _grain(M('WristDirt', '#7a6450', rough=0.95), '#b09070', 0.3); _grain(M('FingerPave', '#efe6d2', rough=0.5), '#d8ccb4', 0.08, brick=3.0)
     for nm, sz, loc in (('PalmTop', (156, 176, 0.4), (0, 85, 0.2)), ('WristTop', (136, 62, 0.4), (0, -30, 0.2))):
         T.box(nm, sz, loc, Mgr if nm == 'PalmTop' else M('WristDirt', '#7a6450', rough=0.95)).parent = root
     for k, (x0, y0, x1, y1) in enumerate(((-75, 150, 40, 120), (-75, 115, 30, 70), (10, 150, 30, 10))):     # palm lines (heart, head, life)

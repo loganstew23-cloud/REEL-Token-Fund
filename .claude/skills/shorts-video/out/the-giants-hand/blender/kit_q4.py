@@ -151,7 +151,7 @@ def hot_mat():
     ramp = N.new('ShaderNodeValToRGB'); L.new(lw.outputs['Facing'], ramp.inputs['Fac'])
     e = ramp.color_ramp.elements; e[0].color = (*B.lin('#ffe27a'), 1); e[1].color = (*B.lin('#c42a08'), 1); e.new(0.5).color = (*B.lin('#ff7a1a'), 1)
     L.new(ramp.outputs['Color'], p.inputs['Base Color']); L.new(ramp.outputs['Color'], p.inputs['Emission Color'])
-    p.inputs['Emission Strength'].default_value = 2.6 * T.gain()
+    p.inputs['Emission Strength'].default_value = 1.1 * T.gain()
     B._M['HotLava'] = m; return m
 
 def hot(objs):
@@ -170,8 +170,8 @@ def wave_ring(name, loc, f0, f1, r0=10.0, r1=80.0, h0=10.0, h1=2.0):
     return o
 
 def t37_side_number(H):
-    """A second '37' on tower 37's +X face (same font/size/colour as the -Y one), so the side views read it too."""
-    return W.number('37', (6.25, 0, 8), size=8, parent=H['tower37'], rot=(rad(90), 0, rad(90)), c='#3a2a10')
+    """A second '37' on tower 37's +X face, low (near Toby's height) so the 3/4 shove views read it with him."""
+    return W.number('37', (6.25, -2.6, -16.5), size=5.5, parent=H['tower37'], rot=(rad(90), 0, rad(90)), c='#3a2a10')
 
 def party_props(H):
     """The rich's gold party on the tip, knocked over by the tilt: a tipped gold lounger, drinks, a champagne bottle, a gold
