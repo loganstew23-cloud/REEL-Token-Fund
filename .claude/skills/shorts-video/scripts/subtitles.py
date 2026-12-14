@@ -6,6 +6,8 @@
 Words come from script.md "## Narration" (exact spelling), timed by ElevenLabs word timestamps of voice.mp3.
 Style: 2-3 word chunks, Inter ExtraBold, white with thick black outline, the spoken word turns yellow, small pop-in;
 placed low (bottom of text ~80% down), just above the Shorts title/button zone.
+STYLE=word (env): one word at a time, lowercase, yellow with a thick black outline, small pop-in, lower middle
+(the look of the user's Roblox-style reference video, first used in out/we-never-leave-the-boat).
 """
 import difflib, os, re, subprocess, sys, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,8 +56,16 @@ def ts(t):
     t = max(0.0, t); return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
 def clean(w): return w.replace('{', '').replace('}', '').upper()
 
+WORD = os.environ.get('STYLE') == 'word'
+if WORD:
+    chunks = [[i] for i in range(len(words))]
 ev = []
 for c, idx in enumerate(chunks):
+    if WORD:
+        wi = idx[0]; s = times[wi][0]; e = times[wi + 1][0] if wi + 1 < len(words) else times[wi][1] + 0.4
+        e = min(e, times[wi][1] + 0.5)
+        ev.append(f'Dialogue: 0,{ts(s)},{ts(e)},S,,0,0,0,,' + r'{\fscx80\fscy80\t(0,70,\fscx100\fscy100)}' + re.sub(r'[^\w\'°-]', '', words[wi]).lower())
+        continue
     c_end = times[chunks[c + 1][0]][0] if c + 1 < len(chunks) else times[idx[-1]][1] + 0.4
     c_end = min(c_end, times[idx[-1]][1] + 0.6)
     for k, wi in enumerate(idx):                     # one event per spoken word: that word yellow
@@ -70,7 +80,8 @@ ass.write_text('\n'.join([
     '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1080', 'PlayResY: 1920', 'WrapStyle: 0', '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    'Style: S,Inter ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,80,80,400,1', '',
+    ('Style: S,Inter ExtraBold,78,&H0028E6FF,&H0028E6FF,&H00000000,&H00000000,1,0,0,0,100,100,1,0,1,6,0,2,80,80,520,1' if WORD else
+     'Style: S,Inter ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,80,80,400,1'), '',
     '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'] + ev) + '\n')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', f'ass={ass}', '-c:v', 'libx264', '-preset', 'slow',
                 '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', str(dst)], check=True)
