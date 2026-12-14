@@ -62,7 +62,7 @@ def lava_splash(name, origin, f0, n=14, spread=(10, 6), rise=10.0, size=1.6, dur
     """Glowing lava blobs thrown up from origin at f0, arcing out and falling back over dur frames (12 fps keys)."""
     rr = random.Random(seed); out = []
     for i in range(n):
-        b = T.sphere(f'{name}{i}', 1.0, origin, lava_mat(), seg=10, ring=6)
+        b = T.sphere(f'{name}{i}', 1.0, origin, B.glow('LavaBubble', '#ff8a2a', 2.6), seg=10, ring=6)
         if parent: b.parent = parent
         vx, vy = rr.uniform(-spread[0], spread[0]), rr.uniform(-spread[1], spread[1]) + spread[1] * 0.6; h = rise * rr.uniform(0.6, 1.2); sc = size * rr.uniform(0.5, 1.2)
         d0 = f0 + rr.randint(0, 3)
