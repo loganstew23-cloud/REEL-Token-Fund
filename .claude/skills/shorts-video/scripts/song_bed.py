@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Background music from a real song the user supplies: strip the vocals, make it twice as long, play it at 2x speed.
-usage: song_bed.py <song file> <outdir> <duration> [--pitch]   (needs /opt/demucs; see below)
+usage: song_bed.py <song file> <outdir> <duration> [--pitch] [--lufs -27]   (needs /opt/demucs; see below)
   1. vocals out: demucs htdemucs --two-stems=vocals -> instrumental only (no lyrics, no singing)
   2. twice as long: the instrumental played twice, joined with a 2 s crossfade
   3. 2x speed: atempo 2.0 keeps the key (--pitch: speed AND pitch up, the 'sped up' sound)
-  4. fit: trimmed to <duration>, 0.3 s fade in, 2 s fade out -> outdir/music.wav (then scripts/mix_final.sh ducks it under the voice)
-install once: python3 -m venv /opt/demucs && /opt/demucs/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-              && /opt/demucs/bin/pip install demucs soundfile"""
+  4. fit: trimmed to <duration>, 0.3 s fade in, 2 s fade out, ONE linear gain to --lufs -> outdir/music.wav
+  5. mix: DUCK=0 scripts/mix_final.sh <outdir> <duration>  (steady music, never dips when the voice talks)
+install once: python3 -m venv /opt/demucs && /opt/demucs/bin/pip install torch torchaudio demucs soundfile
+              (PyPI; the pytorch.org wheel host may be blocked)"""
 import sys, os, subprocess, glob, shutil
 a = sys.argv[1:]; song, out, dur = a[0], a[1], float(a[2]); pitch = '--pitch' in a
+LUFS = float(a[a.index('--lufs') + 1]) if '--lufs' in a else -27.0     # steady level, ~11 LU under a -16 LUFS voice
 work = os.path.join(out, '_song'); os.makedirs(work, exist_ok=True)
 run = lambda *c: subprocess.run(list(c), check=True)
 src = os.path.join(work, 'src.wav'); run('ffmpeg', '-v', 'error', '-y', '-i', song, '-ac', '2', '-ar', '44100', src)
@@ -17,6 +19,13 @@ inst = glob.glob(os.path.join(work, 'htdemucs', '*', 'no_vocals.wav'))[0]
 dbl = os.path.join(work, 'double.wav')
 run('ffmpeg', '-v', 'error', '-y', '-i', inst, '-i', inst, '-filter_complex', '[0][1]acrossfade=d=2:c1=tri:c2=tri', dbl)
 speed = 'asetrate=44100*2,aresample=44100' if pitch else 'atempo=2.0'
-run('ffmpeg', '-v', 'error', '-y', '-i', dbl, '-af', f'{speed},atrim=0:{dur},afade=t=in:d=0.3,afade=t=out:st={max(0, dur - 2)}:d=2,aresample=48000',
-    os.path.join(out, 'music.wav'))
+fit = os.path.join(work, 'fit.wav')
+run('ffmpeg', '-v', 'error', '-y', '-i', dbl, '-af', f'{speed},atrim=0:{dur},afade=t=in:d=0.3,afade=t=out:st={max(0, dur - 2)}:d=2,aresample=48000', fit)
+# ONE steady level: measure the integrated loudness, then a single linear gain to LUFS (no riding / ducking anywhere)
+import json, re
+meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', fit, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+I = float(json.loads(re.findall(r'\{[^{}]*\}', meas)[-1])['input_i'])
+gain = LUFS - I
+run('ffmpeg', '-v', 'error', '-y', '-i', fit, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.7:level=false', os.path.join(out, 'music.wav'))
+print(f'music {I:.1f} LUFS -> {LUFS} LUFS (gain {gain:+.1f} dB)')
 print('wrote', os.path.join(out, 'music.wav'))
