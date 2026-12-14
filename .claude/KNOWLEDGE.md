@@ -22,6 +22,8 @@ A short index of what past sessions learned. Each line says where the full detai
 - demucs (vocal removal) lives in `/opt/demucs` (install torch from PyPI; download.pytorch.org is blocked; model host dl.fbaipublicfiles.com is allowed).
 - Spotify/streaming links can't be downloaded: ask the user to upload the audio file or a screen recording with sound.
 
+- Faster renders = more machines, not more agents here: `create_session` helper cloud sessions (model sonnet) on the session branch, each renders its shots (or a slice: `FRANGE=lo-hi` env on `shotNN.py -- anim`) and pushes frames with `git add -f` to its own `claude/<x>-frames-*` branch; the lead copies them in (`git checkout FETCH_HEAD -- <paths>` then `git reset`). Helper machines rendered ~3x faster than this one (boat short, 2026-12-14).
+
 ## Blender lessons (bpy 5.3, Cycles CPU)
 - Parts float off a head when its origin isn't where parts are placed: blocky.py heads have their origin at the neck.
 - Camera clip_end defaults ~1 km: raise it (20000) for huge ocean shots or far sharks vanish.
