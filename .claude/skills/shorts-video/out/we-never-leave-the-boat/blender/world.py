@@ -619,3 +619,223 @@ def rich(i, name=None):
 def captain(name='captain'):
     """CAPTAIN: navy uniform, gold tie, white captain hat with navy band (his colour: navy + gold)."""
     return B.Blocky(name, 1.85, shirt='#1d2d55', pants='#1d2d55', skin='#e8b98c', hat=('captain', '#1d2d55'), tie='#e0b23a', hair='#d9d9d9', hair_style='short', belly=0.3)
+
+# ==================================================================================== SCALE-UP (user 2026-12-14: "way bigger boat, way bigger sharks")
+SIZE_SKIP = ('cloud', 'gull', 'caps', 'crowd', 'moon', 'star')
+
+def embiggen(S=2.6, SS=None, radius=3000.0, skip=SIZE_SKIP, cam_rel=('gull',), loc_xy_only=('cloud',), anchors=()):
+    """Call at the END of an exterior shot's build+keys (after B.finish / K.relinear, before render).
+    Grows the ship world about the origin by S (positions, sizes, camera paths, focus, lights) while the ocean waves,
+    clouds, gulls and people keep their size -> the ship reads S times bigger. Sharks grow by SS (> S) and sit
+    proportionally deeper. Anything farther than `radius` from the origin (other sets, e.g. a boiler room at x 5000)
+    is left alone, per key, so cameras that jump between sets keep their far keys."""
+    if os.environ.get('NOBIG'): return 1.0
+    SS = SS or S * 1.5
+    sc = bpy.context.scene
+    def near(v): return Vector((v[0], v[1])).length < radius
+    def fcs(o, path):
+        ad = o.animation_data
+        return [fc for fc in (B._fcurves(ad.action) if ad and ad.action else []) if fc.data_path == path]
+    def scale_path(o, path, fac, test_loc=True):
+        """Multiply a vector property (static + every key) by fac=(fx,fy,fz), only where the object is near the origin."""
+        cur = getattr(o, path)
+        lfc = {fc.array_index: fc for fc in fcs(o, 'location')}
+        fcl = {fc.array_index: fc for fc in fcs(o, path)}
+        if fcl:
+            for i, fc in fcl.items():
+                for k in fc.keyframe_points:
+                    f = k.co.x
+                    p = [lfc[j].evaluate(f) if j in lfc else o.location[j] for j in range(3)]
+                    if test_loc and not near(p): continue
+                    d = fac[i]; k.co.y *= d; k.handle_left.y *= d; k.handle_right.y *= d
+                fc.update()
+        if not test_loc or near(o.location):
+            setattr(o, path, Vector([cur[i] * fac[i] for i in range(3)]))
+    anchors = [(Vector(a[0]), a[1], Vector(a[2]) if len(a) > 2 else Vector()) for a in anchors]   # (point, radius[, extra offset])
+    def anchor_of(p):   # -> the rigid shift for a point inside a close-up set, else None
+        for a, r, off in anchors:
+            if (Vector(p) - a).length < r: return a * (S - 1) + off
+        return None
+    def shift_obj(o, d):   # rigid move of a close-up set piece (keeps its size)
+        fl = fcs(o, 'location')
+        for fc in fl:
+            for k in fc.keyframe_points:
+                for v in (k.co, k.handle_left, k.handle_right): v.y += d[fc.array_index]
+            fc.update()
+        o.location = o.location + d
+    def zmap(z):   # low camera passes (wave skims) stay low; high ones scale
+        return z * (1 + (S - 1) * min(1.0, max(0.0, (z - 15.0) / 25.0)))
+    def cam_scale(o):
+        lfc = {fc.array_index: fc for fc in fcs(o, 'location')}
+        def P(f): return Vector([lfc[j].evaluate(f) if j in lfc else o.location[j] for j in range(3)])
+        keyed = sorted({k.co.x for fc in lfc.values() for k in fc.keyframe_points})
+        amap = {f: anchor_of(P(f)) for f in keyed}
+        for fc in lfc.values():
+            for k in fc.keyframe_points:
+                if not near(P(k.co.x)): continue
+                a = amap.get(k.co.x)
+                for v in (k.co, k.handle_left, k.handle_right):
+                    if a is not None: v.y += a[fc.array_index]
+                    else: v.y = zmap(v.y) if fc.array_index == 2 else v.y * S
+            fc.update()
+        if near(o.location):
+            a = anchor_of(o.location)
+            o.location = (o.location + a) if a is not None else Vector((o.location.x * S, o.location.y * S, zmap(o.location.z)))
+    objs = [o for o in sc.objects if o.parent is None]
+    far0 = {o.name for o in objs if not near(o.location)}
+    cams = [o for o in objs if o.type == 'CAMERA']
+    # camera-relative things (gulls flying beside the lens): remember camera paths before scaling
+    rel = [o for o in objs if any(k in o.name.lower() for k in cam_rel)]
+    c0 = sc.camera
+    def cam_pos(f):
+        lfc = {fc.array_index: fc for fc in fcs(c0, 'location')}
+        return Vector([lfc[j].evaluate(f) if j in lfc else c0.location[j] for j in range(3)])
+    relk = {}
+    if c0 and rel:
+        for o in rel:
+            fl = {fc.array_index: fc for fc in fcs(o, 'location')}
+            frames = sorted({k.co.x for fc in fl.values() for k in fc.keyframe_points}) or [sc.frame_start]
+            relk[o.name] = [(f, Vector([fl[j].evaluate(f) if j in fl else o.location[j] for j in range(3)]) - cam_pos(f)) for f in frames]
+    for o in cams: cam_scale(o)
+    for o in rel:
+        if o.name not in relk: continue
+        fl = {fc.array_index: fc for fc in fcs(o, 'location')}
+        for f, d in relk[o.name]:
+            p = cam_pos(f) + d
+            if fl:
+                for j, fc in fl.items():
+                    for k in fc.keyframe_points:
+                        if abs(k.co.x - f) < 1e-3:
+                            dy = p[j] - k.co.y; k.co.y += dy; k.handle_left.y += dy; k.handle_right.y += dy
+                    fc.update()
+            else: o.location = p
+    for o in objs:
+        n = o.name.lower()
+        if o in rel or o.type == 'CAMERA': pass
+        elif o.name != 'Ship' and anchor_of(o.location) is not None:
+            shift_obj(o, anchor_of(o.location)); continue
+        if o in rel: continue
+        if any(k in n for k in loc_xy_only):
+            scale_path(o, 'location', (S, S, 1)); continue
+        if o.type == 'CAMERA':
+            o.data.clip_end *= S; continue
+        if o.type == 'LIGHT' and o.data.type == 'SUN': continue
+        if n.startswith('ocean') and not n.endswith('_far') and any(m.type == 'OCEAN' for m in o.modifiers):
+            # keep the wave size (the scale cue): more tiles, same tile; flow (location keys) x S, recentred
+            m = next(m for m in o.modifiers if m.type == 'OCEAN'); sp = m.spatial_size
+            old_half = sp * m.repeat_x / 2; rep = int(math.ceil(m.repeat_x * S * 0.85))
+            m.resolution = min(7, m.resolution - 1)                # render grid = res^2+1 per tile side: 31x31 tiles at res 8 = 7 GB peak
+            try: o.cycles.use_deform_motion = False                 # no per-step vertex copies of a huge sea
+            except Exception: pass
+            m.repeat_x = m.repeat_y = rep
+            shift = (sp * rep / 2) - old_half
+            for fc in fcs(o, 'location'):
+                if fc.array_index > 1: continue
+                k0 = fc.keyframe_points[0].co.y
+                for k in fc.keyframe_points:
+                    for v in (k.co, k.handle_left, k.handle_right): v.y = k0 - shift + (v.y - k0) * S
+                fc.update()
+            o.location.x -= shift; o.location.y -= shift; continue
+        if n.endswith('_far') or n in ('planet', 'atmosphere'): continue
+        if not near(o.location) and not fcs(o, 'location'): continue
+        shark = any(c.name.endswith('.seg0') for c in o.children)
+        person = any(c.name.endswith('.pelvis') for c in o.children)
+        if shark:
+            scale_path(o, 'location', (S, S, SS)); scale_path(o, 'scale', (SS, SS, SS)); continue
+        scale_path(o, 'location', (S, S, S))
+        if person or any(k in n for k in skip): continue
+        scale_path(o, 'scale', (S, S, S))
+    anchored = {o.name for o in objs if o.name != 'Ship' and o.type != 'CAMERA' and anchor_of(o.location) is not None}
+    for o in sc.objects:                         # lights: light falls off with distance -> energy x S^2 (keys too)
+        if o.type != 'LIGHT' or o.data.type == 'SUN': continue
+        top = o
+        while top.parent: top = top.parent
+        if top.name in anchored or top.name in far0: continue
+        o.data.energy *= S * S
+        if o.data.type in ('POINT', 'SPOT', 'AREA'): o.data.shadow_soft_size *= S
+        ad = o.data.animation_data
+        for fc in (B._fcurves(ad.action) if ad and ad.action else []):
+            if fc.data_path == 'energy':
+                for k in fc.keyframe_points: k.co.y *= S * S; k.handle_left.y *= S * S; k.handle_right.y *= S * S
+    sea_scale(S)
+    T.HAZE[:] = [T.HAZE[0], T.HAZE[1] * S, T.HAZE[2] * S, T.HAZE[3]]
+    return S
+
+
+def sea_scale(S):
+    """The Sea material's wake is painted in world space: read positions at 1/S so it fits a ship S times bigger."""
+    m = bpy.data.materials.get('Sea')           # wake shape lives in world space: read positions at 1/S
+    if m:
+        N, L = m.node_tree.nodes, m.node_tree.links
+        geo = next((n for n in N if n.type == 'NEW_GEOMETRY'), None)
+        if geo:
+            for l in list(geo.outputs['Position'].links):
+                vm = N.new('ShaderNodeVectorMath'); vm.operation = 'SCALE'; vm.inputs['Scale'].default_value = 1.0 / S
+                to = l.to_socket; L.remove(l); L.new(geo.outputs['Position'], vm.inputs[0]); L.new(vm.outputs[0], to)
+
+# ==================================================================================== CROWDS (user: "more people")
+_CROWD = {}
+def crowd_templates(n=8, seed=3):
+    """A few static blocky people joined into single meshes (cheap to instance by the hundred)."""
+    if _CROWD.get('cols'): return _CROWD['cols']
+    rr = random.Random(seed); cols = []
+    shirts = ['#d33f3f', '#3f7fd3', '#f2c14e', '#5bbf6a', '#f08bb0', '#ffffff', '#9a6bd6', '#ff8c42']
+    pants = ['#3e5aa8', '#2b2b2b', '#5a4636', '#f2efe6', '#3c3a38']
+    for i in range(n):
+        c = B.Blocky(f'crowdT{i}', 1.6 + rr.uniform(0, 0.35), shirt=shirts[i % len(shirts)], pants=rr.choice(pants), skin=B.SKINS[i % 5],
+                     hair=rr.choice(['#2a1d14', '#4a2c1a', '#e8c46a', '#1e1a18', None]), hair_style=rr.choice(['short', 'long', 'bun', 'quiff']))
+        c.P(rr.choice(['stand', 'idle', 'wave_a', 'cheer', 'point', 'shrug'])); bpy.context.view_layer.update()
+        col = bpy.data.collections.new(f'crowdC{i}')
+        for o in [c.root] + list(c.root.children_recursive):
+            for uc in list(o.users_collection): uc.objects.unlink(o)
+            col.objects.link(o)
+        cols.append(col)
+    _CROWD['cols'] = cols; return cols
+
+def crowd(name, spots, seed=1):
+    """Instance template people at spots [(x, y, z, rot_z_deg)]. Static (fine at distance); returns the instance empties."""
+    cols = crowd_templates(); rr = random.Random(seed); out = []
+    for k, (x, y, z, rz) in enumerate(spots):
+        e = bpy.data.objects.new(f'{name}{k}', None); e.instance_type = 'COLLECTION'; e.instance_collection = rr.choice(cols)
+        e.location = (x, y, z); e.rotation_euler = (0, 0, math.radians(rz)); T.link(e); out.append(e)
+    return out
+
+def ship_crowd(H, n_deck=500, n_sun=220, seed=5, name='crowd', exclude=()):
+    """People all over the ship: in the work-city streets on the main deck and around the pools on the sun deck.
+    Spots are tested against the ship's buildings (ray down must hit a deck, not a roof)."""
+    if os.environ.get('NOCROWD'): return []
+    rr = random.Random(seed); deps = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update()
+    sc = bpy.context.scene; spots = []
+    def try_spot(x, y, zdeck):
+        ok, loc, nrm, idx, ob, mx = sc.ray_cast(deps, Vector((x, y, zdeck + 60)), Vector((0, 0, -1)))
+        if any((Vector((x, y)) - Vector((ex, ey))).length < er for ex, ey, er in exclude): return
+        if ok and abs(loc.z - zdeck) < 0.8 and ob.name in ('MainDeck', 'SunDeckFloor', 'BowDeck'):
+            spots.append((x, y, loc.z, rr.uniform(0, 360)))
+    tries = 0
+    while len(spots) < n_deck and tries < n_deck * 8:
+        tries += 1; try_spot(rr.uniform(-52, 52), rr.uniform(-235, 55), H.get('deck_z', 36.7))
+    m = len(spots); tries = 0
+    while len(spots) < m + n_sun and tries < n_sun * 8:
+        tries += 1; try_spot(rr.uniform(-42, 42), rr.uniform(64, 196), H.get('sun_z', 80.6))
+    return crowd(name, spots, seed)
+
+def extras(specs, f0, f1, seed=2):
+    """Background people with a little life (head turns, small bounce): specs = [(cast, i, loc, rot_z, how, pose, expr)]
+    cast 'rich'|'worker'; how 'stand' (feet at loc z) | 'sit' (seat top at loc z, use pose 'sit'/'lounge') | 'wade' (stand in water)."""
+    rr = random.Random(seed); out = []
+    for k, (cast, i, loc, rz, how, pose, expr) in enumerate(specs):
+        c = (rich if cast == 'rich' else worker)(i, f'xtra{k}_{cast}{i}')
+        ph = rr.uniform(0, 6.28); per = rr.choice((6, 8, 10))
+        for j, f in enumerate(range(f0, f1 + per, per)):
+            f = min(f, f1); hd = (rr.uniform(-12, 8), 25 * math.sin(ph + j * 1.3), rr.uniform(-6, 6))
+            ps = pose.split('|'); pz = ps[j % len(ps)]          # 'panic_a|panic_b' alternates each key
+            if how == 'sit': c.sit_at(loc, rz, pz, f=f, head=hd)
+            else: c.at(f, loc, rz, pz, None, head=hd, lift=0.04 * (j % 2) if pz in ('cheer', 'wave_a', 'clap_a', 'panic_a') else 0.0)
+        c.face(f0, expr); out.append(c)
+    return out
+
+# background crew for the boiler-room wides (clear of the furnace front, coal pile, Louis's spot and the bunks)
+BOILER_CROWD = [('worker', 1, (-9.0, 2.6, 0), 100, 'stand', 'shovel_dig|shovel_throw', 'tired'), ('worker', 4, (-11.2, 5.0, 0), 90, 'stand', 'push', 'determined'),
+                ('worker', 6, (-7.6, 6.3, 0), 200, 'stand', 'tired', 'tired'), ('worker', 0, (-12.6, -1.6, 0), 40, 'stand', 'tired', 'flat'),
+                ('worker', 2, (4.6, 1.6, 0), -40, 'stand', 'idle', 'tired'), ('worker', 5, (5.4, -2.8, 0), -20, 'stand', 'tired', 'frown'),
+                ('worker', 3, (9.0, 1.4, 0), -60, 'stand', 'shrug', 'frown'), ('worker', 7, (11.5, 3.8, 0), 150, 'stand', 'pull_a', 'determined')]

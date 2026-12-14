@@ -67,6 +67,8 @@ sl = W.worker(3, 'sleeper'); sl.place((-13.8, -6.2, H['bunks'][1].z + 0.35), 0);
 w3 = W.worker(2, 'rester'); w3.at(1, (-11.6, -0.6, 0), 70, 'tired', 'tired'); w3.at(20, (-11.6, -0.6, 0), 70, 'tired', None, head=(30, 0, 12))
 
 # ---- camera: medium -> push in to a close-up of Louis -> whip back and up to reveal the room
+W.extras(W.BOILER_CROWD[:4] + W.BOILER_CROWD[5:] + [('worker', 1, (-7.0, 3.3, 0), 110, 'stand', 'shovel_dig|shovel_throw', 'tired'),
+         ('worker', 6, (-6.6, -2.7, 0), 30, 'stand', 'tired', 'tired'), ('worker', 2, (3.6, 2.1, 0), -30, 'stand', 'idle', 'tired')], 1, FRAMES)                  # more people (user 2026-12-14): the boiler room is packed
 cam = B.cam((1.0, -4.4, 1.55), (1.7, -0.6, 1.25), lens=30, focus=3.8, fstop=4)
 T.cam_key(cam, 1, Vector((0.9, -4.6, 1.5)), Vector((1.6, -0.6, 1.2)), lens=30, focus=4.0, fstop=4)
 T.cam_key(cam, 12, Vector((1.35, -3.0, 1.45)), Vector((1.7, -0.6, 1.3)), lens=32, focus=2.4, fstop=4)

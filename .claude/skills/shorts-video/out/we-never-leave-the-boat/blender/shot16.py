@@ -30,6 +30,7 @@ moon = B.night(moon_energy=2.4); night_world = s.world; night_haze = list(T.HAZE
 # =========================================================================== EXTERIOR: ship, sea, shark
 H = W.ship_city(detail=0.6, night=True)
 ship = H['root']
+W.ship_crowd(H, n_deck=250, n_sun=60)
 oc = W.ocean(1, FRAMES, flow=1.2, rep=10, res=8)
 for f, y in ((1, 0.0), (29, 0.0), (36, 6.0), (44, 16.0), (52, 24.0)):     # the lurch forward when the fire is back
     ship.location.y = y; ship.keyframe_insert('location', index=1, frame=f)
@@ -201,6 +202,7 @@ for o in coal + [chair1]: K.linear(o)
 B.shake(camA, 4, 12, amp=0.02, freq=7)
 B.shake(camB, FIRE_F, 24, amp=0.025, freq=8, seed=3)
 B.shake(camC, SNAP_F, SNAP_F + 7, amp=0.035, freq=8, seed=5)
+W.embiggen()                                           # way bigger ship + shark outside (boiler/chute sets are 5 km away)
 
 DD = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode.startswith('dbg'):

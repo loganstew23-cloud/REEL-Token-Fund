@@ -27,6 +27,7 @@ y0 = oc.location.y        # water streams aft fast, then slows to a stop (the sh
 for f, dy in ((1, 0.0), (8, -1.4 * 7), (16, -1.4 * 7 - 0.8 * 8), (22, -1.4 * 7 - 0.8 * 8 - 0.2 * 6), (FRAMES, -1.4 * 7 - 0.8 * 8 - 0.2 * 6)):
     oc.location.y = y0 + dy; oc.keyframe_insert('location', index=1, frame=f)
 H = W.ship_city(detail=0.6)
+W.ship_crowd(H)
 sm = K.smoke_all(H, 1, CUT, n=5)
 wheel = K.open_wheel(H, 2)                                   # starboard stern wheel with its paddles showing
 K.spin_var(wheel, [(1, 0), (8, 70), (14, 110), (19, 126), (22, 129), (FRAMES, 129)])   # slowing ... stopped
@@ -128,6 +129,7 @@ for ad in (cam.animation_data, cam.data.animation_data, cam.data.dof.id_data.ani
             if abs(k.co.x - CUT) < 1e-3: k.interpolation = 'CONSTANT'
 B.shake(cam, 22, CUT, amp=0.01, freq=7)                    # the jaws snap
 B.shake(cam, CUT + 1, FRAMES, amp=0.004, freq=5)           # hand-held run alongside
+W.embiggen()                                               # way bigger ship + sharks (part A only; set B is >3 km away)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

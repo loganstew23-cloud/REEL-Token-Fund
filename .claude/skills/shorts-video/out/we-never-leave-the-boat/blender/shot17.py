@@ -46,6 +46,7 @@ K.gkey(cap, 32, CP, 0, 'stand', None, ra=(170, 6), re=12, la=(60, 60), le=25, bo
 K.gkey(cap, 35, CP, 0, 'stand', None, ra=(178, 4), re=2, la=(70, 60), le=20, body=(-10, 0, 0), head=(-14, 0, 0), lift=0.04)
 K.glint('tGlint', (-0.55, 9.3, 3.55), 25, size=0.45)
 
+W.extras([('rich', 0, (-12.5, 0.5, 0), 126, 'stand', 'clap_a|clap_b', 'happy'), ('rich', 1, (-13, 4.5, 0), 111, 'stand', 'cheer|clap_a', 'grin'), ('rich', 2, (-11.5, 8.5, 0), 95, 'stand', 'wave_a|wave_b', 'smile'), ('rich', 3, (12.5, 1.0, 0), -125, 'stand', 'clap_a|clap_b', 'happy'), ('rich', 4, (13, 5, 0), -109, 'stand', 'cheer|clap_a', 'grin'), ('rich', 5, (12, 9, 0), -93, 'stand', 'wave_a|wave_b', 'smile'), ('rich', 0, (-5, -6.2, 0), 162, 'stand', 'clap_a|clap_b', 'happy'), ('rich', 1, (-2, -6.5, 0), 173, 'stand', 'cheer|clap_a', 'grin'), ('rich', 2, (5.5, -6.0, 0), -161, 'stand', 'wave_a|wave_b', 'smile'), ('rich', 3, (8, -5.6, 0), -152, 'stand', 'clap_a|clap_b', 'happy'), ('rich', 4, (-8, 10.5, 0), 84, 'stand', 'cheer|clap_a', 'grin'), ('rich', 5, (7, 11, 0), -79, 'stand', 'wave_a|wave_b', 'smile'), ('rich', 0, (-13.5, -4.5, 0), 136, 'stand', 'clap_a|clap_b', 'happy'), ('rich', 1, (13.5, -4, 0), -135, 'stand', 'cheer|clap_a', 'grin')], 1, FRAMES)   # more people (user 2026-12-14): a packed party
 # ---- the rich: clapping, cheering, facing the stage
 crowd = [(0, (-6.5, 7.0), 112, 'clap'), (1, (9.5, 3.0), 235, 'cheer'), (2, (-10.0, 3.5), 121, 'clap'),
          (3, (10.5, 6.8), 255, 'clap'), (4, (-9.5, -1.0), 138, 'cheer'), (5, (9.4, -1.5), 218, 'clap')]

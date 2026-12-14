@@ -103,6 +103,7 @@ fling(glass, R0, 'R', 1, 4, 13, (3.2, -1.0, 0.18))
 fling(glass3, R3, 'R', 1, 3, 12, (7.2, -3.0, 0.02))
 
 # ---- camera: low from the rail, hand-held rush in to the top-hat man's screaming face
+W.extras([('rich', 0, (-6, 8.5, 0), -180, 'stand', 'panic_a|panic_b', 'scream'), ('rich', 1, (-2.5, 10, 0), -133, 'stand', 'scream', 'shock'), ('rich', 2, (3, 9.2, 0), -86, 'stand', 'panic_b|panic_a', 'worried'), ('rich', 3, (7.5, 8, 0), -39, 'stand', 'facepalm', 'scream'), ('rich', 4, (11, 4, 0), 8, 'stand', 'panic_a|panic_b', 'shock'), ('rich', 5, (-11, 3, 0), 55, 'stand', 'scream', 'worried'), ('rich', 0, (-12.5, -3, 0), 102, 'stand', 'panic_b|panic_a', 'scream'), ('rich', 1, (12.5, -2, 0), 149, 'stand', 'facepalm', 'shock'), ('rich', 2, (9, 11.5, 0), -164, 'stand', 'panic_a|panic_b', 'worried'), ('rich', 3, (-9, 12, 0), -117, 'stand', 'scream', 'scream')], 1, FRAMES)   # more people (user 2026-12-14): the whole deck panics
 cam = B.cam((0, -13.2, 1.5), (-0.5, -4.5, 1.3), lens=18)
 T.cam_key(cam, 1, Vector((-0.2, -12.0, 1.0)), Vector((-0.9, -4.5, 1.45)), lens=17, focus=6.5, fstop=5)
 T.cam_key(cam, 8, Vector((0.0, -11.0, 1.15)), Vector((-0.6, -5.0, 1.5)), lens=17.5, focus=4.5)

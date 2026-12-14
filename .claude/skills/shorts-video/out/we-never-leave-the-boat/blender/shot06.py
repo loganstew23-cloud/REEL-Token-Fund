@@ -100,6 +100,7 @@ K.flame_flicker(H, 1, FRAMES, base=2800)
 bpy.data.objects['BoilerFill'].data.energy *= 1.3
 
 # ---- camera: gauge close-up -> drop to Louis fanning -> swing round behind the line to the fire and the 14 HRS board
+W.extras(W.BOILER_CROWD, 1, FRAMES)                  # more people (user 2026-12-14): the boiler room is packed
 cam = B.cam((-6.1, 5.3, 4.3), (-6.5, 7.9, 4.2), lens=24)
 cam.data.clip_start = 0.05
 T.cam_key(cam, 1, Vector((-6.15, 5.35, 4.45)), Vector((-6.5, 7.9, 4.25)), lens=26, focus=2.6, fstop=4.0)

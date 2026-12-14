@@ -22,6 +22,7 @@ T.anim_setup(FRAMES)
 
 oc = W.ocean(1, FRAMES, flow=1.2, res=9, rep=12, scale=2.6, chop=1.4); K.keep_linear(oc)
 H = W.ship_city(detail=0.6)
+W.ship_crowd(H)
 K.smoke_all(H, 1, FRAMES, n=5)
 W.spin(H['wheels'], 1, FRAMES, 0.45); K.keep_linear(H['wheels'])
 B.clouds(centre=(0, -900, 0), n=12, r=(300, 1500), z=(150, 300), size=(45, 95), seed=8)
@@ -53,6 +54,7 @@ T.cam_key(cam, FRAMES, Vector((-45, -172, 82)), Vector((-8, -420, -4)), lens=25)
 B.finish()
 K.relinear()
 B.shake(cam, 27, FRAMES, amp=0.006, freq=6)            # rumble as the shark breaks the surface
+W.embiggen()                                           # way bigger ship + sharks (user 2026-12-14)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

@@ -24,6 +24,7 @@ mo.rotation_euler = Vector((0.12, 1.0, -0.33)).to_track_quat('-Z', 'Y').to_euler
 oc = W.ocean(1, FRAMES, flow=0.0, rep=12)
 K.ocean_slow(oc, 1, 16, FRAMES, v0=1.3, v1=0.06)
 H = W.ship_city(detail=1.0, night=True)
+W.ship_crowd(H, n_deck=300, n_sun=80)
 K.wake_fade(3, 26)
 K.open_wheel_housings(1)
 for i, p in enumerate(H['stacks']): K.smoke_stop(f'sm{i}', p, 1, 9, FRAMES, n=6, seed=i)
@@ -55,6 +56,7 @@ for o in bpy.data.objects:            # finish() eases every object: keep the sl
         for fc in B._fcurves(o.animation_data.action) if o.animation_data and o.animation_data.action else []:
             for k in fc.keyframe_points: k.interpolation = 'LINEAR'
 B.shake(cam, 17, 24, amp=0.008, freq=5)
+W.embiggen()                                           # way bigger ship + sharks (user 2026-12-14)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

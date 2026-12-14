@@ -18,9 +18,9 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 sun = B.sunny(elev=48, azim=-25, energy=3.4)
-oc = W.ocean(1, FRAMES, z=-80, wake_foam=False, flow=1.2)
+oc = W.ocean(1, FRAMES, z=-110, wake_foam=False, flow=1.2, rep=16, res=8)   # sea far below (deeper than before; fin must clear the deck edge)
 H = W.sun_deck(night=False)
-B.clouds(centre=(0, -400, -40), n=8, r=(300, 1200), z=(60, 200), size=(40, 80), seed=8)
+B.clouds(centre=(0, -900, -40), n=8, r=(500, 2200), z=(60, 200), size=(40, 80), seed=8)
 T.anim_setup(FRAMES)
 PZ = H['pool_z']
 
@@ -59,19 +59,30 @@ K.drink_in(pal, col='#ffd166')
 for f in range(1, FRAMES + 1, 4):
     pal.at(f, (-10.2, -11.8, 0), 220, 'stand', None, la=(0, 8), ra=(55, -10), re=110, head=(-16 if (f // 4) % 2 else -8, 0, 0), lift=0.03 if (f // 4) % 2 else 0)
 # the megalodon: only its dorsal fin above the sea (z -80), sliding across behind the laughing guy
-L = 220.0
-sh = W.shark('Meg', L, (-200, -600, -80 - 0.12 * L), rot_z=-90)
-sh['root'].keyframe_insert('location', frame=1); sh['root'].location.x = -40; sh['root'].keyframe_insert('location', frame=FRAMES)
+L = 640.0                                             # way bigger shark (user 2026-12-14)
+sh = W.shark('Meg', L, (-760, -900, -110 - 0.12 * L), rot_z=90)       # swims +X, nose first; fin lands right of the laughing guy
+sh['root'].keyframe_insert('location', frame=1); sh['root'].location.x = -300; sh['root'].keyframe_insert('location', frame=FRAMES)
 for fc in B._fcurves(sh['root'].animation_data.action):
     for k in fc.keyframe_points: k.interpolation = 'LINEAR'
 W.swim(sh, 1, FRAMES, period=24, amp=6)
 # a white V of foam trailing the fin
 Mf = B.mat('FinFoam', '#f4fbff', rough=0.6)
-foam = T.tri_obj('FinFoam', [(0, 0, 0), (70, -14, 0), (70, 14, 0)], [(0, 1, 2)], Mf); foam.location = (-200 - 0.05 * L, -600, -79.4)
-foam.keyframe_insert('location', frame=1); foam.location.x = -40 - 0.05 * L; foam.keyframe_insert('location', frame=FRAMES)
+foam = T.tri_obj('FinFoam', [(0, 0, 0), (-200, -40, 0), (-200, 40, 0)], [(0, 1, 2)], Mf); foam.location = (-760 + 0.05 * L, -900, -109.4)
+foam.keyframe_insert('location', frame=1); foam.location.x = -300 + 0.05 * L; foam.keyframe_insert('location', frame=FRAMES)
 
+# ---- more people (user 2026-12-14): loungers full, swimmers, a crowd at the bar, strollers behind the pool
+W.extras([('rich', 3, (-10, -9.0, 0.55), 0, 'sit', 'lounge', 'smirk'), ('rich', 4, (6, -9.0, 0.55), 0, 'sit', 'lounge', 'happy'),
+          ('rich', 2, (10, -9.0, 0.55), 0, 'sit', 'lounge', 'smile'), ('rich', 5, (-14, -9.0, 0.55), 0, 'sit', 'lounge', 'happy'),
+          ('rich', 0, (3.5, 0.2, -1.0), 200, 'wade', 'stand', 'grin'), ('rich', 1, (5.6, 2.6, -1.0), 140, 'wade', 'cheer', 'happy'),
+          ('rich', 3, (-5.5, 3.2, -1.0), 30, 'wade', 'stand', 'smile'),
+          ('rich', 2, (10.6, 7.3, 0), 180, 'stand', 'drink', 'grin'), ('rich', 4, (12.2, 7.2, 0), 200, 'stand', 'stand', 'smirk'),
+          ('rich', 5, (13.8, 7.4, 0), 160, 'stand', 'sip', 'happy'),
+          ('rich', 0, (-12, 8.0, 0), 20, 'stand', 'point', 'grin'), ('rich', 1, (-10.6, 8.6, 0), 210, 'stand', 'clap_a', 'happy'),
+          ('rich', 2, (-2, 9.8, 0), 170, 'stand', 'wave_a', 'smile'), ('rich', 5, (2, 10.4, 0), 190, 'stand', 'idle', 'smirk'),
+          ('rich', 4, (-15.5, -12.6, 0), 180, 'stand', 'drink', 'grin'), ('rich', 3, (15, -12.4, 0), 170, 'stand', 'idle', 'smile')], 1, FRAMES)
 # ---- camera: glide past the pool float -> the gold lounger sip -> round to the laughing guy, the fin far behind him
 cam = B.cam((-6.5, -4.0, 1.3), (-2.4, 1.6, 0.4), lens=26)
+cam.data.clip_start = 0.05; cam.data.clip_end = 20000     # the giant shark is ~1 km out
 T.cam_key(cam, 1, Vector((-6.8, -4.2, 1.5)), Vector((-2.5, 1.5, 0.5)), lens=26, focus=7.2, fstop=5.0)
 T.cam_key(cam, 13, Vector((-4.6, -6.6, 1.3)), Vector((-2.0, 0.0, 0.6)), lens=26, focus=6.0, fstop=5.0)
 T.cam_key(cam, 24, Vector((-2.6, -12.6, 1.15)), Vector((-2.0, -8.9, 0.95)), lens=30, focus=3.7, fstop=4.5)

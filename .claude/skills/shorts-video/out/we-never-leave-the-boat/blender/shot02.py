@@ -23,6 +23,7 @@ T.anim_setup(FRAMES)
 # ---- sea, ship, smoke, wheels, clouds
 oc = W.ocean(1, FRAMES, flow=1.2, res=10, rep=14, scale=3.2, chop=1.5); K.keep_linear(oc); K.whitecaps(oc)
 H = W.ship_city(detail=1.0)
+W.ship_crowd(H)
 K.smoke_all(H, 1, FRAMES, n=6)
 W.spin(H['wheels'], 1, FRAMES, 0.9); K.keep_linear(H['wheels'])
 cl = B.clouds(centre=(300, -200, 0), n=16, r=(350, 1700), z=(150, 300), size=(45, 95), seed=5)
@@ -71,6 +72,7 @@ K.relinear()
 for fc in B._fcurves(cam.animation_data.action):     # keep the camera fast through the whip (no dead stops at keys)
     for k in fc.keyframe_points: k.interpolation = 'BEZIER'; k.handle_left_type = k.handle_right_type = 'AUTO'
 B.shake(cam, 2, 40, amp=0.004, freq=5)               # light buffeting low over the waves
+W.embiggen()                                         # way bigger ship + crowds (user 2026-12-14)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

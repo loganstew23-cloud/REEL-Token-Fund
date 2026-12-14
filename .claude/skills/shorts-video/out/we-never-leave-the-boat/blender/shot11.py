@@ -72,6 +72,9 @@ for i in range(0):   # (wisps removed: they sat on Louis's head in the close-up)
     o.scale = (0.9, 0.9, 0.9); o.location = mouth + Vector((0.2 * i - 0.3, -0.25, 1.1)); o.keyframe_insert('scale', frame=26 + i); o.keyframe_insert('location', frame=26 + i)
 
 # ---- camera: low wide behind Louis (fire silhouette) -> push past his shoulder -> his shocked face, dead furnace behind
+W.extras(W.BOILER_CROWD, 1, FRAMES)                  # more people (user 2026-12-14): the boiler room is packed
+for i, k in enumerate(k for k in (1, 2, 3, 5) if k < len(H['bunks'])):   # every bunk full
+    W.worker(i + 4, f'bunkfull{i}').lie_at(H['bunks'][k], rot_z=0, f=1, expr='sleep')
 cam = B.cam((-2.6, -5.0, 1.2), (0, 3, 1.7), lens=22)
 T.cam_key(cam, 1, Vector((-2.9, 0.1, 0.8)), Vector((0.2, 2.7, 1.7)), lens=21, focus=2.9, fstop=5)
 T.cam_key(cam, 8, Vector((-2.5, -0.7, 1.0)), Vector((0.1, 2.6, 1.6)), lens=22, focus=2.8)

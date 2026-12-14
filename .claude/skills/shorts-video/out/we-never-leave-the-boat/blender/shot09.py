@@ -25,6 +25,7 @@ for o in [o for o in bpy.data.objects if o.name.startswith('shippalm') and o.par
         bpy.data.objects.remove(o, do_unlink=True)
 for i, p in enumerate(H['stacks']): W.smoke(f'sm{i}', p, 1, FRAMES, n=6, rise=45, size=7, rgb='#5d5d64', seed=i)
 W.spin(H['wheels'], 1, FRAMES, 0.25)
+W.ship_crowd(H, n_deck=420, n_sun=260, exclude=[(-24, 98, 25)])   # more people (user 2026-12-14)
 B.clouds(centre=(0, 0, 0), n=12, r=(350, 1400), z=(150, 300), size=(40, 80), seed=5)
 T.anim_setup(FRAMES)
 
@@ -39,7 +40,7 @@ fl = W.floatie('deckFloat', (-20, 101, Z + 0.25), '#ff6fa5')
 swim = W.rich(1, 'deckswim'); swim.sit_at((-20, 101, Z + 0.38), 30, 'lounge', f=1, expr='happy')
 swim.sit_at((-19.6, 101.4, Z + 0.38), 50, 'lounge', f=FRAMES)
 fl.keyframe_insert('location', frame=1); fl.location = (-19.6, 101.4, Z + 0.25); fl.keyframe_insert('location', frame=FRAMES)
-for k, (x, y) in enumerate(((-30, 107.5), (-14, 107.5))):
+for k, (x, y) in enumerate(((-34.6, 91.4), (-15.4, 91.4))):      # beside the loungers (the bigger pool takes the old spot)
     W.umbrella(f'deckU{k}', (x, y, Z), ['#ff6b6b', '#ffd166'][k])
 
 # ---- camera: low among the stacks -> rockets up and forward over the city -> glides down onto the sun deck
@@ -51,6 +52,7 @@ T.cam_key(cam, 15, Vector((4, -120, 150)), Vector((-6, 40, 95)), lens=24)
 T.cam_key(cam, 23, Vector((-16, 35, 112)), Vector((-22, 100, 82)), lens=26)
 T.cam_key(cam, FRAMES, Vector((-22.5, 80, 87.5)), Vector((-24, 100, 82.3)), lens=28, focus=16.0, fstop=5.6)
 B.finish()
+W.embiggen(anchors=[((-24, 98, 80.6), 24, (0, -6.4, 0))])   # set keeps its gap to the (bigger) pool's near edge          # way bigger ship; the pool set keeps its size, moves with the deck
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':
