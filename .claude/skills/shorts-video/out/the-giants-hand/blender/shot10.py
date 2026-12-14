@@ -125,6 +125,14 @@ for o in bpy.data.objects:          # lava drift stays linear
 B.shake(cam, 20, 23, amp=0.006, freq=6, seed=2)
 B.shake(cam, 37, 43, amp=0.02, freq=7, seed=5)
 
+for o in bpy.data.objects:              # the lava sea's slow drift needs no motion blur (deforming 32k-quad grid = most of the frame cost)
+    if o.name.startswith('Lava') and o.type == 'MESH':
+        try: o.cycles.use_motion_blur = False
+        except Exception: pass
+if mode != 'anim':                      # stills use the same lean light paths the anim queue uses (T.render_anim)
+    c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2); c.glossy_bounces = min(c.glossy_bounces, 2)
+    c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':
     T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))
