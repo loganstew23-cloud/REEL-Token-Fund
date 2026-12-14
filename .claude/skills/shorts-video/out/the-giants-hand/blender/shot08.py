@@ -24,7 +24,9 @@ T.anim_setup(FRAMES)
 W.lava(1, FRAMES); W.giant(); CL = W.smoke_clouds(centre=(0, -400, 0))
 H = W.hand(crowd_n=420)
 R = H['root']
-T.box('RedLine', (120, 1.2, 0.12), (0, -52, 0.47), B.mat('RedPaint', '#e0231c')).parent = R
+import kit_q2 as K2                                   # continuity with shots 04-06: same red-line paint film, same shacks cleared off the line
+K2.red_line(H, thin=True)
+K2.clear_line(H)
 # hand: steady, then the lurch on "starts to tilt" (f37-40), settling into the slow tilt (CONTRACT 08: z -18 -> -21, x 9 -> 13)
 K.hand_keys(H, [(1, -18, 9), (33, -18.5, 9.2), (37, -18.7, 9.4), (40, -19.5, 10.9), (43, -19.4, 10.6), (FRAMES, -21, 13)])
 s.frame_set(1)
