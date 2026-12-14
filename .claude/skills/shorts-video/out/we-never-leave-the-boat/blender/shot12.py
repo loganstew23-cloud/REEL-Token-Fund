@@ -24,7 +24,7 @@ mo.rotation_euler = Vector((0.12, 1.0, -0.33)).to_track_quat('-Z', 'Y').to_euler
 oc = W.ocean(1, FRAMES, flow=0.0, rep=12)
 K.ocean_slow(oc, 1, 16, FRAMES, v0=1.3, v1=0.06)
 H = W.ship_city(detail=1.0, night=True)
-W.ship_crowd(H, n_deck=300, n_sun=80)
+W.ship_crowd(H, n_deck=700, n_sun=200)
 K.wake_fade(3, 26)
 K.open_wheel_housings(1)
 for i, p in enumerate(H['stacks']): K.smoke_stop(f'sm{i}', p, 1, 9, FRAMES, n=6, seed=i)

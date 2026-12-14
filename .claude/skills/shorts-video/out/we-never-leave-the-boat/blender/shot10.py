@@ -59,7 +59,7 @@ K.drink_in(pal, col='#ffd166')
 for f in range(1, FRAMES + 1, 4):
     pal.at(f, (-10.2, -11.8, 0), 220, 'stand', None, la=(0, 8), ra=(55, -10), re=110, head=(-16 if (f // 4) % 2 else -8, 0, 0), lift=0.03 if (f // 4) % 2 else 0)
 # the megalodon: only its dorsal fin above the sea (z -80), sliding across behind the laughing guy
-L = 640.0                                             # way bigger shark (user 2026-12-14)
+L = 760.0                                             # way bigger shark (user 2026-12-14)
 sh = W.shark('Meg', L, (-760, -900, -110 - 0.12 * L), rot_z=90)       # swims +X, nose first; fin lands right of the laughing guy
 sh['root'].keyframe_insert('location', frame=1); sh['root'].location.x = -300; sh['root'].keyframe_insert('location', frame=FRAMES)
 for fc in B._fcurves(sh['root'].animation_data.action):

@@ -56,7 +56,7 @@ for i in range(110):                                              # cloud puffs 
 
 # ---- the ship at the top of the world (tiny from up here), smoking stacks, wake in the sea material
 H = W.ship_city(detail=0.6)
-SC = 2.6; H['root'].scale = (SC,) * 3; H['stacks'] = [p * SC for p in H['stacks']]; W.sea_scale(SC)   # way bigger ship (user 2026-12-14)
+SC = 2.6; H['root'].scale = (SC,) * 3; H['stacks'] = [p * SC for p in H['stacks']]; W.sea_scale(SC); W.win_scale(SC)   # way bigger ship (user 2026-12-14)
 for i, p in enumerate(H['stacks']): W.smoke(f'sm{i}', p, 1, FRAMES, n=5, seed=i, size=11, rise=40 * SC)
 W.spin(H['wheels'], 1, FRAMES, 0.25)
 

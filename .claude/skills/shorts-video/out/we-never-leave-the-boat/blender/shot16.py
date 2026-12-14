@@ -30,7 +30,7 @@ moon = B.night(moon_energy=2.4); night_world = s.world; night_haze = list(T.HAZE
 # =========================================================================== EXTERIOR: ship, sea, shark
 H = W.ship_city(detail=0.6, night=True)
 ship = H['root']
-W.ship_crowd(H, n_deck=250, n_sun=60)
+W.ship_crowd(H, n_deck=600, n_sun=160)
 oc = W.ocean(1, FRAMES, flow=1.2, rep=10, res=8)
 for f, y in ((1, 0.0), (29, 0.0), (36, 6.0), (44, 16.0), (52, 24.0)):     # the lurch forward when the fire is back
     ship.location.y = y; ship.keyframe_insert('location', index=1, frame=f)

@@ -25,7 +25,7 @@ for o in [o for o in bpy.data.objects if o.name.startswith('shippalm') and o.par
         bpy.data.objects.remove(o, do_unlink=True)
 for i, p in enumerate(H['stacks']): W.smoke(f'sm{i}', p, 1, FRAMES, n=6, rise=45, size=7, rgb='#5d5d64', seed=i)
 W.spin(H['wheels'], 1, FRAMES, 0.25)
-W.ship_crowd(H, n_deck=420, n_sun=260, exclude=[(-24, 98, 25)])   # more people (user 2026-12-14)
+W.ship_crowd(H, n_deck=900, n_sun=520, exclude=[(-24, 98, 25)])   # more people (user 2026-12-14)
 B.clouds(centre=(0, 0, 0), n=12, r=(350, 1400), z=(150, 300), size=(40, 80), seed=5)
 T.anim_setup(FRAMES)
 

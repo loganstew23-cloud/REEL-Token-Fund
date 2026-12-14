@@ -18,7 +18,7 @@ SK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 
 sys.path.insert(0, SK)
 import toolkit as T
 import blocky as B
-B.NO_FACE = True          # user 2026-12-14: no faces on the characters
+B.NO_FACE = False         # user 2026-12-14 (later): Roblox-style faces back on (was "no faces")
 
 rad = math.radians
 M = B.mat
@@ -121,6 +121,92 @@ def _windows(parent, w, d, h, loc, rows, cols, M_win, face='-y'):
             else: p = (x0 + w / 2 + 0.05, y0 - d / 2 + (c + 0.5) * d / cols, z); s = (0.2, d / cols * 0.55, h / rows * 0.45)
             o = T.box(f'{parent.name}_w{r}_{c}', s, p, M_win); o.parent = parent
 
+_BLD = {}
+def bld_mat(c, night=False):
+    """Pastel wall with a procedural window grid (3.2 m floors, 2.6 m bays) in METRES: the grid reads the object's own
+    coordinates times a 'WinScale' value that embiggen() sets to the ship scale, so floors stay human-sized however big
+    the ship grows. Roof faces get no windows. At night random windows glow warm."""
+    key = (c, night)
+    if key in _BLD: return _BLD[key]
+    m = bpy.data.materials.new(f'Bld{c}{"N" if night else ""}'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.7
+    try: p.inputs['Specular IOR Level'].default_value = 0.35
+    except Exception: pass
+    def mth(op, a, b=None):
+        n = N.new('ShaderNodeMath'); n.operation = op
+        for k, x in enumerate((a, b)):
+            if x is None: continue
+            if isinstance(x, (int, float)): n.inputs[k].default_value = x
+            else: L.new(x, n.inputs[k])
+        return n.outputs[0]
+    tc = N.new('ShaderNodeTexCoord'); ws = N.new('ShaderNodeValue'); ws.name = ws.label = 'WinScale'; ws.outputs[0].default_value = 1.0
+    sc = N.new('ShaderNodeVectorMath'); sc.operation = 'SCALE'; L.new(tc.outputs['Object'], sc.inputs[0]); L.new(ws.outputs[0], sc.inputs['Scale'])
+    sp = N.new('ShaderNodeSeparateXYZ'); L.new(sc.outputs[0], sp.inputs[0])
+    u = mth('DIVIDE', mth('ADD', sp.outputs['X'], sp.outputs['Y']), 2.6); v = mth('DIVIDE', mth('ADD', sp.outputs['Z'], 200.0), 3.2)
+    fu = mth('FRACT', u); fv = mth('FRACT', v)
+    win = mth('MULTIPLY', mth('MULTIPLY', mth('GREATER_THAN', fu, 0.22), mth('LESS_THAN', fu, 0.74)),
+              mth('MULTIPLY', mth('GREATER_THAN', fv, 0.3), mth('LESS_THAN', fv, 0.8)))
+    geo = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sn.inputs[0])
+    wall = mth('LESS_THAN', mth('ABSOLUTE', sn.outputs['Z']), 0.5)
+    low = mth('GREATER_THAN', sp.outputs['Z'], -1e9)
+    mask = mth('MULTIPLY', win, wall)
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mask, mx.inputs['Factor'])
+    mx.inputs[6].default_value = (*B.lin(c), 1); mx.inputs[7].default_value = (*B.lin('#2c4a66' if night else '#8cc4e6'), 1)
+    L.new(mx.outputs[2], p.inputs['Base Color'])
+    rgh = mth('SUBTRACT', 0.7, mth('MULTIPLY', mask, 0.6)); L.new(rgh, p.inputs['Roughness'])
+    if night:
+        cell = N.new('ShaderNodeCombineXYZ'); L.new(mth('FLOOR', u), cell.inputs['X']); L.new(mth('FLOOR', v), cell.inputs['Y'])
+        wn = N.new('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '3D'; L.new(cell.outputs[0], wn.inputs['Vector'])
+        lit = mth('MULTIPLY', mask, mth('GREATER_THAN', wn.outputs['Value'], 0.45))
+        p.inputs['Emission Color'].default_value = (*B.lin('#ffc46b'), 1)
+        L.new(mth('MULTIPLY', lit, 4.0 * T.gain()), p.inputs['Emission Strength'])
+    T.add_haze(N, L, p); m.diffuse_color = (*B.lin(c), 1); _BLD[key] = m; return m
+
+def roof_props(n, x, y, z, w, d, r, parent, night=False):
+    """Rooftop clutter that sells the scale: water tanks, AC units, antennas, little gardens."""
+    Mg = M('RoofGrey', '#9a9fa6', rough=0.6, metal=0.2); Mt = M('Tank', '#8f6b4c', rough=0.7)
+    k = r.random()
+    if k < 0.35:
+        tx, ty = x + r.uniform(-w, w) * 0.25, y + r.uniform(-d, d) * 0.25
+        T.cyl(f'{n}_tank', 1.3, 1.3, 2.4, (tx, ty, z + 2.4), Mt, seg=10).parent = parent
+        T.cyl(f'{n}_tankr', 1.4, 0.1, 0.9, (tx, ty, z + 4.05), Mt, seg=10).parent = parent
+        for a in range(4):
+            T.box(f'{n}_tl{a}', (0.18, 0.18, 1.3), (tx + math.cos(a * 1.57 + 0.78) * 0.9, ty + math.sin(a * 1.57 + 0.78) * 0.9, z + 0.6), Mg).parent = parent
+    elif k < 0.6:
+        T.box(f'{n}_garden', (w * 0.8, d * 0.8, 0.4), (x, y, z + 0.2), M('Grass', '#6cc26a', rough=0.9)).parent = parent
+        for t in range(2):
+            T.sphere(f'{n}_tree{t}', 0.9, (x + r.uniform(-w, w) * 0.3, y + r.uniform(-d, d) * 0.3, z + 1.3), M('Leaf', '#3f9a4a', rough=0.8), seg=8, ring=6).parent = parent
+    for a in range(r.randint(1, 3)):
+        T.box(f'{n}_ac{a}', (1.2, 1.0, 0.8), (x + r.uniform(-w, w) * 0.35, y + r.uniform(-d, d) * 0.35, z + 0.4), Mg).parent = parent
+    if r.random() < 0.25:
+        T.cyl(f'{n}_ant', 0.08, 0.04, 6.0, (x + w * 0.3, y, z + 3.0), M('Antenna', '#c8ccd2', metal=0.5), seg=5).parent = parent
+        if night: T.sphere(f'{n}_antl', 0.18, (x + w * 0.3, y, z + 6.1), B.glow('AntRed', '#ff3030', 6.0), seg=8, ring=6).parent = parent
+
+def house(n, x, y, z, w, d, h, r, parent, night=False, face=0, shack=False):
+    """Little home: walls, pitched roof (ridge along y), door, two windows, chimney. shack=True: rust walls, tin roof."""
+    wall = r.choice(['#7b6a5a', '#6e6e70', '#8a5a44', '#5f6b5a']) if shack else r.choice(['#f4e3c8', '#e8d0b0', '#cfe3ef', '#f2c6a0', '#e3eed2', '#f6d6d6'])
+    roofc = r.choice(['#8a4a2f', '#7a7f86']) if shack else r.choice(['#b5523b', '#4f6d8f', '#7a4a3a', '#3f6b4a', '#c46a3a'])
+    B.rbox(f'{n}', (w, d, h), (x, y, z + h / 2), M(f'HW{wall}', wall, rough=0.8), parent, 0.12)
+    rh = w * 0.42; bm = bmesh.new()
+    e = 0.35
+    vs = [bm.verts.new(v) for v in ((-w / 2 - e, -d / 2 - e, 0), (w / 2 + e, -d / 2 - e, 0), (0, -d / 2 - e, rh), (-w / 2 - e, d / 2 + e, 0), (w / 2 + e, d / 2 + e, 0), (0, d / 2 + e, rh))]
+    for f in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)): bm.faces.new([vs[i] for i in f])
+    ro = T.mesh_obj(f'{n}_roof', bm, M(f'HR{roofc}', roofc, rough=0.7)); ro.location = (x, y, z + h); ro.parent = parent
+    fx = -1 if face >= 0 else 1          # doors face the street (inboard)
+    fx = -face if face else 0
+    if face:
+        px = x + fx * (w / 2 + 0.03)
+        T.box(f'{n}_door', (0.08, 1.0, 2.0), (px, y, z + 1.0), M('Door', '#5a3a24', rough=0.7)).parent = parent
+        for k in (-1, 1):
+            T.box(f'{n}_win{k}', (0.08, 0.9, 0.9), (px, y + k * d * 0.3, z + h * 0.6), Mwin_house(night)).parent = parent
+    else:
+        T.box(f'{n}_door', (1.0, 0.08, 2.0), (x, y - d / 2 - 0.03, z + 1.0), M('Door', '#5a3a24', rough=0.7)).parent = parent
+    if r.random() < 0.7:
+        T.box(f'{n}_chim', (0.6, 0.6, 1.6), (x + w * 0.22, y + d * 0.2, z + h + rh * 0.5 + 0.4), M('Brick', '#9a4a3a', rough=0.8)).parent = parent
+
+def Mwin_house(night):
+    return B.glow('HouseWinGlow', '#ffcf7a', 3.0) if night else M('HouseWin', '#8cc4e6', rough=0.15)
+
 def ship_city(seed=4, detail=1.0, paddles=True, night=False, name='Ship'):
     """The city-sized ship. Returns dict of handles: root, wheels (list of rotating empties), stacks (top points), deck_z."""
     r = random.Random(seed); root = B.empty(name, (0, 0, 0)); H = {}
@@ -173,19 +259,46 @@ def ship_city(seed=4, detail=1.0, paddles=True, night=False, name='Ship'):
         p = T.cyl(f'pipe{i}', 1.0, 1.0, 110, (x, -180, 38 + r.uniform(0, 8)), M('Pipe', '#6d5a4a', rough=0.6, metal=0.4), seg=10, rot=(rad(90), 0, 0)); p.parent = root
     for i in range(6):
         c = T.cyl(f'coalheap{i}', r.uniform(6, 10), 0.5, r.uniform(3, 6), (r.uniform(-45, 45), r.uniform(-235, -130), 38.5), M('Coal', '#1d1c1e', rough=0.9), seg=7); c.parent = root
-    # ---- middle: work city (pastel blocks with windows, streets)
-    cols = ['#f2c6a0', '#a9d6e5', '#f6e3a1', '#c9e4b4', '#f4b6b6', '#d8c8f0', '#f7f1e3', '#ffd59e']
-    for gx in range(-4, 5):
+    # ---- middle: work city (user 2026-12-14: bigger city, more detailed buildings and houses)
+    # dense core: 7 x 9 blocks, each split in two buildings; window grids come from the building material (world-sized floors)
+    cols = ['#f2c6a0', '#a9d6e5', '#f6e3a1', '#c9e4b4', '#f4b6b6', '#d8c8f0', '#f7f1e3', '#ffd59e', '#e8b4a0', '#b8d8c8']
+    H['roofs'] = []
+    for gx in range(-3, 4):
         for gy in range(0, 9):
-            if r.random() < 0.12 * (1 / detail): continue
-            x = gx * 11.5 + r.uniform(-1, 1); y = -118 + gy * 20 + r.uniform(-2, 2)
-            w = r.uniform(7, 10); d = r.uniform(10, 16); h = r.uniform(8, 34) * (1.0 if abs(gx) < 4 else 0.7)
-            Mb = M(f'Bld{cols.index(r.choice(cols))}', r.choice(cols), rough=0.7)
-            b = B.rbox(f'bld{gx}_{gy}', (w, d, h), (x, y, 36.5 + h / 2), Mb, root, 0.35)
-            if detail >= 1 and h > 12:
-                _windows(b, w, d, h, (0, 0, -h / 2), int(h / 4), 3, Mwin)
-            if r.random() < 0.3:
-                rf = T.cyl(f'tank{gx}_{gy}', 1.6, 1.6, 3, (x + 2, y, 36.5 + h + 1.5), M('Tank', '#8f6b4c', rough=0.7), seg=10); rf.parent = root
+            for half in (0, 1):
+                if r.random() < 0.05: continue
+                x = gx * 11.5 + r.uniform(-0.6, 0.6); y = -118 + gy * 20 + (half - 0.5) * 9.4 + r.uniform(-0.5, 0.5)
+                w = r.uniform(7.0, 9.4); d = r.uniform(6.6, 8.4)
+                core = max(0.0, 1 - abs(gx) / 3.6) * max(0.0, 1 - abs(gy - 4) / 6)
+                h = r.uniform(9, 24) + 34 * core * r.random() + (r.uniform(24, 40) if r.random() < 0.07 else 0)
+                c = r.choice(cols)
+                b = B.rbox(f'bld{gx}_{gy}_{half}', (w, d, h), (x, y, 36.5 + h / 2), bld_mat(c, night), root, 0.3)
+                top = 36.5 + h
+                if h > 30 and r.random() < 0.6:       # stepped crown
+                    h2 = r.uniform(4, 9); b2 = B.rbox(f'bldc{gx}_{gy}_{half}', (w * 0.7, d * 0.7, h2), (x, y, top + h2 / 2), bld_mat(c, night), root, 0.25); top += h2
+                roof_props(f'rf{gx}_{gy}_{half}', x, y, top, w * (0.7 if top > 36.5 + h else 1), d * (0.7 if top > 36.5 + h else 1), r, root, night)
+                H['roofs'].append((x, y, top))
+                if r.random() < 0.5:                 # shop awning at street level
+                    T.box(f'awn{gx}_{gy}_{half}', (w * 0.8, 1.4, 0.15), (x, y - d / 2 - 0.7, 36.5 + 3.2), M(f'Awn{r.randint(0, 4)}', ['#e85d5d', '#3fa7d6', '#f2c14e', '#5bbf6a', '#9a6bd6'][r.randint(0, 4)], rough=0.6)).parent = root
+    # rows of little pitched-roof homes along both rails (the workers' neighbourhoods)
+    for side in (-1, 1):
+        for colx in (43.6, 50.2):
+            yy = -114.0
+            while yy < 52:
+                w = r.uniform(4.6, 5.8); d = r.uniform(4.8, 6.0); h = r.uniform(3.6, 6.5)
+                house(f'house{side}_{colx:.0f}_{yy:.0f}', side * colx, yy + d / 2, 36.5, w, d, h, r, root, night, face=side)
+                yy += d + r.uniform(0.4, 1.4)
+    # shacks squeezed into the stern district (poorest homes, rusty roofs)
+    for i in range(18):
+        x = r.uniform(-48, 48); y = r.uniform(-235, -125)
+        if any((Vector((x, y)) - s_.xy).length < 13 for s_ in H['stacks']): continue
+        house(f'shack{i}', x, y, 36.5, r.uniform(3.6, 5.0), r.uniform(3.6, 5.0), r.uniform(2.8, 4.0), r, root, night, shack=True)
+    # street lamps on the avenues
+    for gx in range(-3, 3):
+        for gy in range(0, 9, 2):
+            lx = gx * 11.5 + 5.75; ly = -118 + gy * 20 + 10
+            T.cyl(f'lamp{gx}_{gy}', 0.15, 0.15, 5.0, (lx, ly, 39.0), Mdark, seg=6).parent = root
+            T.sphere(f'lampb{gx}_{gy}', 0.4, (lx, ly, 41.6), B.glow('StreetLamp', '#ffe2a0', 5.0) if night else M('LampGlass', '#fff6dc', rough=0.2), seg=10, ring=6).parent = root
     for i in range(3):   # cranes
         x = [-35, 5, 38][i]; y = [-30, 20, -80][i]
         mast = T.box(f'crane{i}', (2, 2, 50), (x, y, 61), M('Crane', '#f0b52a', rough=0.5)); mast.parent = root
@@ -284,10 +397,11 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
     # build each segment's mesh between its bounds (local to its empty)
     for si in range(4):
         a, b = seg_bounds[si], seg_bounds[si + 1]
-        pts = [p for p in prof if a - 1e-6 <= p[0] <= b + 1e-6]
-        if pts[0][0] > a: pts.insert(0, _interp(prof, a))
-        if pts[-1][0] < b and b < 1.0: pts.append(_interp(prof, b + 0.002))
-        bm = bmesh.new(); rings = []; nseg = 10
+        # smooth body (user 2026-12-14): dense Catmull-Rom profile, 28 sides, smooth shading
+        n_ = 9; tb = min(b + 0.002, 0.92) if b < 1.0 else 0.92
+        pts = [_smooth(prof, a + (tb - a) * i / n_) for i in range(n_ + 1)]
+        if si == 0: pts = [(0.0, 0.0, 0.0), (0.006, 0.035, 0.03)] + [q for q in pts if q[0] > 0.012]   # rounded snout
+        bm = bmesh.new(); rings = []; nseg = 28
         for (t, hw, hh) in pts:
             ring = []
             for k in range(nseg):
@@ -302,6 +416,7 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
         if si == 0: bm.faces.new(list(reversed(rings[0])))
         bm.faces.new(rings[-1]) if si == 3 else None
         o = T.mesh_obj(f'{name}.body{si}', bm, Mb); o.parent = segs[si]
+        for pg in o.data.polygons: pg.use_smooth = True
         o.data.materials.append(Mw)
         for p in o.data.polygons:
             if p.center.z < -0.02 * L_: p.material_index = 1
@@ -312,6 +427,11 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
     T.tri_obj(f'{name}.tailU', [(0, 0.12 * L_, 0.0), (0, 0.27 * L_, 0.02 * L_), (0, 0.33 * L_, 0.22 * L_)], [(0, 1, 2)], Mb, segs[3], solid=0.012 * L_)
     T.tri_obj(f'{name}.tailD', [(0, 0.14 * L_, 0.0), (0, 0.24 * L_, -0.01 * L_), (0, 0.29 * L_, -0.14 * L_)], [(0, 1, 2)], Mb, segs[3], solid=0.012 * L_)
     T.tri_obj(f'{name}.dors2', [(0, 0.05 * L_, 0.06 * L_), (0, 0.1 * L_, 0.05 * L_), (0, 0.1 * L_, 0.1 * L_)], [(0, 1, 2)], Mb, segs[2], solid=0.008 * L_)
+    for fn in ('dorsal', 'pec1', 'pec-1', 'tailU', 'tailD', 'dors2'):        # soften the fin edges
+        fo = bpy.data.objects.get(f'{name}.{fn}')
+        if fo:
+            bv = fo.modifiers.new('round', 'BEVEL'); bv.width = 0.006 * L_; bv.segments = 3; bv.limit_method = 'ANGLE'
+            for pg in fo.data.polygons: pg.use_smooth = True
     # eyes + gills
     for s in (1, -1):
         T.sphere(f'{name}.eye{s}', 0.014 * L_, (s * 0.085 * L_, 0.085 * L_, 0.045 * L_), K).parent = segs[0]
@@ -329,6 +449,15 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
         T.tri_obj(f'{name}.tl{i}', [(x - 0.008 * L_, y - 0.17 * L_ + 0.085 * L_ * 0 , 0.0), (x + 0.008 * L_, y - 0.17 * L_, 0.0), (x, y - 0.17 * L_, 0.022 * L_)], [(0, 1, 2)], Mt, hinge, solid=0.004 * L_)
     hinge.rotation_euler = (rad(mouth), 0, 0)   # +x opens the jaw
     return dict(root=root, segs=segs, jaw=hinge, L=L_)
+
+def _smooth(prof, t):
+    """Catmull-Rom through the profile points (smooth, no kinks)."""
+    ts = [p[0] for p in prof]; t = min(max(t, ts[0]), ts[-1])
+    i = max(0, min(len(prof) - 2, max(k for k in range(len(ts)) if ts[k] <= t) if t < ts[-1] else len(ts) - 2))
+    p0, p1, p2, p3 = prof[max(i - 1, 0)], prof[i], prof[i + 1], prof[min(i + 2, len(prof) - 1)]
+    u = (t - p1[0]) / (p2[0] - p1[0])
+    def cr(a, b, c, d): return 0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u ** 3)
+    return (t, max(0.004, cr(p0[1], p1[1], p2[1], p3[1])), max(0.004, cr(p0[2], p1[2], p2[2], p3[2])))
 
 def _interp(prof, t):
     for p, q in zip(prof, prof[1:]):
@@ -631,7 +760,7 @@ def embiggen(S=2.6, SS=None, radius=3000.0, skip=SIZE_SKIP, cam_rel=('gull',), l
     proportionally deeper. Anything farther than `radius` from the origin (other sets, e.g. a boiler room at x 5000)
     is left alone, per key, so cameras that jump between sets keep their far keys."""
     if os.environ.get('NOBIG'): return 1.0
-    SS = SS or S * 1.5
+    SS = SS or S * 1.8                     # sharks grow more than the ship (user: bigger sharks)
     sc = bpy.context.scene
     def near(v): return Vector((v[0], v[1])).length < radius
     def fcs(o, path):
@@ -759,9 +888,17 @@ def embiggen(S=2.6, SS=None, radius=3000.0, skip=SIZE_SKIP, cam_rel=('gull',), l
             if fc.data_path == 'energy':
                 for k in fc.keyframe_points: k.co.y *= S * S; k.handle_left.y *= S * S; k.handle_right.y *= S * S
     sea_scale(S)
+    win_scale(S)
     T.HAZE[:] = [T.HAZE[0], T.HAZE[1] * S, T.HAZE[2] * S, T.HAZE[3]]
     return S
 
+
+def win_scale(S):
+    """Building window grids stay in metres on a ship scaled by S."""
+    for m in bpy.data.materials:
+        if m.node_tree and m.name.startswith('Bld'):
+            for nd in m.node_tree.nodes:
+                if nd.name == 'WinScale': nd.outputs[0].default_value = S
 
 def sea_scale(S):
     """The Sea material's wake is painted in world space: read positions at 1/S so it fits a ship S times bigger."""
@@ -801,7 +938,7 @@ def crowd(name, spots, seed=1):
         e.location = (x, y, z); e.rotation_euler = (0, 0, math.radians(rz)); T.link(e); out.append(e)
     return out
 
-def ship_crowd(H, n_deck=500, n_sun=220, seed=5, name='crowd', exclude=()):
+def ship_crowd(H, n_deck=1100, n_sun=420, seed=5, name='crowd', exclude=()):
     """People all over the ship: in the work-city streets on the main deck and around the pools on the sun deck.
     Spots are tested against the ship's buildings (ray down must hit a deck, not a roof)."""
     if os.environ.get('NOCROWD'): return []

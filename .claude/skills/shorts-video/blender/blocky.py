@@ -158,7 +158,8 @@ class Blocky:
         # neck / head (classic cylinder head with rounded rims)
         self.neck = empty(f'{name}.neck', (0, 0, 2.0 * U), self.pelvis)
         hr = 0.66 * U; hh = 1.2 * U; self.hr, self.hh = hr, hh
-        hd = T.cyl(f'{name}.head', hr, hr, hh, (0, 0, hh / 2 + 0.04 * U), Msk, seg=28)
+        hd = T.cyl(f'{name}.head', hr, hr, hh, (0, 0, 0), Msk, seg=28)
+        for v in hd.data.vertices: v.co.z += hh / 2 + 0.04 * U     # origin AT THE NECK: face/hair/hats/glasses are placed in neck space
         b = hd.modifiers.new('bev', 'BEVEL'); b.width = 0.22 * U; b.segments = 4; b.limit_method = 'ANGLE'; b.angle_limit = rad(50)
         for f in hd.data.polygons: f.use_smooth = True
         hd.parent = self.neck; self.head = hd
@@ -183,7 +184,7 @@ class Blocky:
             sh = rbox(f'{name}.shoe{sd}', (0.98 * U, 1.12 * U, 0.26 * U), (0, -0.06 * U, -0.87 * U), Mshoe, k, 0.08 * U)
             self.hip[sd], self.kn[sd] = p, k; self.parts += [up, lo, sh]
         # looks
-        if hair: self._hair(hair, hair_style)
+        if hair: self._hair(hair, hair_style, under_hat=bool(hat))
         if hat: self._hat(*hat) if isinstance(hat, tuple) else self._hat(hat)
         if glasses: self._glasses(glasses)
         if bandana: self._bandana(bandana)
@@ -212,10 +213,10 @@ class Blocky:
         ez = zc + 0.16 * U; ex = 0.26 * U
         # eyes (open) / eyes (closed lines) / wide eyes
         g = grp('eyes');   [eye(g, s * ex, ez) for s in (1, -1)]
-        g = grp('eyes_wide')
+        g = grp('eyes_wide')    # Roblox 'scared': bigger black ovals with a white glint
         for s in (1, -1):
-            o = T.sphere(f'{g.name}_w{s}', 1.0, (s * ex, ys(s * ex) + 0.02 * U, ez + 0.03 * U), W, (0.2 * U, 0.06 * U, 0.24 * U), seg=16, ring=10); o.parent = g
-            eye(g, s * ex, ez + 0.01 * U, 0.09, 0.13, 'p')
+            eye(g, s * ex, ez + 0.03 * U, 0.17, 0.29, 'p')
+            o = T.sphere(f'{g.name}_g{s}', 1.0, (s * ex + 0.05 * U, ys(s * ex + 0.05 * U) - 0.005 * U, ez + 0.12 * U), W, (0.05 * U, 0.03 * U, 0.06 * U), seg=10, ring=6); o.parent = g
         g = grp('eyes_shut')
         for s in (1, -1):
             o = T.tube(f'{g.name}_l{s}', [(s * ex - 0.12 * U, ys(s * ex) + 0.02 * U, ez), (s * ex, ys(s * ex), ez - 0.06 * U), (s * ex + 0.12 * U, ys(s * ex) + 0.02 * U, ez)], 0.03 * U, K, g)
@@ -233,7 +234,7 @@ class Blocky:
         def mouth_open(key, w, h, z=mz, col=R):
             g = grp(key)
             o = T.sphere(f'{g.name}_m', 1.0, (0, y0 + 0.02 * U, z), K, (w * U, 0.05 * U, h * U), seg=20, ring=12); o.parent = g
-            o2 = T.sphere(f'{g.name}_t', 1.0, (0, y0 - 0.005 * U, z - h * 0.35 * U), col, (w * 0.6 * U, 0.04 * U, h * 0.4 * U), seg=16, ring=8); o2.parent = g
+            # (Roblox mouths are plain black: no tongue disc)
             return g
         mouth_open('open', 0.17, 0.17); mouth_open('scream', 0.24, 0.3, mz - 0.04 * U)
         g = grp('grin')   # big D smile: dark half-disc with white teeth strip
@@ -261,9 +262,13 @@ class Blocky:
         self.expr = expr; self.set_face(*self.EXPR[expr], f=f)
 
     # ---------------------------------------------------------------- looks
-    def _hair(self, c, style):
+    def _hair(self, c, style, under_hat=False):
         U, hr, hh = self.U, self.hr, self.hh; M = mat(f'hair{c}', c, rough=0.7); z = hh + 0.04 * U
         if style == 'bald': return
+        if under_hat:      # only what shows below a hat: the back, plus long hair (a full cap pokes through the crown)
+            rbox(f'{self.name}.hairb', (2.06 * hr, 0.8 * U, 0.85 * U), (0, 0.32 * U, z - 0.5 * U), M, self.head, 0.15 * U)
+            if style == 'long': rbox(f'{self.name}.hairl', (2.1 * hr, 0.7 * U, 1.6 * U), (0, 0.35 * U, z - 0.85 * U), M, self.head, 0.18 * U)
+            return
         cap = rbox(f'{self.name}.hair', (2.08 * hr, 2.08 * hr, 0.42 * U), (0, 0.03 * U, z - 0.05 * U), M, self.head, 0.18 * U)
         back = rbox(f'{self.name}.hairb', (2.06 * hr, 0.8 * U, 0.85 * U), (0, 0.32 * U, z - 0.45 * U), M, self.head, 0.15 * U)
         if style in ('messy', 'spiky'):
@@ -334,7 +339,7 @@ class Blocky:
         """Dark smudges on the face and shirt (poor district workers)."""
         U, hr = self.U, self.hr; K = mat('Soot', '#2a2522', rough=0.9, haze=False); r = random.Random(len(self.name) * 7)
         zc = self.hh / 2 + 0.04 * U
-        for i in range(0 if NO_FACE else int(1 + amt * 2)):      # cheek/chin smudges only (eyes stay readable); none on blank heads
+        for i in range(0):      # no face smudges: on a Roblox face any dark dot reads as an extra eye or mouth
             x = r.choice((-1, 1)) * r.uniform(0.3, 0.55) * hr; z = zc + r.uniform(-0.42, -0.12) * U; y = -math.sqrt(max(hr * hr - x * x, 0)) - 0.005 * U
             o = T.sphere(f'{self.name}.soot{i}', 1.0, (x, y, z), K, (r.uniform(.08, .16) * U, 0.02 * U, r.uniform(.05, .1) * U), seg=12, ring=6); o.parent = self.head
         for i in range(int(3 + amt * 4)):
