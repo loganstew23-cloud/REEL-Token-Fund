@@ -41,17 +41,19 @@ def gkey(f, nod, lid, mo=(1, 1, 1)):
     gr.rotation_euler = (rad(nod), 0, 0); gr.keyframe_insert('rotation_euler', frame=f)
     for l in G['lids']: l.rotation_euler = (rad(lid), 0, 0); l.keyframe_insert('rotation_euler', frame=f)
     mouth.scale = mo; mouth.keyframe_insert('scale', frame=f)
-gkey(1, -7, -35); gkey(5, -8, -36)
-gkey(11, 1.5, 6); gkey(14, 0, 0)
-gkey(17, 0.5, 0, (0.55, 1.4, 4.2)); gkey(24, 1.0, -2, (0.6, 1.4, 3.6)); gkey(29, 0, 0, (1, 1, 1)); gkey(FRAMES, 0.5, 0)
+# NOTE: in world.py's lid geometry, rotation x 0..+35 is what covers the eye (drooping) and -35 shows it fully (open):
+# tested 2026-12-14 (renders at -60/-35/0/+25). So the relief lift is +34 (heavy droop) -> -42 (overshoot) -> -35 (open).
+gkey(1, -7, 34); gkey(5, -8, 36)
+gkey(11, 1.5, -42); gkey(14, 0, -35)
+gkey(17, 0.5, -35, (0.55, 1.4, 4.2)); gkey(24, 1.0, -33, (0.6, 1.4, 3.6)); gkey(29, 0, -35, (1, 1, 1)); gkey(FRAMES, 0.5, -35)
 mpos = gr.matrix_world @ Vector((0, 150, -95)) if False else Vector((0, -760 + 150, 250 - 95))
 K.exhale('breath', tuple(mpos + Vector((0, 12, 0))), (0.55, 1.0, 0.35), 15, 30, n=12, dist=260, size=(14, 62), seed=5, fade=8)
 
 # ---------------------------------------------------------------- camera: on the face, then back along the arm
 cam = B.cam((60, -300, 300), (0, -630, 275), lens=38); cam.data.clip_start = 1.0; cam.data.clip_end = 30000
-T.cam_key(cam, 1, Vector((70, -290, 292)), Vector((0, -630, 262)), lens=36, focus=360.0, fstop=5.6)
-T.cam_key(cam, 12, Vector((86, -262, 286)), Vector((0, -630, 255)), lens=35, focus=380.0)
-T.cam_key(cam, 24, Vector((150, 40, 195)), Vector((0, -520, 180)), lens=28, focus=600.0)
+T.cam_key(cam, 1, Vector((120, 40, 236)), Vector((0, -640, 196)), lens=36, focus=690.0, fstop=5.6)
+T.cam_key(cam, 12, Vector((90, -186, 220)), Vector((0, -640, 226)), lens=36, focus=465.0)
+T.cam_key(cam, 24, Vector((150, 200, 170)), Vector((0, -480, 150)), lens=28, focus=700.0)
 T.cam_key(cam, FRAMES, Vector((92, 520, 108)), Vector((6, -60, 62)), lens=26, focus=560.0)
 
 B.finish()

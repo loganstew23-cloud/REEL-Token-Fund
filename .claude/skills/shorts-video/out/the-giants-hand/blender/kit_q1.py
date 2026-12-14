@@ -330,7 +330,7 @@ def rock_mat(name='WristRockQ1'):
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.5; L.new(nz.outputs['Fac'], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
     T.add_haze(N, L, p); B._M[name] = m; return m
 
-def lava_lap(name, loc, size=(3.2, 9.0, 0.32), f0=1, f1=45, amp=0.22, period=10):
+def lava_lap(name, loc, size=(3.2, 24.0, 0.32), f0=1, f1=45, amp=0.22, period=10):
     """Bright molten rim where the lava meets the rock (world space, fixed level, small lapping bob)."""
     o = T.sphere(name, 1.0, loc, B.glow('LavaLapGlow', '#ffa53a', 7.0), size, seg=32, ring=12)
     f = f0; k = 0

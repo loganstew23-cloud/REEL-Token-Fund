@@ -65,7 +65,7 @@ mayor = W.mayor(); mayor.root.parent = R
 look_up = dict(head=(-28, 0, 0))
 for i, c in enumerate(rich):
     x, y = SPOTS[i]; rz_w = 180 + (x - 20) * 2.5          # watching the tower, slightly fanned
-    rz_c = 35 + (x - 18) * -1.5 + (15 if i % 2 else -15)           # turned out to the camera / each other for the cheer
+    rz_c = math.degrees(math.atan2(23.5 - x, -(254.0 - y))) + (6 if i % 2 else -6)   # cheer straight at the camera (its spot at c)
     ph = i % 3
     # f1-24 watch: point up / hands together / hold breath
     if i in (1, 4): c.at(1, (x, y, 0.4), rz_w, 'point', 'open', ra=(150, 5), head=(-30, 0, 0))

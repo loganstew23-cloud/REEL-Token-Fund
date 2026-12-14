@@ -24,7 +24,7 @@ W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES)
 G = W.giant(); K.giant_neck(G)
-H = W.hand(crowd_n=320)
+H = W.hand(crowd_n=240)
 K.key_hand(H, 1, 0.0); K.key_hand(H, FRAMES, 0.0)
 W.smoke_clouds(centre=(0, -400, 0))
 K.drop_clouds_between([(330, 430, 260), (300, 430, 130), (330, 820, 4), (405, 760, 7)], (0, -640, 260))   # keep the giant's face clear
