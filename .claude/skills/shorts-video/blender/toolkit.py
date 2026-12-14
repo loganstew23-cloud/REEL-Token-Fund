@@ -824,6 +824,8 @@ def render_anim(outdir, prefix='f'):
         # 24 real fps: stretch every key (and handle) x2, so frame 2k = key frame k and every odd frame is a true in-between.
         # (Time remap frame_map_* is NOT honoured by animation renders in Blender 5.x.)
         stretch_keys(2); e = s.frame_end; s.render.fps = 24; s.frame_start = 2; s.frame_end = 2 * e + 1
+    if os.environ.get('FRANGE'):     # render only part of a shot (split one shot across machines): FRANGE=lo-hi
+        lo, hi = (int(x) for x in os.environ['FRANGE'].split('-')); s.frame_start = max(s.frame_start, lo); s.frame_end = min(s.frame_end, hi)
     c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2); c.glossy_bounces = min(c.glossy_bounces, 2)
     c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
     c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
