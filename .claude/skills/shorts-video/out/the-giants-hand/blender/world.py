@@ -145,7 +145,7 @@ def bubbles(name, centre, n=8, f0=1, f1=60, r=60.0, seed=1):
     rr = random.Random(seed); out = []
     for i in range(n):
         x = centre[0] + rr.uniform(-r, r); y = centre[1] + rr.uniform(-r, r); s = rr.uniform(1.2, 3.5)
-        b = T.sphere(f'{name}{i}', 1.0, (x, y, LAVA_Z + 1.0), lava_mat(), seg=12, ring=8)
+        b = T.sphere(f'{name}{i}', 1.0, (x, y, LAVA_Z + 1.0), B.glow('LavaBubble', '#ff8a2a', 2.6), seg=12, ring=8)   # hot: lava_mat reads as dark rock on small blobs
         ph = rr.randint(0, 20); per = rr.randint(14, 24)
         f = f0 - ph
         while f < f1 + per:
