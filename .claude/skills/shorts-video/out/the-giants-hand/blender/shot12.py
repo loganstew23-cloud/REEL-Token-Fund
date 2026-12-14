@@ -16,7 +16,7 @@ rad = math.radians
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
-FRAMES = 51; KEYF = dict(a=1, b=20, c=FRAMES)
+FRAMES = 51; KEYF = dict(a=1, b=28, c=FRAMES)
 LZ = W.LAVA_Z
 
 s = B.reset(spp=spp, pct=pct)
@@ -100,14 +100,13 @@ t.at(FRAMES, (tx, ty, tz), 190, 'stand', None, **dict(CROSS, head=(0, 8, 13)))
 cam = B.cam((160, 620, 30), (10, 150, 40), lens=22); cam.data.clip_start = 0.1; cam.data.clip_end = 30000
 T.cam_key(cam, 1, Vector((84, 500, 50)), Vector((10, 150, 26)), lens=22, focus=360.0, fstop=5.6)
 T.cam_key(cam, 13, Vector((52, 432, 22)), Vector((24, 372, -22)), lens=22, focus=70.0)
-# f20 'the rich watch': low over the lava past the melting tower, looking up the fingertip at them peering over the edge
-T.cam_key(cam, 20, Vector((36, 398, -14)), Vector((24, 350, 22)), lens=18, focus=48.0)
+T.cam_key(cam, 19, Vector((40, 408, 14)), Vector((24, 366, -22)), lens=22, focus=50.0)
 def chk(f, loc, look, lens, focus):
     L = K.hw(H, loc); A = K.hw(H, look); T.cam_key(cam, f, L, A, lens=lens, focus=(K.hw(H, focus) - L).length)
 # then up to them: just past the curled tip, low, looking back up at the faces (the slope hides the floor)
-chk(29, (22.8, 340.6, 4.4), (22.6, 326.4, 8.4), 34, (22.6, 326.6, 8.6))
-chk(40, (22.9, 339.8, 4.8), (22.7, 326.4, 8.5), 37, (22.6, 326.6, 8.6))
-chk(FRAMES, (23.2, 339.0, 5.1), (23.0, 326.4, 8.6), 40, (23.2, 326.8, 8.6))
+chk(27, (22.8, 335.8, 6.3), (22.7, 326.4, 9.6), 28, (22.6, 326.6, 8.6))
+chk(40, (23.0, 335.1, 6.5), (22.9, 326.4, 9.8), 30, (22.8, 326.6, 8.6))
+chk(FRAMES, (23.3, 334.5, 6.6), (23.1, 326.4, 9.9), 31, (23.2, 326.8, 8.6))
 # molten-gold glow from the lava below the tip, warm on their shocked faces
 gl = bpy.data.lights.new('MeltGlow', 'POINT'); gl.color = (1.0, 0.5, 0.15); gl.energy = 1.4e4; gl.shadow_soft_size = 6
 go = bpy.data.objects.new('MeltGlow', gl); T.link(go); go.parent = H['root']; go.location = (22.5, 346.0, -8.0)

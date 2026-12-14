@@ -153,7 +153,7 @@ def pop(name, bottle, f, seed=1, n=16, up=4.0):
     for i in range(n):
         b = T.sphere(f'{name}_fm{i}', 1.0, tip, Fm, seg=8, ring=6)
         d = (ax + Vector((rr.uniform(-.35, .35), rr.uniform(-.35, .35), rr.uniform(-.1, .3)))).normalized()
-        sp = up * rr.uniform(0.6, 1.1); d0 = f + rr.randint(0, 6); dur = 8; sc = rr.uniform(0.08, 0.17)
+        sp = up * rr.uniform(0.6, 1.1); d0 = f + rr.randint(0, 6); dur = 8; sc = rr.uniform(0.04, 0.09)
         b.scale = (0.001,) * 3; b.keyframe_insert('scale', frame=d0 - 1)
         for t in (0.0, 0.33, 0.66, 1.0):
             b.location = tip + d * sp * t + Vector((0, 0, -1.4 * t * t)); z = sc * (0.6 + t) if t < 1 else 0.001

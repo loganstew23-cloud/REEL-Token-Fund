@@ -43,6 +43,13 @@ def lava_sky(elev=18, azim=-70, energy=3.2):
     o = bpy.data.objects.new('LavaBounce', up); T.link(o); o.rotation_euler = (rad(180 - 20), 0, rad(20))
     return sun
 
+def no_cirrus():
+    """Remove the high cirrus streaks (they swirl into rings when the camera looks steeply up)."""
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.type == 'MIX' and n.data_type == 'RGBA' and n.inputs['Factor'].links:
+            fac = n.inputs['Factor'].links[0].from_node
+            if fac.type == 'MATH' and abs(fac.inputs[1].default_value - 0.18) < 1e-4: fac.inputs[1].default_value = 0.0
+
 def lava_night():
     """Night version (shot 3): deep blue-purple sky, cool moon, the lava's orange glow lights everything from below."""
     moon = B.night(moon_energy=0.4)

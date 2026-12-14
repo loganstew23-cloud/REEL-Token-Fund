@@ -20,7 +20,7 @@ FRAMES = 63; KEYF = dict(a=1, b=27, c=50)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
-W.lava_sky()
+W.lava_sky(); W.no_cirrus()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES); W.giant(); CL = W.smoke_clouds(centre=(0, -400, 0))
 H = W.hand(crowd_n=320)
@@ -101,7 +101,7 @@ for k, f in enumerate(range(34, FRAMES + 4, 4)):
 # ---- champagne pops + confetti
 B.finish()
 for k, (b, c, f) in enumerate(((bottles[0], rich[0], 38), (bottles[1], rich[2], 41), (bottles[2], rich[7], 44))):
-    K.pop(f'pop{k}', b, f, seed=k + 1, up=4.5)
+    K.pop(f'pop{k}', b, f, seed=k + 1, up=3.5, n=12)
 K.confetti('confT', (22, 312, 53.5), 29, FRAMES, n=190, box=(70, 70, 22), fall=1.25, parent=R, seed=5, size=1.1)
 K.confetti('confP', (23, 264, 2.5), 34, FRAMES, n=150, box=(24, 22, 16), fall=0.42, parent=R, seed=8, size=0.4)
 
