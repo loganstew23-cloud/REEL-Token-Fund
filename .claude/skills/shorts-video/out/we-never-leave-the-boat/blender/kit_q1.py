@@ -20,6 +20,7 @@ def relinear():
         ad = o.animation_data
         if not ad or not ad.action: continue
         for fc in B._fcurves(ad.action):
+            if fc.data_path == 'hide_render': continue     # visibility keys stay CONSTANT
             for k in fc.keyframe_points: k.interpolation = 'LINEAR'
             fc.update()
 

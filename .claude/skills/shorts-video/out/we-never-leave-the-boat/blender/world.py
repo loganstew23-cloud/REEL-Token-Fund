@@ -326,7 +326,7 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
         a = (i - 4) / 4.0; x = a * 0.07 * L_; y = 0.03 * L_ + abs(a) ** 2 * 0.05 * L_
         T.tri_obj(f'{name}.tu{i}', [(x - 0.008 * L_, y, -0.05 * L_), (x + 0.008 * L_, y, -0.05 * L_), (x, y, -0.072 * L_)], [(0, 1, 2)], Mt, segs[0], solid=0.004 * L_)
         T.tri_obj(f'{name}.tl{i}', [(x - 0.008 * L_, y - 0.17 * L_ + 0.085 * L_ * 0 , 0.0), (x + 0.008 * L_, y - 0.17 * L_, 0.0), (x, y - 0.17 * L_, 0.022 * L_)], [(0, 1, 2)], Mt, hinge, solid=0.004 * L_)
-    hinge.rotation_euler = (rad(-mouth), 0, 0)
+    hinge.rotation_euler = (rad(mouth), 0, 0)   # +x opens the jaw
     return dict(root=root, segs=segs, jaw=hinge, L=L_)
 
 def _interp(prof, t):
@@ -348,9 +348,9 @@ def swim(sh, f0, f1, period=24, amp=7.0, phase=0.0):
 def snap_jaw(sh, f_open, f_shut, wide=38):
     j = sh['jaw']
     j.rotation_euler = (0, 0, 0); j.keyframe_insert('rotation_euler', frame=f_open - 6)
-    j.rotation_euler = (rad(-wide), 0, 0); j.keyframe_insert('rotation_euler', frame=f_open)
-    j.rotation_euler = (rad(-wide - 4), 0, 0); j.keyframe_insert('rotation_euler', frame=f_shut - 1)
-    j.rotation_euler = (rad(2), 0, 0); j.keyframe_insert('rotation_euler', frame=f_shut)
+    j.rotation_euler = (rad(wide), 0, 0); j.keyframe_insert('rotation_euler', frame=f_open)
+    j.rotation_euler = (rad(wide + 4), 0, 0); j.keyframe_insert('rotation_euler', frame=f_shut - 1)
+    j.rotation_euler = (rad(-2), 0, 0); j.keyframe_insert('rotation_euler', frame=f_shut)
     j.rotation_euler = (0, 0, 0); j.keyframe_insert('rotation_euler', frame=f_shut + 2)
 
 # ==================================================================================== INTERIOR: BOILER ROOM

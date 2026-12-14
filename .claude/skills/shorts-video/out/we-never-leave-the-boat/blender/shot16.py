@@ -57,7 +57,7 @@ for f, p, pitch in ((24, (-4, -302, -8), 0), (30, (-4, -284, 4), -12), (34, (-4,
                     (SNAP_F, (-4, -257, 22), -20), (SNAP_F + 3, (-4, -262, 14), -14), (46, (-4, -276, 0), -4), (52, (-4, -292, -10), 4)):
     sr.location = p; sr.rotation_euler = (rad(pitch), 0, rad(180)); sr.keyframe_insert('location', frame=f); sr.keyframe_insert('rotation_euler', frame=f)
 j = sh['jaw']
-for f, a in ((26, 0), (31, -30), (SNAP_F - 2, -44), (SNAP_F - 1, -46), (SNAP_F, 2), (SNAP_F + 2, 0)):
+for f, a in ((26, 0), (31, 30), (SNAP_F - 2, 44), (SNAP_F - 1, 46), (SNAP_F, -2), (SNAP_F + 2, 0)):   # +x opens
     j.rotation_euler = (rad(a), 0, 0); j.keyframe_insert('rotation_euler', frame=f)
 # splash: foam blobs burst around the jaws on the snap
 rr = random.Random(4); Mf = B.mat('SplashFoam', '#f2f8ff', rough=0.6)

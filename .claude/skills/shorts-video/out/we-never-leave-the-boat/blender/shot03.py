@@ -20,9 +20,9 @@ s = B.reset(spp=spp, pct=pct)
 sun = B.sunny(elev=34, azim=-140, energy=3.4)          # sun behind the ship -> sharks lit from the camera side
 T.anim_setup(FRAMES)
 
-oc = W.ocean(1, FRAMES, flow=1.2, res=10, rep=14, scale=2.6, chop=1.4); K.keep_linear(oc)
+oc = W.ocean(1, FRAMES, flow=1.2, res=9, rep=12, scale=2.6, chop=1.4); K.keep_linear(oc)
 H = W.ship_city(detail=0.6)
-K.smoke_all(H, 1, FRAMES, n=6)
+K.smoke_all(H, 1, FRAMES, n=5)
 W.spin(H['wheels'], 1, FRAMES, 0.45); K.keep_linear(H['wheels'])
 B.clouds(centre=(0, -900, 0), n=12, r=(300, 1500), z=(150, 300), size=(45, 95), seed=8)
 

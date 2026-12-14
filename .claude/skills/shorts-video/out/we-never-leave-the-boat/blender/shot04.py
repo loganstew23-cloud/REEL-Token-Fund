@@ -22,7 +22,7 @@ sun = B.sunny(elev=36, azim=-60, energy=3.4)
 T.anim_setup(FRAMES)
 
 # ================================================================ A: the what-if (exterior, ship slowing)
-oc = W.ocean(1, FRAMES, flow=0.0, res=10, rep=14, scale=2.6, chop=1.4); K.keep_linear(oc)
+oc = W.ocean(1, FRAMES, flow=0.0, res=9, rep=14, scale=2.6, chop=1.4); K.keep_linear(oc)
 y0 = oc.location.y        # water streams aft fast, then slows to a stop (the ship stops)
 for f, dy in ((1, 0.0), (8, -1.4 * 7), (16, -1.4 * 7 - 0.8 * 8), (22, -1.4 * 7 - 0.8 * 8 - 0.2 * 6), (FRAMES, -1.4 * 7 - 0.8 * 8 - 0.2 * 6)):
     oc.location.y = y0 + dy; oc.keyframe_insert('location', index=1, frame=f)
@@ -47,6 +47,7 @@ for f, a in ((1, 0), (15, 0), (20, 34), (23, 42), (24, -2), (25, 0)):     # +x o
 K.splash('sharkspray', (44, -272, 0), 15, CUT, n=10, spread=(30, 14), rise=12, size=3.5, seed=6)
 
 # ================================================================ B: the treadmill deck (own set far from the ship)
+SET_A = set(bpy.data.objects.keys())
 X0, Z0 = 4000.0, 36.7
 Mdeck = B.mat('Deck', '#b9a58a', rough=0.8)
 T.box('TDeck', (90, 70, 1.0), (X0, 8, Z0 - 0.5), Mdeck)
@@ -96,6 +97,16 @@ for k, g in enumerate(gears):
     K.spin_var(g, [(CUT, 0), (FRAMES + 2, (1 if k % 2 == 0 else -0.74) * 10 * (FRAMES + 2 - CUT))])
 B.clouds(centre=(X0, 300, 0), n=8, r=(200, 700), z=(120, 220), size=(40, 80), seed=13)
 
+SET_B = set(bpy.data.objects.keys()) - SET_A
+# render cost: each half only renders its own set (hide_render keyed, constant)
+for nm in SET_A:
+    o = bpy.data.objects[nm]
+    if o.type == 'LIGHT': continue          # keep the sun
+    o.hide_render = False; o.keyframe_insert('hide_render', frame=1); o.hide_render = True; o.keyframe_insert('hide_render', frame=CUT + 0.25)
+for nm in SET_B:
+    o = bpy.data.objects[nm]
+    if o.type == 'LIGHT': continue
+    o.hide_render = True; o.keyframe_insert('hide_render', frame=1); o.hide_render = False; o.keyframe_insert('hide_render', frame=CUT + 0.25)
 # ================================================================ camera: A (push towards the stern + shark) | cut | B (low track)
 cam = B.cam((102, -68, 9), (63, -98, 6), lens=24, focus=150, fstop=11)
 cam.data.clip_start = 0.3; cam.data.clip_end = 30000
