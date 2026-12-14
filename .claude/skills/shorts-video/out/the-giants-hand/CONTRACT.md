@@ -11,7 +11,7 @@ Same as the user's last video ("We Never Leave the Boat", `out/we-never-leave-th
 black decal faces, toy-plastic materials, no outlines; fast smooth drone camera, motion blur, DOF on close shots (B.cam(..., focus=, fstop=4..6)).
 World: hazy orange dusk sky with soft smoke clouds (`W.lava_sky()` + `W.smoke_clouds()`), glowing faceted lava sea with dark crust
 (`W.lava(1, FRAMES)`), `W.bubbles(...)`, `W.lava_splash(...)`. Shot 3 is NIGHT: `W.lava_night()` instead of `W.lava_sky()`.
-The giant `W.giant()` (stone head with glowing eyes, behind the hand at y -760; `lids` = 2 pivots: rotation x -35 = drooping tired, 0 = open).
+The giant `W.giant()` (stone head with glowing eyes, behind the hand at y -760; `lids` = 2 pivots: rotation x +34 = drooping tired, -35 = open (fixed: earlier text had it reversed)).
 The hand `H = W.hand(crowd_n=...)`: everything on it is parented to `H['root']` (pivot at the wrist top). Hand space: wrist y -60..0,
 palm y 0..170 (z 0 = street level, feet at z 0.4), fingers to y ~330 (middle finger x 22 is the longest), Toby's shack `H['shack']`,
 Mayor's balcony `H['balcony']` (he faces -Y, down the hand), gold `H['tower37']` (has '37' on its -Y face) on the middle fingertip.

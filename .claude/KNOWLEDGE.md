@@ -35,3 +35,4 @@ A short index of what past sessions learned. Each line says where the full detai
 
 ## Saving
 - Work on the session branch, then merge to `main` (user rule: every addition and note goes to main, no duplicate files). Song audio, mixes and previews stay out of git (`out/<slug>/.gitignore`).
+- (Giant's Hand 2026-12-14) Lava/emissive Voronoi mats read as dark rock on small blobs: give splashes their own hot emissive mat. Key cameras every few frames in a moving set's own space (sparse world keys clip through tilted ground). Big stone heads need a neck + dark pupils to read; sparse glowing cracks (mask by noise) beat a dense net. Cirrus swirls into rings when the camera looks straight up: W.no_cirrus(). Rate limit can kill all 4 build agents at once: resume each with SendMessage, their work is on disk.
