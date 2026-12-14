@@ -104,14 +104,26 @@ T.cam_key(cam, 19, Vector((40, 408, 14)), Vector((24, 366, -22)), lens=22, focus
 def chk(f, loc, look, lens, focus):
     L = K.hw(H, loc); A = K.hw(H, look); T.cam_key(cam, f, L, A, lens=lens, focus=(K.hw(H, focus) - L).length)
 # then up to them: just past the curled tip, low, looking back up at the faces (the slope hides the floor)
-chk(27, (22.8, 335.4, 6.2), (22.7, 326.4, 10.7), 30, (22.6, 326.6, 8.6))
-chk(40, (23.0, 334.9, 6.4), (22.9, 326.4, 10.8), 31, (22.8, 326.6, 8.6))
-chk(FRAMES, (23.3, 334.4, 6.5), (23.1, 326.4, 10.9), 32, (23.2, 326.8, 8.6))
+chk(27, (22.8, 335.4, 6.2), (22.7, 326.4, 10.1), 36, (22.6, 326.6, 8.6))
+chk(40, (23.0, 334.9, 6.4), (22.9, 326.4, 10.2), 37, (22.8, 326.6, 8.6))
+chk(FRAMES, (23.3, 334.4, 6.5), (23.1, 326.4, 10.3), 39, (23.2, 326.8, 8.6))
 # molten-gold glow from the lava below the tip, warm on their shocked faces
 gl = bpy.data.lights.new('MeltGlow', 'POINT'); gl.color = (1.0, 0.5, 0.15); gl.energy = 1.4e4; gl.shadow_soft_size = 6
 go = bpy.data.objects.new('MeltGlow', gl); T.link(go); go.parent = H['root']; go.location = (22.5, 346.0, -8.0)
 
 B.finish()
+# lead fix: a fingertip tower (and its cap) poked up across the giant's face behind the group in the close-up: hide every
+# finger tower that falls inside the close-up frame, from the whip (f24) on
+from bpy_extras.object_utils import world_to_camera_view as w2c
+s.frame_set(40)
+for o in list(bpy.data.objects):
+    if o.name.startswith('goldtower') and o.type == 'MESH':
+        p_ = w2c(s, cam, o.matrix_world.translation)
+        if -0.3 < p_.x < 1.3 and p_.z > 0:
+            for ob in [o] + list(o.children_recursive):
+                ob.hide_render = False; ob.keyframe_insert('hide_render', frame=23)
+                ob.hide_render = True; ob.keyframe_insert('hide_render', frame=24)
+s.frame_set(1)
 for o in bpy.data.objects:
     if o.name.startswith(('LavaDrift', 'meltSmoke')):
         for fc in B._fcurves(o.animation_data.action):
