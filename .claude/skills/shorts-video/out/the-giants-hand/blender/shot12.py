@@ -87,7 +87,7 @@ for k, (c, x, y) in enumerate(cast):
     c.at(FRAMES, (x, y, z), rz, 'stand', None, **dict(o1, head=(o1['head'][0] + 4, o1['head'][1], o1['head'][2])))
 t = W.toby(); t.root.parent = H['root']
 tx, ty = 24.3, 327.2; tz = gz(tx, ty)
-CROSS = dict(la=(62, -30), ra=(58, -34), le=118, re=112, head=(6, -10, 8), body=(-4, 0, 0))
+CROSS = dict(la=(30, -34, -50), ra=(24, -36, -52), le=108, re=102, head=(6, -10, 8), body=(-5, 0, 0))   # arms crossed (inward twist; tested)
 t.at(1, (tx, ty, tz), 176, 'stand', 'flat', head=(10, 0, 0))
 t.at(10, (tx, ty, tz), 176, 'stand', None, **dict(CROSS, head=(16, 0, 0)))
 t.at(22, (tx, ty, tz), 180, 'stand', 'smirk', **dict(CROSS, head=(14, 4, 6)))        # looks down at the gold: satisfied

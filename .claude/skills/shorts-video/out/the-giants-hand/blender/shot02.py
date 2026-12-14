@@ -20,6 +20,7 @@ rad = math.radians
 M = B.mat
 
 s = B.reset(spp=spp, pct=pct)
+s.render.motion_blur_shutter = 0.3           # long fly-over: keep the city readable
 W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES)
@@ -34,6 +35,22 @@ K.town_smoke(H, 1, FRAMES, [(28, 66, 24, 3.5), (-52, 118, 24, 3.8), (-8, 150, 22
 # ---------------------------------------------------------------- the rich pool deck on the middle finger
 P = K.pool_deck(H, 22.0, 212.0)
 K.clear_crowd(H, [(x, y) for x in range(10, 36, 2) for y in range(195, 230, 2)], r=1.6)
+for i in range(4): K.retex(f'FingerTop{i}', K.tile_mat('FingerTileQ1', '#f3ead6', '#e4d3b2', '#b89f78', 0.3))
+# deck life: towels, potted palms, a gold drinks bar with bottles, more rich guests
+for k, (x, y, c) in enumerate(((12.6, 222.0, '#ff6f91'), (31.4, 203.0, '#7cd1f0'), (12.4, 214.5, '#ffd166'))):
+    T.box(f'towel{k}', (1.0, 1.9, 0.04), (x, y, 0.62), M(f'Towel{c}', c, rough=0.9), rot=(0, 0, rad(8 * (k - 1)))).parent = R
+for k, (x, y) in enumerate(((11.6, 197.6), (32.4, 197.6), (11.6, 226.0))):
+    T.cyl(f'pot{k}', 0.55, 0.42, 0.8, (x, y, 1.0), M('PotTerracotta', '#c9673c', rough=0.8), seg=12).parent = R
+    W.BW.palm(f'potpalm{k}', (x, y, 1.4), 3.2, R)
+Mg = M('Gold', '#e0b23a', rough=0.25, metal=0.9)
+B.rbox('BarCounter', (5.0, 1.2, 1.1), (30.0, 225.2, 1.15), Mg, R, 0.08)
+B.rbox('BarTop', (5.3, 1.5, 0.12), (30.0, 225.2, 1.76), M('BarMarble', '#fbf6ec', rough=0.2), R, 0.03)
+for k in range(6):
+    T.cyl(f'bottle{k}', 0.09, 0.09, 0.42, (28.2 + k * 0.7, 225.4, 2.03), M(f'Bottle{k % 3}', ['#2e8b57', '#f2c14e', '#d94f70'][k % 3], rough=0.1), seg=10).parent = R
+XR = W.BW.extras([('rich', 5, (20.0, 199.6, 0.6), -10, 'stand', 'cheer', 'grin'), ('rich', 1, (24.3, 199.8, 0.6), 12, 'stand', 'clap_a|clap_b', 'happy'),
+                  ('rich', 3, (29.0, 223.6, 0.6), 180, 'stand', 'drink', 'smile'), ('rich', 0, (31.0, 223.4, 0.6), 200, 'stand', 'sip', 'smile'),
+                  ('rich', 2, (13.0, 224.0, 0.6), -150, 'stand', 'point', 'grin'), ('rich', 4, (33.0, 210.0, 0.6), 90, 'stand', 'idle', 'smirk')], 1, FRAMES, seed=7)
+for c in XR: c.root.parent = R
 def seat(x, y): return (x, y - 0.35, 1.15)                    # lounger cushion top (hand space)
 r0 = W.rich(0, 'r0'); r0.root.parent = R                       # top hat + gold chain: lounges, then raises his glass high
 r1 = W.rich(1, 'r1'); r1.root.parent = R                       # sun hat: lounges, sips
@@ -73,7 +90,14 @@ r4.face(1, 'happy'); r4.face(12, 'grin')
 sx, sy = W.toby_shack()
 K.clear_box(H, -2, 15, -44, -24, prefixes=('shack', 'hcrowd', 'line', 'cloth'))
 K.clear_crowd(H, [(x, y) for x in range(-2, 16, 2) for y in range(-44, -25, 2)], r=1.8)
-# washing line from the shack's corner to a post
+# washing line from the shack's corner to a post; packed-dirt street, slum clutter, neighbours behind
+K.retex('WristTop', K.dirt_mat())
+K.slum_clutter(H, [(2.6, -31.4, 'crate', 10), (2.2, -32.5, 'crate', -15), (9.6, -31.0, 'barrel', 0), (10.5, -31.5, 'barrel', 0), (8.3, -36.4, 'bucket', 0),
+                   (4.4, -37.4, 'sack', 0), (2.4, -38.3, 'cart', 32), (11.2, -37.2, 'crate', 30), (10.2, -38.2, 'sack', 0)])
+XF = W.BW.extras([('worker', 2, (-1.5, -26.5, 0.4), 160, 'stand', 'idle', 'smile'), ('worker', 4, (13.5, -26.0, 0.4), 200, 'stand', 'wave_a|wave_b', 'grin'),
+                  ('worker', 0, (0.8, -23.5, 0.4), 175, 'stand', 'hold', 'flat'), ('worker', 5, (15.5, -30.5, 0.4), -120, 'stand', 'idle', 'smile'),
+                  ('worker', 1, (-3.0, -31.5, 0.4), 120, 'stand', 'shrug', 'smile')], 1, FRAMES, seed=9)
+for c in XF: c.root.parent = R
 post = T.cyl('WashPost', 0.12, 0.12, 2.3, (11.0, -34.2, 1.55), M('GateWood', '#6b4a2f'), seg=8); post.parent = R
 rope = T.tube('WashRope', [(8.6, -32.6, 2.55), (9.8, -33.4, 2.42), (11.0, -34.2, 2.65)], 0.03, M('Rope', '#d8cfb8'), R)
 for k, (x, y, c) in enumerate(((9.2, -33.0, '#c94f4f'), (10.4, -33.8, '#4f7fc9'))):
@@ -104,11 +128,12 @@ def ck(f, p, l, lens, focus=None, fstop=None):
     T.cam_key(cam, f, pw, lw, lens=lens, focus=(focus if focus is not None else (lw - pw).length), fstop=fstop)
 ck(1, (22.0, 193.5, 6.5), (22.0, 212.0, 2.6), 19, fstop=4.5)
 ck(9, (22.0, 188.0, 13.0), (22.0, 214.0, 1.5), 19)
-ck(19, (18.0, 140.0, 42.0), (20.0, 240.0, 14.0), 22, focus=110)
-ck(29, (10.0, 50.0, 52.0), (14.0, 160.0, 10.0), 22, focus=120)
-ck(37, (6.0, -8.0, 26.0), (6.0, 40.0, 2.0), 23, focus=50)
-ck(45, (6.4, -42.2, 1.5), (6.5, -33.6, 1.9), 20)
-ck(FRAMES, (6.4, -40.8, 1.25), (6.5, -33.6, 1.75), 20)
+ck(17, (18.0, 152.0, 38.0), (20.0, 242.0, 12.0), 22, focus=95)
+ck(24, (13.0, 104.0, 46.0), (15.0, 196.0, 10.0), 22, focus=100)
+ck(30, (10.0, 74.0, 47.0), (12.0, 168.0, 9.0), 22, focus=100)              # slow glide over the palm city (key image)
+ck(38, (6.0, -6.0, 24.0), (6.0, 40.0, 2.0), 23, focus=50)
+ck(45, (6.4, -45.0, 1.6), (6.5, -33.6, 3.1), 25)
+ck(FRAMES, (6.4, -43.5, 1.3), (6.5, -33.6, 3.0), 26)
 B.finish()
 K.relinear()
 

@@ -15,13 +15,14 @@ import toolkit as T, blocky as B
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
-FRAMES = 45; KEYF = dict(a=1, b=26, c=FRAMES)
+FRAMES = 45; KEYF = dict(a=1, b=29, c=FRAMES)
 rad = math.radians
 M = B.mat
 Z0, Z1 = -6.5, -10.0
 
 s = B.reset(spp=spp, pct=pct)
 W.lava_night()
+K.night_sky()                                   # deep purple-blue gradient, not flat navy (lead note)
 K.stars()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES)
@@ -29,12 +30,18 @@ G = W.giant(); K.giant_neck(G)
 H = W.hand(crowd_n=350)
 R = H['root']
 K.fill_skins(H)
+K.ruler_panel(H)
 K.fix_ruler(H, (-5.0, -8.0, -11.0))       # marks moved 2 m lower, onto the upright part of the rounded side (readable)
 # slow sink with a small lurch on "sinks" (f15-18), linear drift otherwise
-for f, z in ((1, Z0), (14, Z0 - 0.9), (18, Z0 - 2.2), (FRAMES, Z1)):
+for f, z in ((1, Z0), (14, Z0 - 0.7), (18, Z0 - 1.6), (FRAMES, Z1)):
     K.key_hand(H, f, z)
 K.keep_linear(R)
 W.smoke_clouds(centre=(0, -400, 0))
+K.moon_clouds()
+_ce, _ct = Vector((-74.0, -38.9, -17.2)), Vector((-66.6, -38.9, -15.4))
+K.drop_clouds_between([_ce], _ce + (_ct - _ce).normalized() * 4000, r=320)     # no cloud blob behind Toby's head in the end close-up
+bpy.data.objects['LavaBounce'].data.energy = 4.0          # the lava glow lights the hand's underside
+T.flare('Moon', 70, (-2600, -5200, 2600), (0.85, 0.9, 1.0), strength=6.0, star=0.0, core_pow=0.6)
 W.bubbles('bub', (-118, -62), n=9, f0=1, f1=FRAMES, r=18, seed=6)
 W.bubbles('bubw', (-60, -200), n=8, f0=1, f1=FRAMES, r=70, seed=9)
 W.lava_splash('splW', (-80, -40, W.LAVA_Z + 0.5), 16, n=9, spread=(4, 5), rise=4, size=0.7, dur=8, seed=11)
@@ -86,15 +93,17 @@ T.cyl('lanternTop', 0.13, 0.06, 0.06, (0, 0, 0.01), M('LanternMetal', '#2b2b2b',
 ll = bpy.data.lights.new('LanternLight', 'POINT'); ll.energy = 60; ll.color = (1.0, 0.72, 0.4); ll.shadow_soft_size = 0.2
 lo = bpy.data.objects.new('LanternLight', ll); T.link(lo); lo.parent = lan; lo.location = (0, 0, -0.12)
 
-K.lava_light('LavaUnderGlow', (-76, -38.7, -24.5), energy=5000.0, size=10.0)
+K.lava_light('LavaUnderGlow', (-76, -38.7, -24.5), energy=1800.0, size=10.0)
+fl = bpy.data.lights.new('FaceFill', 'AREA'); fl.energy = 2500; fl.color = (1.0, 0.55, 0.25); fl.size = 5.0
+flo = bpy.data.objects.new('FaceFill', fl); T.link(flo); flo.location = (-75.5, -38.8, -21.5); T.aim(flo, Vector((-66.6, -38.7, -14.5)))   # warm lava-side fill on the worried faces
 # ---------------------------------------------------------------- camera (world space: the hand sinks past it)
 cam = B.cam((-160, 40, 30), (8, -209, 20), lens=16); cam.data.clip_start = 0.1; cam.data.clip_end = 30000
 T.cam_key(cam, 1, Vector((-160, 40, 30)), Vector((8, -209, 20)), lens=16, focus=200, fstop=5)
 T.cam_key(cam, 12, Vector((-140, 0, 2)), Vector((-60, -80, -14)), lens=22, focus=110)
-T.cam_key(cam, 20, Vector((-91, -37, -19.5)), Vector((-74, -37.5, -22.4)), lens=30, focus=17)
-T.cam_key(cam, 28, Vector((-87.5, -37.6, -20.8)), Vector((-74, -37.8, -22.6)), lens=32, focus=13.5)
+T.cam_key(cam, 20, Vector((-93, -37.2, -19.8)), Vector((-74, -37.6, -22.4)), lens=34, focus=19)
+T.cam_key(cam, 29, Vector((-89.0, -37.0, -21.2)), Vector((-74, -36.9, -22.5)), lens=40, focus=15.0)
 T.cam_key(cam, 36, Vector((-80.0, -38.6, -18.6)), Vector((-67, -38.6, -15.0)), lens=24, focus=13)
-T.cam_key(cam, FRAMES, Vector((-73.6, -38.9, -18.0)), Vector((-66.6, -38.9, -15.2)), lens=30, focus=7.4)
+T.cam_key(cam, FRAMES, Vector((-74.0, -38.9, -17.2)), Vector((-66.6, -38.9, -15.4)), lens=32, focus=7.6)
 B.finish()
 K.relinear()
 B.shake(cam, 15, 20, amp=0.01, freq=6)

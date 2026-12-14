@@ -32,7 +32,7 @@ W.bubbles('bub', (30, 360), n=10, f0=1, f1=FRAMES, r=70, seed=3)
 K.t37_plinth(H); K.t37_side_number(H)
 T.box('RedLine', (120, 1.2, 0.12), (0, -52, 0.47), B.mat('RedPaint', '#e0231c')).parent = H['root']
 # the city slid down toward the sunk wrist in shot 9: people piled on the low palm, none up on the fingertips
-K.crowd(H, 380, 14, 130, seed=21, bias=1.8)
+K.crowd(H, 260, 14, 130, seed=21, bias=1.8)          # mostly off-screen here: fewer = faster frames
 
 # ---------------------------------------------------------------- Toby (hand space, rot_z 180 = facing +Y up the finger)
 t = W.toby(); t.root.parent = H['root']

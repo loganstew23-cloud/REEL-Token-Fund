@@ -27,9 +27,10 @@ G = W.giant(); K.giant_neck(G)
 H = W.hand(crowd_n=320)
 K.key_hand(H, 1, 0.0); K.key_hand(H, FRAMES, 0.0)
 W.smoke_clouds(centre=(0, -400, 0))
+K.drop_clouds_between([(330, 430, 260), (300, 430, 130), (330, 820, 4), (405, 760, 7)], (0, -640, 260))   # keep the giant's face clear
 # smoke clouds along the dive (the camera slides past them: parallax + depth); pushed clear of the path after the camera is keyed
 DIVE = []
-for i, (p, sz) in enumerate((((420, 1900, 820), 110), ((980, 1800, 700), 120), ((330, 1350, 420), 90), ((800, 1250, 330), 85), ((560, 2300, 980), 130), ((640, 1000, 200), 60), ((150, 900, 520), 120))):
+for i, (p, sz) in enumerate((((90, 380, 340), 40), ((470, 650, 330), 45), ((560, 900, 160), 50))):
     cl = B.cloud(f'diveCloud{i}', p, size=sz, seed=40 + i)
     for c in cl.children: c.data.materials.clear(); c.data.materials.append(K.smoke_mat_light())
     cl.keyframe_insert('location', frame=1); cl.location.x += 18; cl.keyframe_insert('location', frame=FRAMES); K.keep_linear(cl)
@@ -68,23 +69,22 @@ for c in XT: c.root.parent = H['root']
 K.clear_crowd(H, [(-5.5, -54.2), (-1.5, -56.6), (3.5, -52.8), (12, -53.6), (-18.5, -54), (17.5, -56.2), (-11.5, -55.5), (9.5, -55.8)] + [(x, -50.5) for x in range(-24, -2, 2)] + [(x, -50) for x in range(6, 22, 2)], r=2.5)
 
 # ---- camera: high-sky dive past the smoke clouds -> LOW 3/4 hero (forearm, gap, giant's face) -> swing round the thumb -> gate
-cam = B.cam((700, 2150, 760), (0, -200, 0), lens=24)
+cam = B.cam((330, 430, 260), (-40, -70, -10), lens=18)
 cam.data.clip_start = 0.5; cam.data.clip_end = 30000
 gate = K.hw(H, (0, -58.6, 9.0))
-T.cam_key(cam, 1, Vector((700, 2150, 760)), Vector((0, -200, 40)), lens=24, focus=2200, fstop=5)
-T.cam_key(cam, 11, Vector((570, 1550, 430)), Vector((0, -120, -20)), lens=27, focus=1500)
-T.cam_key(cam, 20, Vector((420, 980, 120)), Vector((-50, -220, 80)), lens=32, focus=1000)
+T.cam_key(cam, 1, Vector((330, 430, 260)), Vector((-30, -60, -5)), lens=21, focus=560, fstop=5)
+T.cam_key(cam, 11, Vector((300, 430, 130)), Vector((-40, -110, 10)), lens=19, focus=500)
+T.cam_key(cam, 20, Vector((310, 640, 30)), Vector((-45, -230, 80)), lens=28, focus=700)
 T.cam_key(cam, 26, Vector((330, 820, 4)), Vector((-40, -250, 108)), lens=34, focus=800)
 T.cam_key(cam, 38, Vector((405, 760, 7)), Vector((-55, -262, 112)), lens=33, focus=760)
-T.cam_key(cam, 46, Vector((170, 440, 125)), Vector((0, 120, 20)), lens=24, focus=330)
-T.cam_key(cam, 50, Vector((105, 285, 122)), Vector((0, 40, 10)), lens=23, focus=260)
-T.cam_key(cam, 54, Vector((36, 100, 88)), Vector((0, -62, -12)), lens=22, focus=190)
-c59 = K.hw(H, (14, -84, 26)); cend = K.hw(H, (3, -90, 15.0)); signc = K.hw(H, (0, -58.6, 5.0))
-T.cam_key(cam, 60, c59, K.hw(H, (0, -58, 0)), lens=22, focus=(c59 - gate).length)
-T.cam_key(cam, FRAMES, cend, signc, lens=19, focus=(cend - gate).length)
+T.cam_key(cam, 46, Vector((330, 330, 70)), Vector((0, -40, -5)), lens=22, focus=470)
+T.cam_key(cam, 53, Vector((230, -40, 60)), Vector((0, -50, -5)), lens=22, focus=240)
+c59 = Vector((90, -120, 40)); cend = K.hw(H, (2, -74, 20.0)); signc = K.hw(H, (0, -42, 1.0))
+T.cam_key(cam, 59, c59, gate, lens=22, focus=(c59 - gate).length)
+T.cam_key(cam, FRAMES, cend, signc, lens=22, focus=(cend - gate).length)
 B.finish()
 K.relinear()
-K.clear_path(cam, DIVE, 1, 30)
+K.clear_path(cam, DIVE, 1, 26)
 B.shake(cam, 24, 38, amp=0.005, freq=5)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]

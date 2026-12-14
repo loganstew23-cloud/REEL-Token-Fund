@@ -90,12 +90,14 @@ def lava_mat():
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.name = 'LavaFlow'; L.new(tc.outputs['Object'], mp.inputs['Vector'])
     warp = N.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = 0.012; warp.inputs['Detail'].default_value = 2; L.new(mp.outputs[0], warp.inputs['Vector'])
     wv = N.new('ShaderNodeVectorMath'); wv.operation = 'MULTIPLY_ADD'; L.new(warp.outputs['Color'], wv.inputs[0]); wv.inputs[1].default_value = (40, 40, 40); L.new(mp.outputs[0], wv.inputs[2])
-    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.06; L.new(wv.outputs[0], vo.inputs['Vector'])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.04; L.new(wv.outputs[0], vo.inputs['Vector'])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.004; nz.inputs['Detail'].default_value = 3; L.new(mp.outputs[0], nz.inputs['Vector'])
     cr = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], cr.inputs['Value'])
     cr.inputs['From Min'].default_value = 0.0; cr.inputs['From Max'].default_value = 0.05            # 0 = glowing seam, 1 = crust
-    pool = N.new('ShaderNodeMapRange'); L.new(nz.outputs['Fac'], pool.inputs['Value']); pool.inputs['From Min'].default_value = 0.62; pool.inputs['From Max'].default_value = 0.45   # broad hot pools
+    pool = N.new('ShaderNodeMapRange'); L.new(nz.outputs['Fac'], pool.inputs['Value']); pool.inputs['From Min'].default_value = 0.66; pool.inputs['From Max'].default_value = 0.45   # broad hot pools
     add = N.new('ShaderNodeMath'); add.operation = 'MULTIPLY'; L.new(cr.outputs[0], add.inputs[0]); L.new(pool.outputs[0], add.inputs[1])
+    sf = N.new('ShaderNodeMath'); sf.operation = 'MULTIPLY'; L.new(pool.outputs[0], sf.inputs[0]); sf.inputs[1].default_value = 0.46
+    mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; L.new(add.outputs[0], mx.inputs[0]); L.new(sf.outputs[0], mx.inputs[1]); add = mx   # seams orange, pools yellow
     crust = N.new('ShaderNodeMapRange'); L.new(add.outputs[0], crust.inputs['Value']); crust.inputs['From Min'].default_value = 0.25; crust.inputs['From Max'].default_value = 0.6
     ramp = N.new('ShaderNodeValToRGB'); L.new(crust.outputs[0], ramp.inputs['Fac'])
     e = ramp.color_ramp.elements; e[0].color = (*B.lin('#ffe066'), 1); e[1].position = 1.0; e[1].color = (*B.lin('#2a1410'), 1)
@@ -148,10 +150,13 @@ def stone_mat():
     m = bpy.data.materials.new('GiantStone'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
     p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.85
     tc = N.new('ShaderNodeTexCoord')
-    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.07; L.new(tc.outputs['Object'], vo.inputs['Vector'])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.03; L.new(tc.outputs['Object'], vo.inputs['Vector'])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.08; L.new(tc.outputs['Object'], nz.inputs['Vector'])
     crack = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], crack.inputs['Value'])
     crack.inputs['From Min'].default_value = 0.006; crack.inputs['From Max'].default_value = 0.016; crack.inputs['To Min'].default_value = 1.0; crack.inputs['To Max'].default_value = 0.0
+    mk = N.new('ShaderNodeTexNoise'); mk.inputs['Scale'].default_value = 0.012; mk.inputs['Detail'].default_value = 1.0; L.new(tc.outputs['Object'], mk.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); L.new(mk.outputs['Fac'], mr.inputs['Value']); mr.inputs['From Min'].default_value = 0.47; mr.inputs['From Max'].default_value = 0.56
+    cm = N.new('ShaderNodeMath'); cm.operation = 'MULTIPLY'; L.new(crack.outputs[0], cm.inputs[0]); L.new(mr.outputs[0], cm.inputs[1]); crack = cm   # cracks only in patches
     col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; L.new(nz.outputs['Fac'], col.inputs['Factor'])
     col.inputs[6].default_value = (*B.lin('#6f6459'), 1); col.inputs[7].default_value = (*B.lin('#9a8a76'), 1)
     c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L.new(crack.outputs[0], c2.inputs['Factor'])
@@ -184,9 +189,11 @@ def giant(head=(0, -760, 250), name='Giant'):
         _blob(f'{name}_ear{s}', (50, 90, 120), (s * 160, -10, 0), root)
         _blob(f'{name}_shoulder{s}', (380, 300, 260), (s * 330, -60, -330), root)
     _blob(name + '_chest', (600, 320, 300), (0, -40, -420), root)
+    _blob(name + '_neck', (230, 200, 240), (0, -40, -200), root)                     # neck: no floating head
     lids = []
     for s in (-1, 1):
-        sock = T.sphere(f'{name}_eye{s}', 34, (s * 72, 122, 28), B.glow('GiantEye', '#ffb347', 4.0), seg=20, ring=12); sock.parent = root
+        sock = T.sphere(f'{name}_eye{s}', 34, (s * 72, 122, 28), B.glow('GiantEye', '#ff9a2e', 2.2), seg=20, ring=12); sock.parent = root
+        pup = T.sphere(f'{name}_pupil{s}', 15, (s * 70, 148, 24), M('GiantPupil', '#120a08', rough=0.4), seg=16, ring=10); pup.parent = root
         lid = B.empty(f'{name}_lidpiv{s}', (s * 72, 122, 62), root)
         _blob(f'{name}_lid{s}', (96, 40, 56), (0, 6, -10), lid)          # drooping heavy lid: rotate pivot x to lift
         lid.rotation_euler = (rad(-35), 0, 0); lids.append(lid)

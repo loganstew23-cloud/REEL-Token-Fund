@@ -113,7 +113,7 @@ def pool_deck(H, cx=22.0, cy=212.0):
     """Big gold-rimmed pool with loungers, umbrellas, drinks on the middle finger (between the palm and the Mayor's tip).
     Returns dict of lounger seat spots (hand space) and the pool centre."""
     root = H['root']; Mg = M('Gold', '#e0b23a', rough=0.25, metal=0.9)
-    T.box('DeckTiles', (22, 30, 0.3), (cx, cy, 0.45), M('DeckTile', '#f7f1e3', rough=0.35)).parent = root
+    T.box('DeckTiles', (22, 30, 0.3), (cx, cy, 0.45), tile_mat()).parent = root
     T.box('PoolRim', (11.6, 17.6, 0.5), (cx, cy, 0.62), Mg).parent = root
     T.box('PoolBig', (10, 16, 0.5), (cx, cy, 0.66), B.water_mat('PoolWaterQ1', '#1aa6d6', '#7fe6f5', 0.05)).parent = root
     seats = []
@@ -192,3 +192,123 @@ def stars(n=500, R=9000.0, seed=3):
         o = bpy.data.objects.new(f'star{i}', me); T.link(o)
         o.location = (R * math.cos(el) * math.cos(a), R * math.cos(el) * math.sin(a) - 400, R * math.sin(el)); o.scale = (rr.uniform(6, 16),) * 3
         o.visible_shadow = False
+
+def drop_clouds_between(cam_pts, target, r=260.0, prefix='cloud'):
+    """Delete world smoke clouds that would sit between the camera (any of cam_pts) and the target (e.g. the giant's face)."""
+    from mathutils.geometry import intersect_point_line
+    for o in [o for o in bpy.data.objects if o.name.startswith(prefix) and o.parent is None and o.type == 'EMPTY']:
+        p = o.location
+        for c in cam_pts:
+            q, t = intersect_point_line(p, Vector(c), Vector(target))
+            if 0.0 < t < 1.0 and (q - p).length < r:
+                for ch in list(o.children): bpy.data.objects.remove(ch)
+                bpy.data.objects.remove(o); break
+
+# ------------------------------------------------------------------ surface detail (close-ups): tiled deck, packed-dirt wrist, slum clutter
+def tile_mat(name='DeckTileQ1', c1='#f7f1e3', c2='#e9dcc2', grout='#c9b48e', scale=0.5):
+    """Square stone tiles with grout lines (object space, 1 tile = 1/scale m)."""
+    if name in B._M: return B._M[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.35
+    tc = N.new('ShaderNodeTexCoord'); br = N.new('ShaderNodeTexBrick'); L.new(tc.outputs['Object'], br.inputs['Vector'])
+    br.offset = 0.0; br.inputs['Scale'].default_value = scale; br.inputs['Mortar Size'].default_value = 0.02; br.inputs['Brick Width'].default_value = 1.0; br.inputs['Row Height'].default_value = 1.0
+    br.inputs['Color1'].default_value = (*B.lin(c1), 1); br.inputs['Color2'].default_value = (*B.lin(c2), 1); br.inputs['Mortar'].default_value = (*B.lin(grout), 1)
+    L.new(br.outputs['Color'], p.inputs['Base Color'])
+    T.add_haze(N, L, p); B._M[name] = m; return m
+
+def dirt_mat(name='WristDirtQ1'):
+    """Packed dirt street: patchy browns, darker wet stains, scattered pale pebbles (object space)."""
+    if name in B._M: return B._M[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.95
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.9; nz.inputs['Detail'].default_value = 8; L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    ramp = N.new('ShaderNodeValToRGB'); L.new(nz.outputs['Fac'], ramp.inputs['Fac']); e = ramp.color_ramp.elements
+    e[0].position = 0.38; e[0].color = (*B.lin('#4a3628'), 1); e[1].position = 0.62; e[1].color = (*B.lin('#a8896a'), 1)
+    mid = e.new(0.5); mid.color = (*B.lin('#7a6048'), 1)
+    vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 3.5; L.new(tc.outputs['Object'], vo.inputs['Vector'])
+    peb = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], peb.inputs['Value']); peb.inputs['From Min'].default_value = 0.12; peb.inputs['From Max'].default_value = 0.08
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(peb.outputs[0], mx.inputs['Factor']); L.new(ramp.outputs['Color'], mx.inputs[6]); mx.inputs[7].default_value = (*B.lin('#b9a88e'), 1)
+    L.new(mx.outputs[2], p.inputs['Base Color'])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.6; L.new(nz.outputs['Fac'], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
+    T.add_haze(N, L, p); B._M[name] = m; return m
+
+def retex(obj_name, mat):
+    o = bpy.data.objects.get(obj_name)
+    if o: o.data.materials.clear(); o.data.materials.append(mat)
+
+def slum_clutter(H, spots, seed=1):
+    """Crates, barrels, buckets, sacks, a hand cart on the wrist (hand space spots (x, y, kind, rot_deg)); all on the ground z 0.4."""
+    R = H['root']; Mw = M('CrateWood', '#9a7048', rough=0.85); Mb = M('BarrelWood', '#7a4f30', rough=0.8); Mr = M('BarrelHoop', '#3a3a3c', metal=0.5)
+    Mk = M('Bucket', '#8d9aa3', rough=0.5, metal=0.4); Ms = M('Sack', '#c9b38a', rough=1.0)
+    for i, (x, y, kind, rz) in enumerate(spots):
+        if kind == 'crate':
+            B.rbox(f'crate{i}', (0.9, 0.9, 0.8), (x, y, 0.8), Mw, R, 0.04, rot=(0, 0, rad(rz)))
+            if i % 2: B.rbox(f'crate{i}b', (0.7, 0.7, 0.6), (x + 0.05, y, 1.5), Mw, R, 0.04, rot=(0, 0, rad(rz + 20)))
+        elif kind == 'barrel':
+            T.cyl(f'barrel{i}', 0.42, 0.42, 1.0, (x, y, 0.9), Mb, seg=14).parent = R
+            for z in (0.62, 1.18): T.cyl(f'hoop{i}_{z}', 0.44, 0.44, 0.06, (x, y, z), Mr, seg=14).parent = R
+        elif kind == 'bucket':
+            T.cyl(f'bucket{i}', 0.22, 0.17, 0.35, (x, y, 0.575), Mk, seg=12).parent = R
+        elif kind == 'sack':
+            T.sphere(f'sack{i}', 0.4, (x, y, 0.7), Ms, (1.0, 0.8, 0.75), seg=12, ring=8).parent = R
+        elif kind == 'cart':
+            c = B.empty(f'cart{i}', (x, y, 0.4), R, (0, 0, rad(rz)))
+            B.rbox(f'cartbed{i}', (1.4, 2.2, 0.5), (0, 0, 0.75), Mw, c, 0.04)
+            for sx in (-1, 1): T.cyl(f'cartw{i}{sx}', 0.42, 0.42, 0.1, (sx * 0.78, 0, 0.42), Mb, seg=14, rot=(0, rad(90), 0)).parent = c
+            for sx in (-1, 1): T.cyl(f'carth{i}{sx}', 0.04, 0.04, 1.4, (sx * 0.5, -1.7, 0.95), Mw, seg=6, rot=(rad(80), 0, 0)).parent = c
+            for k in range(3): T.sphere(f'cartsack{i}{k}', 0.32, (-0.35 + k * 0.35, 0.3 - 0.3 * k, 1.2), Ms, (1, 0.8, 0.7), seg=10, ring=6).parent = c
+
+# ------------------------------------------------------------------ night look for shot 03 (lead 2026-12-14: deep purple-blue sky, moonlit clouds)
+def night_sky(zenith='#121a52', mid='#2e2466', horizon='#7a3a6a', strength=1.35, amb='#3a3f7a', amb_strength=0.55):
+    """Replace B.night's flat navy with a gradient dome (camera rays) + a cool ambient for everything else."""
+    w = bpy.context.scene.world; nt = w.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links
+    o = N.new('ShaderNodeOutputWorld'); bg = N.new('ShaderNodeBackground'); ab = N.new('ShaderNodeBackground')
+    tc = N.new('ShaderNodeTexCoord'); nrm = N.new('ShaderNodeVectorMath'); nrm.operation = 'NORMALIZE'; L.new(tc.outputs['Generated'], nrm.inputs[0])
+    sp = N.new('ShaderNodeSeparateXYZ'); L.new(nrm.outputs[0], sp.inputs[0])
+    ramp = N.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements
+    e[0].position = 0.0; e[0].color = (*B.lin(horizon), 1); e[1].position = 0.6; e[1].color = (*B.lin(zenith), 1)
+    m = e.new(0.14); m.color = (*B.lin(mid), 1)
+    L.new(sp.outputs['Z'], ramp.inputs['Fac']); L.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = strength
+    ab.inputs['Color'].default_value = (*B.lin(amb), 1); ab.inputs['Strength'].default_value = amb_strength
+    lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
+    L.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac']); L.new(ab.outputs[0], mx.inputs[1]); L.new(bg.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs['Surface'])
+
+def moon_clouds(n=7, seed=21):
+    """Moonlit clouds: pale lilac tops, warm lava-lit bellies, soft glow."""
+    if 'MoonCloud' not in B._M:
+        m = bpy.data.materials.new('MoonCloud'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+        p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 1.0
+        tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs['Z'], mx.inputs['Factor'])
+        mx.inputs[6].default_value = (*B.lin('#b0607a'), 1); mx.inputs[7].default_value = (*B.lin('#aab0e0'), 1)
+        L.new(mx.outputs[2], p.inputs['Base Color']); L.new(mx.outputs[2], p.inputs['Emission Color'])
+        p.inputs['Emission Strength'].default_value = 0.16 * T.gain(); B._M['MoonCloud'] = m
+    cl = B.clouds(centre=(0, -400, 0), n=n, r=(700, 2600), z=(380, 700), size=(80, 160), seed=seed)
+    for root in cl:
+        for c in root.children: c.data.materials.clear(); c.data.materials.append(B._M['MoonCloud'])
+    return cl
+
+def ruler_panel(H, y0=-42.6, y1=-34.6, z0=-3.6, z1=-12.6, step=0.5, c='#3a302c'):
+    """A painted dark panel behind the ruler (following the rounded rock), so the giant's glowing cracks don't fight the numbers."""
+    bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
+    wr = bpy.data.objects['Wrist']; we = wr.evaluated_get(deps); mw = wr.matrix_world; inv = mw.inverted(); Rm = H['root'].matrix_world; Ri = Rm.inverted()
+    ny = int(round((y1 - y0) / step)) + 1; nz = int(round((z0 - z1) / step)) + 1; grid = []
+    for iz in range(nz):
+        row = []
+        for iy in range(ny):
+            y = y0 + iy * step; z = z0 - iz * step
+            o = inv @ (Rm @ Vector((-120, y, z))); d = (inv.to_3x3() @ (Rm.to_3x3() @ Vector((1, 0, 0)))).normalized()
+            ok, loc, nrm, idx = we.ray_cast(o, d)
+            p = Ri @ (mw @ loc); n = (Ri.to_3x3() @ (mw.to_3x3() @ nrm)).normalized()
+            row.append(p + n * 0.025)
+        grid.append(row)
+    bm = bmesh.new(); vv = [[bm.verts.new(p) for p in row] for row in grid]
+    for iz in range(nz - 1):
+        for iy in range(ny - 1): bm.faces.new((vv[iz][iy], vv[iz][iy + 1], vv[iz + 1][iy + 1], vv[iz + 1][iy]))
+    o = T.mesh_obj('RulerPanel', bm, M('RulerPanelPaint', c, rough=0.8)); o.parent = H['root']
+    for k in range(1, 4):            # lift the marks/numbers clear of the panel
+        for nm in (f'num{k}', f'rulermark{k}'):
+            ob = bpy.data.objects.get(nm)
+            if ob: ob.location.x -= 0.04
+    return o

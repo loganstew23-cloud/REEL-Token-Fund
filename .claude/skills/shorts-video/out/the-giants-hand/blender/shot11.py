@@ -52,7 +52,7 @@ cam = B.cam((60, -300, 300), (0, -630, 275), lens=38); cam.data.clip_start = 1.0
 T.cam_key(cam, 1, Vector((70, -290, 292)), Vector((0, -630, 262)), lens=36, focus=360.0, fstop=5.6)
 T.cam_key(cam, 12, Vector((86, -262, 286)), Vector((0, -630, 255)), lens=35, focus=380.0)
 T.cam_key(cam, 24, Vector((150, 40, 195)), Vector((0, -520, 180)), lens=28, focus=600.0)
-T.cam_key(cam, FRAMES, Vector((78, 540, 62)), Vector((4, -160, 112)), lens=26, focus=700.0)
+T.cam_key(cam, FRAMES, Vector((92, 520, 108)), Vector((6, -60, 62)), lens=26, focus=560.0)
 
 B.finish()
 for o in bpy.data.objects:

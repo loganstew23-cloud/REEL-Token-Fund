@@ -23,7 +23,7 @@ s = B.reset(spp=spp, pct=pct)
 W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES); W.giant(); CL = W.smoke_clouds(centre=(0, -400, 0))
-H = W.hand(crowd_n=450)
+H = W.hand(crowd_n=320)
 R = H['root']
 K.hand_keys(H, [(1, -18, 9), (FRAMES, -18, 9)])
 s.frame_set(1)
@@ -102,8 +102,8 @@ for k, f in enumerate(range(34, FRAMES + 4, 4)):
 B.finish()
 for k, (b, c, f) in enumerate(((bottles[0], rich[0], 38), (bottles[1], rich[2], 41), (bottles[2], rich[7], 44))):
     K.pop(f'pop{k}', b, f, seed=k + 1, up=4.5)
-K.confetti('confT', (22, 312, 53.5), 29, FRAMES, n=260, box=(70, 70, 22), fall=1.25, parent=R, seed=5, size=1.1)
-K.confetti('confP', (23, 264, 2.5), 34, FRAMES, n=200, box=(24, 22, 16), fall=0.42, parent=R, seed=8, size=0.4)
+K.confetti('confT', (22, 312, 53.5), 29, FRAMES, n=190, box=(70, 70, 22), fall=1.25, parent=R, seed=5, size=1.1)
+K.confetti('confP', (23, 264, 2.5), 34, FRAMES, n=150, box=(24, 22, 16), fall=0.42, parent=R, seed=8, size=0.4)
 
 # ---- camera: low behind the crowd looking up at the crane -> orbit right + down onto the cheering crowd, tower behind
 cam = B.cam((0, 0, 0), (0, 1, 0), lens=20)

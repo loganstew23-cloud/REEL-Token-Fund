@@ -242,3 +242,26 @@ def balcony_dressing(H, bx=22.0, by=280.5, bz=12.3, wall_y=283.0):
     for i in range(1, 16):
         t = i / 16; x = x0 + (x1 - x0) * t; z = zt - 0.9 * math.sin(math.pi * t) - 0.12
         T.sphere(f'MBulb{i}', 0.09, (x, y - 0.25, z), B.glow(f'Bulb{cols[i % 4]}', cols[i % 4], 6.0), seg=10, ring=6).parent = root
+
+KEEP = ('Palm', 'Wrist', 'Finger', 'Thumb', 'Forearm', 'Tower', 'Mayor', 'mansion', 'goldtower', 'gtfloor', 'pool', 'tippalm', 'num',
+        'Crease', 'PalmLine', 'Red', 'spat', 'bucket', 'crate', 'barrel', 'peb', 'Gate', 'Balcony', 'toby', 'roller', 'xtra', 'MDoor', 'MWin',
+        'MPot', 'MPalm', 'MLights', 'MBulb', 'rulermark')
+def sight_line(H, cam_xy, target_xy, half_deg=7.0, near=9.0, y_max=200.0):
+    """Remove from the render (no stray shadows) the wrist shacks / palm houses / crowd standing in a narrow wedge from cam_xy
+    toward target_xy (hand space): from the low wrist the fingertip towers are otherwise completely hidden behind the palm town.
+    Leaves a street-canyon look: the town still fills the frame either side of the wedge."""
+    c = Vector(cam_xy); d0 = (Vector(target_xy) - c).normalized(); cs = math.cos(rad(half_deg)); n = 0; gone = set()
+    objs = [o for o in H['root'].children if not o.name.startswith(KEEP)]
+    objs += [o for o in bpy.data.objects if o.name.startswith('hcrowd') and o.instance_type == 'COLLECTION']
+    for o in objs:
+        p = Vector((o.location.x, o.location.y)) - c
+        if p.length < near or o.location.y > y_max or p.length < 1e-3: continue
+        if p.normalized().dot(d0) > cs:
+            for x in [o] + list(o.children_recursive): x.hide_render = True
+            gone.add(o.name); n += 1
+    for o in H['root'].children:          # parts built as separate objects: roofs, doors, chimneys, roof props, pipes
+        nm = o.name
+        for g in gone:
+            if nm.startswith(g + '_') or nm == 'aptr' + g[3:] or nm.startswith('aptr' + g[3:] + '_') or (g.startswith('shack') and nm == 'shackpipe' + g[5:]):
+                for x in [o] + list(o.children_recursive): x.hide_render = True
+    return n

@@ -17,7 +17,7 @@ import toolkit as T, blocky as B
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
 TW = 60.0                                     # forearm twist: the counting fingers face the camera
-FRAMES = 42; KEYF = dict(a=12, b=31, c=42)
+FRAMES = 42; KEYF = dict(a=12, b=31, c=41)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
@@ -75,10 +75,10 @@ toby.at(27, (-58.05, TY + 0.05, 0.4), -140, 'stand', None, la=(30, 26, 0), le=80
 toby.at(28, (-58.0, TY + 0.1, 0.4), -186, 'stand', None, la=(26, 28, TW * 0.6), le=110, ra=(120, 14, 0), re=40, body=(-4, 0, 0), head=(-18, 0, 0))
 for k, f in enumerate((29, 31, 33, 35, 37)):          # one jab + one finger per tower, sweeping left to right (5th = thumb)
     tw = 4 - 7 * k
-    toby.at(f, None, -184, 'stand', None, la=(26, 30, TW), le=126, ra=(158, 9, 0), re=0, body=(-8, tw, 0), head=(-24, tw * 0.7, 0), lift=0.03)
-    toby.at(f + 1, None, -184, 'stand', None, la=(28, 28, TW), le=122, ra=(140, 13, 0), re=26, body=(-5, tw - 2, 0), head=(-20, tw * 0.6 - 2, 0))
+    toby.at(f, None, -184, 'stand', None, la=(26, 30, TW), le=126, ra=(132, -8, 0), re=0, body=(-8, tw, 0), head=(-24, tw * 0.7, 0), lift=0.03)
+    toby.at(f + 1, None, -184, 'stand', None, la=(28, 28, TW), le=122, ra=(122, -4, 0), re=26, body=(-5, tw - 2, 0), head=(-20, tw * 0.6 - 2, 0))
     K.count(fsL, f, k + 1)
-toby.at(42, None, -184, 'stand', None, la=(26, 30, TW), le=126, ra=(150, 10, 0), re=8, body=(-6, -30, 0), head=(-22, -20, 0))
+toby.at(42, None, -184, 'stand', None, la=(26, 30, TW), le=126, ra=(130, -8, 0), re=6, body=(-6, -30, 0), head=(-22, -20, 0))
 toby.face(27, 'determined')
 
 # f22: shift Toby (all keys from f22 on) so the drum lands exactly on the line's end (x -60)
@@ -134,12 +134,12 @@ TOBY_HEAD = lambda x: HW((x, TY, 1.55))
 T.cam_key(cam, 1, HW((-57.0, -50.0, 2.15)), HW((-49.5, -50.9, 0.5)), lens=30, focus=TOBY_HEAD(-52.6), fstop=4.5)
 T.cam_key(cam, 12, HW((-60.1, -50.0, 2.0)), HW((-52.6, -50.9, 0.5)), lens=30, focus=TOBY_HEAD(-55.3))
 T.cam_key(cam, 22, HW((-62.9, -50.15, 1.85)), HW((-55.6, -51.0, 0.55)), lens=31, focus=TOBY_HEAD(-58.3))
-T.cam_key(cam, 26, HW((-61.8, -48.2, 1.6)), HW((-58.4, -50.7, 0.95)), lens=30, focus=TOBY_HEAD(-58.4))
-T.cam_key(cam, 29, HW((-59.0, -47.25, 1.3)), HW((-58.35, -50.6, 1.3)), lens=30, focus=TOBY_HEAD(-58.3))
-T.cam_key(cam, 34, HW((-59.15, -47.65, 1.2)), HW((-58.3, -50.6, 1.42)), lens=30, focus=TOBY_HEAD(-58.3))
-T.cam_key(cam, 36, HW((-60.4, -47.4, 3.6)), HW((-40.0, -45.0, 7.0)), lens=32, focus=12.0, fstop=8)
-T.cam_key(cam, 39, HW((-58.0, -42.0, 18.0)), HW((-20.0, 230.0, 14.0)), lens=40, focus=HW((-20, 260, 20)), fstop=8)
-T.cam_key(cam, FRAMES, HW((-54.0, -36.0, 46.0)), HW((-4.0, 262.0, 6.0)), lens=50, focus=HW((-4, 262, 8)), fstop=8)
+T.cam_key(cam, 26, HW((-62.0, -52.9, 1.75)), HW((-58.4, -50.7, 1.0)), lens=31, focus=TOBY_HEAD(-58.4))
+T.cam_key(cam, 29, HW((-60.0, -54.7, 2.2)), HW((-52.0, -20.0, 5.5)), lens=34, focus=TOBY_HEAD(-58.3), fstop=5.6)
+T.cam_key(cam, 35, HW((-58.9, -55.4, 2.45)), HW((-36.0, 160.0, 4.0)), lens=46, focus=TOBY_HEAD(-58.3))
+T.cam_key(cam, FRAMES, HW((-58.6, -55.6, 2.5)), HW((-24.0, 285.0, 9.0)), lens=52, focus=TOBY_HEAD(-58.3), fstop=6.3)
+# from the low wrist the fingertip towers hide behind the palm town: clear a street-canyon sight line toward them
+print('sight line hid', K.sight_line(H, (-58.7, -55.5), (-12.0, 285.0), half_deg=9.0, near=5.0))
 B.finish()
 for o in (line,):                              # paint grows linearly with the drum, no ease overshoot past the drum
     for fc in B._fcurves(o.animation_data.action):

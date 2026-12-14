@@ -23,7 +23,7 @@ s = B.reset(spp=spp, pct=pct)
 W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES); G = W.giant(); CL = W.smoke_clouds(centre=(0, -400, 0))
-H = W.hand(crowd_n=520)
+H = W.hand(crowd_n=420)
 R = H['root']
 T.box('RedLine', (120, 1.2, 0.12), (0, -52, 0.47), B.mat('RedPaint', '#e0231c')).parent = R
 # the tip: anticipation, a hard lurch with overshoot, settle at the CONTRACT pose (09: z -21 -> -30, x 13 -> 24)
@@ -44,6 +44,14 @@ LANE = 11.0
 K.clear_crowd([(LANE + dx, y) for y in range(110, 215, 3) for dx in (-6, 0, 6)], r=3.4)
 K.slide_crowd(H, 14, FRAMES, dist=(14, 48), seed=9, ymin=-5)
 heroes = []
+def ride(obj, f0, dist, period=3, spin=0.0):
+    """Key a prop on the SAME frames + slide curve as its rider (slider), so rider and prop never part."""
+    y0 = obj.location.y; rz = obj.rotation_euler.z
+    for f in (1, f0 - 2):
+        obj.keyframe_insert('location', frame=f); obj.keyframe_insert('rotation_euler', frame=f)
+    for k, f in enumerate(range(f0, FRAMES + period + 1, period)):
+        obj.location.y = y0 - K.slide_y(f, f0, FRAMES, dist); obj.rotation_euler.z = rz + spin * k
+        obj.keyframe_insert('location', frame=f); obj.keyframe_insert('rotation_euler', frame=f)
 def slider(c, x, y, f0, dist, poses=('panic_a', 'panic_b'), expr='scream', spin=0.0, z=0.4, rz=180, sit=None, period=3, **over):
     """A character sliding down the lane, facing uphill (rz 180 = facing +Y, to the camera), alternating panic poses."""
     c.root.parent = R
@@ -62,12 +70,12 @@ def slider(c, x, y, f0, dist, poses=('panic_a', 'panic_b'), expr='scream', spin=
 
 # rich on a gold lounger (sitting, arms up) + the lounger itself
 lg = BW.lounger('slLounger', (LANE - 0.4, 186.0, 0.4), 180, gold=True, parent=R)
-K.slide(lg, 15, FRAMES, K.slide_y(FRAMES, 15, FRAMES, 18), spin=0.0)
+ride(lg, 15, 18)
 slider(W.rich(0, 'sr0'), LANE - 0.4, 185.8, 15, 18, poses=('sit',), sit=0.4 + 0.55, la=(160, 30), ra=(160, 30), le=20, re=20, head=(-15, 0, 0))
 # sun-hat lady in a pink pool float
 fl = BW.floatie('slFloat', (LANE + 2.6, 193.0, 0.62), '#ff6fa5', R)
-K.slide(fl, 16, FRAMES, K.slide_y(FRAMES, 16, FRAMES, 22), spin=2.4)
-slider(W.rich(1, 'sr1'), LANE + 2.6, 193.0, 16, 22, poses=('sit',), sit=0.62 + 0.05, rz=180, la=(150, 40), ra=(120, 40), le=30, re=30, spin=12)
+ride(fl, 16, 22, spin=rad(12))
+slider(W.rich(1, 'sr1'), LANE + 2.6, 193.0, 16, 22, poses=('sit',), sit=0.62 + 0.05, rz=180, la=(150, 40), ra=(120, 40), le=30, re=30, spin=12, period=3)
 # snack cart (rolls, slews)
 ct = K.cart('slCart', (LANE + 4.0, 178.0, 0.4), R, rot_z=90)
 K.slide(ct, 14, FRAMES, K.slide_y(FRAMES, 14, FRAMES, 20), spin=0.5)
@@ -89,11 +97,17 @@ K.slide(um, 18, FRAMES, K.slide_y(FRAMES, 18, FRAMES, 22), spin=3.0)
 #      the steep palm street to the boiling wrist
 cam = B.cam((0, 0, 0), (0, 1, 0), lens=18)
 cam.data.clip_start = 0.3; cam.data.clip_end = 30000
-T.cam_key(cam, 1, Vector((180, 365, 72)), Vector((0, 55, -6)), lens=18)
-T.cam_key(cam, 11, Vector((150, 322, 64)), Vector((0, 70, 4)), lens=18)
+T.cam_key(cam, 1, Vector((175, 385, 125)), Vector((22, 75, -12)), lens=18)
+T.cam_key(cam, 11, Vector((150, 340, 108)), Vector((0, 80, 2)), lens=18)
 K.cam_hand(cam, H, 21, (40.0, 228.0, 22.0), (LANE, 150.0, 0.0), lens=20)
-K.cam_hand(cam, H, 29, (13.5, 205.0, 5.5), (LANE, 135.0, -3.0), lens=21, focus_h=(LANE, 178.0, 1.0), fstop=5.0)
-K.cam_hand(cam, H, FRAMES, (12.0, 179.0, 2.5), (LANE, 115.0, -2.0), lens=22, focus_h=(LANE, 168.0, 1.0), fstop=5.0)
+# the close track is keyed every 4 frames IN HAND SPACE: per-axis world-space easing on the 24 deg slope dipped the lens
+# under the finger surface between sparse keys (black frame at f38)
+P0, L0, F0 = Vector((13.5, 205.0, 5.0)), Vector((LANE, 135.0, 0.0)), Vector((LANE, 178.0, 1.0))
+P1, L1, F1 = Vector((11.8, 174.0, 2.2)), Vector((LANE, 115.0, 2.5)), Vector((LANE, 168.0, 1.0))
+for f in (29, 33, 37, 41, FRAMES):
+    t = (f - 29) / (FRAMES - 29); e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+    K.cam_hand(cam, H, f, tuple(P0.lerp(P1, e)), tuple(L0.lerp(L1, e)), lens=21 + t, focus_h=tuple(F0.lerp(F1, e)), fstop=5.0)
+K.cam_hand(cam, H, 25, (26.0, 216.0, 11.0), (LANE, 140.0, -1.5), lens=20.5)
 for cl in CL:
     if (cl.matrix_world.translation - cam.matrix_world.translation).length < 700:
         for o in [cl] + list(cl.children_recursive): bpy.data.objects.remove(o, do_unlink=True)
