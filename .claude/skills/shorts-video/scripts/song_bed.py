@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Background music from a real song the user supplies: strip the vocals, make it twice as long, play it at 2x speed.
-usage: song_bed.py <song file> <outdir> <duration> [--first 60] [--start 0] [--pitch] [--lufs -27]
+usage: song_bed.py <song file> <outdir> <duration> [--first 60] [--start 0] [--speed 2] [--pitch] [--lufs -27]
   (vocals come out first: the separator works best on the song at its real speed; the result is the same)   (needs /opt/demucs; see below)
   1. vocals out: demucs htdemucs --two-stems=vocals -> instrumental only (no lyrics, no singing)
   2. twice as long: the instrumental played twice, joined with a 2 s crossfade
@@ -21,7 +21,8 @@ run('/opt/demucs/bin/python', '-m', 'demucs', '--two-stems=vocals', '-n', 'htdem
 inst = glob.glob(os.path.join(work, 'htdemucs', '*', 'no_vocals.wav'))[0]
 dbl = os.path.join(work, 'double.wav')
 run('ffmpeg', '-v', 'error', '-y', '-i', inst, '-i', inst, '-filter_complex', '[0][1]acrossfade=d=2:c1=tri:c2=tri', dbl)
-speed = 'asetrate=44100*2,aresample=44100' if pitch else 'atempo=2.0'
+SPD = float(a[a.index('--speed') + 1]) if '--speed' in a else 2.0      # 1 = real speed
+speed = 'anull' if SPD == 1 else (f'asetrate=44100*{SPD},aresample=44100' if pitch else f'atempo={SPD}')
 sped = os.path.join(work, 'sped.wav'); run('ffmpeg', '-v', 'error', '-y', '-i', dbl, '-af', speed, sped)
 blen = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
 while blen(sped) < dur + 0.5:   # source too short for the video: loop it back to its start with a 1 s crossfade
