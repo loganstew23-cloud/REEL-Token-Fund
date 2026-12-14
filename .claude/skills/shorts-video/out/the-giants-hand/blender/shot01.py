@@ -19,6 +19,7 @@ FRAMES = 65; KEYF = dict(a=1, b=34, c=FRAMES)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
+s.render.motion_blur_shutter = 0.35          # the fly-over is very fast: a shorter shutter keeps the city readable
 W.lava_sky()
 T.anim_setup(FRAMES)
 W.lava(1, FRAMES)
@@ -77,9 +78,9 @@ T.cam_key(cam, 26, Vector((330, 820, 4)), Vector((-40, -250, 108)), lens=34, foc
 T.cam_key(cam, 38, Vector((405, 760, 7)), Vector((-55, -262, 112)), lens=33, focus=760)
 T.cam_key(cam, 46, Vector((170, 440, 125)), Vector((0, 120, 20)), lens=24, focus=330)
 T.cam_key(cam, 50, Vector((105, 285, 122)), Vector((0, 40, 10)), lens=23, focus=260)
-T.cam_key(cam, 54, Vector((40, 110, 90)), Vector((0, -45, 0)), lens=22, focus=180)
+T.cam_key(cam, 54, Vector((36, 100, 88)), Vector((0, -62, -12)), lens=22, focus=190)
 c59 = K.hw(H, (14, -84, 26)); cend = K.hw(H, (3, -90, 15.0)); signc = K.hw(H, (0, -58.6, 5.0))
-T.cam_key(cam, 59, c59, K.hw(H, (0, -58, 0)), lens=22, focus=(c59 - gate).length)
+T.cam_key(cam, 60, c59, K.hw(H, (0, -58, 0)), lens=22, focus=(c59 - gate).length)
 T.cam_key(cam, FRAMES, cend, signc, lens=19, focus=(cend - gate).length)
 B.finish()
 K.relinear()

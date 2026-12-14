@@ -16,7 +16,7 @@ rad = math.radians
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
-FRAMES = 51; KEYF = dict(a=1, b=24, c=FRAMES)
+FRAMES = 51; KEYF = dict(a=1, b=28, c=FRAMES)
 LZ = W.LAVA_Z
 
 s = B.reset(spp=spp, pct=pct)
@@ -98,7 +98,7 @@ t.at(FRAMES, (tx, ty, tz), 190, 'stand', None, **dict(CROSS, head=(0, 8, 13)))
 
 # ---------------------------------------------------------------- camera: wide -> low over the melting tower -> up to the tip
 cam = B.cam((160, 620, 30), (10, 150, 40), lens=22); cam.data.clip_start = 0.1; cam.data.clip_end = 30000
-T.cam_key(cam, 1, Vector((118, 486, 48)), Vector((8, 140, 34)), lens=22, focus=360.0, fstop=5.6)
+T.cam_key(cam, 1, Vector((84, 500, 50)), Vector((10, 150, 26)), lens=22, focus=360.0, fstop=5.6)
 T.cam_key(cam, 13, Vector((52, 432, 22)), Vector((24, 372, -22)), lens=22, focus=70.0)
 T.cam_key(cam, 18, Vector((40, 410, 16)), Vector((24, 368, -24)), lens=22, focus=55.0)
 def chk(f, loc, look, lens, focus):
