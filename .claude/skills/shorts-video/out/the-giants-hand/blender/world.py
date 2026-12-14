@@ -225,7 +225,7 @@ def giant(head=(0, -760, 250), name='Giant'):
         pup = T.sphere(f'{name}_pupil{s}', 15, (s * 70, 148, 24), M('GiantPupil', '#120a08', rough=0.4), seg=16, ring=10); pup.parent = root
         lid = B.empty(f'{name}_lidpiv{s}', (s * 72, 122, 62), root)
         _blob(f'{name}_lid{s}', (96, 40, 56), (0, 6, -10), lid)          # drooping heavy lid: rotate pivot x to lift
-        lid.rotation_euler = (rad(-35), 0, 0); lids.append(lid)
+        lid.rotation_euler = (rad(-35), 0, 0); lids.append(lid)   # NOTE: +34 = drooping, -35 = open
     return dict(root=root, head=hd, lids=lids)
 
 # ==================================================================================== THE HAND + TOWN
