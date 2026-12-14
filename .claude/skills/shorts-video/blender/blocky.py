@@ -76,7 +76,29 @@ def sunny(elev=38, azim=-35, energy=3.2, top='#4f93d8', mid='#8cc0ea', horizon='
     cr.elements[1].position = 0.55; cr.elements[1].color = (*lin(top), 1)
     e = cr.elements.new(0.16); e.color = (*lin(mid), 1)
     L.new(sep2.outputs['Z'], ramp.inputs['Fac'])
-    L.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = T.gain() * 0.85
+    # sun glow + faint high cirrus streaks (user 2026-12-14: 'make the sky and clouds look good')
+    se, sa = math.radians(elev), math.radians(azim)
+    sd = N.new('ShaderNodeVectorMath'); sd.operation = 'DOT_PRODUCT'; L.new(nrm.outputs[0], sd.inputs[0])
+    sd.inputs[1].default_value = (math.cos(se) * math.sin(sa), -math.cos(se) * math.cos(sa), math.sin(se))
+    def mth(op, a, b):
+        n = N.new('ShaderNodeMath'); n.operation = op
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)): n.inputs[i].default_value = x
+            else: L.new(x, n.inputs[i])
+        return n.outputs[0]
+    dpos = mth('MAXIMUM', sd.outputs['Value'], 0.0)
+    halo = mth('ADD', mth('MULTIPLY', mth('POWER', dpos, 12.0), 0.35), mth('MULTIPLY', mth('POWER', dpos, 300.0), 1.6))
+    glowc = N.new('ShaderNodeMix'); glowc.data_type = 'RGBA'; glowc.blend_type = 'ADD'; L.new(halo, glowc.inputs['Factor'])
+    L.new(ramp.outputs['Color'], glowc.inputs[6]); glowc.inputs[7].default_value = (1.0, 0.93, 0.78, 1)
+    st = N.new('ShaderNodeMapping'); st.inputs['Scale'].default_value = (0.7, 0.7, 6.0); L.new(nrm.outputs[0], st.inputs['Vector'])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0; nz.inputs['Detail'].default_value = 3.0; L.new(st.outputs[0], nz.inputs['Vector'])
+    band = N.new('ShaderNodeMapRange'); band.interpolation_type = 'SMOOTHSTEP'; L.new(nz.outputs['Fac'], band.inputs['Value'])
+    band.inputs['From Min'].default_value = 0.52; band.inputs['From Max'].default_value = 0.72
+    up = N.new('ShaderNodeMapRange'); up.interpolation_type = 'SMOOTHSTEP'; L.new(sep2.outputs['Z'], up.inputs['Value'])
+    up.inputs['From Min'].default_value = 0.06; up.inputs['From Max'].default_value = 0.35
+    cir = N.new('ShaderNodeMix'); cir.data_type = 'RGBA'; L.new(mth('MULTIPLY', mth('MULTIPLY', band.outputs[0], up.outputs[0]), 0.35), cir.inputs['Factor'])
+    L.new(glowc.outputs[2], cir.inputs[6]); cir.inputs[7].default_value = (1, 1, 1, 1)
+    L.new(cir.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = T.gain() * 0.85
     amb_bg.inputs['Color'].default_value = (*lin('#9cc4ec'), 1); amb_bg.inputs['Strength'].default_value = amb
     lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
     L.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac']); L.new(amb_bg.outputs[0], mx.inputs[1]); L.new(bg.outputs[0], mx.inputs[2])
@@ -93,17 +115,36 @@ def night(moon_energy=0.35):
     T.HAZE[:] = [lin('#14224a'), 150.0, 3500.0, 0.85]
     return T.sun(elev=30, azim=150, energy=moon_energy, color=(0.62, 0.72, 1.0), angle=2.0)
 
-def cloud(name, loc, size=40.0, seed=1, n=7):
-    """Puffy low-poly cumulus: a cluster of flat-shaded icospheres with a flat-ish bottom."""
-    r = random.Random(seed); C = mat('Cloud', '#ffffff', rough=0.9, haze=False)
+def cloud_mat():
+    """Soft cumulus shading (user 2026-12-14 'make the sky and clouds look good'): bright white tops, cool blue-grey
+    undersides (per-puff Generated Z), a little self-glow so they never go grey, no haze."""
+    if 'CloudSoft' in _M: return _M['CloudSoft']
+    m = bpy.data.materials.new('CloudSoft'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 1.0
+    try: p.inputs['Specular IOR Level'].default_value = 0.0
+    except Exception: pass
+    tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['Z'], mr.inputs['Value'])
+    mr.inputs['From Min'].default_value = 0.08; mr.inputs['From Max'].default_value = 0.6
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mr.outputs[0], mx.inputs['Factor'])
+    mx.inputs[6].default_value = (*lin('#b9cbe3'), 1); mx.inputs[7].default_value = (*lin('#ffffff'), 1)
+    L.new(mx.outputs[2], p.inputs['Base Color'])
+    p.inputs['Emission Color'].default_value = (*lin('#eef5ff'), 1); p.inputs['Emission Strength'].default_value = 0.22 * T.gain()
+    _M['CloudSoft'] = m; m.diffuse_color = (1, 1, 1, 1); return m
+
+def cloud(name, loc, size=40.0, seed=1, n=12):
+    """Fluffy cumulus: a dome of smooth puffs (big in the middle, small at the edges) on a flat base."""
+    r = random.Random(seed); C = cloud_mat()
     root = bpy.data.objects.new(name, None); T.link(root); root.location = loc
     for k in range(n):
-        s = size * r.uniform(0.35, 0.6); x = r.uniform(-1, 1) * size * 0.8; y = r.uniform(-0.3, 0.3) * size; z = r.uniform(0, 0.35) * size
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        x = r.uniform(-1, 1) * size * 0.85; y = r.uniform(-0.35, 0.35) * size
+        mid = 1.0 - min(1.0, abs(x) / (size * 0.95))                     # 1 in the middle -> 0 at the ends
+        s = size * (0.22 + 0.38 * mid) * r.uniform(0.8, 1.15); z = s * 0.15 + mid * size * r.uniform(0.05, 0.25)
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
         for v in bm.verts:
-            v.co.z = max(v.co.z, -0.35)
-            v.co += Vector((r.uniform(-.08, .08), r.uniform(-.08, .08), r.uniform(-.08, .08)))
-        o = T.mesh_obj(f'{name}_{k}', bm, C); o.parent = root; o.location = (x, y, z); o.scale = (s, s * 0.8, s * 0.7)
+            v.co += v.co * (0.06 * math.sin(v.co.x * 5 + k) * math.cos(v.co.y * 4 + seed))   # lumpy
+            v.co.z = max(v.co.z, -0.3)
+        o = T.mesh_obj(f'{name}_{k}', bm, C, smooth=True); o.parent = root; o.location = (x, y, z); o.scale = (s, s * 0.85, s * 0.72)
         o.visible_shadow = False
     return root
 

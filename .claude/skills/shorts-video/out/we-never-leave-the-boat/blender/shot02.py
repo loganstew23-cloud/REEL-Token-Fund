@@ -73,6 +73,20 @@ for fc in B._fcurves(cam.animation_data.action):     # keep the camera fast thro
     for k in fc.keyframe_points: k.interpolation = 'BEZIER'; k.handle_left_type = k.handle_right_type = 'AUTO'
 B.shake(cam, 2, 40, amp=0.004, freq=5)               # light buffeting low over the waves
 W.embiggen()                                         # way bigger ship + crowds (user 2026-12-14)
+W.underwater()                                       # the camera dips under the waves here: real underwater look (user 2026-12-14)
+_rb = random.Random(9); _Mbub = B.mat('Bubble', '#e8fbff', rough=0.05, emit=0.4, haze=False)
+for _f in range(1, 40):                                    # bubble trail wherever the camera is under the surface
+    bpy.context.scene.frame_set(_f); _cm = bpy.context.scene.camera.matrix_world
+    if _cm.translation.z > -2.0: continue
+    for _k in range(6):
+        _p = _cm @ Vector((_rb.uniform(-3, 3), _rb.uniform(-5, 5), -_rb.uniform(4, 16)))
+        _p.z = min(_p.z, -1.5); T.sphere(f'bubble{_f}_{_k}', _rb.uniform(0.08, 0.3), _p, _Mbub, seg=10, ring=6)
+bpy.context.scene.frame_set(1)
+for g in [o for o in bpy.data.objects if o.name.startswith('gull') and o.animation_data and o.animation_data.action]:
+    for fc in B._fcurves(g.animation_data.action):          # gulls ride with the camera: keep them in the air when it dips under
+        if fc.data_path == 'location' and fc.array_index == 2:
+            for kp in fc.keyframe_points:
+                d = max(kp.co.y, 10.0) - kp.co.y; kp.co.y += d; kp.handle_left.y += d; kp.handle_right.y += d
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

@@ -340,8 +340,39 @@ def ship_city(seed=4, detail=1.0, paddles=True, night=False, name='Ship'):
                     pd = T.box(f'paddle{side}_{j}_{k}', (6, 1.2, 9), (0, math.cos(a) * 19, math.sin(a) * 19), Mdark, rot=(a, 0, 0)); pd.parent = e
                 H['wheels'].append(e)
                 housing.location.z = 22; housing.scale = (1, 1, 1)
-    # mast + flag on the bow
+    # ---- hull detail (user 2026-12-14 'some more detail on the ship'): waterline stripe, plate seams, railings,
+    # lifeboats on davits (only along the rich half: y > 0), bow anchors in hawse pipes, mast with radar + flags
+    T.box('band_wl', (111.6, 392, 0.8), (0, -40, 4.6), Mwhite).parent = root
+    Mseam = M('HullSeam', '#24314a', rough=0.5)
+    for side in (-1, 1):
+        for i in range(27):
+            y = -224 + i * 14
+            T.box(f'seam{side}_{i}', (0.25, 0.35, 22), (side * 55.15, y, 18 + (6 if 10 <= i % 14 <= 11 else 0) * 0), Mseam).parent = root
+        for zr in (38.0, 39.6):
+            T.cyl(f'rail{side}_{zr}', 0.18, 0.18, 376, (side * 54.4, -40, zr), Mwhite, seg=6, rot=(rad(90), 0, 0)).parent = root
+        for i in range(48):
+            T.cyl(f'post{side}_{i}', 0.15, 0.15, 3.0, (side * 54.4, -226 + i * 8, 38.2), Mwhite, seg=6).parent = root
+        for i in range(11):
+            y = 12 + i * 12.5
+            if y > 146: break
+            boat = B.rbox(f'lifeboat{side}_{i}', (3.4, 9.5, 2.6), (side * 57.6, y, 31.5), Mwhite, root, 1.0)
+            T.box(f'lbcover{side}_{i}', (3.2, 8.6, 1.4), (side * 57.6, y, 33.4), M('LifeboatOrange', '#f26a1b', rough=0.6)).parent = root
+            for dy in (-3.8, 3.8):
+                T.box(f'davit{side}_{i}_{dy}', (4.2, 0.5, 0.5), (side * 56.2, y + dy, 35.6), Mgrey).parent = root
+                T.cyl(f'davitc{side}_{i}_{dy}', 0.07, 0.07, 2.0, (side * 57.6, y + dy, 34.6), Mdark, seg=4).parent = root
+        a = B.empty(f'anchor{side}', (side * 36.8, 196, 25), root); a.rotation_euler = (0, 0, rad(-side * 28))
+        T.cyl(f'hawse{side}', 2.6, 2.6, 1.2, (side * 36.2, 196, 29.5), Mdark, seg=14, rot=(0, rad(90), rad(-side * 28))).parent = root
+        Ma = M('Anchor', '#2b2d33', rough=0.4, metal=0.6)
+        T.box(f'ashank{side}', (0.9, 1.2, 8), (0, 0, 0), Ma).parent = a
+        for k in (-1, 1):
+            T.box(f'aarm{side}{k}', (0.9, 5.0, 1.2), (0, k * 1.6, -4.0), Ma, rot=(rad(k * 25), 0, 0)).parent = a
+        T.box(f'astock{side}', (0.8, 4.0, 0.8), (0, 0, 3.6), Ma).parent = a
     mast = T.cyl('BowMast', 0.6, 0.5, 30, (0, 205, 58), Mwhite, seg=8); mast.parent = root
+    T.box('BowMastYard', (12, 0.6, 0.6), (0, 205, 68), Mwhite).parent = root
+    radar = T.box('BowRadar', (6, 1.0, 0.6), (0, 205, 73.4), Mgrey); radar.parent = root
+    for k, c in enumerate(('#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#e74c3c', '#f1c40f')):   # signal flags up the stay
+        T.box(f'sflag{k}', (0.2, 2.2, 1.6), (0, 203 - k * 3.2, 70 - k * 3.6), M(f'Flag{k % 4}', c, rough=0.7)).parent = root
+    # mast + flag on the bow
     H['root'] = root
     return H
 
@@ -366,8 +397,9 @@ def smoke(name, base, f0=1, f1=80, n=10, rise=40.0, size=8.0, rgb='#b4b4ba', dri
     """Low-poly smoke puffs rising from a stack (loop over f0..f1, 12fps units)."""
     r = random.Random(seed); Ms = M(f'Smoke{rgb}', rgb, rough=1.0, emit=0.45, haze=True); out = []
     for i in range(n):
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-        o = T.mesh_obj(f'{name}_{i}', bm, Ms); o.visible_shadow = False
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)   # soft lumpy puffs (user 2026-12-14)
+        for v in bm.verts: v.co += v.co * (0.09 * math.sin(v.co.x * 4 + i) * math.cos(v.co.z * 3 + seed))
+        o = T.mesh_obj(f'{name}_{i}', bm, Ms, smooth=True); o.visible_shadow = False; o.rotation_euler = (0, 0, r.uniform(0, 6.3))
         ph = i / n; span = f1 - f0
         for f in (f0, f1):
             t = (ph + (f - f0) / span) % 1.0
@@ -447,6 +479,19 @@ def shark(name, length=90.0, loc=(0, 0, 0), rot_z=0.0, mouth=0.0, seed=1):
         a = (i - 4) / 4.0; x = a * 0.07 * L_; y = 0.03 * L_ + abs(a) ** 2 * 0.05 * L_
         T.tri_obj(f'{name}.tu{i}', [(x - 0.008 * L_, y, -0.05 * L_), (x + 0.008 * L_, y, -0.05 * L_), (x, y, -0.072 * L_)], [(0, 1, 2)], Mt, segs[0], solid=0.004 * L_)
         T.tri_obj(f'{name}.tl{i}', [(x - 0.008 * L_, y - 0.17 * L_ + 0.085 * L_ * 0 , 0.0), (x + 0.008 * L_, y - 0.17 * L_, 0.0), (x, y - 0.17 * L_, 0.022 * L_)], [(0, 1, 2)], Mt, hinge, solid=0.004 * L_)
+    # more detail (user 2026-12-14 'a little more on the sharks'): eye glints, nostrils, pelvic + anal fins,
+    # caudal keels, a fifth gill slit, pale battle scars on the back
+    for s in (1, -1):
+        T.sphere(f'{name}.glint{s}', 0.004 * L_, (s * 0.097 * L_, 0.079 * L_, 0.052 * L_), M('EyeGlint', '#ffffff', rough=0.1, emit=0.6)).parent = segs[0]
+        T.sphere(f'{name}.nos{s}', 0.006 * L_, (s * 0.03 * L_, 0.025 * L_, 0.012 * L_), K, (1.6, 0.7, 0.5)).parent = segs[0]
+        T.box(f'{name}.gill{s}4', (0.004 * L_, 0.004 * L_, 0.11 * L_), (s * 0.126 * L_, 0.278 * L_, 0.0), M('Gill', '#3f4f60')).parent = segs[0]
+        T.tri_obj(f'{name}.pelv{s}', [(s * 0.04 * L_, 0.12 * L_, -0.07 * L_), (s * 0.04 * L_, 0.17 * L_, -0.06 * L_), (s * 0.1 * L_, 0.18 * L_, -0.1 * L_)], [(0, 1, 2)], Mb, segs[2], solid=0.006 * L_)
+        T.box(f'{name}.keel{s}', (0.01 * L_, 0.08 * L_, 0.012 * L_), (s * 0.026 * L_, 0.1 * L_, 0.0), Mb).parent = segs[3]
+    T.tri_obj(f'{name}.anal', [(0, 0.02 * L_, -0.045 * L_), (0, 0.07 * L_, -0.04 * L_), (0, 0.07 * L_, -0.085 * L_)], [(0, 1, 2)], Mb, segs[3], solid=0.006 * L_)
+    Ms = M('SharkScar', '#a9b6c2', rough=0.7); rs = random.Random(seed)
+    for k in range(4):
+        T.box(f'{name}.scar{k}', (0.004 * L_, 0.05 * L_, 0.003 * L_), (rs.uniform(-0.05, 0.05) * L_, rs.uniform(0.08, 0.2) * L_, 0.108 * L_), Ms,
+              rot=(0, 0, rad(rs.uniform(-40, 40)))).parent = segs[1]
     hinge.rotation_euler = (rad(mouth), 0, 0)   # +x opens the jaw
     return dict(root=root, segs=segs, jaw=hinge, L=L_)
 
@@ -892,6 +937,48 @@ def embiggen(S=2.6, SS=None, radius=3000.0, skip=SIZE_SKIP, cam_rel=('gull',), l
     T.HAZE[:] = [T.HAZE[0], T.HAZE[1] * S, T.HAZE[2] * S, T.HAZE[3]]
     return S
 
+
+def underwater(depth=2500.0, dens=0.0045, top=None, deep='#0c4a72'):
+    """The camera can dip under the waves (user 2026-12-14: 'make sure it looks like underwater and not just white').
+    The sea seen from below = bright cyan surface with caustic ripples (no white haze); below the troughs a blue murk
+    volume (absorption + self-lit, so it needs no sun through the opaque surface). Call AFTER embiggen/sea_scale."""
+    def under(m, rule):
+        nt = m.node_tree; N, L = nt.nodes, nt.links
+        out = next(n for n in N if n.type == 'OUTPUT_MATERIAL' and n.is_active_output)
+        src = out.inputs['Surface'].links[0].from_socket
+        geo = N.new('ShaderNodeNewGeometry'); em = N.new('ShaderNodeEmission')
+        tc = N.new('ShaderNodeTexCoord'); vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'
+        vor.inputs['Scale'].default_value = 0.05; L.new(tc.outputs['Object'], vor.inputs['Vector'])
+        mr = N.new('ShaderNodeMapRange'); L.new(vor.outputs['Distance'], mr.inputs['Value'])
+        mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 0.12; mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.0
+        col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; L.new(mr.outputs[0], col.inputs['Factor'])
+        col.inputs[6].default_value = (*B.lin('#2f9cc6'), 1); col.inputs[7].default_value = (*B.lin('#c9f3ff'), 1)
+        L.new(col.outputs[2], em.inputs['Color']); em.inputs['Strength'].default_value = T.gain() * 0.9
+        if rule == 'back': fac = geo.outputs['Backfacing']
+        else:
+            sp = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Incoming'], sp.inputs[0])
+            lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; L.new(sp.outputs['Z'], lt.inputs[0]); lt.inputs[1].default_value = 0.0
+            fac = lt.outputs[0]
+        mx = N.new('ShaderNodeMixShader'); L.new(fac, mx.inputs['Fac']); L.new(src, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+        L.new(mx.outputs[0], out.inputs['Surface'])
+    if 'Sea' in bpy.data.materials: under(bpy.data.materials['Sea'], 'back')
+    for o in [o for o in bpy.data.objects if o.name.endswith('_far') and o.type == 'MESH']:
+        m = o.active_material.copy(); m.name = 'SeaFar'; o.data.materials.clear(); o.data.materials.append(m); under(m, 'below')
+    if top is None:   # just under the lowest wave trough of any ocean, so rays from above never enter the murk
+        dg = bpy.context.evaluated_depsgraph_get(); zs = []
+        for o in bpy.data.objects:
+            if o.type == 'MESH' and any(md.type == 'OCEAN' for md in o.modifiers):
+                ev = o.evaluated_get(dg); mw = ev.matrix_world
+                zs.append(min((mw @ v.co).z for v in ev.data.vertices))
+        top = (min(zs) if zs else -2.0) - 0.5
+    vm = bpy.data.materials.new('UnderwaterMurk'); vm.use_nodes = True; nt = vm.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links
+    out = N.new('ShaderNodeOutputMaterial'); ab = N.new('ShaderNodeVolumeAbsorption'); ab.inputs['Color'].default_value = (0, 0, 0, 1)
+    ab.inputs['Density'].default_value = dens
+    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*B.lin(deep), 1); em.inputs['Strength'].default_value = dens * T.gain() * 1.1
+    ad = N.new('ShaderNodeAddShader'); L.new(ab.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs['Volume'])
+    box = T.box('UnderwaterMurk', (60000, 60000, depth), (0, 0, top - depth / 2), vm)
+    box.visible_shadow = False
+    return box
 
 def win_scale(S):
     """Building window grids stay in metres on a ship scaled by S."""
