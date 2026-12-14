@@ -1,0 +1,5 @@
+# STATUS — The Giant's Hand
+- Idea: world is always lava, 9,000 people live on a giant's hand; Toby (wrist) vs rich (fingertips); tower 37 tips it. 45 s, BOAT Roblox look.
+- Voice: voice.mp3 (ElevenLabs, 47.02 s), shots.json. Music: boat's numbers_instrumental trimmed, mix.wav (DUCK=0).
+- World + look tests done (renders/look). CONTRACT.md + AGENT_BRIEF.md written.
+- 2026-12-14: 4 build agents launched (q1 1-3, q2 4-6, q3 7-9, q4 10-12). Next: review keys, cloud helpers render, assemble, subs.
