@@ -30,6 +30,8 @@ G = W.giant(); K.giant_neck(G)
 H = W.hand(crowd_n=350)
 R = H['root']
 K.fill_skins(H)
+K.retex('WristTop_fill', K.rock_mat())
+K.retex('WristTop', K.dirt_mat())
 K.ruler_panel(H)
 K.fix_ruler(H, (-5.0, -8.0, -11.0))       # marks moved 2 m lower, onto the upright part of the rounded side (readable)
 # slow sink with a small lurch on "sinks" (f15-18), linear drift otherwise
@@ -46,6 +48,7 @@ W.bubbles('bub', (-118, -62), n=9, f0=1, f1=FRAMES, r=18, seed=6)
 W.bubbles('bubw', (-60, -200), n=8, f0=1, f1=FRAMES, r=70, seed=9)
 W.lava_splash('splW', (-80, -40, W.LAVA_Z + 0.5), 16, n=9, spread=(4, 5), rise=4, size=0.7, dur=8, seed=11)
 W.lava_splash('splW2', (-79, -33, W.LAVA_Z + 0.5), 27, n=7, spread=(3, 4), rise=3, size=0.6, dur=8, seed=12)
+K.lava_lap('LavaLap', (-77.2, -37.6, W.LAVA_Z + 0.35), f1=FRAMES)          # glowing molten rim right at the ruler: the '3' dips into it
 # giant: heavy-lidded, glowing eyes in the dark, lids sag a little more
 for lid in G['lids']:
     for f, a in ((1, -36), (20, -44), (FRAMES, -46)):

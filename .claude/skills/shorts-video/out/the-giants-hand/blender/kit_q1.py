@@ -312,3 +312,28 @@ def ruler_panel(H, y0=-42.6, y1=-34.6, z0=-3.6, z1=-12.6, step=0.5, c='#3a302c')
             ob = bpy.data.objects.get(nm)
             if ob: ob.location.x -= 0.04
     return o
+
+def rock_mat(name='WristRockQ1'):
+    """Close-up stone for the street plinth: mottled grey-brown with fine dark cracks and a few faint hot seams."""
+    if name in B._M: return B._M[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 0.9
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6; nz.inputs['Detail'].default_value = 6; L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; L.new(nz.outputs['Fac'], col.inputs['Factor'])
+    col.inputs[6].default_value = (*B.lin('#5e544b'), 1); col.inputs[7].default_value = (*B.lin('#9a8a76'), 1)
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.45; L.new(tc.outputs['Object'], vo.inputs['Vector'])
+    cr = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], cr.inputs['Value']); cr.inputs['From Min'].default_value = 0.015; cr.inputs['From Max'].default_value = 0.04
+    cr.inputs['To Min'].default_value = 1.0; cr.inputs['To Max'].default_value = 0.0
+    c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L.new(cr.outputs[0], c2.inputs['Factor']); L.new(col.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (*B.lin('#2a211c'), 1)
+    L.new(c2.outputs[2], p.inputs['Base Color'])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.5; L.new(nz.outputs['Fac'], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
+    T.add_haze(N, L, p); B._M[name] = m; return m
+
+def lava_lap(name, loc, size=(3.2, 9.0, 0.32), f0=1, f1=45, amp=0.22, period=10):
+    """Bright molten rim where the lava meets the rock (world space, fixed level, small lapping bob)."""
+    o = T.sphere(name, 1.0, loc, B.glow('LavaLapGlow', '#ffa53a', 7.0), size, seg=32, ring=12)
+    f = f0; k = 0
+    while f <= f1 + period:
+        o.location.z = loc[2] + (amp if k % 2 else -amp * 0.5); o.keyframe_insert('location', index=2, frame=f); f += period // 2; k += 1
+    return o
