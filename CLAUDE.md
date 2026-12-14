@@ -1,5 +1,7 @@
 # Working rules for this repo
 
+**Start here:** read `.claude/KNOWLEDGE.md` (lessons, commands, machine limits) and, when resuming a video, `out/<slug>/STATUS.md`. Don't reread old chats for this. After any new lesson or a video step, add one line there.
+
 ## Always-on skills (every session, every task)
 - **/caveman:caveman**: invoke it at the start of every session and reply in caveman style (short words, short sentences, no fluff) unless the user turns it off.
 - **/gia-chief-of-staff:ops-check**: invoke it at the start of every video or content session (and on "catch me up", "what should I post"): check trends, inbox/Drive if connected, and use its research step to push graphics and ideas to top tier.

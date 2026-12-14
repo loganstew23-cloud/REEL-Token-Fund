@@ -1,0 +1,35 @@
+# Knowledge base (read this instead of old chats)
+
+A short index of what past sessions learned. Each line says where the full detail lives. Keep it short: add one line per new lesson, and fix lines that go stale. Rules the user gave live in `CLAUDE.md`, `SKILL.md` and Claude Code memory; this file holds the **how**, not the rules.
+
+## Where things are
+- Shorts process: `.claude/skills/shorts-video/SKILL.md` (the user's doc, word for word) · render split: `RENDER.md` · Blender toolkit: `blender/BLENDER.md`, `blender/toolkit.py`
+- Style kits: stick men = `blender/toolkit.py` · Mervin/SAME = `blender/lowpoly.py` · Roblox/blocky = `blender/blocky.py`
+- Each video: `out/<slug>/` = `script.md`, `prompts.md`, `shots.json` (voice timing), `blender/world.py` + `shotNN.py`, `renders/` · **`out/<slug>/STATUS.md` = where that video stands and what is next** (read it first when resuming)
+- Audio: `scripts/eleven.py` (voice, align, sfx) · `scripts/song_bed.py` (user's song -> instrumental bed) · `scripts/mix_final.sh` (voice + music) · `scripts/subtitles.py` (word captions, only when asked)
+
+## Pipeline commands
+- Test one frame: `cd out/<slug>/blender && /opt/bpy/bin/python shotNN.py -- <frame|a|b|c> 30 8` (frame in 12 fps key units)
+- Render all: `WORKERS=2 PCT=50 SPP=10 bash blender/render_queue.sh out/<slug> [shots]` (resumable; skips finished frames; delete a shot's `renders/tmp/shotNN/f_*.jpg` to redo it)
+- Assemble: `python3 blender/assemble.py out/<slug>` -> `short_phone.mp4` (uses `mix.wav` if present, else `voice.mp3`)
+- Subtitles: `STYLE=word python3 scripts/subtitles.py out/<slug>` -> `short_phone_subs.mp4`
+- Song bed: `python3 scripts/song_bed.py <song> out/<slug> <video secs> [--first 60] [--start 1.1] [--speed 2]` then `ffmpeg -i voice.mp3 voice.wav` and `DUCK=0 bash scripts/mix_final.sh out/<slug> <secs>` (DUCK=0 = one steady music level)
+
+## Machine limits (cloud container)
+- 4 CPU cores, 15 GB RAM. Ocean exteriors ~5 GB per Blender process, interiors ~1 GB: run 2 exterior + 2 interior workers max. ~4-5 frames/min total at 50% / 10 spp.
+- Ocean modifier render grid is about res^2+1 per tile side (viewport lies): rep 37 / res 10 used 14 GB and got OOM-killed. Keep res <= 7 after scaling.
+- Background waits: max 2 h per `run_in_background` command; re-arm a waiter when it times out. Never `until grep Error` on logs (Cycles prints a harmless CUEW "Error opening the library" warning).
+- demucs (vocal removal) lives in `/opt/demucs` (install torch from PyPI; download.pytorch.org is blocked; model host dl.fbaipublicfiles.com is allowed).
+- Spotify/streaming links can't be downloaded: ask the user to upload the audio file or a screen recording with sound.
+
+## Blender lessons (bpy 5.3, Cycles CPU)
+- Parts float off a head when its origin isn't where parts are placed: blocky.py heads have their origin at the neck.
+- Camera clip_end defaults ~1 km: raise it (20000) for huge ocean shots or far sharks vanish.
+- Scaling a world up (`W.embiggen` in the boat short): people, waves, clouds, gulls keep their size; use anchors for close-up sets; lights energy x S^2.
+- Camera dipping under the sea shows white (haze on the sea's underside): use `W.underwater()` (murk volume + caustic underside + bubbles) or keep the camera above the troughs. Probe camera heights before rendering.
+- Things that ride with the camera (gulls) follow it under water: clamp their z.
+- Face soot dots read as extra eyes; hair pokes through hats unless built `under_hat`.
+- Smooth-shaded subdivided puffs (clouds, smoke) look far better than flat icospheres.
+
+## Saving
+- Work on the session branch, then merge to `main` (user rule: every addition and note goes to main, no duplicate files). Song audio, mixes and previews stay out of git (`out/<slug>/.gitignore`).
