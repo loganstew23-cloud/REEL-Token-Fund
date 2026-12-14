@@ -53,7 +53,7 @@ K.glint('chairGlint2', D.w((-0.45, 3.05, 0.45)), 13, size=0.28)
 K.point('GoldBounce', D.w((0.1, 2.5, 1.2)), 0.0)
 gb = bpy.data.objects['GoldBounce']; gb.data.color = (1.0, 0.75, 0.35); gb.data.shadow_soft_size = 0.5
 for f, e in ((1, 0.0), (5, 0.0), (7, 30.0), (30, 26.0)): gb.data.energy = e; gb.data.keyframe_insert('energy', frame=f)
-K.point('HatchGlow', D.w((0, -3.0, 0.7)), 70.0, (1.0, 0.55, 0.25), 0.6)
+K.point('HatchGlow', D.w((0.2, -1.6, 0.35)), 160.0, (1.0, 0.55, 0.25), 0.6)
 K.point('ChairKey', D.w((0.7, 1.6, 1.75)), 0.0, (1.0, 0.92, 0.8), 0.2)
 ck = bpy.data.objects['ChairKey']
 for f, e in ((1, 0.0), (5, 0.0), (7, 28.0), (30, 24.0)): ck.data.energy = e; ck.data.keyframe_insert('energy', frame=f)

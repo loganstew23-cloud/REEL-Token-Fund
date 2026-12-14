@@ -14,7 +14,7 @@ import kit_q1 as K
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 mode = argv[0] if argv else 'a'; pct = int(argv[1]) if len(argv) > 1 else 100; spp = int(argv[2]) if len(argv) > 2 else 16
-FRAMES = 38; KEYF = dict(a=8, b=20, c=FRAMES)
+FRAMES = 38; KEYF = dict(a=8, b=17, c=FRAMES)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
@@ -30,8 +30,8 @@ L.at(3, P0, 190, 'stand', None, la=(20, 8), ra=(25, 8), le=30, re=30, body=(4, -
 L.at(6, P0, -18, 'stand', 'grin', la=(0, 8), ra=(0, 14), le=10, re=10, body=(-3, 8, 0), head=(-4, 8, 0))   # spin round (overshoot)
 L.at(8, P0, -8, 'wave_a', 'grin')                                                                   # "I'm Louis" - wave
 L.at(10, P0, -8, 'wave_b', None); L.at(12, P0, -8, 'wave_a', None); L.at(14, P0, -8, 'wave_b', None)
-L.at(16, P0, -8, 'stand', 'tired', la=(0, 6), ra=(115, -38, 0), re=118, head=(-6, -10, 6))         # hand to the brow
-L.at(19, P0, -8, 'stand', None, la=(0, 6), ra=(112, 12, 0), re=118, head=(-4, 8, -4), body=(0, 0, 2))   # wipe across
+L.at(16, P0, -8, 'stand', 'worried', la=(0, 6), ra=(130, 20, -30), re=0, head=(24, -8, -8), body=(6, 0, 0))   # hand on the brow, head bowed into it
+L.at(19, P0, -8, 'stand', None, la=(0, 6), ra=(122, -2, -60), re=0, head=(20, 8, -2), body=(6, 0, 2))   # wipe across
 L.at(22, P0, -8, 'tired', 'smile', ra=(10, 12, 0), re=20)                                          # flick the sweat, tired grin
 L.at(26, P0, -8, 'tired', None, ra=(8, 10, 0), re=18, head=(20, 0, 10))
 L.at(29, P0, -20, 'stand', 'grin', la=(0, 6), ra=(40, 70, 0), re=10, head=(-6, -15, 0), body=(0, -8, 0))   # "The boiler room": presents
@@ -70,10 +70,13 @@ w3 = W.worker(2, 'rester'); w3.at(1, (-11.6, -0.6, 0), 70, 'tired', 'tired'); w3
 cam = B.cam((1.0, -4.4, 1.55), (1.7, -0.6, 1.25), lens=30, focus=3.8, fstop=4)
 T.cam_key(cam, 1, Vector((0.9, -4.6, 1.5)), Vector((1.6, -0.6, 1.2)), lens=30, focus=4.0, fstop=4)
 T.cam_key(cam, 12, Vector((1.35, -3.0, 1.45)), Vector((1.7, -0.6, 1.3)), lens=32, focus=2.4, fstop=4)
-T.cam_key(cam, 25, Vector((1.6, -2.05, 1.42)), Vector((1.72, -0.6, 1.36)), lens=34, focus=1.45, fstop=4)
-T.cam_key(cam, 27, Vector((1.6, -2.3, 1.5)), Vector((1.6, -0.6, 1.3)), lens=32, focus=1.7, fstop=5)     # anticipation
-T.cam_key(cam, 32, Vector((-4.6, -7.2, 4.4)), Vector((-2.2, 2.4, 1.3)), lens=18, focus=8.0, fstop=9)   # WHIP back: the room
-T.cam_key(cam, FRAMES, Vector((-5.4, -7.5, 4.8)), Vector((-2.4, 2.4, 1.2)), lens=17, focus=8.5, fstop=9)
+T.cam_key(cam, 25, Vector((1.55, -2.75, 1.42)), Vector((1.72, -0.6, 1.3)), lens=32, focus=2.15, fstop=4)   # close-up: head, shoulders, hand
+T.cam_key(cam, 27, Vector((1.55, -2.95, 1.5)), Vector((1.6, -0.6, 1.25)), lens=31, focus=2.4, fstop=5)    # anticipation
+T.cam_key(cam, 32, Vector((-3.0, -6.0, 3.0)), Vector((-1.4, 2.4, 1.4)), lens=18, focus=6.5, fstop=9)   # WHIP back: the room
+T.cam_key(cam, FRAMES, Vector((-3.6, -6.4, 3.3)), Vector((-1.6, 2.4, 1.3)), lens=17, focus=7.0, fstop=9)
+
+fl = bpy.data.lights.new('WideFill', 'AREA'); fl.energy = 1400; fl.size = 6; fl.color = (1.0, 0.66, 0.4)   # warm bounce for the wide reveal
+fo = bpy.data.objects.new('WideFill', fl); T.link(fo); fo.location = (-6.5, -5.5, 6.5); T.aim(fo, Vector((-2.5, 1.5, 0.5)))
 
 B.finish()
 K.relinear()
