@@ -39,9 +39,9 @@ cam = B.cam((420, -790, 46), (470, -650, 0), lens=22)
 cam.data.clip_start = 0.5; cam.data.clip_end = 30000
 P = [  # frame, cam, look, lens, roll
     (1,  (420, -795, 44), (470, -660, 0), 22, -4),      # still diving (continues shot 01), nose down
-    (8,  (408, -720, 7),  (560, -430, 6), 22, -10),     # pulled out of the dive, skimming low, banked
-    (20, (392, -640, 5),  (640, -330, 9), 24, -6),      # skim fast over the faceted waves: no land
-    (34, (370, -545, 9),  (700, -240, 14), 24, 6),      # bank the other way across the empty horizon
+    (8,  (408, -720, 15), (560, -430, 8), 22, -10),     # pulled out of the dive, skimming low, banked
+    (20, (392, -640, 13), (640, -330, 10), 24, -6),      # skim fast over the faceted waves: no land
+    (34, (370, -545, 15), (700, -240, 16), 24, 6),      # bank the other way across the empty horizon
     (42, (330, -490, 20), (150, -250, 40), 26, 10),     # whip left ... (ocean, forever -> one giant ship)
     (50, (215, -430, 44), (0, -200, 62), 26, 4),        # stern + smoking stacks fill the frame
     (64, (160, -230, 100), (0, -40, 62), 24, 0),         # rising along the side: wheels, city
