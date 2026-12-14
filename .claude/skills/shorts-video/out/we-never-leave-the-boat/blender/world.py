@@ -18,6 +18,7 @@ SK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 
 sys.path.insert(0, SK)
 import toolkit as T
 import blocky as B
+B.NO_FACE = True          # user 2026-12-14: no faces on the characters
 
 rad = math.radians
 M = B.mat

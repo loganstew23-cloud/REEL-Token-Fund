@@ -18,6 +18,7 @@ import toolkit as T
 rad = math.radians
 _M = {}
 FACE = set()          # objects whose keys snap (expression toggles)
+NO_FACE = False       # True = blank Roblox heads: no eyes, mouth or brows (expressions become no-ops)
 
 def lin(c):
     """'#rrggbb' or sRGB tuple -> linear."""
@@ -250,7 +251,7 @@ class Blocky:
                 determined=('flat', 'eyes', 'brow_angry'), yell=('scream', 'eyes', 'brow_angry'), happy=('grin', 'eyes_shut', None))
 
     def set_face(self, mouth, eyes, brow, f=None, key=True):
-        on = {mouth, eyes} | ({brow} if brow else set())
+        on = set() if NO_FACE else ({mouth, eyes} | ({brow} if brow else set()))
         for k, g in self.faces.items():
             g.scale = (1, 1, 1) if k in on else (0.001, 0.001, 0.001)
             if key and f is not None: g.keyframe_insert('scale', frame=f)
@@ -333,7 +334,7 @@ class Blocky:
         """Dark smudges on the face and shirt (poor district workers)."""
         U, hr = self.U, self.hr; K = mat('Soot', '#2a2522', rough=0.9, haze=False); r = random.Random(len(self.name) * 7)
         zc = self.hh / 2 + 0.04 * U
-        for i in range(int(1 + amt * 2)):      # cheek/chin smudges only (eyes stay readable)
+        for i in range(0 if NO_FACE else int(1 + amt * 2)):      # cheek/chin smudges only (eyes stay readable); none on blank heads
             x = r.choice((-1, 1)) * r.uniform(0.3, 0.55) * hr; z = zc + r.uniform(-0.42, -0.12) * U; y = -math.sqrt(max(hr * hr - x * x, 0)) - 0.005 * U
             o = T.sphere(f'{self.name}.soot{i}', 1.0, (x, y, z), K, (r.uniform(.08, .16) * U, 0.02 * U, r.uniform(.05, .1) * U), seg=12, ring=6); o.parent = self.head
         for i in range(int(3 + amt * 4)):

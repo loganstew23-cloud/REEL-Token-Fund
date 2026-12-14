@@ -181,6 +181,7 @@ def tongue(c):
     t.scale = (0.001,) * 3; return t
 
 def show_tongue(t, f, on=True):
+    if B.NO_FACE: on = False                 # blank heads: no tongue either
     _hide(t, f, on); _const([t])
 
 def snore(c, f0, f1, period=8):
