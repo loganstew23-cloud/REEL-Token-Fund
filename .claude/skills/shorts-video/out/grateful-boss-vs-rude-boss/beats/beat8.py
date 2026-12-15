@@ -32,7 +32,7 @@ def build():
     g = F.add(Z.good_owner(X['good']), z=3)
     hh = K.hand_on_heart(g.h, K.pose('heart_hand', head=-4))
     g.key(0, dir=-1, pose=hh)                                                     # still thanking his team
-    g.key(0.95, dir=-1, pose=hh).key(1.12, dir=1, pose=K.pose('stand', head=6))   # turns: someone is coming in
+    g.key(1.0, dir=-1, pose=hh).key(1.12, dir=1, pose=K.pose('stand', head=6))   # turns: someone is coming in
     g.walk(1.55, 2.0, X['good_to'], step=0.22); g.key(2.0, dir=1, pose=K.pose('stand', head=10))
     g.key(2.25, pose=K.pose('stand', head=12))                                     # pause: looks at him
 

@@ -30,7 +30,7 @@ def build():
     w = L.add(Z.staff(282)); w.key(0, dir=-1, pose='stand')
     n = L.add(Z.staff(-90)); n.walk(0.0, 1.1, 112, step=0.22); n.key(1.1, dir=1, pose='stand')
     # owner + worker wave him over
-    K.to(o, 0.3, 'wave_next', tr=0.2); K.to(w, 0.4, 'wave_next', tr=0.2)
+    K.to(o, 0.3, 'wave_next', tr=0.14); K.to(w, 0.4, 'wave_next', tr=0.12)
     for i, tt in enumerate((0.5, 0.7, 0.9)):
         o.key(tt, pose=K.pose('wave_next2' if i % 2 == 0 else 'wave_next')); w.key(tt + 0.1, pose=K.pose('wave_next2' if i % 2 == 0 else 'wave_next'))
     K.to(o, 1.12, K.pose('stand', head=-4), tr=0.18); K.to(w, 1.12, K.pose('stand', head=-4), tr=0.14)
