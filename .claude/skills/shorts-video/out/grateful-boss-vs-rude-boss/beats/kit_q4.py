@@ -20,8 +20,8 @@ POSES = dict(
     floor_sit=P(lean=8, head=42, sa=62, ea=34, sb=68, eb=30, hl=120, kl=110, hr=126, kr=116),  # on the floor, hugging knees
     walk_sad_a=P(hl=-16, kl=8, hr=18, kr=10, sa=10, ea=8, sb=-10, eb=8, lean=12, head=26),
     walk_sad_b=P(hl=18, kl=10, hr=-16, kr=8, sa=-10, ea=8, sb=10, eb=8, lean=12, head=26),
-    beg_low=P(sb=72, eb=34, sa=66, ea=38, lean=24, head=22),              # asking, eyes on the floor
-    beg_up=P(sb=72, eb=34, sa=66, ea=38, lean=20, head=-4),               # asking, looking up at him
+    beg_low=P(sb=30, eb=100, sa=24, ea=106, lean=16, head=34),            # asking: hands clasped at the chest, eyes down
+    beg_up=P(sb=30, eb=100, sa=24, ea=106, lean=10, head=-4),             # asking, looking up at him
     offer=P(lean=4, head=6, sa=-8, ea=10, sb=58, eb=18),                  # hand held out, waiting
 )
 
@@ -78,6 +78,11 @@ def hand_on_heart(h, p):
     L = math.radians(p['lean']); d, f = 0.075 * h, 0.035 * h
     return arm_ik(h, p, (-math.sin(L) * d + math.cos(L) * f, math.cos(L) * d + math.sin(L) * f), 'b', 'up')   # elbow out front
 
+def beg(h, up=False, **kw):
+    """Humble asking pose: hands clasped low in front of the belly, head bowed (up=True: looking up at him)."""
+    p = pose('beg_up' if up else 'beg_low', **kw); k = h / 560
+    return arm_ik(h, arm_ik(h, p, (40 * k, 104 * k), 'a', 'down'), (47 * k, 98 * k), 'b', 'down')
+
 def clap_poses(h, base='stand', at=(0.22, -0.07), spread=0.09, **kw):
     """Two poses for a side-view clap: a = hands together at `at` (x h, from the shoulder, in front of the chest),
     b = hands apart (back hand lower and further out, front hand higher and nearer), so the beat reads at phone size."""
@@ -89,7 +94,7 @@ def clap_poses(h, base='stand', at=(0.22, -0.07), spread=0.09, **kw):
 def clap(fig, t0, t1, period=0.21, **kw):
     """Clap from t0 to t1. The arms first fold up close to the chest (so they never sweep out through a neighbour)."""
     a, b = clap_poses(fig.h, **kw); n = max(1, int((t1 - t0) / period))
-    fig.T['pose'].set(t0 - 0.07, dict(a, sa=30, ea=125, sb=36, eb=125), 'inout')
+    fig.T['pose'].set(t0 - 0.07, dict(a, sa=22, ea=140, sb=26, eb=140), 'inout')
     for i in range(n + 1): fig.T['pose'].set(t0 + (t1 - t0) * i / n, dict(a if i % 2 == 0 else b), 'inout')
     return fig
 
@@ -105,26 +110,27 @@ def flicker(prop, keys, field='on', scale=1.0):
 
 # ------------------------------------------------------------------------------------------------ beat 7 layout (shared with beat 8's split part)
 WIDE = cam_for(0.70, cx=300)          # beat 7: wide shot of the whole shop (a year has passed): visible x about -86..686
-WIDE_END = cam_for(0.73, cx=300)      # slow push-in to here by the end of beat 7
-LX = dict(owner=30, staff_a=312, staff_b=462, cust=608)    # owner faces right; his two workers + a customer face him
+WIDE_END = cam_for(0.72, cx=300)      # slow push-in to here by the end of beat 7
+LX = dict(owner=27, staff_a=304, staff_b=454, cust=600)    # owner faces right; his two workers + a customer face him
 RX = dict(owner=250, sit=292)                             # right panel: rude owner start / where he slides down the counter
 CHART = dict(x=262, y=650, s=1.3)                         # bare chart on the wall, between the lamp and the calendar
 UP = (1.0, 1.35, 1.2, 1.9, 2.5, 2.3, 3.3, 4.4)
 DOWN = (4.4, 4.0, 4.3, 3.2, 2.6, 2.8, 1.6, 0.6)
 
 # ------------------------------------------------------------------------------------------------ full-width warm shop (panel F)
-FW = 1080
+FX = dict(staff_a=105, staff_b=226, cust=340, good=492, good_to=598, rude_from=1190, rude=862)
 def warm_shop_full(F, warmth=2.0, day=365):
-    """The grateful owner's shop as one 1080-wide room: same dark grey room, two warm lamps (wider, fuller light), the
-    counter + register on the left (where his team stands), the calendar, and the green chart."""
+    """The grateful owner's shop as one 1080-wide room, same look as the left shop: dark grey room, warm lamps (two,
+    wider light), counter + register on the left where his team stands, the green chart and the day-365 calendar."""
     F.bg(0, Z.ROOM)
-    for lx in (300, 790):
+    for lx in (300, 780):
+        cord_top(F, x=lx)
         F.add(S.Prop(Z.lamp, x=lx, y=560, on=1.0, color=Z.WARM, r=430 + 160 * max(0, warmth - 1)), z=-9)
         F.add(S.Prop(Z.floor_glow, x=lx, on=warmth, color=Z.WARM), z=-9)
-    if day is not None: F.add(S.Prop(Z.cal, x=560, y=760, num=day, s=0.75), z=-9)
-    F.add(S.Prop(Z.chart, x=360, y=650, vals=UP, t=1.0, s=0.7, color=Z.GREEN), z=-9)
-    F.add(S.Prop(Z.counter, x=150, y=1160, w=240), z=-6)
-    F.add(S.Prop(Z.register, x=110, y=1160), z=-5)
+    ch = F.add(S.Prop(Z.chart, x=372, y=650, vals=UP, s=1.0, color=Z.GREEN), z=-9); ch.T['t'] = S.Track(1.0)
+    if day is not None: F.add(S.Prop(Z.cal, x=930, y=760, num=day, s=0.75), z=-9)
+    F.add(S.Prop(Z.counter, x=190, y=1160, w=260), z=-6)
+    F.add(S.Prop(Z.register, x=250, y=1160), z=-5)
 
 # ------------------------------------------------------------------------------------------------ beat 7 panels
 B = Z.BEAT
@@ -149,7 +155,7 @@ def left7(L, o=0.0, until=0.0):
     ow.key(o + B, pose='stand').key(o + B + 0.3, pose=bw, e='out')                                 # bow 1
     ow.key(o + 1.5, pose=dict(bw, head=26)).key(o + 1.85, pose=hh, e='back')                        # up, hand on heart
     ow.key(o + 2.25, pose=hh).key(o + 2.55, pose=bw2, e='out')                                      # bow 2, hand stays
-    ow.key(o + 3.0, pose=dict(bw2, head=30)).key(o + 3.35, pose=hand_on_heart(H, pose('heart_hand', head=-4)), e='back')
+    ow.key(o + 3.0, pose=dict(bw2, head=30)).key(o + 3.35, pose=hand_on_heart(H, pose('heart_hand', head=-4)), e='out')
     # they answer: claps start as the first bow lands, different phases so it doesn't look copy-pasted
     for f, t0, per, at in ((sa, 0.95, 0.21, (0.12, -0.21)), (sb, 1.03, 0.23, (0.14, -0.2)), (cu, 1.1, 0.2, (0.14, -0.2))):
         f.key(o + t0 - 0.16, pose='stand'); clap(f, o + t0, o + Z.DUR + until, period=per, head=-8, at=at, spread=0.08)
@@ -162,6 +168,7 @@ def right7(R, o=0.0):
     """Beat 7 RIGHT: Day 365, no coins. The red chart falls; he feels the empty counter; the lamp flickers (he looks up),
     goes out on beat 3 (room goes dark); he slumps, steps back and sinks to the floor, hugging his knees."""
     Z.rude_shop(R, day=365, chill=0.5, coins_n=0); cord_top(R)
+    R.room = S.Track(None); R.bg(o, Z.ROOM)                      # (rude_shop keys t=0; rebuild so an offset o works)
     R.camera(o, **WIDE).camera(o + Z.DUR, **WIDE_END)
     ch = R.add(S.Prop(Z.chart, vals=DOWN, t=0.0, color=Z.RED, **CHART), z=-9)
     ch.T['t'].set(o + 0.15, 0.0); ch.T['t'].set(o + 2.0, 1.0)

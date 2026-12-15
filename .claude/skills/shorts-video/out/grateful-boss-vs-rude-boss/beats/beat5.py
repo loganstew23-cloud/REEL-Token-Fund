@@ -28,7 +28,7 @@ def build():
     o.key(0, pose=CHEST); K.to(o, 0.58, SERVE, tr=0.34, e='back'); K.to(o, 1.08, K.pose('stand', head=4), tr=0.2); o.key(0.95, x=462).key(1.3, x=474)   # half a step back: room for her raised cup
     K.to(o, 1.5, K.pose('wave_next'), tr=0.2)
     for i, tt in enumerate((1.7, 1.9, 2.1)): o.key(tt, pose=K.pose('wave_next2' if i % 2 == 0 else 'wave_next'))
-    K.to(o, 2.5, K.pose('stand', lean=7, head=24), tr=0.22); K.to(o, 2.95, K.pose('stand'), tr=0.2)   # warm little nod
+    K.to(o, 2.5, K.pose('stand', lean=3, head=20), tr=0.22); K.to(o, 2.95, K.pose('stand'), tr=0.2)   # warm little nod
     OC = (K.ik_rel(o, K.pose('stand', head=-4), a=(0.075, 0.1), b=(0.08, 0.085)), K.ik_rel(o, K.pose('stand', head=-4), a=(0.045, 0.13), b=(0.11, 0.05)))
     for i in range(4): o.key(HITS[4] + i * B / 3, pose=OC[i % 2])                # claps along, hands close to his chest
     # c1: hands up to take it -> pulls it in -> hop + raise it -> sip -> cheers with the cup at the last star

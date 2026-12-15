@@ -25,13 +25,13 @@ POSES = dict(
     cheer_v=P(sb=140, eb=-8, sa=-140, ea=8, head=-14, lean=-2),            # arms up in a wide V (reads past the big head)
     cheer_up=P(sb=174, eb=-4, sa=168, ea=-4, head=-14, lean=-2),           # both arms straight up (no poking the neighbours)
     wave_next=P(sb=160, eb=-8, head=-6, lean=-2),                         # high wave, hand well above the queue
-    wave_next2=P(sb=146, eb=-34, head=-6, lean=-2),
+    wave_next2=P(sb=148, eb=16, head=-6, lean=-2),                        # (forearm rocks back: hand stays high)
     open_arms=P(lean=-4, head=-8, sa=-48, ea=30, sb=58, eb=20),           # proud, welcoming
     clap_c=P(lean=2, head=-4, sa=40, ea=100, sb=52, eb=94),               # clapping close to the chest: hands together
     clap_d=P(lean=2, head=-4, sa=22, ea=104, sb=36, eb=102),              # ... hands apart
     shy=P(lean=6, head=18, sa=20, ea=40, sb=26, eb=40),                   # new kid: hands together low, head down
     cheer_hop=P(sb=165, eb=-10, sa=155, ea=-10, head=-14, hl=-14, kl=24, hr=12, kr=24),
-    crouch=P(lean=12, head=4, hl=-30, kl=58, hr=-26, kr=56, sa=20, ea=30, sb=26, eb=30),  # knees bent before a hop
+    crouch=P(lean=5, head=6, hl=26, kl=48, hr=20, kr=44, sa=-24, ea=16, sb=-18, eb=16),  # small knee dip before a hop, arms back
     # rude owner, sitting on the counter edge (hips on the top, shins hanging down)
     perch=P(lean=16, head=14, hl=84, kl=84, hr=92, kr=92, sa=-30, ea=10, sb=58, eb=100),       # hunched, coin hand up
     perch_flick=P(lean=14, head=-12, hl=84, kl=74, hr=92, kr=100, sa=-30, ea=10, sb=88, eb=60),  # flicks the coin up
@@ -39,7 +39,7 @@ POSES = dict(
     perch_chin=P(lean=26, head=8, hl=84, kl=80, hr=92, kr=96, sa=40, ea=150, sb=62, eb=22),     # chin on back hand, coin hand on knee
     perch_look=P(lean=4, head=-26, hl=84, kl=88, hr=92, kr=88, sa=-30, ea=10, sb=58, eb=100),
     # rude owner, beat 6
-    sneer=P(lean=-4, head=-10, sa=40, ea=110, sb=35, eb=120),            # arms crossed, chin up
+    sneer=P(lean=-4, head=-10, sa=40, ea=110, sb=35, eb=120),            # arms crossed (as beat 1), chin up
     look_coins=P(lean=18, head=26, sa=-8, ea=10, sb=30, eb=30),
     grab_coins=P(lean=24, head=24, sa=-10, ea=14, sb=60, eb=34),          # reaching after the vanishing coins
     stunned=P(lean=-6, head=14, sa=-30, ea=40, sb=-26, eb=46, hl=-10, kl=4, hr=10, kr=4),
@@ -224,3 +224,19 @@ def walk_keep(fig, t0, t1, x1, base, step=0.26):
         p = dict(base); p.update({k: lp[k] for k in ('hl', 'kl', 'hr', 'kr')})
         fig.T['pose'].set(t0 + (t1 - t0) * i / n, p, 'inout')
     return fig
+
+class Layered:
+    """Draws a figure into its own layer so a fade is clean (no darker overlaps where its strokes cross). Add this to the
+    panel instead of the figure itself."""
+    def __init__(self, fig, z=0): self.f, self.z = fig, z
+    def draw(self, c, t):
+        a = self.f.T['alpha'].at(t)
+        if a <= 0.01: return
+        if a >= 0.99: self.f.draw(c, t); return
+        c.saveLayerAlpha(None, int(a * 255)); tr = self.f.T['alpha']; self.f.T['alpha'] = S.Track(1.0)
+        self.f.draw(c, t); self.f.T['alpha'] = tr; c.restore()
+
+def head_point(fig, pd, t=0.0, fwd=0.0, up=0.0):
+    """World point on/around the head for pose pd (fwd/up in head radii), e.g. to put the hands on the head."""
+    tmp = S.Fig(fig.T['x'].at(t), h=fig.h); tmp.key(0, pose=dict(pd), dir=fig.T['dir'].at(t)); j = tmp.joints(0)
+    hx, hy = j['head']; return tmp.world(0, (hx + fwd * j['rh'], hy - up * j['rh']))
