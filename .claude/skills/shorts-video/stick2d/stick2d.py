@@ -107,8 +107,8 @@ POSES = {
     'slump': P(lean=24, head=26, sa=10, ea=10, sb=10, eb=10, hl=-2, kl=14, hr=4, kr=14),
     'facepalm': P(sb=75, eb=150, head=18, lean=6),
     'bow': P(lean=40, head=10, sa=10, ea=5, sb=10, eb=5),
-    'sit': P(hl=85, kl=-85, hr=90, kr=-90, sa=20, ea=40, sb=25, eb=40),
-    'sit_lazy': P(lean=-18, head=-6, hl=80, kl=-70, hr=95, kr=-90, sa=-30, ea=120, sb=-25, eb=120),
+    'sit': P(hl=85, kl=85, hr=88, kr=88, sa=20, ea=40, sb=25, eb=40),                  # thighs level, shins down (fixed 2026-12-15)
+    'sit_lazy': P(lean=-18, head=-6, hl=80, kl=70, hr=92, kr=88, sa=-30, ea=120, sb=-25, eb=120),
     'walk_a': P(hl=-24, kl=10, hr=26, kr=12, sa=24, ea=20, sb=-24, eb=14, lean=4),
     'walk_b': P(hl=26, kl=12, hr=-24, kr=10, sa=-24, ea=14, sb=24, eb=20, lean=4),
     'run_a': P(hl=-35, kl=60, hr=50, kr=20, sa=45, ea=80, sb=-40, eb=70, lean=14),
@@ -121,6 +121,10 @@ POSES = {
     'pat': P(sb=95, eb=55, lean=6),                                                   # hand on someone's shoulder
     'hug': P(sb=85, eb=70, sa=80, ea=70, lean=8),
     'cry': P(sb=90, eb=150, sa=90, ea=150, head=20, lean=10),
+    'phone': P(sb=58, eb=92, sa=48, ea=100, head=30, lean=10),                      # both hands at the chest, head down at a phone
+    'stretch': P(sb=148, eb=-8, sa=208, ea=-8, head=-16, lean=-6),                   # big calm morning stretch
+    'tall': P(lean=-3, head=-8, sa=-6, ea=6, sb=6, eb=6),                          # standing tall, chest up, calm
+    'type': P(sb=72, eb=40, sa=64, ea=44, head=16, lean=12),                       # hands forward on a keyboard
     'beg': P(sb=75, eb=40, sa=70, ea=40, lean=24, head=-6),
 }
 
@@ -132,14 +136,14 @@ class Fig:
     def __init__(self, x=270, y=FLOOR, h=520, acc=(), color='#3a7bd5', hair=None, skin='#f7f7f9', name=''):
         self.h, self.acc, self.color, self.hair, self.skin, self.name = h, tuple(acc), color, hair, skin, name
         self.T = dict(x=Track(float(x)), y=Track(float(y)), pose=Track(dict(POSES['stand'])), face=Track('smile'),
-                      dir=Track(1.0), s=Track(1.0), lift=Track(0.0), alpha=Track(1.0), sweat=Track(0.0), blush=Track(0.0))
+                      dir=Track(1.0), s=Track(1.0), rot=Track(0.0), lift=Track(0.0), alpha=Track(1.0), sweat=Track(0.0), blush=Track(0.0))
         self.z = 0
 
     def key(self, t, e='inout', **kw):
         for n, v in kw.items():
             if n == 'pose' and isinstance(v, str): v = dict(POSES[v])
             if n == 'pose' and isinstance(v, tuple): v = dict(POSES[v[0]], **v[1])      # ('point', dict(head=10))
-            self.T[n].set(t, float(v) if isinstance(v, int) and n not in ('face',) else v, 'step' if n == 'face' else e)
+            self.T[n].set(t, float(v) if isinstance(v, int) and n not in ('face',) else v, 'step' if n in ('face', 'dir') else e)   # dir snaps: no paper-thin squash on turns
         return self
 
     def walk(self, t0, t1, x1, step=0.28, run=False):
@@ -199,7 +203,7 @@ class Fig:
         if a <= 0.01: return
         j = self.joints(t); s = self.T['s'].at(t); d = self.T['dir'].at(t)
         x, y = self.T['x'].at(t), self.T['y'].at(t); h = self.h
-        c.save(); c.translate(x, y); c.scale(s * d, s)
+        c.save(); c.translate(x, y); c.rotate(self.T['rot'].at(t)); c.scale(s * d, s)   # rot: degrees about the feet (lying down = -90/90 + lift)
         lw = max(4.0, 0.026 * h)
         ink = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=lw, StrokeCap=skia.Paint.kRound_Cap,
                          StrokeJoin=skia.Paint.kRound_Join, Color4f=col(INK, a))
