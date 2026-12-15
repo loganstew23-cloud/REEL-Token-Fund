@@ -1,5 +1,6 @@
-"""Extras for beats 7-8 (render agent q4): wide 'Day 365' framing, overhead clapping, a sad head-down walk, sitting on
-the floor hugging the knees, a flickering lamp, arm IK for a real handshake, and the full-width warm shop (panel F).
+"""Extras for beats 7-8 (render agent q4): wide 'Day 365' framing, a readable side-view clap (IK), hand on heart, a sad
+head-down walk, sitting on the floor hugging the knees, a flickering lamp, a lamp cord that reaches the top of a wide
+shot, arm IK for a real (two-handed) handshake, and the full-width warm shop (panel F).
 Poses stay local (passed as dicts), so other agents' kits can't clash with them."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -9,11 +10,8 @@ S = Z.S
 # ------------------------------------------------------------------------------------------------ extra poses
 P = S.P
 POSES = dict(
-    clap_up_a=P(head=-12, sa=150, ea=22, sb=160, eb=8),                   # clapping over the head: hands together
-    clap_up_b=P(head=-12, sa=128, ea=36, sb=172, eb=-14),                 # ... hands apart
     bow_deep=P(lean=38, head=16, sa=6, ea=4, sb=14, eb=6),                # thank-you bow, arms at the sides
     heart_hand=P(lean=-3, head=-4, sa=-6, ea=10, sb=48, eb=118),          # upright, hand on the chest
-    look_down=P(lean=10, head=24, sa=-4, ea=8, sb=4, eb=8),
     look_up=P(lean=-8, head=-32, sa=-14, ea=14, sb=-6, eb=14),            # staring up at the lamp
     feel_counter=P(lean=14, head=20, sa=4, ea=8, sb=62, eb=10),           # hand out over the empty counter
     slump_deep=P(lean=30, head=32, sa=12, ea=8, sb=12, eb=8, hl=-2, kl=22, hr=4, kr=22),
@@ -42,12 +40,6 @@ def walk_sad(fig, t0, t1, x1, step=0.36):
     n = max(2, int((t1 - t0) / step))
     for i in range(n + 1):
         fig.T['pose'].set(t0 + (t1 - t0) * i / n, pose('walk_sad_a' if i % 2 == 0 else 'walk_sad_b'), 'inout')
-    return fig
-
-def clap_up(fig, t0, t1, period=0.21, **kw):
-    n = max(1, int((t1 - t0) / period))
-    for i in range(n + 1):
-        fig.T['pose'].set(t0 + (t1 - t0) * i / n, pose('clap_up_a' if i % 2 == 0 else 'clap_up_b', **kw), 'inout')
     return fig
 
 def _shoulder(h, p):
@@ -101,7 +93,8 @@ def clap(fig, t0, t1, period=0.21, **kw):
 def cord_top(P, x=230, y0=-1600, y1=-400, z=-10):
     """Lamp cord above the sets.lamp line (which starts at y -400): wide shots see higher, so the cord must reach the
     top of the frame instead of ending in mid-air."""
-    return P.add(S.Fn(lambda c, t: c.drawLine(x, y0, x, y1 + 2, Z._ol(4))), z=z)
+    p = Z._ol(4); p.setStrokeCap(S.skia.Paint.kButt_Cap)       # butt end: no bright blob where it meets the lamp's cord
+    return P.add(S.Fn(lambda c, t: c.drawLine(x, y0, x, y1, p)), z=z)
 
 def flicker(prop, keys, field='on', scale=1.0):
     """Hard on/off lamp flicker: keys = [(t, value), ...] set with step easing."""
