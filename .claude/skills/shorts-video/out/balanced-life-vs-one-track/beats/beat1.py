@@ -3,6 +3,7 @@ LEFT  (balanced): sits up on the bed edge, stands, a slow full stretch, turns to
 RIGHT (one-track): sits on the bed edge hunched over his lit phone; gets up still staring at it and shuffles off to work."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import sets as Z
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kit_q1 as K
 S, M = Z.S, Z.M
 B = Z.BEAT
 
@@ -22,24 +23,29 @@ def build():
     b.key(0, y=y0, dir=1, pose=('sit', dict(head=24, lean=10, sa=10, sb=14, ea=20, eb=20)))
     b.key(0.55, pose=('sit', dict(head=24, lean=10, sa=10, sb=14, ea=20, eb=20)))
     b.key(1.0, pose=('sit', dict(head=-4, lean=0, sa=10, sb=14, ea=20, eb=20)))               # looks up
-    b.key(0, x=318).key(1.05, y=y0, x=318).key(1.55, y=S.FLOOR, x=385, pose='stand', e='out')                       # stands up
-    b.key(1.65, pose='stand').key(2.2, pose='stretch').key(2.75, pose='stretch')               # slow stretch, held
-    b.key(3.05, pose='tall').key(3.06, dir=-1)                                                  # turns to the window
+    b.key(0, x=318).key(1.15, y=y0, x=318)
+    b.key(1.2, pose=('sit', dict(head=8, lean=30, sa=10, sb=14, ea=20, eb=20)))                # leans forward over his feet
+    b.key(1.65, y=S.FLOOR, x=405, pose='stand', e='inout')                                      # rises, feet stay planted
+    # slow stretch: hands come up the chest, past the face, push up and out; held; then fold back down (hands stay in the panel)
+    b.key(1.75, pose='stand').key(1.95, pose=('stand', dict(sb=30, eb=120, sa=-30, ea=-120, head=-2)), e='in')
+    b.key(2.12, pose=('stand', dict(sb=85, eb=95, sa=-85, ea=-95, head=-6)), e='linear')
+    b.key(2.35, pose=('stand', K.STRETCH_V), e='out').key(2.75, pose=('stand', K.STRETCH_V))
+    b.key(2.92, pose=('stand', dict(sb=100, eb=80, sa=-100, ea=-80, head=-4)), e='in')
+    b.key(3.08, pose=('stand', dict(sb=30, eb=140, sa=-30, ea=-140, head=-2)), e='linear')
+    b.key(3.09, dir=-1).key(3.4, pose='tall', e='out')                                          # turns to the window, stands tall
     b.key(Z.DUR, pose=('tall', dict(head=-12)))
     # ---------------- RIGHT: phone first
     R = sc.R; bedroom(R, 'R', 0.6)
     g = grinder = R.add(Z.grinder(318)); y1 = min(S.FLOOR, M.seat_y(g, M.BED_TOP))
-    hunch = ('sit', dict(sb=58, eb=92, sa=48, ea=100, head=34, lean=18))
+    hunch = K.sit(**K.PHONE_UP)
     g.key(0, y=y1, dir=1, pose=hunch)
     for k, tt in enumerate((0.35, 0.75, 1.15, 1.55, 1.95)):                                    # thumb scrolls
-        g.key(tt, pose=('sit', dict(sb=58, eb=80 if k % 2 == 0 else 96, sa=48, ea=100, head=34, lean=18)))
-    g.key(0, x=318).key(2.15, y=y1, x=318).key(2.6, y=S.FLOOR, x=390, pose=('phone', dict(head=34, lean=14)), e='out')   # stands, eyes still down
-    g.walk(2.75, Z.DUR + 0.6, 640, step=0.32)                                                   # shuffles off to the desk
-    for i in range(3):
-        t0 = 2.75 + i * 0.4
-        g.key(t0 + 0.01, pose=('phone', dict(head=34, lean=14, hl=-18, hr=18))).key(t0 + 0.2, pose=('phone', dict(head=34, lean=14, hl=18, hr=-18)))
+        g.key(tt, pose=K.sit(**(K.PHONE_UP2 if k % 2 == 0 else K.PHONE_UP)))
+    g.key(0, x=318).key(2.15, y=y1, x=318)
+    g.key(2.6, y=S.FLOOR, x=410, pose=('stand', K.PHONE_UP), e='inout')                        # stands, eyes still down
+    K.walk_upper(g, 2.75, Z.DUR + 0.6, 640, K.PHONE_UP, step=0.34)                              # shuffles off to the desk, never looks up
     def held(c, t):
-        hx, hy = g.hand(t, 'b'); hx2, hy2 = g.hand(t, 'a'); px, py = (hx + hx2) / 2, (hy + hy2) / 2 - 14
+        hx, hy = g.hand(t, 'b'); hx2, hy2 = g.hand(t, 'a'); px, py = (hx + hx2) / 2 - 4, (hy + hy2) / 2 - 14
         M.glow(c, px, py - 40, r=230, color=M.COLD, k=1.0)
         M.phone(c, px, py, screen=1.0, s=0.75, t=t)
     R.add(S.Fn(held), z=5)
