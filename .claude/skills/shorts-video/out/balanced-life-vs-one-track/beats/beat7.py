@@ -40,18 +40,18 @@ def build():
     bloom = L.add(S.Prop(M.glow, x=272, y=1180, r=560, color=M.WARM, k=0.15), z=-8)
     bloom.key(0, k=0.15).key(1.6, k=0.2).key(3.1, k=0.75, e='inout')                  # the warmth grows as they close in
 
-    FAX, PX, BX, KX0, KX1, FBX = 80, 202, 336, 404, 400, 474
+    FAX, PX, BX, KX0, KX1, FBX = 80, 202, 336, 404, 400, 470
     fa = L.add(Z.friend(FAX, h=505), z=0); fb = L.add(Z.friend(FBX, h=530), z=0)
     pt = L.add(Z.partner(PX), z=1); kd = L.add(Z.kid(KX0), z=1); b = L.add(Z.balanced(BX), z=2)
     L.add(K.halo(b, color='#26211b', w=6))                                             # his head stays clear of hers
 
     # friends: relaxed, a quiet laugh (head back, settle), a small weight shift
-    fa0 = dict(S.POSES['stand'], lean=2, head=2, sa=-14, ea=20, sb=10, eb=24)
+    fa0 = dict(S.POSES['stand'], lean=-1, head=0, sa=-14, ea=20, sb=10, eb=24)
     fa.key(0, x=FAX, dir=1, pose=fa0).key(0.3, pose=fa0)
-    fa.key(0.85, pose=dict(fa0, lean=-4, head=-12)).key(1.6, pose=dict(fa0, lean=3, head=4)).key(2.6, pose=dict(fa0, lean=4, head=-2))
-    fb0 = dict(S.POSES['stand'], lean=2, head=0, sa=-12, ea=16, sb=4, eb=12)
+    fa.key(0.85, pose=dict(fa0, lean=-2, head=-8)).key(1.6, pose=dict(fa0, lean=1, head=4)).key(2.6, pose=dict(fa0, lean=0, head=-2))
+    fb0 = dict(S.POSES['stand'], lean=-1, head=0, sa=-12, ea=16, sb=4, eb=12)
     fb.key(0, x=FBX, dir=-1, pose=fb0).key(0.45, pose=fb0)
-    fb.key(1.0, pose=dict(fb0, lean=-5, head=-14)).key(1.75, pose=dict(fb0, lean=4, head=5)).key(2.7, pose=dict(fb0, lean=3, head=-1))
+    fb.key(1.0, pose=dict(fb0, lean=-2, head=-6)).key(1.75, pose=dict(fb0, lean=0, head=5)).key(2.7, pose=dict(fb0, lean=-1, head=-1))
 
     # partner leans in, her hand at his waist
     p0 = dict(S.POSES['stand'], head=0)
@@ -80,7 +80,7 @@ def build():
     Z.find(R, M.clock).key(0, hour=3.0).key(D, hour=3.08, e='linear')
     R.camera(0, **Z.CAM).camera(D, **Z.CAM_PUSH, e='inout')
     lp = Z.workdesk(R, x=DX, glow=1.0, cups=0)
-    R.add(S.Fn(lambda c, t: K.desk_cups(c, (207, 238, 446))), z=-5)
+    R.add(S.Fn(lambda c, t: K.desk_cups(c, (446,))), z=-5)
     vals = (0.06, 0.12, 0.22, 0.36, 0.55, 0.76, 0.98, 0.34, 0.04)
     ch = R.add(S.Prop(K.crash_chart, vals=vals, p=6 / 8, red=0.0, **CHART), z=-8)
     ch.key(0, p=6 / 8, red=0.0).key(1.55, p=6 / 8, red=0.0).key(2.2, p=1.0, red=1.0, e='in')     # crashes as his meters crash
@@ -99,9 +99,9 @@ def build():
     stop = K.arm_to(g, K.arm_to(g, dict(hard, head=14), 356, KEY_Y, 'b', FX, ys), 322, KEY_Y, 'a', FX, ys)
     g.key(0.5, pose=stop)                                                               # stops: something is wrong
     GX = 200
-    up = dict(S.POSES['stand'], lean=10, head=12, sa=6, ea=14, sb=10, eb=14)
+    up = dict(S.POSES['stand'], lean=10, head=12, sa=-12, ea=14, sb=10, eb=14)
     g.key(0.55, x=FX, y=ys).key(1.1, x=GX, y=S.FLOOR, pose=up, e='inout')              # stands up from the desk
-    h1 = dict(up, lean=12, head=24, sa=4, ea=12)
+    h1 = dict(up, lean=12, head=24, sa=-14, ea=12)                                     # back hand hangs clear of the desk
     h1 = heart(h1)
     g.key(1.45, pose=h1, e='out').key(1.6, pose=h1, rot=0)                              # a hand to his chest
     sw1 = dict(h1, lean=4, head=16, kl=14, kr=16, hl=-2, hr=8)
