@@ -18,9 +18,12 @@ RIGHT = [(0, (.55, .55, .55, .55)), (0 * D + 2.2, (.5, .53, .55, .64)), (1 * D +
          (6 * D + 1.9, (.06, .08, .05, .4))]
 FLASH = {0: (0, 3), 1: (0, 0), 2: (1, 1), 3: (2, 2), 4: (3, 3), 5: (0, 0)}      # beat index -> meter to ring (L, R)
 
-def _track(keys):
-    tr = S.Track()
-    for k, (t, v) in enumerate(keys): tr.set(t, list(v), 'inout' if k else 'linear')
+def _track(keys, ramp=0.8):
+    """Meters hold, then change over `ramp` s ending at each key time (so a drop lands on the action, not across a whole beat)."""
+    tr = S.Track(); prev = None
+    for t, v in keys:
+        if prev is not None: tr.set(t - ramp, list(prev), 'linear')
+        tr.set(t, list(v), 'inout'); prev = v
     return tr
 TL, TR = _track(LEFT), _track(RIGHT)
 

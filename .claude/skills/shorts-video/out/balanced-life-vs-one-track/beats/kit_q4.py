@@ -118,3 +118,17 @@ def halo(fig, color='#17181b', w=9, a=0.9, z=None):
         c.drawCircle(j['head'][0], j['head'][1], j['rh'] + lw / 2 + w / 2, M._ol(w, al, color))
         c.restore()
     return S.Fn(f, fig.z - 0.5 if z is None else z)
+
+
+def walk_legs(fig, t0, t1, x1, upper, step=0.32, legs=None):
+    """Walk from the current x at t0 to x1 by t1 with only the legs cycling; the upper body holds `upper` (a pose dict:
+    a hand on someone's shoulder, head up...). Faces the direction of travel unless the figure's dir is already keyed."""
+    x0 = fig.T['x'].at(t0)
+    fig.key(t0, x=x0, e='linear'); fig.key(t1, x=x1, e='linear')
+    A = {k: S.POSES['walk_a'][k] for k in ('hl', 'kl', 'hr', 'kr')}; B = {k: S.POSES['walk_b'][k] for k in ('hl', 'kl', 'hr', 'kr')}
+    n = max(2, int(round((t1 - t0) / step)))
+    for i in range(n + 1):
+        lg = (A if i % 2 == 0 else B) if 0 < i < n else {k: S.POSES['stand'][k] for k in A}
+        up = upper(i / n) if callable(upper) else upper
+        fig.T['pose'].set(t0 + (t1 - t0) * i / n, dict(up, **lg), 'inout')
+    return fig

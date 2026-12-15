@@ -133,3 +133,19 @@ def reach(fig, x, y, base, target, arm='b', d=1, bend=1):
     fa = math.atan2(fx + sx - ex, fy + sy - ey)
     pose['s' + arm] = math.degrees(ua - lean); pose['e' + arm] = math.degrees(fa - ua)
     return (name, {k: v for k, v in pose.items()})
+
+def calm_walk(fig, t0, t1, x1, steps=2, arms=8, end=None):
+    """Unhurried walk: `steps` steps whose stride matches the distance (feet don't slide), small arm swing, no bounce.
+    Ends in pose `end` (default 'stand'). Keys x linearly t0..t1 and faces the direction of travel."""
+    x0 = fig.T['x'].at(t0); d = 1 if x1 >= x0 else -1
+    L = 0.42 * fig.h; half = abs(x1 - x0) / max(1, steps) / 2
+    th = math.degrees(math.asin(max(-0.9, min(0.9, half / L))))
+    fig.key(t0, x=x0, dir=d, e='linear').key(t1, x=x1, e='linear')
+    for i in range(steps + 1):
+        t = t0 + (t1 - t0) * i / steps
+        if i == 0 or i == steps:
+            continue
+        sgn = 1 if i % 2 else -1
+        fig.key(t, pose=('stand', dict(hl=-th * sgn, kl=4, hr=th * sgn, kr=4, sa=arms * sgn, ea=10, sb=-arms * sgn, eb=10, lean=2)))
+    fig.key(t1, pose=end or 'stand')
+    return fig
