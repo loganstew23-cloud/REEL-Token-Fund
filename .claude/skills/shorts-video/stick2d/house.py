@@ -31,8 +31,8 @@ ROOMS = dict(bedroom=('up', 0, 450), office=('up', 450, 900), kitchen=('down', 0
 
 # ------------------------------------------------------------------------------------------------ stage-local props
 def idoor(c, x=450, open_=0.0, knock=0.0, side=-1, a=1.0, t=0, **_):
-    """Interior door in the wall at local x (frame 150 x 470). open_ 0..1; knock 0..1 draws knock rings on `side` (-1 = left)."""
-    w, h, y = 150, 470, S.FLOOR
+    """Interior door in the wall at local x (frame 150 x 540). open_ 0..1; knock 0..1 draws knock rings on `side` (-1 = left)."""
+    w, h, y = 150, 540, S.FLOOR
     _rr(c, x - w / 2, y - h, w, h, 6, a, '#141518')                                   # doorway (dark)
     ww = w * (1 - 0.88 * open_)
     _rr(c, x - w / 2, y - h, ww, h, 6, a)                                              # door leaf
@@ -116,7 +116,7 @@ def _shell_front(c, t):
     for x in (XL, XR):                                                                 # outer walls
         c.drawRect(skia.Rect.MakeXYWH(x - 7, CEIL, 14, GROUND - CEIL + 16), S._fill(SLAB)); c.drawRect(skia.Rect.MakeXYWH(x - 7, CEIL, 14, GROUND - CEIL + 16), ink)
     # interior walls: upstairs wall above the door; downstairs wall above a wide open doorway
-    for top, bot in ((CEIL + 16, UPFLOOR - 470 * K), (UPFLOOR + 16, GROUND - 360 * K)):
+    for top, bot in ((CEIL + 16, UPFLOOR - 540 * K), (UPFLOOR + 16, GROUND - 560 * K)):   # openings taller than an adult (470)
         c.drawRect(skia.Rect.MakeXYWH(XM - 6, top, 12, bot - top), S._fill(SLAB)); c.drawRect(skia.Rect.MakeXYWH(XM - 6, top, 12, bot - top), _ol(4, 1.0, M.LINE))
 
 def build(P, side='L', sky=M.SKY_DAY, sun=0.0, moon=0.0, hour=8.0, light=None, color=None):

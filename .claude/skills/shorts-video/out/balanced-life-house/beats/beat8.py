@@ -45,7 +45,7 @@ def final_poses(dad, par, kid):
 # ------------------------------------------------------------------------------------------------ LEFT
 def left(sc):
     H = Z.house(sc.L, 'L', sky=M.SKY_DAWN, sun=0.45, hour=7.0)
-    H.props['laptop'].key(0, open_=0.0, glow=0.0)
+    H.props['laptop'].key(0, x=722, open_=0.0, glow=0.0)
     for r in ROOMS: H.light(r, 0, 1.0)
     H.clock.key(0, hour=7.0).key(STILL, hour=7.06, e='linear')
     dad, par, kid = family(H.down)
@@ -104,9 +104,9 @@ def right(sc):
     g.key(0.42, pose=stand(lean=2, head=0)).key(0.55, pose=h0)
     h1 = stand(lean=4, head=0, hl=-10, hr=8); Q.ik(g, h1, (84, -226), 'b'); g.key(0.68, pose=h1)
     g.key(0.92, pose=stand(lean=0, head=-4)).key(0.95, x=548)                    # lets go, looks out at the lit room
-    g.walk(0.97, 1.32, 466, step=0.18)
+    g.walk(0.97, 1.32, 460, step=0.18)
     kneel = Q.pose('stand', lean=34, head=22, hl=80, kl=114, hr=0, kr=90, sa=30, ea=40)
-    Q.ik(g, kneel, (57, -90), 'b')
+    Q.ik(g, kneel, (66, -90), 'b')
     g.key(1.32, pose=stand(lean=10, head=16)).key(1.55, pose=kneel).key(1.62, pose=kneel)
     look = stand(lean=4, head=24); Q.ik(g, look, (62, -262), 'b'); Q.ik(g, look, (56, -256), 'a')
     g.key(1.9, pose=look).key(1.98, pose=look)
@@ -114,8 +114,8 @@ def right(sc):
     g.key(2.2, pose=hug)
     g.key(0, alpha=1.0).key(CUT - 0.001, alpha=1.0).key(CUT, alpha=0.0, e='step')
 
-    dr = up.add(Q.Drawing(405, S.FLOOR - 44, rot=5, fig=g, dy=44))
-    dr.key(0, hold=0.0, rot=5.0, dy=44).key(1.55, hold=0.0, rot=5.0).key(1.62, hold=1.0, e='linear')
+    dr = up.add(Q.Drawing(394, 1456, rot=0, fig=g, dy=44))
+    dr.key(0, hold=0.0, rot=0.0, dy=44).key(1.55, hold=0.0, rot=0.0).key(1.62, hold=1.0, e='linear')
     dr.key(1.9, rot=0.0, dy=0.0).key(0, a=1.0).key(CUT, a=0.0, e='step')
     wall = dn.add(Q.Drawing(400, 952, rot=-3), z=-9)                                 # after the cut: it hangs on the kitchen wall
     wall.key(0, a=0.0).key(CUT, a=1.0, e='step')

@@ -34,7 +34,7 @@ def furnish(H, cups=0, laptop_glow=None):
     up.add(S.Prop(M.chair, x=585, back=-1), z=-7)
     glow = (1.0 if H.side == 'R' else 0.45) if laptop_glow is None else laptop_glow
     lp = up.add(S.Prop(M.laptop, x=760, open_=1.0, glow=glow), z=-5)
-    cp = up.add(S.Prop(M.coffee_cups, x=830, n=cups), z=-5)
+    cp = up.add(S.Prop(M.coffee_cups, x=630, n=cups), z=-5)          # cups run right from x 630 (2nd at 664)
     dn.add(S.Prop(M.table, x=345, w=190), z=-6)
     dn.add(S.Prop(M.chair, x=270, back=-1), z=-7); dn.add(S.Prop(M.chair, x=425, back=1), z=-7)
     dn.add(S.Prop(HS.couch, x=625, w=280), z=-6)

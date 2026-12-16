@@ -60,19 +60,19 @@ def left(sc):
 
     # friend 2: waits in the doorway, then steps in for a one-arm hug
     f2.key(0, dir=-1, pose=P('stand', head=2)).key(1.75, pose=P('stand', head=2))
-    K.walk(f2, 1.75, 2.15, 682, step=0.2, amp=0.6)
-    b.key(2.0, x=600, pose=P('stand', lean=2)).key(2.18, x=588, pose=P('stand', lean=5))
-    hug_f2 = K.reach(f2, P("stand", lean=5, head=8), 682, S.FLOOR, (574, 1184), d=-1)
-    hug_dad = K.reach(b, P("stand", lean=5, head=8), 588, S.FLOOR, (697, 1178))
+    K.walk(f2, 1.75, 2.18, 656, step=0.215, amp=0.6)
+    b.key(1.98, x=600, pose=P('stand', lean=2)).key(2.18, x=564, pose=P('walk_a', lean=3, hl=-8, hr=8, kl=4, kr=4, sa=0, sb=0))
+    hug_f2 = K.reach(f2, P("stand", lean=3, head=10), 656, S.FLOOR, (552, 1186), d=-1)
+    hug_dad = K.reach(b, P("stand", lean=3, head=10), 564, S.FLOOR, (668, 1180))
     f2.key(2.27, pose=hug_f2).key(2.43, pose=dict(hug_f2, eb=hug_f2['eb'] + 18)).key(2.58, pose=hug_f2).key(2.7, pose=P('stand', lean=2))
     b.key(2.27, pose=hug_dad).key(2.43, pose=dict(hug_dad, eb=hug_dad['eb'] + 18)).key(2.58, pose=hug_dad).key(2.7, pose=P('stand', lean=2))
 
     # then he and friend 2 sit down next to friend 1: the three of them side by side
-    K.walk(b, 2.7, 3.02, 506, step=0.16, amp=0.6)
+    K.walk(b, 2.7, 3.0, 506, step=0.3, amp=0.5)
     sb_, _ = K.sit_fit(b, HS.COUCH_TOP, lift_at=None)
     sitb = K.reach(b, K.reach(b, dict(sb_, lean=-6, head=-2), 506, S.FLOOR, (468, 1372), 'a', d=-1), 506, S.FLOOR, (452, 1366), 'b', d=-1)   # hands on his knees
     b.key(3.3, pose=sitb).key(3.75, pose=dict(sitb, head=-5))
-    K.walk(f2, 2.7, 3.02, 617, step=0.16, amp=0.6)
+    K.walk(f2, 2.7, 3.0, 617, step=0.3, amp=0.5)
     s2, _ = K.sit_fit(f2, HS.COUCH_TOP, lift_at=None)
     sit2 = K.reach(f2, K.reach(f2, dict(s2, lean=-6, head=2), 617, S.FLOOR, (582, 1374), 'a', d=-1), 617, S.FLOOR, (566, 1368), 'b', d=-1)
     f2.key(3.32, pose=sit2).key(3.75, pose=dict(sit2, head=2))

@@ -9,7 +9,7 @@ Z, S, M, HS = Q.Z, Q.S, Q.M, Q.HS
 
 def left(sc):
     H = Z.house(sc.L, 'L', sky=M.SKY_NIGHT, moon=1.0, hour=20.0)
-    H.props['laptop'].key(0, open_=0.0, glow=0.0)                       # work is done for the day (closed in beat 5)
+    H.props['laptop'].key(0, x=722, open_=0.0, glow=0.0)                       # work is done for the day (closed in beat 5)
     for r in HS.ROOMS: H.light(r, 0, 1.0)
     H.clock.key(0, hour=20.0).key(Z.DUR, hour=20.12, e='linear')
     dn = H.down
@@ -68,7 +68,7 @@ def right(sc):
     ch.T['color'] = S.Track(M.GREEN); ch.T['color'].set(1.1, M.RED, 'step')
 
     # the drawing the kid left in beat 6, still by his door (bedroom side)
-    up.add(Q.Drawing(405, S.FLOOR - 44, rot=5))
+    up.add(Q.Drawing(394, 1456, rot=0)                     # where beat 6 leaves it)
 
     lp = H.props['laptop']
     lp.key(0, glow=1.0).key(1.95, glow=1.0)

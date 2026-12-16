@@ -71,7 +71,6 @@ def build():
     REACH = P('sit', sa=64, ea=44, sb=10, eb=130, head=14, lean=10)
     SIP = P('sit', sa=64, ea=44, sb=60, eb=125, head=-4, lean=4)
     g.key(0.78, pose=REACH).key(1.08, pose=SIP).key(1.42, pose=SIP).key(1.72, pose=REACH)
-    cx = None
     t_pick, t_put = 0.78, 1.72
     hx = g.hand(t_pick, 'b')[0]
     def cup_on_desk(c, t):
