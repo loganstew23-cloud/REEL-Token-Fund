@@ -82,14 +82,16 @@ def entrance_walk(FR):
         B.walk(c, 1, FR, (x, y0, 0), (x, y1, 0), period=10 if cast == 'kid' else 12, expr='smile'); out.append(c)
     return out
 
-def constant_range(objs, f0, f1):
-    """Jump-cut / time-lapse: keys of objs (and their data) inside f0..f1 snap (CONSTANT) instead of easing. Call after B.finish()."""
+def constant_range(objs, f0, f1, shift=0.33):
+    """Jump-cut / time-lapse: keys of objs (and their data) inside f0..f1 snap (CONSTANT) instead of easing. Call after B.finish().
+    Keys move +shift (0.33) so every 12 fps still AND every 24 fps frame (keys x2, shutter 0.5) sits inside a hold: no double ghost."""
     for o in objs:
         for ad in (o.animation_data, getattr(getattr(o, 'data', None), 'animation_data', None)):
             if not ad or not ad.action: continue
             for fc in B._fcurves(ad.action):
                 for k in fc.keyframe_points:
-                    if f0 <= k.co.x <= f1: k.interpolation = 'CONSTANT'
+                    if f0 <= k.co.x <= f1:
+                        k.co.x += shift; k.handle_left.x += shift; k.handle_right.x += shift; k.interpolation = 'CONSTANT'
                 fc.update()
 
 def rig_objs(c):
