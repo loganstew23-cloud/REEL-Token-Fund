@@ -30,6 +30,9 @@ def hud(c, gt):
     fl = FLASH.get(b) if 1.6 < lt < 3.0 else None
     M.meters(c, 0, 430, TL.at(gt), 1.0, 540, fl[0] if fl else None)
     M.meters(c, 540, 430, TR.at(gt), 1.0, 540, fl[1] if fl else None)
+    a = S.ease(min(1.0, gt / 0.5), 'out')                                    # side labels (user 2026-12-16), whole video
+    motiv_run.side_tag(c, 270, 340, 'BALANCED LIFE', M.WARM, a)
+    motiv_run.side_tag(c, 810, 340, 'UNBALANCED LIFE', M.COLD, a)
 
 if __name__ == '__main__':
-    motiv_run.main(HERE, Z, MESSAGE, hud)
+    motiv_run.main(HERE, Z, MESSAGE, hud, msg_y=196)
