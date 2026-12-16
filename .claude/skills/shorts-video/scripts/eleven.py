@@ -2,7 +2,7 @@
 """ElevenLabs tools for the doc-process shorts.
 
   eleven.py align  <voice.mp3> <script.md>                 # check voice vs narration, write shots.json
-  eleven.py voice  <script.md> <out.mp3> [--target 45]     # make the voice from "## Voice script" ([emotion] tags)
+  eleven.py voice  <script.md> <out.mp3> [--target 45] [--voice ID] [--pitch 1]   # make the voice from "## Voice script" ([emotion] tags)
   eleven.py sfx    "<prompt>" <out.mp3> [--dur 3]          # one sound effect
 
 Key: the SDK reads ELEVENLABS_API_KEY (from the shell, or a .env next to the repo root).
@@ -91,10 +91,10 @@ def align(voice, script_md):
     print(f"total {total:.2f} s, tail after last word {total - shots[-1]['end']:.2f} s -> {out}")
 
 
-def voice(script_md, out, target):
+def voice(script_md, out, target, voice_id=None, pitch=0.0):
     lines = section(pathlib.Path(script_md).read_text(), "Voice script")
     text = " ".join(l.strip() for l in lines.splitlines() if l.strip())  # v3 reads [emotion] tags
-    audio = client().text_to_speech.convert(voice_id=VOICE_ID, text=text, model_id="eleven_v4", output_format="mp3_44100_192")
+    audio = client().text_to_speech.convert(voice_id=voice_id or VOICE_ID, text=text, model_id="eleven_v4", output_format="mp3_44100_192")
     raw, tight = out + ".raw.mp3", out + ".tight.wav"
     with open(raw, "wb") as f:
         for chunk in audio:
@@ -106,7 +106,9 @@ def voice(script_md, out, target):
     tempo = 1.0
     if target and abs(d - target) / target > 0.02:
         tempo = max(0.92, min(1.1, d / target))  # beyond this range speech sounds off: rewrite instead
-    af = f"atempo={tempo:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=0.5"  # -14 LUFS for Shorts, 0.5 s tail
+    # pitch: semitones up/down with formants kept (user 2026-12-16: "a little higher pitched male voice")
+    ps = f"rubberband=pitch={2 ** (pitch / 12):.4f}:formant=preserved," if pitch else ""
+    af = f"{ps}atempo={tempo:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=0.5"  # -14 LUFS for Shorts, 0.5 s tail
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tight, "-af", af, "-ar", "48000", "-b:a", "192k", out], check=True)
     os.remove(raw); os.remove(tight)
     print(f"raw {d0:.1f} s, pauses capped {d:.1f} s, tempo x{tempo:.2f}")
@@ -130,7 +132,8 @@ if __name__ == "__main__":
     sp = p.add_subparsers(dest="cmd", required=True)
     a = sp.add_parser("align"); a.add_argument("voice"); a.add_argument("script")
     v = sp.add_parser("voice"); v.add_argument("script"); v.add_argument("out"); v.add_argument("--target", type=float)
+    v.add_argument("--voice", help="ElevenLabs voice id (default Mark)"); v.add_argument("--pitch", type=float, default=0.0, help="semitones")
     s = sp.add_parser("sfx"); s.add_argument("prompt"); s.add_argument("out"); s.add_argument("--dur", type=float)
     x = p.parse_args()
-    {"align": lambda: align(x.voice, x.script), "voice": lambda: voice(x.script, x.out, x.target),
+    {"align": lambda: align(x.voice, x.script), "voice": lambda: voice(x.script, x.out, x.target, x.voice, x.pitch),
      "sfx": lambda: sfx(x.prompt, x.out, x.dur)}[x.cmd]()
