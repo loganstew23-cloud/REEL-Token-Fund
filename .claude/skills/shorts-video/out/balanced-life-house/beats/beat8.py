@@ -63,7 +63,7 @@ def left(sc):
     par.key(1.05, pose=par_pose(par, (40, -205), head=4)).key(1.25, pose=par_pose(par, (40, -205), head=-3, lean=3))
     par.key(1.6, pose=p0).key(2.3, pose=p0).key(2.85, pose=fp).key(Z.DUR, pose=fp)
     # kid: arms round his shoulders the whole time, squeezes a little tighter
-    k0 = kid_pose(kid, 1.0, lean=9, head=12)
+    k0 = kid_pose(kid, 1.0, lean=0, head=8)
     kid.key(0, pose=k0).key(0.9, pose=k0).key(1.4, pose=fk).key(Z.DUR, pose=fk)
     return H
 
@@ -124,15 +124,15 @@ def right(sc):
     dad, par, kid = family(dn)
     fd, fp, fk = final_poses(dad, par, kid)
     dad.key(0, alpha=0.0).key(CUT, alpha=1.0, e='step')
-    ky, kp = Q.sit(kid, lean=8, head=24, sa=20, ea=50, sb=30, eb=60)
-    kid.key(0, x=270, y=ky, pose=kp).key(1.7, pose=kp).key(2.0, pose=dict(kp, head=-14, lean=-2))
+    kp = kid_pose(kid, 0.0, lean=6, head=26)                                       # stands by his empty chair, head down
+    kid.key(0, pose=kp).key(1.7, pose=kp).key(2.0, pose=kid_pose(kid, 0.0, lean=-2, head=-14))   # looks up the stairs
     pd = par_pose(par, (30, -205), head=26, lean=12)
     par.key(0, pose=pd).key(1.75, pose=pd).key(2.05, pose=par_pose(par, (30, -205), head=-8, lean=4))
     # the cut: he sits with them; the kid is at his shoulder and leans in, her hand finds his
     d1 = dad_pose(dad, (66, -205), head=10, lean=6)
     dad.key(0, pose=d1).key(2.55, pose=d1).key(2.92, pose=fd).key(Z.DUR, pose=fd)
-    kid.key(CUT, x=182, y=S.FLOOR, pose=kid_pose(kid, 1.0, lean=6, head=6), e='step')
-    kid.key(2.3, pose=kid_pose(kid, 1.0, lean=6, head=6)).key(2.7, pose=fk).key(Z.DUR, pose=fk)
+    k1 = kid_pose(kid, 0.0, lean=0, head=4)
+    kid.key(CUT, pose=k1, e='step').key(2.3, pose=k1).key(2.68, pose=fk).key(Z.DUR, pose=fk)
     p1 = par_pose(par, (30, -205), head=-2, lean=5)
     par.key(CUT, pose=p1, e='step').key(2.42, pose=p1).key(2.88, pose=fp).key(Z.DUR, pose=fp)
     return H
