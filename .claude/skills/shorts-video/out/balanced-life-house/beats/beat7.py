@@ -16,23 +16,23 @@ def left(sc):
 
     # the whole open downstairs is full: a friend at the kitchen table with a cup, then kid, him and partner, and a friend by
     # the front door telling a story
-    kid = dn.add(Q.grown_kid(488)); dad = dn.add(Z.balanced(560)); par = dn.add(Z.partner(668))
-    f1 = dn.add(Z.friend(270, h=440)); f2 = dn.add(Z.friend(792, h=445))
+    kid = dn.add(Q.grown_kid(488)); dad = dn.add(Z.balanced(560)); par = dn.add(Z.partner(678))
+    f1 = dn.add(Z.friend(270, h=440)); f2 = dn.add(Z.friend(802, h=445))
     for f in (kid, dad, par, f1): f.key(0, dir=1)
     f2.key(0, dir=-1)
 
     # him: front arm across her shoulders, back hand on the kid's shoulder; a quiet laugh, then he looks to her
     def dadp(**kw):
-        p = Q.pose('tall', **kw); Q.ik(dad, p, (116, -297), 'b'); Q.ik(dad, p, (-68, -236), 'a'); return p
+        p = Q.pose('tall', **kw); Q.ik(dad, p, (124, -297), 'b'); Q.ik(dad, p, (-68, -236), 'a'); return p
     dad.key(0, pose=dadp()).key(0.95, pose=dadp())
     dad.key(1.15, pose=dadp(head=-5, lean=-3)).key(1.32, pose=dadp(head=2, lean=0)).key(1.48, pose=dadp(head=-4, lean=-2))
-    dad.key(1.8, pose=dadp(head=5, lean=2)).key(3.2, pose=dadp(head=6, lean=2))
+    dad.key(1.8, pose=dadp(head=0, lean=1)).key(3.2, pose=dadp(head=1, lean=1))
 
     pp = lambda **kw: Q.pose('stand', **dict(dict(lean=-2, sa=-4, ea=10, sb=8, eb=12), **kw))
     par.key(0, pose=pp()).key(0.95, pose=pp())
     par.key(1.15, pose=pp(lean=2, head=10, sb=45, eb=100)).key(1.32, pose=pp(lean=0, head=2, sb=45, eb=100))
     par.key(1.48, pose=pp(lean=2, head=8, sb=45, eb=100))
-    par.key(1.85, pose=pp(lean=-2, head=-3, sb=20, eb=50)).key(3.2, pose=pp(lean=-2, head=-4, sb=20, eb=50))   # leans back into his arm
+    par.key(1.85, pose=pp(lean=-1, head=-1, sb=20, eb=50)).key(3.2, pose=pp(lean=-1, head=-2, sb=20, eb=50))   # leans back into his arm
 
     kid.key(0, pose=Q.pose('stand', lean=3, head=4)).key(1.4, pose=Q.pose('stand', lean=3, head=4))
     kid.key(1.85, pose=Q.pose('stand', lean=10, head=14, sb=52, eb=70, sa=34, ea=60))   # leans into his side, arms round him
@@ -50,7 +50,7 @@ def left(sc):
     f2.key(1.5, pose=Q.pose('stand', sb=35, eb=85, lean=-2, head=-8)).key(1.9, pose=Q.pose('stand', sb=12, eb=20, head=2))
     f2.key(3.2, pose=Q.pose('stand', sb=12, eb=20, head=3))
 
-    hrt = dn.add(S.Prop(M.heart, x=614, y=1000, s=0.9, a=0.0), z=4)
+    hrt = dn.add(S.Prop(M.heart, x=619, y=1000, s=0.9, a=0.0), z=4)
     hrt.key(0, a=0.0, y=1010).key(1.95, a=0.0, y=1010).key(2.25, a=1.0, y=975).key(3.0, a=0.85, y=925, e='linear').key(3.6, a=0.0, y=890)
     return H
 
@@ -68,7 +68,7 @@ def right(sc):
     ch.T['color'] = S.Track(M.GREEN); ch.T['color'].set(1.1, M.RED, 'step')
 
     # the drawing the kid left in beat 6, still by his door (bedroom side)
-    up.add(Q.Drawing(394, 1456, rot=0)                     # where beat 6 leaves it)
+    up.add(Q.Drawing(394, 1456, rot=0))                    # where beat 6 leaves it
 
     lp = H.props['laptop']
     lp.key(0, glow=1.0).key(1.95, glow=1.0)

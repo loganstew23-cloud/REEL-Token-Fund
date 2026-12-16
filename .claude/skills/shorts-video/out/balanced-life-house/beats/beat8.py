@@ -76,7 +76,7 @@ def right(sc):
     # light comes back room by room, warm: office, bedroom, stairs, kitchen, living room
     H.light('office', 0, 0.06, color=M.COLD)
     for r in ('bedroom', 'kitchen', 'living'): H.light(r, 0, d)
-    for r, t0, t1 in (('office', 0.55, 0.95), ('bedroom', 1.0, 1.35), ('kitchen', 1.5, 1.9), ('living', 1.75, 2.15)):
+    for r, t0, t1 in (('office', 0.55, 0.95), ('bedroom', 1.0, 1.35), ('kitchen', 1.5, 1.9), ('living', 1.6, 2.0)):
         H.light(r, t0 - 0.01, H.stage(r).shade[r][2].at(t0), color=M.WARM); H.light(r, t1, 1.0)
     sg = S.Track(0.0); sg.set(1.25, 0.0); sg.set(1.6, 1.0); sg.set(2.0, 0.55); sg.set(CUT, 0.0, 'step'); Q.stairs_glow(H, sg)
     # sky turns toward dawn while he walks out; after the cut it is 7:00, sun up, like the left house
@@ -108,6 +108,7 @@ def right(sc):
     g.walk(0.97, 1.32, 460, step=0.18)
     kneel = Q.pose('stand', lean=34, head=22, hl=80, kl=114, hr=0, kr=90, sa=30, ea=40)
     Q.ik(g, kneel, (66, -90), 'b')
+    Q.ik(g, kneel, (88, -104), 'a')                                                # other hand on his knee
     g.key(1.32, pose=stand(lean=10, head=16)).key(1.55, pose=kneel).key(1.62, pose=kneel)
     look = stand(lean=4, head=24); Q.ik(g, look, (62, -262), 'b'); Q.ik(g, look, (56, -256), 'a')
     g.key(1.9, pose=look).key(1.98, pose=look)
@@ -128,13 +129,13 @@ def right(sc):
     kp = kid_pose(kid, 0.0, lean=6, head=26)                                       # stands by his empty chair, head down
     kid.key(0, pose=kp).key(1.7, pose=kp).key(2.0, pose=kid_pose(kid, 0.0, lean=-2, head=-14))   # looks up the stairs
     pd = par_pose(par, None, head=24, lean=6)
-    par.key(0, pose=pd).key(1.75, pose=pd).key(2.05, pose=par_pose(par, None, head=-8, lean=4))
+    par.key(0, pose=pd).key(1.75, pose=pd).key(2.05, pose=par_pose(par, None, head=-8, lean=0))
     # the cut: he sits with them; the kid is at his shoulder and leans in, her hand finds his
-    d1 = dad_pose(dad, (66, -205), head=10, lean=6)
+    d1 = dad_pose(dad, (66, -205), head=12, lean=0)          # just sat down, head bowed
     dad.key(0, pose=d1).key(2.55, pose=d1).key(2.92, pose=fd).key(Z.DUR, pose=fd)
     k1 = kid_pose(kid, 0.0, lean=0, head=4)
     kid.key(CUT, pose=k1, e='step').key(2.3, pose=k1).key(2.68, pose=fk).key(Z.DUR, pose=fk)
-    p1 = par_pose(par, None, head=-2, lean=5)
+    p1 = par_pose(par, None, head=0, lean=0)
     par.key(CUT, pose=p1, e='step').key(2.42, pose=p1).key(2.88, pose=fp).key(Z.DUR, pose=fp)
     return H
 
