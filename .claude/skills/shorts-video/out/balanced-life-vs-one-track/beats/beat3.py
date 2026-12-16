@@ -28,7 +28,7 @@ def build():
     L.add(S.Prop(M.table, x=300, w=340), z=-3)
     L.add(S.Prop(M.chair, x=92, back=-1), z=-7)
     L.add(S.Prop(M.chair, x=478, back=1), z=-7)
-    L.add(S.Prop(M.chair, x=262, back=1), z=-7)
+    L.add(S.Prop(M.chair, x=284, back=1), z=-7)
     L.add(S.Prop(M.plate, x=404, food=1.0), z=-2)                                 # the partner's plate is already there
 
     # partner: seated at the far end, forearms resting on the table, watching him come in
@@ -43,19 +43,19 @@ def build():
     p.key(D, pose=pr(13, 9, -6))
 
     # kid: on the middle chair behind the table, facing his dad, hands on the table
-    k = L.add(Z.kid(270), z=-5); yk = min(S.FLOOR, M.seat_y(k))
+    k = L.add(Z.kid(296), z=-5); yk = min(S.FLOOR, M.seat_y(k))
     def kp(x, head, lean):
         q = K.reach(k, x, yk, ('sit', dict(head=head, lean=lean)), (x - 48, TT - 3), 'b', -1)
         return K.reach(k, x, yk, q, (x - 34, TT - 3), 'a', -1)
-    k.key(0, x=270, dir=-1, pose=kp(270, -6, 0)); no_shadow(k, yk)
-    k.key(1.6, pose=kp(270, -8, 0))                                                # watches dad sit down
-    k.key(2.05, pose=kp(270, -4, 2))
-    KX = 230                                                                       # shuffles over to him...
-    k.key(0, x=270).key(2.05, x=270).key(2.65, x=KX)
-    lean_in = K.reach(k, KX, yk, ('sit', dict(head=30, lean=18)), (KX - 50, TT - 3), 'a', -1)
+    k.key(0, x=296, dir=-1, pose=kp(296, -6, 0)); no_shadow(k, yk)
+    k.key(1.6, pose=kp(296, -8, 0))                                                # watches dad sit down
+    k.key(2.05, pose=kp(296, -4, 2))
+    KX = 244                                                                       # shuffles over to him...
+    k.key(0, x=296).key(2.05, x=296).key(2.65, x=KX)
+    lean_in = K.reach(k, KX, yk, ('sit', dict(head=30, lean=24)), (KX - 50, TT - 3), 'a', -1)
     lean_in = K.reach(k, KX, yk, lean_in, (KX - 36, TT - 3), 'b', -1)             # ...and leans into him
     k.key(2.65, pose=lean_in)
-    k.key(D, pose=(lean_in[0], dict(lean_in[1], head=32, lean=19)))
+    k.key(D, pose=(lean_in[0], dict(lean_in[1], head=32, lean=25)))
     def kid_front(c, t):                                                           # head + shoulders over his arm (the hug)
         if t < 2.3: return
         c.save(); c.clipRect(K.skia.Rect.MakeXYWH(104, 0, 400, TT - 2)); k.draw(c, t); c.restore()
@@ -64,8 +64,8 @@ def build():
     # balanced: holds the plates, sets them down, sits, arm round the kid
     b = L.add(Z.balanced(122)); ys = min(S.FLOOR, M.seat_y(b))
     hold = ('stand', dict(sb=40, eb=70, sa=32, ea=76, head=12))
-    serve = K.reach(b, 122, S.FLOOR, ('stand', dict(lean=24, head=18)), (238, TT - 10), 'b')
-    serve = K.reach(b, 122, S.FLOOR, serve, (178, TT - 10), 'a')
+    serve = K.reach(b, 122, S.FLOOR, ('stand', dict(lean=24, head=18)), (222, TT - 10), 'b')
+    serve = K.reach(b, 122, S.FLOOR, serve, (168, TT - 10), 'a')
     def seated(head, lean, hug_to=None):                                          # hands resting on his lap, or round the kid
         q = K.reach(b, 98, ys, ('sit', dict(head=head, lean=lean)), (172, 1352), 'a')
         return K.reach(b, 98, ys, q, hug_to or (184, 1350), 'b')
@@ -90,7 +90,8 @@ def build():
 
     # ================================================================ RIGHT: the family call goes face down
     R = sc.R; dusk(R, 'R', 0.3, K.room_mix(Z.ROOM, Z.ROOM_DIM, 0.25))
-    R.add(S.Prop(M.coffee_cups, x=318, n=3), z=-7)                                # 3 empty cups by now, behind the laptop
+    for cx in (213, 245, 406):                                                      # 3 empty cups by now (beat 2 left 2)
+        R.add(S.Prop(M.coffee_cups, x=cx, n=1), z=-5.5)
     lp = Z.workdesk(R, glow=1.0, cups=0)
     g = R.add(Z.grinder(186)); yg = min(S.FLOOR, M.seat_y(g))
     def on_keys(lean, head, dx=0):                                                  # hands stay on the keyboard
@@ -99,8 +100,8 @@ def build():
     typing = on_keys(14, 16)
     stop = on_keys(14, 14)
     look = on_keys(21, 38)
-    GX = 214
-    PX = 446                                                                         # phone: right end of the desk
+    GX = 218
+    PX = 452                                                                         # phone: right end of the desk
     def grab(x, lean, head, lift=0):
         return K.reach(g, x, yg, (typing[0], dict(typing[1], lean=lean, head=head)), (PX, M.DESK_TOP - 12 - lift), 'b')
     g.key(0, x=186, y=yg, dir=1, pose=typing)
@@ -110,10 +111,10 @@ def build():
     g.key(1.6, pose=look)                                                           # ...leans to it and looks... holds
     g.key(1.9, pose=on_keys(21, 40))
     g.key(0, x=186).key(1.9, x=186).key(2.25, x=GX).key(2.75, x=GX).key(3.1, x=186)
-    g.key(2.25, pose=grab(GX, 26, 22))                                              # reaches over and takes it
-    g.key(2.45, pose=grab(GX, 25, 20, 30))                                          # lifts it, turns it over
-    g.key(2.62, pose=grab(GX, 26, 22, 0))                                           # face down
-    g.key(2.75, pose=grab(GX, 26, 20, 0))
+    g.key(2.25, pose=grab(GX, 26, 10))                                              # reaches over and takes it
+    g.key(2.45, pose=grab(GX, 25, 8, 30))                                          # lifts it, turns it over
+    g.key(2.62, pose=grab(GX, 26, 10, 0))                                           # face down
+    g.key(2.75, pose=grab(GX, 26, 10, 0))
     g.key(3.1, pose=on_keys(14, 18))                          # eyes back on the screen
     K.type_keys(g, 3.15, D, typing)
 

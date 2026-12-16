@@ -78,8 +78,8 @@ def phone_flat(c, x, y=M.DESK_TOP, flip=0.0, lift=0.0, buzz=0.0, ping=0.0, glow=
     if up > 0.01 and glow > 0.01:
         M.glow(c, x, y - 40 - lift, r=170, color=M.COLD, k=0.9 * up * glow * a)
     c.save(); c.translate(x + dx, y - 6 - lift); c.rotate(rot)
-    c.drawRoundRect(skia.Rect.MakeXYWH(-25, -6, 50, 12), 5, 5, S._fill('#0e0f11', a)); c.drawRoundRect(skia.Rect.MakeXYWH(-25, -6, 50, 12), 5, 5, _ol(3.5, a, S.INK))
-    c.drawRoundRect(skia.Rect.MakeXYWH(-20, -8, 40, 5), 2, 2, S._fill('#b9c6ff' if glow > 0.01 else '#2a2b30', a))    # the screen side
+    c.drawRoundRect(skia.Rect.MakeXYWH(-22, -6, 44, 12), 5, 5, S._fill('#0e0f11', a)); c.drawRoundRect(skia.Rect.MakeXYWH(-22, -6, 44, 12), 5, 5, _ol(3.5, a, S.INK))
+    c.drawRoundRect(skia.Rect.MakeXYWH(-17, -8, 34, 5), 2, 2, S._fill('#b9c6ff' if glow > 0.01 else '#2a2b30', a))    # the screen side
     c.restore()
     if buzz > 0.01:
         for k in (1, 2):
