@@ -142,12 +142,12 @@ def right(sc):
 
     # partner upstairs knocks again; nothing; hand and forehead come to rest on the door
     w = up.add(Z.partner(252))
-    ready = P('stand', sb=60, eb=55, sa=-4, ea=8, head=4, lean=2)
-    hit = P('stand', sb=60, eb=40, sa=-4, ea=8, head=4, lean=3)
+    ready = K.reach(w, P('stand', sa=-4, ea=8, head=0, lean=2), 252, S.FLOOR, (352, 1160), elbow=(20, 150))
+    hit = K.reach(w, P('stand', sa=-4, ea=8, head=0, lean=3), 252, S.FLOOR, (369, 1168), elbow=(20, 150))
     w.key(0, dir=1, pose=P('stand', head=6)).key(0.95, pose=P('stand', head=4)).key(1.15, pose=ready)
     K.knock(w, 1.18, 1.85, ready, hit)
     H.door.key(0, knock=0.0).key(1.17, knock=0.0).key(1.23, knock=1.0).key(1.8, knock=1.0).key(1.95, knock=0.0)
-    palm = P('stand', sb=58, eb=36, sa=-4, ea=8, head=10, lean=5)
+    palm = K.reach(w, P('stand', sa=-4, ea=8, head=10, lean=5), 252, S.FLOOR, (370, 1185), elbow=(20, 150))
     w.key(2.05, pose=palm).key(2.4, pose=dict(palm, head=12))
     rest = K.reach(w, P('stand', lean=5, head=20, sa=-2, ea=8), 300, S.FLOOR, (371, 1236))   # leans in: palm low on the door, forehead against it
     w.key(2.4, x=252).key(2.95, x=300, pose=rest).key(3.75, pose=dict(rest, head=23))

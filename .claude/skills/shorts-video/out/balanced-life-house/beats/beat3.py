@@ -67,12 +67,12 @@ def right(sc):
     # partner at his door (bedroom side): knock, palm on the door, wait, hand down, head down, walk away
     w = up.add(Z.partner(252))
     calm = P('stand', head=2)
-    ready = P('stand', sb=60, eb=55, sa=-4, ea=8, head=4, lean=2)          # fist up near the door
-    hit = P('stand', sb=60, eb=40, sa=-4, ea=8, head=4, lean=3)            # knuckles on the door
+    ready = K.reach(w, P('stand', sa=-4, ea=8, head=0, lean=2), 252, S.FLOOR, (352, 1160), elbow=(20, 150))          # fist up near the door
+    hit = K.reach(w, P('stand', sa=-4, ea=8, head=0, lean=3), 252, S.FLOOR, (369, 1168), elbow=(20, 150))            # knuckles on the door
     w.key(0, dir=1, pose=calm).key(0.12, pose=calm).key(0.42, pose=ready)
     K.knock(w, 0.45, 1.35, ready, hit)
     H.door.key(0, knock=0.0).key(0.44, knock=0.0).key(0.5, knock=1.0).key(1.3, knock=1.0).key(1.45, knock=0.0)
-    palm = P('stand', sb=58, eb=36, sa=-4, ea=8, head=10, lean=5)         # palm flat on the door, listening
+    palm = K.reach(w, P('stand', sa=-4, ea=8, head=10, lean=5), 252, S.FLOOR, (370, 1185), elbow=(20, 150))         # palm flat on the door, listening
     w.key(1.65, pose=palm).key(2.05, pose=dict(palm, head=12))
     down = P('sad', head=20, lean=8)
     w.key(2.55, pose=down, e='inout').key(2.85, pose=dict(down, head=24))

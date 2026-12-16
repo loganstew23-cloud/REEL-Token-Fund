@@ -13,16 +13,17 @@ DAWN, NIGHT = S.rgb(M.SKY_DAWN), S.rgb(M.SKY_NIGHT)
 ROOMS = ('bedroom', 'office', 'kitchen', 'living')
 
 # ------------------------------------------------------------------------------------------------ the family at the table
-# him at chair 425 (facing left), partner at chair 270 (facing right), the kid standing behind his chair (living room
-# side, x 518) with her arms round his shoulders. Thighs slope (hl 46) so the two pairs of knees don't meet under the
-# small table; heads kept upright enough that no two heads touch.
+# him on chair 425 (facing left); the partner standing at the table's far side (x 292, behind the table) facing him; the
+# kid standing behind his chair (x 518) with arms round his shoulders. Only one person sits, so no knees meet under the
+# small table, and no two heads touch. Their hands meet on the table top at x ~355.
 SITKW = dict(hl=46)
-def dad_pose(dad, hand=(76, -205), **kw):
+def dad_pose(dad, hand=(70, -205), **kw):
     y, p = Q.sit(dad, lean=0, head=2, sa=16, ea=70, **SITKW)
     p.update(kw); Q.ik(dad, p, (hand[0], hand[1] + (S.FLOOR - y)), 'b'); return p
 def par_pose(par, hand, **kw):
-    y, p = Q.sit(par, lean=2, head=4, sa=16, ea=60, **SITKW)
-    p.update(kw); Q.ik(par, p, (hand[0], hand[1] + (S.FLOOR - y)), 'b'); return p
+    p = Q.pose('stand', lean=0, head=4, sa=-4, ea=14, sb=10, eb=24); p.update(kw)
+    if hand: Q.ik(par, p, hand, 'b')
+    return p
 def kid_pose(kid, hug=1.0, **kw):
     p = Q.pose('stand', lean=1, head=4 + 8 * hug); p.update(kw)
     if hug > 0.5: Q.ik(kid, p, (90, -262), 'b'); Q.ik(kid, p, (82, -252), 'a')
@@ -31,15 +32,15 @@ def kid_pose(kid, hug=1.0, **kw):
 
 def family(dn, kid_h=330):
     """Returns dad, par, kid. Plates on the table."""
-    dn.add(S.Prop(M.plate, x=290, food=1.0), z=-5); dn.add(S.Prop(M.plate, x=402, food=1.0), z=-5)
-    dad = dn.add(Z.balanced(425)); par = dn.add(Z.partner(270)); kid = dn.add(S.Fig(518, h=kid_h, name='kid'), z=-1)
-    dad.key(0, dir=-1, y=Q.sit(dad, **SITKW)[0]); par.key(0, dir=1, y=Q.sit(par, **SITKW)[0]); kid.key(0, dir=-1, y=S.FLOOR)
+    dn.add(S.Prop(M.plate, x=292, food=1.0), z=-5); dn.add(S.Prop(M.plate, x=404, food=1.0), z=-5)
+    dad = dn.add(Z.balanced(425)); par = dn.add(Z.partner(292), z=-8); kid = dn.add(S.Fig(518, h=kid_h, name='kid'), z=-1)
+    dad.key(0, dir=-1, y=Q.sit(dad, **SITKW)[0]); par.key(0, dir=1, y=S.FLOOR); kid.key(0, dir=-1, y=S.FLOOR)
     return dad, par, kid
 
-HOLD_HANDS = dict(dad=(80, -205), par=(76, -205))          # both hands meet on the table (~ x 345)
+HOLD_HANDS = dict(dad=(70, -205), par=(64, -208))          # her hand comes to rest on his on the table (~ x 355)
 def final_poses(dad, par, kid):
     return (dad_pose(dad, HOLD_HANDS['dad'], head=-3),
-            par_pose(par, HOLD_HANDS['par'], lean=5, head=6),
+            par_pose(par, HOLD_HANDS['par'], lean=2, head=4),
             kid_pose(kid, 1.0, lean=2, head=14))
 
 # ------------------------------------------------------------------------------------------------ LEFT
@@ -58,9 +59,9 @@ def left(sc):
     dad.key(2.05, pose=dad_pose(dad, (66, -205), head=2)).key(2.45, pose=dad_pose(dad, (66, -205), head=0))
     dad.key(2.85, pose=fd).key(Z.DUR, pose=fd)
     # partner: a quiet laugh, then her hand slides across the table to his
-    p0 = par_pose(par, (40, -205))
-    par.key(0, pose=p0).key(0.55, pose=p0).key(0.8, pose=par_pose(par, (40, -205), head=-6, lean=2))
-    par.key(1.05, pose=par_pose(par, (40, -205), head=4)).key(1.25, pose=par_pose(par, (40, -205), head=-3, lean=3))
+    p0 = par_pose(par, None)
+    par.key(0, pose=p0).key(0.55, pose=p0).key(0.8, pose=par_pose(par, None, head=-6, lean=2))
+    par.key(1.05, pose=par_pose(par, None, head=4)).key(1.25, pose=par_pose(par, None, head=-3, lean=3))
     par.key(1.6, pose=p0).key(2.3, pose=p0).key(2.85, pose=fp).key(Z.DUR, pose=fp)
     # kid: arms round his shoulders the whole time, squeezes a little tighter
     k0 = kid_pose(kid, 1.0, lean=0, head=8)
@@ -100,9 +101,9 @@ def right(sc):
         p = stand(**kw); Q.ik(g, p, (26, -268), 'b'); return p
     g.key(0, x=600, dir=-1, pose=chest(lean=6, head=-3, sa=-6, ea=10))
     g.walk(0.06, 0.42, 548, step=0.18)
-    h0 = stand(lean=3, head=2); Q.ik(g, h0, (45, -226), 'b')
+    h0 = stand(lean=3, head=2); Q.ik(g, h0, (45, -259), 'b')
     g.key(0.42, pose=stand(lean=2, head=0)).key(0.55, pose=h0)
-    h1 = stand(lean=4, head=0, hl=-10, hr=8); Q.ik(g, h1, (84, -226), 'b'); g.key(0.68, pose=h1)
+    h1 = stand(lean=4, head=0, hl=-10, hr=8); Q.ik(g, h1, (84, -259), 'b'); g.key(0.68, pose=h1)
     g.key(0.92, pose=stand(lean=0, head=-4)).key(0.95, x=548)                    # lets go, looks out at the lit room
     g.walk(0.97, 1.32, 460, step=0.18)
     kneel = Q.pose('stand', lean=34, head=22, hl=80, kl=114, hr=0, kr=90, sa=30, ea=40)
@@ -126,14 +127,14 @@ def right(sc):
     dad.key(0, alpha=0.0).key(CUT, alpha=1.0, e='step')
     kp = kid_pose(kid, 0.0, lean=6, head=26)                                       # stands by his empty chair, head down
     kid.key(0, pose=kp).key(1.7, pose=kp).key(2.0, pose=kid_pose(kid, 0.0, lean=-2, head=-14))   # looks up the stairs
-    pd = par_pose(par, (30, -205), head=26, lean=12)
-    par.key(0, pose=pd).key(1.75, pose=pd).key(2.05, pose=par_pose(par, (30, -205), head=-8, lean=4))
+    pd = par_pose(par, None, head=24, lean=6)
+    par.key(0, pose=pd).key(1.75, pose=pd).key(2.05, pose=par_pose(par, None, head=-8, lean=4))
     # the cut: he sits with them; the kid is at his shoulder and leans in, her hand finds his
     d1 = dad_pose(dad, (66, -205), head=10, lean=6)
     dad.key(0, pose=d1).key(2.55, pose=d1).key(2.92, pose=fd).key(Z.DUR, pose=fd)
     k1 = kid_pose(kid, 0.0, lean=0, head=4)
     kid.key(CUT, pose=k1, e='step').key(2.3, pose=k1).key(2.68, pose=fk).key(Z.DUR, pose=fk)
-    p1 = par_pose(par, (30, -205), head=-2, lean=5)
+    p1 = par_pose(par, None, head=-2, lean=5)
     par.key(CUT, pose=p1, e='step').key(2.42, pose=p1).key(2.88, pose=fp).key(Z.DUR, pose=fp)
     return H
 
