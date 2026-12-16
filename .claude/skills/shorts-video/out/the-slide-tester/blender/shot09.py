@@ -20,6 +20,7 @@ FRAMES = 41; KEYF = dict(a=7, b=14, c=24)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
+s.cycles.transparent_max_bounces = 8          # the see-through soul: a few layers are plenty
 W.sky()
 H = W.park(detail=0.5, kiddie=False, twisty=False)
 T.anim_setup(FRAMES)
@@ -85,8 +86,8 @@ T.cam_key(cam, 5, tgt(5) + Vector((1.3, -5.2, -0.4)), tgt(5), lens=28, focus=5.4
 T.cam_key(cam, 9, Vector((0.4, 32.6, 20.6)), HOV + Vector((0, 0.2, 0.9)), lens=30, focus=4.4, fstop=4)
 T.cam_key(cam, 14, Vector((0.7, 31.4, 21.4)), HOV + Vector((0, 0, 0.9)), lens=32, focus=5.3, fstop=4)
 T.cam_key(cam, 21, Vector((1.0, 31.0, 21.2)), HOV + Vector((0, 0, 0.8)), lens=32, focus=5.7, fstop=4)
-T.cam_key(cam, 24, Vector((1.4, 30.4, 19.6)), Vector((-1.2, 36.6, 19.5)), lens=22, focus=6.8, fstop=5)   # tilt down: soul up top, body far below
-T.cam_key(cam, 27, Vector((1.6, 30.1, 19.3)), Vector((-1.3, 36.6, 18.6)), lens=22, focus=6.8, fstop=5)
+T.cam_key(cam, 24, Vector((1.4, 30.2, 19.6)), Vector((-1.2, 36.6, 20.0)), lens=22, focus=6.8, fstop=5)   # tilt down: soul up top, body far below
+T.cam_key(cam, 27, Vector((1.6, 29.9, 19.3)), Vector((-1.3, 36.6, 19.2)), lens=22, focus=6.8, fstop=5)
 T.cam_key(cam, 30, Vector((3.0, 28.5, 13.5)), Vector((-1.4, 36.0, 11.0)), lens=24, focus=8.5, fstop=5)   # swoop down after the soul
 T.cam_key(cam, 34, tgt(34) + Vector((3.2, -5.0, 2.0)), tgt(34), lens=26, focus=6.3, fstop=5)
 T.cam_key(cam, 38, Vector((0.6, 30.0, 8.8)), tgt(38), lens=26, focus=4.9, fstop=5)                    # body shoots under the camera...

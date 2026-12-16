@@ -19,7 +19,7 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 W.sky()
-H = W.park(detail=0.5, kiddie=False, twisty=True)
+H = W.park(detail=0.5, kiddie=False, twisty=False)
 T.anim_setup(FRAMES)
 
 sb = K.curve([(1, 38.6), (11, 41.0), (FRAMES, 44.2)])

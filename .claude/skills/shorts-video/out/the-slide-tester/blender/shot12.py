@@ -23,7 +23,7 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 W.sky()
-H = W.park(detail=0.5, kiddie=False, twisty=True)
+H = W.park(detail=0.5, kiddie=False, twisty=False)
 T.anim_setup(FRAMES)
 
 sb = K.curve([(1, 44.2), (6, 51.5), (11, 57.6), (14, 59.6), (17, 61.8), (23, 70.0), (29, 77.5), (LIP, 86.0)])
@@ -116,11 +116,11 @@ c30, _, _ = mid(30)
 T.cam_key(cam, 30, Vector((5.2, 16.4, 5.4)), c30, lens=22, focus=(Vector((5.2, 16.4, 5.4)) - c30).length, fstop=5)
 T.cam_key(cam, 34, Vector((4.4, 7.6, 6.0)), Vector((1.5, 12.6, 2.7)), lens=24, focus=6.6, fstop=5)     # in front, high: he comes at us
 bpy.context.view_layer.update()
-for f in (LIP + 3, LIP + 7, FRAMES):
+for f in range(LIP + 2, FRAMES + 1, 2) if (FRAMES - LIP) % 2 == 0 else list(range(LIP + 2, FRAMES, 2)) + [FRAMES]:
     s.frame_set(f); bpy.context.view_layer.update()
     body = me.pelvis.matrix_world.translation.copy()
     cpos = Vector((5.4 + 0.06 * (f - LIP), body.y + 2.4 - 0.1 * (f - LIP), 3.8))
-    T.cam_key(cam, f, cpos, body + Vector((0, -0.9, 0.1)), lens=26, focus=(cpos - body).length, fstop=5)
+    T.cam_key(cam, f, cpos, body + Vector((0, 0.2, 0.1)), lens=26, focus=(cpos - body).length, fstop=5)
 
 B.finish()
 K.linear([ff])

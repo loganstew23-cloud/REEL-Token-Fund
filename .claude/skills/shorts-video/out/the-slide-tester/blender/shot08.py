@@ -18,6 +18,8 @@ FRAMES = 38; KEYF = dict(a=11, b=21, c=29)
 rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
+# render cost (close-up through the glass capsule, glossy chute): fewer light bounces, same look outdoors
+s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; s.cycles.glossy_bounces = 2; s.cycles.transparent_max_bounces = 6; s.cycles.transmission_bounces = 2
 W.sky()
 H = W.park(detail=0.5, kiddie=False, twisty=False, props=True)
 T.anim_setup(FRAMES)

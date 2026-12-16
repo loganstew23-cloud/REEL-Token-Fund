@@ -81,3 +81,16 @@ def entrance_walk(FR):
         c = (W.kid if cast == 'kid' else W.guest)(i, f'stroll{k}')
         B.walk(c, 1, FR, (x, y0, 0), (x, y1, 0), period=10 if cast == 'kid' else 12, expr='smile'); out.append(c)
     return out
+
+def constant_range(objs, f0, f1):
+    """Jump-cut / time-lapse: keys of objs (and their data) inside f0..f1 snap (CONSTANT) instead of easing. Call after B.finish()."""
+    for o in objs:
+        for ad in (o.animation_data, getattr(getattr(o, 'data', None), 'animation_data', None)):
+            if not ad or not ad.action: continue
+            for fc in B._fcurves(ad.action):
+                for k in fc.keyframe_points:
+                    if f0 <= k.co.x <= f1: k.interpolation = 'CONSTANT'
+                fc.update()
+
+def rig_objs(c):
+    return [c.root, c.pelvis, c.neck] + list(c.sh.values()) + list(c.el.values()) + list(c.hip.values()) + list(c.kn.values())

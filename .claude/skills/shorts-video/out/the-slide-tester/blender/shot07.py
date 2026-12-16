@@ -30,7 +30,7 @@ h.at(3, P0 + Vector((0, 0.1, 0)), 182, 'stand', None, la=(-25, 10), ra=(-25, 10)
 K.climb(h, H, 4, 11, 0, 17, power=1.0, over=lambda f, u: dict(la=(-55 if f % 2 else 55, 8), ra=(55 if f % 2 else -55, 8), le=80, re=80,
         body=(20, 0, 0), head=(-12, 0, 0)))                                                                    # energetic first flight
 h.face(4, 'grin')
-K.climb(h, H, 12, 21, 19, 166, power=1.0, over=lambda f, u: dict(body=(22, 0, 0)))                            # time skip: whizzing up
+K.climb(h, H, 12, 21, 19, 166, power=1.0, every=2, over=lambda f, u: dict(body=(22, 0, 0), head=(-14, 0, 0)))   # time skip: jump cuts up the flights
 h.face(12, 'flat')
 K.climb(h, H, 22, 25, 168, 183, power=0.9, over=lambda f, u: dict(la=(5, 6), ra=(5, 6), le=15, re=15, body=(28, 0, 0), head=(18, 0, 4)))
 h.face(22, 'tired')
@@ -59,15 +59,20 @@ cam = B.cam((5.1, 33.2, 1.35), (5.0, 38.6, 1.35), lens=28, focus=5.0, fstop=4)
 C0 = Vector((6.0, 41.5, 0))
 T.cam_key(cam, 1, Vector((5.05, 33.25, 1.3)), Vector((5.0, 38.6, 1.45)), lens=28, focus=5.0, fstop=4.5)
 T.cam_key(cam, 3, Vector((5.35, 33.3, 1.45)), Vector((5.1, 38.8, 1.5)), lens=28, focus=5.3, fstop=4.5)
-for f in range(5, 28, 2):
+def orbit(f, z, look_z=None):
     u = (f - 5) / 25.0
-    a = rad(-2 + 32 * u); R = 7.2 + 0.8 * math.sin(math.pi * u); z = mez(f)
+    a = rad(-2 + 32 * u); R = 7.2 + 0.8 * math.sin(math.pi * u)
     loc = C0 + Vector((math.sin(a) * R, -math.cos(a) * R, z + 1.5 + 0.6 * u))
-    T.cam_key(cam, f, loc, C0 + Vector((0, -0.8, z + 0.9)), lens=26, focus=R - 0.5, fstop=8)
+    T.cam_key(cam, f, loc, C0 + Vector((0, -0.8, (look_z if look_z is not None else z) + 0.9)), lens=26, focus=R - 0.5, fstop=8)
+for f in (5, 7, 9, 11, 22, 24, 26):
+    orbit(f, mez(f))
+for f in (12, 14, 16, 18, 20):                       # jump cuts: the camera snaps with him (held 2 frames each)
+    i = int(19 + 147 * (f - 12) / 9.0); orbit(f, ST[i].z)
 T.cam_key(cam, 30, Vector((7.25, 35.45, TOP.z + 1.1)), TOP + Vector((0, 0, 0.62)), lens=32, focus=4.2, fstop=5.6)
 T.cam_key(cam, FRAMES, Vector((7.05, 35.7, TOP.z + 1.0)), TOP + Vector((0, 0, 0.6)), lens=33, focus=3.95, fstop=5.6)
 
 B.finish()
+K.constant_range(K.rig_objs(h) + [cam], 12, 20)
 
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NN = os.path.basename(__file__)[4:6]
 if mode == 'anim':

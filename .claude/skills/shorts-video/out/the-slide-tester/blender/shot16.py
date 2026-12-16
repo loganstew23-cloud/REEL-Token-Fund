@@ -59,7 +59,7 @@ K.chip_burst(S2['tray'], 10, n=10, up=1.5, spread=1.0, life=9)
 
 # ---- Greg beside the stand: clipboard under his arm, thumbs up, proud nods
 g = W.greg(); cb = W.clipboard('cb'); W.hold(g, cb, 'L', (0, -0.05, -0.8), (rad(-80), 0, rad(90)))
-GP = Vector((5.25, 5.0, 0))
+GP = Vector((4.5, 6.45, 0))
 UNDER = dict(la=(8, 18), le=25)
 g.at(1, GP, -145, 'stand', 'smile', **UNDER, ra=(5, 8), re=10, head=(0, 10, 0))
 g.at(8, GP, -145, 'stand', None, **UNDER, ra=(5, 8), re=10, head=(-8, 25, 0))                 # watches the kid fly
@@ -70,14 +70,14 @@ for i, f in enumerate(range(21, FRAMES + 1, 3)):
     g.at(f, GP, -148, 'stand', None, **UNDER, ra=(78, 12), re=88, head=((10 if i % 2 == 0 else -4), 0, 0), body=(-4, 0, 0))
 g.face(26, 'grin')
 
-# ---- me on the deck by the runout: tired thumbs up, one flip-flop missing
+# ---- me at the island's corner (camera can't see the deck from here): tired thumbs up, one flip-flop missing
 h = W.hero(); K.lose_right_flipflop(h)
-MP = Vector((-8.9, 4.2, 0))
-h.at(1, MP, 143, 'tired', 'tired')
-h.at(14, MP, 143, 'tired', None, head=(20, 0, 8))
-h.at(18, MP, 143, 'tired', 'flat', ra=(60, 10), re=80, head=(12, 0, 6))
-h.at(21, MP, 143, 'tired', None, ra=(70, 12), re=92, head=(10, 0, 4))
-h.at(FRAMES, MP, 143, 'tired', None, ra=(68, 12), re=90, head=(12, 0, 6))
+MP = Vector((-0.9, 6.55, 0))
+h.at(1, MP, -162, 'tired', 'tired')
+h.at(14, MP, -162, 'tired', None, head=(20, 0, 8))
+h.at(18, MP, -162, 'tired', 'flat', ra=(60, 10), re=80, head=(12, 0, 6))
+h.at(21, MP, -162, 'tired', None, ra=(70, 12), re=92, head=(10, 0, 4))
+h.at(FRAMES, MP, -162, 'tired', None, ra=(68, 12), re=90, head=(12, 0, 6))
 for sd in ('R',):                  # thumb: a small skin block on the fist
     th = B.rbox(f'hero.thumb{sd}', (0.25 * h.U, 0.25 * h.U, 0.45 * h.U), (0, -0.1 * h.U, -1.05 * h.U), B.mat('skin#f0c9a0', '#f0c9a0'), h.el[sd], 0.06 * h.U)
 for c, sd in ((g, 'R'),):
@@ -87,11 +87,12 @@ W.extras([('guest', 1, (-9.6, 8.8, 0), 160, 'clap_a|clap_b', 'grin'), ('kid', 6,
           ('kid', 2, (7.4, 12.8, 0), 120, 'cheer|idle', 'happy')], 1, FRAMES)
 
 # ---- camera: over the pool, push in on the landing, ease back wide for the final image
-cam = B.cam((-1.6, 14.0, 5.0), (1.6, 5.5, 1.2), lens=24, focus=9.5, fstop=6)
-T.cam_key(cam, 1, Vector((-1.7, 14.2, 5.1)), Vector((1.4, 5.8, 1.4)), lens=24, focus=9.5, fstop=6)
-T.cam_key(cam, 11, Vector((-1.2, 13.2, 4.4)), Vector((1.6, 5.4, 1.2)), lens=26, focus=8.3)
-T.cam_key(cam, 20, Vector((-1.3, 13.4, 4.5)), Vector((1.7, 5.4, 1.3)), lens=26, focus=8.5)
-T.cam_key(cam, FRAMES, Vector((-2.4, 14.8, 6.0)), Vector((1.6, 4.8, 1.5)), lens=22, focus=11)
+# (camera stays below the loop's tube: at y > 13 the loop runs at x ~ -1.5..0, z >= 4.2)
+cam = B.cam((-1.0, 13.6, 3.9), (1.6, 5.5, 1.2), lens=24, focus=9.5, fstop=6)
+T.cam_key(cam, 1, Vector((-1.0, 13.6, 3.9)), Vector((1.4, 5.8, 1.4)), lens=24, focus=9.0, fstop=6)
+T.cam_key(cam, 11, Vector((-0.9, 12.8, 4.0)), Vector((1.5, 5.4, 1.2)), lens=26, focus=8.0)
+T.cam_key(cam, 20, Vector((-1.1, 12.6, 4.3)), Vector((1.4, 5.4, 1.3)), lens=25, focus=8.0)
+T.cam_key(cam, FRAMES, Vector((-2.4, 12.4, 6.0)), Vector((1.4, 4.9, 1.4)), lens=22, focus=9.8)
 
 B.finish()
 K.relinear()
