@@ -19,11 +19,14 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 # render cost (close-up through the glass capsule, glossy chute): fewer light bounces, same look outdoors
-s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; s.cycles.glossy_bounces = 2; s.cycles.transparent_max_bounces = 6; s.cycles.transmission_bounces = 2
+s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; s.cycles.glossy_bounces = 2; s.cycles.transparent_max_bounces = 4; s.cycles.transmission_bounces = 2
 W.sky()
 H = W.park(detail=0.5, kiddie=False, twisty=False, props=True)
 T.anim_setup(FRAMES)
 CAP = H['capsule']                                   # feet point on the trapdoor (-1.5, 41.5, 27.4)
+gl = bpy.data.objects['Capsule']; gl.visible_diffuse = False; gl.visible_glossy = False   # glass: camera + direct only (render cost)
+for o in bpy.data.objects:                                                               # far ground objects: no bounce light needed
+    if o.name.startswith(('tree', 'hill', 'car', 'gate_', 'fS', 'fE', 'fN', 'fW', 'Parking')): o.visible_diffuse = False; o.visible_glossy = False
 
 # ---- me: step in -> turn to the open side -> cross arms -> glance down -> look up -> DROP (arms still crossed)
 h = W.hero(); X = dict(la=(16, 0, -74), ra=(22, 0, -70), le=96, re=104)          # arms crossed on the chest

@@ -43,8 +43,8 @@ def pant(f, k):
 pant(31, 0); h.face(31, 'open'); pant(32, 1); h.face(32, 'tired'); pant(33, 0); h.face(33, 'open')
 
 # ---- a few kids already waiting in the queue ropes (they watch him go)
-W.extras([('kid', 0, (10.4, 33.0, 0), 200, 'stand', 'smile'), ('kid', 3, (12.4, 34.2, 0), 210, 'idle', 'open'),
-          ('kid', 6, (10.4, 35.6, 0), 190, 'cheer|stand', 'grin')], 1, FRAMES)
+W.extras([('kid', 0, (10.4, 30.8, 0), 200, 'stand', 'smile'), ('kid', 3, (12.4, 31.6, 0), 210, 'idle', 'open'),
+          ('kid', 6, (10.4, 32.4, 0), 190, 'cheer|stand', 'grin')], 1, FRAMES)
 
 # ---- camera: low on the '200' sign -> orbits and rises with him -> settles on the top landing
 def mez(f):
@@ -61,15 +61,16 @@ T.cam_key(cam, 1, Vector((5.05, 33.25, 1.3)), Vector((5.0, 38.6, 1.45)), lens=28
 T.cam_key(cam, 3, Vector((5.35, 33.3, 1.45)), Vector((5.1, 38.8, 1.5)), lens=28, focus=5.3, fstop=4.5)
 def orbit(f, z, look_z=None):
     u = (f - 5) / 25.0
-    a = rad(-2 + 32 * u); R = 7.2 + 0.8 * math.sin(math.pi * u)
-    loc = C0 + Vector((math.sin(a) * R, -math.cos(a) * R, z + 1.5 + 0.6 * u))
+    a = rad(-2 + 62 * min(1, (f - 5) / 6.0) + 18 * max(0, min(1, (f - 11) / 15.0)))   # south ('200') -> east side: flights in profile
+    R = 7.4 + 0.6 * math.sin(math.pi * u)
+    loc = C0 + Vector((math.sin(a) * R, -math.cos(a) * R, z + 1.7 + 0.5 * u))
     T.cam_key(cam, f, loc, C0 + Vector((0, -0.8, (look_z if look_z is not None else z) + 0.9)), lens=26, focus=R - 0.5, fstop=8)
 for f in (5, 7, 9, 11, 22, 24, 26):
     orbit(f, mez(f))
 for f in (12, 14, 16, 18, 20):                       # jump cuts: the camera snaps with him (held 2 frames each)
     i = int(19 + 147 * (f - 12) / 9.0); orbit(f, ST[i].z)
-T.cam_key(cam, 30, Vector((7.25, 35.45, TOP.z + 1.1)), TOP + Vector((0, 0, 0.62)), lens=32, focus=4.2, fstop=5.6)
-T.cam_key(cam, FRAMES, Vector((7.05, 35.7, TOP.z + 1.0)), TOP + Vector((0, 0, 0.6)), lens=33, focus=3.95, fstop=5.6)
+T.cam_key(cam, 30, Vector((8.9, 36.3, TOP.z + 1.1)), TOP + Vector((0, 0, 0.62)), lens=32, focus=4.2, fstop=5.6)
+T.cam_key(cam, FRAMES, Vector((8.55, 36.4, TOP.z + 1.0)), TOP + Vector((0, 0, 0.6)), lens=33, focus=3.95, fstop=5.6)
 
 B.finish()
 K.constant_range(K.rig_objs(h) + [cam], 12, 20)
