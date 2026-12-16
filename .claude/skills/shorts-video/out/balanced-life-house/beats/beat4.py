@@ -12,7 +12,7 @@ import kit_q2 as K
 S, M, HS = Z.S, Z.M, Z.HS
 P = K.P
 KNOB_Y = S.FLOOR - 0.48 * K.FRONT_H
-def knob_x(op): return K.FRONT_X0 + K.FRONT_W * (1 - 0.88 * op) - 20
+def knob_x(op): return min(840, K.FRONT_X0 + K.FRONT_W * (1 - 0.88 * op) - 20)   # the house wall hides the door's far edge (x > 848)
 
 def left(sc):
     H = Z.house(sc.L, 'L', sky=M.SKY_NIGHT, moon=1.0, hour=20.0)
