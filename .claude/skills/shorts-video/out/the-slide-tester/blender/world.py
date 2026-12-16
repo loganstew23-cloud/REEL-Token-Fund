@@ -66,6 +66,7 @@ def ground(detail=1.0):
     """Grass world + tiled park deck with sunken pools (boolean cut), pool linings and water, fence, gate, hills, trees."""
     H = {}
     g = T.box('Grass', (3000, 3000, 1), (0, 0, -0.52), M('Grass', '#79c94e', rough=0.9)); g.visible_shadow = False
+    g.visible_diffuse = False         # no green bounce: clouds and white props were tinting green
     deck = T.box('DeckSlab', (150, 140, 0.6), (0, 8, -0.3), deck_mat())
     Mline = M('PoolLine', '#4fb3e8', rough=0.35); Mfloor = M('PoolFloor', '#7fd6f2', rough=0.4); Mcope = M('Coping', '#ffffff', rough=0.3)
     W = water()
