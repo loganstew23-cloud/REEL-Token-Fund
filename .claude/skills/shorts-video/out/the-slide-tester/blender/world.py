@@ -680,10 +680,17 @@ def lifeguard(name='lifeguard'):
     for sd in ('L', 'R'): bpy.data.objects[f'{name}.tstrap{sd}'].data.materials[0] = M(f'{name}_shirt', '#e8433a')
     U, hr, hh = c.U, c.hr, c.hh; z = hh + 0.04 * U
     Mw = M('HelmetW', '#ffffff', rough=0.2); Mr = M('HelmetR', '#e74c3c', rough=0.3)
-    T.sphere(f'{name}.helm', hr * 1.32, (0, 0.05 * U, z - 0.18 * U), Mw, (1, 1.05, 0.82), seg=28, ring=16).parent = c.head
-    hs = T.sphere(f'{name}.hstripe2', hr * 1.34, (0, 0.05 * U, z - 0.18 * U), Mr, (0.16, 1.06, 0.83), seg=20, ring=12); hs.parent = c.head
-    T.box(f'{name}.visor', (1.5 * hr, 0.5 * hr, 0.07 * U), (0, -1.05 * hr, z - 0.0 * U), Mw, rot=(rad(-12), 0, 0)).parent = c.head
-    for s in (1, -1): T.box(f'{name}.strap{s}', (0.05 * U, 0.08 * U, 0.75 * U), (s * hr * 1.02, -0.1 * U, z - 0.78 * U), M('Cord', '#111111')).parent = c.head
+    def dome(nm, r, sx, sy, sz, m, base):          # half-sphere shell sitting on the head above the eyes
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=16, radius=r)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context='VERTS')
+        o = T.mesh_obj(nm, bm, m, smooth=True); o.scale = (sx, sy, sz); o.location = (0, 0.04 * U, base); o.parent = c.head
+        o.modifiers.new('s', 'SOLIDIFY').thickness = 0.05 * U; return o
+    base = z - 0.3 * U                               # just above the eye tops (eyes stay visible for every expression)
+    dome(f'{name}.helm', hr * 1.28, 1, 1.06, 1.05, Mw, base)
+    dome(f'{name}.hstripe2', hr * 1.3, 0.18, 1.07, 1.06, Mr, base)
+    T.cyl(f'{name}.hrim', hr * 1.3, hr * 1.3, 0.12 * U, (0, 0.04 * U, base + 0.04 * U), Mw, seg=28).parent = c.head
+    T.box(f'{name}.visor', (1.6 * hr, 0.55 * hr, 0.07 * U), (0, -1.15 * hr, base + 0.02 * U), Mw, rot=(rad(-10), 0, 0)).parent = c.head
+    for s in (1, -1): T.box(f'{name}.strap{s}', (0.05 * U, 0.08 * U, 0.6 * U), (s * hr * 1.02, -0.1 * U, base - 0.3 * U), M('Cord', '#111111')).parent = c.head
     return c
 
 def rescue_tube(name='rescue'):
