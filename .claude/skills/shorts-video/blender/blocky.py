@@ -64,7 +64,7 @@ def reset(spp=16, pct=100, blur=True, exposure=-1.0):
     T.HAZE[:] = [(0.70, 0.82, 0.95), 400.0, 9000.0, 0.75]
     return s
 
-def sunny(elev=38, azim=-35, energy=3.2, top='#4f93d8', mid='#8cc0ea', horizon='#d6ebf8', amb=0.9):
+def sunny(elev=38, azim=-35, energy=3.2, top='#4f93d8', mid='#8cc0ea', horizon='#d6ebf8', amb=0.9, sun_color=(1.0, 0.94, 0.84), amb_color='#9cc4ec'):
     """Bright stylised midday: gradient sky dome (what the camera sees) + soft blue ambient + warm sun with soft shadows."""
     w = bpy.data.worlds.new('Sunny'); bpy.context.scene.world = w; nt = w.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links
     o = N.new('ShaderNodeOutputWorld'); bg = N.new('ShaderNodeBackground'); amb_bg = N.new('ShaderNodeBackground')
@@ -99,12 +99,12 @@ def sunny(elev=38, azim=-35, energy=3.2, top='#4f93d8', mid='#8cc0ea', horizon='
     cir = N.new('ShaderNodeMix'); cir.data_type = 'RGBA'; L.new(mth('MULTIPLY', mth('MULTIPLY', band.outputs[0], up.outputs[0]), 0.35), cir.inputs['Factor'])
     L.new(glowc.outputs[2], cir.inputs[6]); cir.inputs[7].default_value = (1, 1, 1, 1)
     L.new(cir.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = T.gain() * 0.85
-    amb_bg.inputs['Color'].default_value = (*lin('#9cc4ec'), 1); amb_bg.inputs['Strength'].default_value = amb
+    amb_bg.inputs['Color'].default_value = (*lin(amb_color), 1); amb_bg.inputs['Strength'].default_value = amb
     lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
     L.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac']); L.new(amb_bg.outputs[0], mx.inputs[1]); L.new(bg.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], o.inputs['Surface'])
     T.HAZE[:] = [lin(horizon), 600.0, 12000.0, 0.7]
-    return T.sun(elev=elev, azim=azim, energy=energy, color=(1.0, 0.94, 0.84), angle=3.0)
+    return T.sun(elev=elev, azim=azim, energy=energy, color=sun_color, angle=3.0)
 
 def night(moon_energy=0.35):
     """Deep blue night sky lit by a cool moon."""
@@ -261,6 +261,12 @@ class Blocky:
         g = grp('eyes_shut')
         for s in (1, -1):
             o = T.tube(f'{g.name}_l{s}', [(s * ex - 0.12 * U, ys(s * ex) + 0.02 * U, ez), (s * ex, ys(s * ex), ez - 0.06 * U), (s * ex + 0.12 * U, ys(s * ex) + 0.02 * U, ez)], 0.03 * U, K, g)
+        # half-lidded 'chill' eyes (nonchalant / unbothered): short low ovals under a flat heavy lid
+        g = grp('eyes_chill')
+        for s in (1, -1):
+            eye(g, s * ex, ez - 0.05 * U, 0.14, 0.12, 'c')
+            x0, x1 = s * ex - 0.16 * U, s * ex + 0.16 * U
+            T.tube(f'{g.name}_lid{s}', [(x0, ys(x0) + 0.015 * U, ez + 0.05 * U), (x1, ys(x1) + 0.015 * U, ez + 0.05 * U)], 0.045 * U, K, g)
         # brows (angry / worried)
         for key, tilt in (('brow_angry', 1), ('brow_worried', -1)):
             g = grp(key)
@@ -290,7 +296,8 @@ class Blocky:
                 scream=('scream', 'eyes_wide', 'brow_worried'), frown=('frown', 'eyes', 'brow_worried'), flat=('flat', 'eyes', None),
                 worried=('frown', 'eyes_wide', 'brow_worried'), angry=('frown', 'eyes', 'brow_angry'), sleep=('flat', 'eyes_shut', None),
                 smirk=('smirk', 'eyes', 'brow_angry'), tired=('flat', 'eyes_shut', 'brow_worried'), shock=('open', 'eyes_wide', 'brow_worried'),
-                determined=('flat', 'eyes', 'brow_angry'), yell=('scream', 'eyes', 'brow_angry'), happy=('grin', 'eyes_shut', None))
+                determined=('flat', 'eyes', 'brow_angry'), yell=('scream', 'eyes', 'brow_angry'), happy=('grin', 'eyes_shut', None),
+                chill=('smirk', 'eyes_chill', None), meh=('flat', 'eyes_chill', None))
 
     def set_face(self, mouth, eyes, brow, f=None, key=True):
         on = set() if NO_FACE else ({mouth, eyes} | ({brow} if brow else set()))
@@ -485,6 +492,14 @@ POSES = {
     'bow':      dict(la=(0, 5), ra=(60, -30), re=100, body=(35, 0, 0), head=(10, 0, 0)),
     'push':     dict(la=(80, 5), ra=(80, 5), le=10, re=10, ll=(30, 0), rl=(-30, 0), lk=20, rk=5, body=(20, 0, 0)),
     'swim':     dict(la=(150, 20), ra=(20, 20), le=20, re=20, ll=(-10, 0), rl=(10, 0), body=(80, 0, 0)),
+    # 2026-12-17 (Taller Every Month): cool / everyday poses
+    'pockets':  dict(la=(-6, 3), ra=(-6, 3), le=6, re=6, head=(-6, 0, 6)),                      # relaxed arms, chin up (nonchalant)
+    'cool':     dict(la=(-6, 3), ra=(-6, 3), le=6, re=6, body=(-3, 0, 4), head=(-10, 14, 8), rl=(-6, 8), rk=6),   # leaned back, head turned, unbothered
+    'duck':     dict(la=(10, 10), ra=(10, 10), le=20, re=20, ll=(20, 0), rl=(20, 0), lk=30, rk=30, body=(40, 0, 0), head=(-8, 0, 0)),  # + lift=-0.033*h
+    'selfie':   dict(la=(0, 6), ra=(115, 25, 0), re=25, head=(-6, -10, -8)),                  # right arm up-front holding a phone at face height
+    'nod':      dict(la=(-6, 3), ra=(-6, 3), le=6, re=6, head=(14, 0, 0)),
+    'phone':    dict(la=(0, 6), ra=(90, -15, 0), re=160, head=(4, 0, -16)),                   # right hand (phone) at the right ear, head tilted into it
+    'armrest':  dict(la=(0, 6), ra=(55, -40, 0), re=95, body=(0, 0, -6), head=(0, 0, -8)),      # right forearm out flat (leaning on something)
 }
 
 def cycle(c, f0, f1, a, b, kind='run', period=8, rot_z=None, expr=None, arms=True, bob=None):
