@@ -12,7 +12,14 @@ rad = math.radians
 M = B.mat
 
 # ------------------------------------------------------------------------------------------------ world fixes
-def hallway_lights(k=0.45, panel=0.6, window=0.5):
+def hallway_lights(k=0.45, panel=0.6, window=0.5, near=None):
+    """near=(y0, y1): delete ceiling lights outside that y range and the window light (render cost), and turn the
+    ceiling panels' emission off (they stay white, lit by the room) so they are no longer sampled as lights."""
+    if near:
+        for o in list(bpy.data.objects):
+            if o.type == 'LIGHT' and (o.name == 'hall_window' or (o.name.startswith('hall_l') and not near[0] <= o.location.y <= near[1])):
+                bpy.data.objects.remove(o)
+        panel = 0.0
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.name.startswith('hall_l'): o.data.energy *= k
         if o.type == 'LIGHT' and o.name == 'hall_window': o.data.energy *= window
@@ -25,6 +32,28 @@ def boost_emit(mat_name, k):
     m = bpy.data.materials.get(mat_name)
     if m:
         p = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Emission Strength'].default_value *= k
+
+def cull_hall(keep):
+    """Render cost: hide hallway props the camera never sees (keep(y) -> bool on the object's world y), and the outdoor view."""
+    pre = ('locker', 'lvent', 'lhandle', 'cdoor', 'cwin', 'trophy_case', 'hall_out')
+    for o in bpy.data.objects:
+        if o.name.startswith(pre) and (o.name.startswith('hall_out') or not keep(o.matrix_world.translation.y)):
+            o.hide_render = True
+
+def lean_interior(s):
+    """Closed rooms trap light paths (every ray bounces to the limit): cap bounces like render_anim does, a bit tighter."""
+    c = s.cycles; c.max_bounces = int(os.environ.get("MB", 3)); c.diffuse_bounces = int(os.environ.get("DB", 2)); c.glossy_bounces = 1; c.transmission_bounces = 1
+    c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_adaptive_sampling = True; c.adaptive_threshold = 0.04; c.adaptive_min_samples = 4
+
+def sealed_room():
+    """Closed interior: the sun and the sky can't reach inside, but Cycles still traces a shadow ray to each from every hit.
+    Drop the sun and stop sampling the world (it still shows through windows as seen colour)."""
+    for o in list(bpy.data.objects):
+        if o.type == 'LIGHT' and o.data.type == 'SUN': bpy.data.objects.remove(o)
+    w = bpy.context.scene.world
+    try: w.cycles.sampling_method = 'NONE'
+    except Exception: pass
 
 def light_scale(prefix, k):
     for o in bpy.data.objects:
@@ -112,7 +141,19 @@ def talk(c, f0, f1, step=2, a='open', b='smile'):
         c.face(f, a if i % 2 == 0 else b); f += step; i += 1
 
 # ------------------------------------------------------------------------------------------------ render block
+GLOWS = ('Panel', 'PhoneScreen', 'FlashWhite', 'ClockGlow', 'LampGlow', 'Headlight')
+def haze_not_lights():
+    """RENDER COST FIX: toolkit.add_haze mixes an Emission shader into EVERY material, so Cycles samples every mesh in the
+    scene as a light (worst in closed rooms). The haze only matters as seen colour, never as light: stop sampling it."""
+    n = 0
+    for m in bpy.data.materials:
+        if m.name.startswith(GLOWS): continue
+        try: m.cycles.emission_sampling = 'NONE'; n += 1
+        except Exception: pass
+    return n
+
 def render_block(s, mode, KEYF, script_file):
+    haze_not_lights()
     D = os.path.dirname(os.path.dirname(os.path.abspath(script_file))); NN = os.path.basename(script_file)[4:6]
     if mode == 'anim':
         T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))

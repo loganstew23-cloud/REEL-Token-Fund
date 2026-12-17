@@ -84,7 +84,7 @@ ph = W.phone('mphone'); W.hold(mar, ph, 'R', (0.0, -0.5, -0.95), (0, 0, 0))     
 ML = (HX - 0.5, HY - 1.3, CT); MR = 24
 for k, f in enumerate(range(1, FRAMES + 1, 2)):
     fl = k % 3 == 0
-    K.plant(mar, f, ML, MR, 'stand', None, ra=(28 + (4 if fl else 0), -18), re=62 - (6 if fl else 0), la=(26, -26), le=70,
+    K.plant(mar, f, ML, MR, 'stand', None, ra=(4 + (3 if fl else 0), -22), re=84 - (6 if fl else 0), la=(0, 5), le=8,
             head=(34, 0, 4 if k % 4 < 2 else -2), body=(6, 0, 0))
 mar.face(1, 'flat'); mar.face(20, 'smirk'); mar.face(30, 'grin')
 
@@ -95,4 +95,5 @@ T.cam_key(cam, 20, Vector((HX + 1.40, HY - 3.7, 1.95)), Vector((HX - 0.08, HY, 1
 T.cam_key(cam, FRAMES, Vector((HX + 1.20, HY - 3.15, 1.92)), Vector((HX + 0.0, HY, 1.28)), lens=35, focus=3.4, fstop=3.2)
 
 B.finish()
+K.lean_paths(s)
 K.render_block(s, mode, KEYF, __file__)

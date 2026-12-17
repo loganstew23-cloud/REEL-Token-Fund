@@ -28,7 +28,7 @@ DRIVE, GFLOOR = 0.05, 0.06
 # ---- bed on casters, no pillow (I carry it); fill light inside the garage so faces coming in read against the bright day
 bed = W.bed('mybed', (9.2, 13.4, DRIVE), 180, 1.5, blanket='#3b6fd8'); K.casters(bed, 'mybed')
 bpy.data.objects['mybed_pillow'].hide_render = True
-W.area('gg_fill', (10.2, 20.5, 2.6), 45, 2.0, (1.0, 0.95, 0.88), rot=(rad(-60), 0, 0))
+W.area('gg_fill', (10.2, 20.0, 2.75), 32, 2.4, (1.0, 0.95, 0.88), rot=(rad(-60), 0, 0))
 bpy.data.lights['gg_light'].energy *= 0.5
 # garage clutter in the foreground (depth; the floor isn't an empty void)
 Mbx = B.mat('Cardboard', '#c49a6c', rough=0.8); Mtp = B.mat('Tape', '#e8d9b0', rough=0.6)
@@ -39,7 +39,7 @@ for k, (x, y, z, sx, sy, sz, rz) in enumerate([(8.45, 22.9, 0.06, 0.7, 0.6, 0.5,
 tc = B.rbox('toolchest', (0.6, 0.45, 0.9), (12.2, 22.9, 0.51), B.mat('ToolRed', '#d63031', rough=0.35), None, 0.03)
 for k in range(4): T.box(f'tc_dr{k}', (0.5, 0.02, 0.012), (0, -0.23, -0.3 + k * 0.2), B.mat('Chrome', '#dfe6ea', rough=0.2, metal=0.9)).parent = tc
 mom = W.mom(); me = W.hero(8)
-pil = K.pillow('my_pillow', 1.25); pil.parent = me.pelvis; pil.location = (0, -0.58 * me.U - 0.12, 1.35 * me.U)
+pil = K.pillow('my_pillow', 1.3); pil.parent = me.pelvis; pil.location = (0, -0.58 * me.U - 0.13, 1.3 * me.U); pil.rotation_euler = (0, rad(10), 0)
 T.anim_setup(FRAMES)
 K.garage_roll(H, 2, 14, z_top=2.86)      # track high under the 3.0 m ceiling
 

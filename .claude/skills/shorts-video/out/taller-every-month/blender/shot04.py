@@ -82,14 +82,11 @@ HT = K.head_top(me, 24, 1.36)
 aim = B.empty('snip_aim', HT + Vector((0.28, 0.12, 0.34)))      # blades flourish up over my hair, toward the camera
 con = sc.constraints.new('DAMPED_TRACK'); con.target = aim; con.track_axis = 'TRACK_NEGATIVE_Z'
 SN = HT + Vector((-0.07, 0.0, 0.13))
-best = None
-for bx in (79.12, 79.18, 79.24):
-    for by in (300.62, 300.74, 300.86, 300.98):
-        bb.root.location = (bx, by, 0.0); bb.root.rotation_euler = (0, 0, rad(180))
-        r = K.reach_grid(bb, 'R', SN, la=(30, 10), le=50, body=(4, 0, 6), head=(-8, 0, 0))
-        if best is None or r[0] < best[0][0]: best = (r, (bx, by))
-(miss, sfwd, sout, sbend), (bx, by) = best
-bb.root.location = (bx, by, 0.0)
+# (a wide grid search over stance + arm found the stance (79.24, 300.62) and an arm near (180, -25, 0): refine only around it)
+bx, by = 79.24, 300.62
+bb.root.location = (bx, by, 0.0); bb.root.rotation_euler = (0, 0, rad(180))
+miss, sfwd, sout, sbend = K.reach_grid(bb, 'R', SN, fwds=range(160, 181, 4), outs=range(-40, -9, 5), bends=(0, 12),
+                                       la=(30, 10), le=50, body=(4, 0, 6), head=(-8, 0, 0))
 SL = bb.root.location.copy(); print('barber snips from', SL, 'fwd', sfwd, 'out', sout, 'bend', sbend, 'miss', round(miss, 3))
 for k, f in enumerate((20, 22, 24, 26, 28, FRAMES)):
     w = (1 if k % 2 else -1)
@@ -107,4 +104,5 @@ T.cam_key(cam, 22, Vector((81.60, 301.98, 1.32)), Vector((79.80, 300.85, 1.15)),
 T.cam_key(cam, FRAMES, Vector((81.35, 302.05, 1.36)), Vector((79.75, 300.80, 1.22)), lens=26, focus=2.0, fstop=4)
 
 B.finish()
+K.lean_paths(s)
 K.render_block(s, mode, KEYF, __file__)

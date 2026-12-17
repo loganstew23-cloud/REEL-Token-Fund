@@ -19,9 +19,11 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 if os.environ.get("NOBLUR"): s.render.use_motion_blur = False
+K.lean_interior(s)
 W.sky(clouds=False)
 W.hallway()
-K.hallway_lights(panel=0.15)
+K.hallway_lights(k=0.55, near=(-305, -290)); K.sealed_room()
+bpy.context.view_layer.update(); K.cull_hall(lambda y: y > -302.5)   # behind the camera: not rendered
 T.anim_setup(FRAMES)
 
 # ---- me: right shoulder on the W lockers (face x -1.9), facing down the hall (-Y)

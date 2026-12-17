@@ -19,9 +19,11 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 if os.environ.get("NOBLUR"): s.render.use_motion_blur = False
+K.lean_interior(s)
 W.sky(clouds=False)
 W.hallway()
 K.hallway_lights(panel=0.15)
+bpy.context.view_layer.update(); K.cull_hall(lambda y: y < -294.5)   # behind the camera: not rendered
 T.anim_setup(FRAMES)
 
 # ---- me: walk +Y (toward the camera) down the middle, chill; chin nod to each girl as I pass

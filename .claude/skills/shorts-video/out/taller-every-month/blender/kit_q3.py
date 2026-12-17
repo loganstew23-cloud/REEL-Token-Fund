@@ -152,8 +152,11 @@ def key_vis(objs, f, on=True):
         o.scale = (1, 1, 1) if on else (0.001, 0.001, 0.001); o.keyframe_insert('scale', frame=f)
 
 # ------------------------------------------------------------------------------------------------ props
-def pillow(name='h_pillow', s=1.0):
-    return B.rbox(name, (0.62 * s, 0.22 * s, 0.4 * s), (0, 0, 0), M('Pillow', '#fbfbfb', rough=0.7), None, 0.08 * s)
+def pillow(name='h_pillow', s=1.0, c='#a9cdf2'):
+    """Puffy pillow in a pale-blue case (a plain white block read as a blown-out hoodie pocket), with a white seam band."""
+    p = B.rbox(name, (0.66 * s, 0.24 * s, 0.4 * s), (0, 0, 0), M('PillowCase', c, rough=0.85), None, 0.11 * s, seg=4)
+    T.box(name + '_seam', (0.68 * s, 0.1 * s, 0.025 * s), (0, 0, 0), M('PillowSeam', '#e9f2fb', rough=0.8)).parent = p
+    return p
 
 def casters(bed_root, name, length=1.5, w=0.95, lift=0.07):
     """Little black caster wheels under the bed legs (so mom can roll it); raises the bed by `lift`."""

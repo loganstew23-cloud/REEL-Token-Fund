@@ -47,11 +47,11 @@ def on_rung(k, dz=0.0):
 CL_A = dict(la=(150, -8), le=25, ra=(115, -8), re=40, ll=(0, 0), rl=(0, 0), lk=5, rk=5, body=(6, 0, 0), head=(-14, 0, 0))
 CL_B = dict(la=(115, -8), le=40, ra=(150, -8), re=25, ll=(55, 0), rl=(0, 0), lk=85, rk=5, body=(10, 0, 0), head=(-18, 0, 0))
 CL_C = dict(la=(150, -8), le=25, ra=(115, -8), re=40, ll=(0, 0), rl=(55, 0), lk=5, rk=85, body=(10, 0, 0), head=(-18, 0, 0))
-steps = [(1, 0, CL_A), (3, 0, CL_B), (5, 1, CL_A), (7, 1, CL_C), (9, 2, CL_A), (11, 2, CL_B), (14, 3, CL_A)]
+steps = [(1, 1, CL_A), (3, 1, CL_B), (5, 2, CL_A), (7, 2, CL_C), (9, 3, CL_A), (11, 3, CL_B), (14, 4, CL_A)]
 for f, k, P in steps:
     ty.root.location = on_rung(k, 0.06 if P is CL_A else 0.0); ty.root.rotation_euler = (0, 0, rad(180)); ty.pose(**P); ty.key(f)
 ty.face(1, 'determined')
-TOP = on_rung(3)
+TOP = on_rung(4)                                    # feet z ~1.46 -> Tyler's eyes ~3.1 m = level with mine
 HOLD = dict(la=(62, -12), le=12, ll=(0, 3), rl=(0, 3), lk=4, rk=4)
 ty.at(16, TOP, 180, 'stand', 'grin', ra=(62, -12), re=12, body=(-6, 0, 0), head=(-16, 14, 0), **HOLD)     # arrives, face level
 ty.at(18, TOP, 180, 'stand', None, ra=(70, 30), re=70, body=(-8, 4, 0), head=(-18, 18, 4), **HOLD)        # starts talking

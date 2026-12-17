@@ -106,7 +106,9 @@ SEAT15 = (-1.6, 28.4, 0.0)        # where I sit on the back lawn, back to the ho
 def backyard():
     """Dusk back yard of the hero house: sun low behind the camera (from the north-west), lit windows + porch lamp."""
     W.sky(dusk=True, azim=205)
-    H = W.town(detail=1.0, downtown_on=False, school_on=False, cars=False, x0=-40, x1=40)
+    H = W.town(detail=1.0, downtown_on=False, school_on=False, houses=False, cars=False, x0=-40, x1=40)
+    for k, (x, y, h) in enumerate([(-13, 9.8, 7.5), (9, 9.8, 8.0), (-20, 30, 7.0), (19, 33, 7.5)]):   # only the trees seen over the roof
+        W.tree(f'bt{k}', (x, y, 0), h, k)
     back_windows()
     return H
 

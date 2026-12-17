@@ -18,6 +18,7 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 if os.environ.get("NOBLUR"): s.render.use_motion_blur = False
+K.lean_interior(s)
 W.sky(elev=30, azim=-20, clouds=False)                     # morning: low warm sun through the north window
 H = W.bedroom()
 bpy.data.objects['bed_blank'].hide_render = True          # he lies ON the mattress; a duvet over his thighs instead (below)

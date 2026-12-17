@@ -203,11 +203,28 @@ def linear(objs):
                 for k in fc.keyframe_points: k.interpolation = 'LINEAR'
 
 # ------------------------------------------------------------------------------------------------ render block
+def lean_paths(s, diffuse=1, light_tree=False, glossy=None):
+    """Per-shot render cost cut (kept by T.render_anim, which only lowers bounces): no light tree (few lights here) and
+    one diffuse bounce. Brings a 60% single-thread frame under ~90 s."""
+    c = s.cycles; c.use_light_tree = light_tree; c.diffuse_bounces = diffuse; c.max_bounces = min(c.max_bounces, diffuse + 2)
+    if glossy is not None: c.glossy_bounces = glossy
+
 def render_block(s, mode, KEYF, script_file):
     D = os.path.dirname(os.path.dirname(os.path.abspath(script_file))); NN = os.path.basename(script_file)[4:6]
     if mode == 'anim':
         T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))
     else:
+        # stills use the same lean light paths as T.render_anim (what the queue renders), so checks + timings match the final
+        c = s.cycles; c.max_bounces = min(c.max_bounces, 4); c.diffuse_bounces = min(c.diffuse_bounces, 2)
+        c.glossy_bounces = min(c.glossy_bounces, 2); c.transmission_bounces = min(c.transmission_bounces, 2); c.volume_bounces = 0
+        c.caustics_reflective = False; c.caustics_refractive = False
+        c.use_adaptive_sampling = True; c.adaptive_threshold = max(c.adaptive_threshold, 0.04); c.adaptive_min_samples = 4
+        if os.environ.get('DB'): c.diffuse_bounces = int(os.environ['DB']); c.max_bounces = min(c.max_bounces, int(os.environ['DB']) + 1)
+        if os.environ.get('LT'): c.use_light_tree = os.environ['LT'] == '1'
+        if os.environ.get('GB'): c.glossy_bounces = int(os.environ['GB'])
+        if os.environ.get('NOBLUR'): s.render.use_motion_blur = False          # profiling switches
+        if os.environ.get('NODN'): s.cycles.use_denoising = False
+        if os.environ.get('NODOF') and s.camera: s.camera.data.dof.use_dof = False
         f = KEYF[mode] if mode in KEYF else int(mode); s.frame_set(f)
         out = os.path.join(D, 'renders', f'shot{NN}-{mode}.jpg' if mode in KEYF else f'tmp/shot{NN}-f{f:02d}.jpg')
         os.makedirs(os.path.dirname(out), exist_ok=True); T.render(out); print('wrote', out)

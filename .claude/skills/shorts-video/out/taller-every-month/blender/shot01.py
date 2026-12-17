@@ -55,4 +55,5 @@ T.cam_key(cam, 40, Vector((CX - 0.02, MY + 3.05, 1.70)), Vector((CX - 0.04, MY +
 T.cam_key(cam, FRAMES, Vector((CX - 0.03, MY + 3.40, 1.55)), Vector((CX - 0.05, MY + 1.10, 2.92)), lens=19, focus=2.8, fstop=6)
 
 B.finish()
+K.lean_paths(s)
 K.render_block(s, mode, KEYF, __file__)

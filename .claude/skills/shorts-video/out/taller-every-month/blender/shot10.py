@@ -47,14 +47,15 @@ K.act(me, 26, (DX, 16.22, PORCH), 180, 'stand', 'meh', ground=PORCH, **RUB)
 K.act(me, 29, (DX, 16.22, PORCH), 180, 'stand', None, ground=PORCH, la=(0, 6), ra=(0, 6), le=8, re=8, head=(-28, 0, 0))
 K.act(me, 31, (DX, 16.24, PORCH), 180, 'stand', None, ground=PORCH, la=(4, 4), ra=(4, 4), le=10, re=10, head=(-20, 0, 0), body=(6, 0, 0), lift=-0.04)
 # ---------------------------------------------------------------- DUCK: turn sideways (face camera), squat, lean head under, shuffle in
-SX = DX - 0.24          # squat root x: knees clear the right jamb (x -1.5), back clears the left (x -2.5)
-def squeeze(f, y, k, deep=1.0):
-    # deep frog squat facing the camera (+X), head under the 2.1 m door top, shuffling sideways (+Y) into the house
+SX = DX - 0.4           # duck root x: the forward-leaning head clears the right jamb (x -1.5)
+def squeeze(f, y, k):
+    # 'duck' facing the camera (+X), sideways through the door: low sit-squat with BOTH FEET FLAT on the floor (shins vertical:
+    # net thigh = fwd - lean = 90, lk = 90), back leaned 30 deg so the head passes under the 2.1 m door top; small shuffle steps.
     g = PORCH if y < 17.05 else FLOOR
-    K.act(me, f, (SX, y, g), 90, 'stand', None, ground=g, ll=(100 * deep, 12 + 9 * k), rl=(100 * deep, 12 - 9 * k),
-          lk=145 * deep, rk=145 * deep, la=(55, 4), ra=(55, 4), le=40, re=40, body=(12, 0, 4 * k), head=(-10, 0, -5 * k))
-K.act(me, 33, (DX - 0.1, 16.1, PORCH), 120, 'stand', None, ground=PORCH, ll=(50, 6), rl=(50, 6), lk=80, rk=80, la=(25, 6), ra=(25, 6),
-      le=30, re=30, body=(10, 0, 0), head=(-6, 0, 0), lift=-0.1)
+    K.act(me, f, (SX, y, g), 90, 'duck', None, ground=g, ll=(120, 10 + 5 * k), rl=(120, 10 - 5 * k), lk=90, rk=90,
+          la=(40, 6), ra=(40, 6), le=50, re=50, body=(30, 0, 3 * k), head=(-24, 0, -4 * k))
+K.act(me, 33, (DX - 0.2, 16.1, PORCH), 120, 'duck', None, ground=PORCH, ll=(70, 6), rl=(70, 6), lk=60, rk=60, la=(25, 6), ra=(25, 6),
+      le=30, re=30, body=(18, 0, 0), head=(-14, 0, 0))
 squeeze(35, 16.1, 0)
 for j, f in enumerate(range(37, FRAMES + 1, 2)):
     y = 16.1 + 1.3 * (f - 35) / (FRAMES - 35)
