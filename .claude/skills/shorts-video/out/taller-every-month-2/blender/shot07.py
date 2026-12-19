@@ -23,9 +23,11 @@ rad = math.radians
 
 s = B.reset(spp=spp, pct=pct)
 W.sky()
-H = W.town(detail=0.5, downtown_on=False, school_on=False, x0=-50, x1=0)
+H = W.town(detail=0.5, downtown_on=False, school_on=False, cars=False, x0=-40, x1=-6)   # render cost: only what this camera sees
 K.fix_lamps()
 K.hide(['vt3', 'vt1'])
+for o in list(bpy.data.objects):         # render cost: hero-house interior lights (never seen from this spot)
+    if o.type == 'LIGHT' and o.data.type == 'AREA': bpy.data.objects.remove(o)
 T.anim_setup(FRAMES)
 
 # ---------------------------------------------------------------- set (same tree as 06, cat now off the branch)

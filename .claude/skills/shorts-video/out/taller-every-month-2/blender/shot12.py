@@ -28,7 +28,7 @@ van = W2.van('van', (11.0, 15.5, 0.0), 160); K.van_hubs('van')
 me = W2.giant(14.0)
 sci = W2.scientist()
 photo = W2.old_photo('photo'); K.photo_back('photo')
-W.hold(sci, photo, 'L', (0.0, -0.12, -1.05), (0, 0, rad(180)))      # as in shots 14-15
+W.hold(sci, photo, 'L', (0.0, -0.10, -1.55), (0, 0, rad(180)))      # shots 14-15 use -1.05 (photo in the fist); held up at the fingertips here so the over-shoulder camera sees it
 T.anim_setup(FRAMES)
 U = me.U
 
@@ -80,17 +80,17 @@ PH = photo.matrix_world.translation.copy()
 print('photo', PH)
 d = (Vector((EYE.x, EYE.y, 0)) - Vector((SL[0], SL[1], 0))).normalized()       # his facing (to my eye), flat
 side = Vector((-d.y, d.x, 0))                                                   # his left (photo side)
-SH = Vector(SL) + side * 0.45 - d * 1.1 + Vector((0, 0, 1.62))                 # behind his left shoulder
+SH = Vector(SL) + side * 0.5 - d * 1.5 + Vector((0, 0, 1.35))                  # behind his left shoulder, a touch low
 C0 = Vector(SL) + side * 2.6 - d * 5.0 + Vector((0, 0, 1.3))                    # wide: him tiny, my face huge, the van behind
 cam = B.cam((0, 0, 0), (0, 0, -1), lens=24)
 def lk(t, x=0.0): return PH.lerp(EYE, t) + side * x
 for f, p, look, lens, foc, fs in ((1, C0, FACEC.lerp(PH, 0.35) + Vector((0, 0, -0.4)), 20, (FACEC - C0).length, 5.6),
-                                  (4, C0.lerp(SH, 0.15), FACEC.lerp(PH, 0.45), 21, (FACEC - C0).length - 0.5, 5.6),
-                                  (11, SH + side * 0.08 - d * 0.3, lk(0.55, 0.15), 24, (PH - SH).length + 0.3, 4.0),
-                                  (13, SH + side * 0.05 - d * 0.18, lk(0.57, 0.15), 25, (EYE - SH).length, 3.2),
-                                  (20, SH + side * 0.03 - d * 0.08, lk(0.57, 0.15), 26, (EYE - SH).length, 3.2),
-                                  (25, SH, lk(0.52, 0.15), 27, (PH - SH).length + 0.2, 3.2),
-                                  (FRAMES, SH + d * 0.12, lk(0.52, 0.15), 29, (PH - SH).length + 0.1, 3.2)):
+                                  (4, C0.lerp(SH, 0.15), FACEC.lerp(PH, 0.45), 20, (FACEC - C0).length - 0.5, 5.6),
+                                  (11, SH + side * 0.08 - d * 0.3, lk(0.4, 0.1), 20, (PH - SH).length + 0.3, 4.0),
+                                  (13, SH + side * 0.05 - d * 0.18, lk(0.42, 0.1), 21, (EYE - SH).length, 3.2),
+                                  (20, SH + side * 0.03 - d * 0.08, lk(0.42, 0.1), 21, (EYE - SH).length, 3.2),
+                                  (25, SH, lk(0.38, 0.1), 22, (PH - SH).length + 0.2, 3.2),
+                                  (FRAMES, SH + d * 0.12, lk(0.38, 0.1), 23, (PH - SH).length + 0.1, 3.2)):
     T.cam_key(cam, f, Vector(p), Vector(look), lens=lens, focus=foc, fstop=fs)
 
 B.finish()
