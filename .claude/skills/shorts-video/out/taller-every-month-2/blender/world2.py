@@ -25,7 +25,7 @@ Flashback (shot 13): render in normal colours; the lead turns those frames sepia
 import bpy, bmesh, math, random, os, sys
 from mathutils import Vector
 P1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'taller-every-month', 'blender')
-sys.path.insert(0, os.path.abspath(P1))
+sys.path.append(os.path.abspath(P1))   # append, not insert: Part 1 has its own kit_q1..q4.py
 import world as W
 T, B, M, H = W.T, W.B, W.M, W.H
 rad = math.radians

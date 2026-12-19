@@ -112,20 +112,24 @@ def van_beams(name, energy=2600, spread=38, pitch=-6):
 
 def van_door(name, open_frames=None):
     """Sliding side door on the van's local +X side (west when rot_z 180), dark interior behind it, warm dome light.
-    open_frames = (f0, f1): door slides back (+Y local) 1.25 m; light switches on at f0."""
+    open_frames = (f0, f1): door slides forward (-Y local, toward the cab) 1.3 m; light switches on at f0."""
     r = H[name]; Kb = M('VanBlack', '#15161a', rough=0.25, metal=0.3)
-    inner = B.rbox(name + '_hole', (0.04, 1.25, 1.65), (1.045, -0.55, 1.2), M('VanInside', '#3a2c22', rough=0.8), r, 0.02)
+    body = bpy.data.objects[name + '_body']          # cut a real doorway recess (0.62 m deep) so someone can stand in it
+    cut = T.box(name + '_doorcut', (0.8, 1.25, 1.6), (1.05 + 0.4 - 0.62, -0.55, 1.2), None); cut.parent = r
+    cut.hide_render = True; cut.hide_viewport = True
+    bo = body.modifiers.new('door', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
+    inner = B.rbox(name + '_hole', (0.03, 1.25, 1.6), (1.05 - 0.62 + 0.02, -0.55, 1.2), M('VanInside', '#5a4636', rough=0.8), r, 0.0)
     d = B.empty(name + '_door', (0, 0, 0), r); H[name + '_door'] = d
     B.rbox(name + '_doorleaf', (0.05, 1.3, 1.7), (1.085, -0.55, 1.2), Kb, d, 0.04)
     B.rbox(name + '_doorhandle', (0.04, 0.22, 0.05), (1.12, -1.0, 1.25), M('Chrome', '#dfe6ea', rough=0.2, metal=0.9), d, 0.01)
     B.rbox(name + '_step', (0.35, 1.2, 0.08), (0.95, -0.55, 0.36), M('VanStep', '#2c2c2c', rough=0.6), r, 0.02)
     ld = bpy.data.lights.new(name + '_dome', 'POINT'); ld.color = (1.0, 0.8, 0.55); ld.shadow_soft_size = 0.3
-    L = bpy.data.objects.new(name + '_dome', ld); T.link(L); L.parent = r; L.location = (0.4, -0.55, 1.9)
+    L = bpy.data.objects.new(name + '_dome', ld); T.link(L); L.parent = r; L.location = (0.75, -0.55, 1.85)
     if open_frames:
         f0, f1 = open_frames
         d.location = (0, 0, 0); d.keyframe_insert('location', frame=f0)
         d.location = (0.12, 0, 0); d.keyframe_insert('location', frame=f0 + 1)
-        d.location = (0.12, 1.3, 0); d.keyframe_insert('location', frame=f1)
+        d.location = (0.12, -1.3, 0); d.keyframe_insert('location', frame=f1)
         ld.energy = 0.0; ld.keyframe_insert('energy', frame=f0)
         ld.energy = 140 * T.gain(); ld.keyframe_insert('energy', frame=f0 + 1)
     else:
@@ -143,6 +147,71 @@ def photo_back(name='photo'):
         c = o.copy(); c.data = o.data; bpy.context.scene.collection.objects.link(c); c.parent = p
         c.location = (-o.location.x, -o.location.y, o.location.z); c.name = o.name + '_bk'
     return p
+
+
+# ------------------------------------------------------------------------------------------------ night yard (shots 10-12)
+def front_lawn_night(x0=-40, x1=40):
+    """Same night front lawn as q4's shots 14-15 (kit_q4.front_lawn_night): night sky, town x0..x1 (lamps at the same spots),
+    lamps lit, front tree + mailbox + street-side trees in front of the house removed."""
+    W2.night()
+    Hh = W.town(detail=1.0, downtown_on=False, school_on=False, x0=x0, x1=x1)
+    fix_lamps(); W2.lamp_glow()
+    for o in [o for o in bpy.data.objects if o.name in ('hh_tree', 'hh_mail') or (o.name.startswith('vt') and '_' not in o.name
+              and o.location.y > 0 and -18 < o.location.x < 20)]:
+        for x in [o] + list(o.children_recursive): bpy.data.objects.remove(x, do_unlink=True)
+    return Hh
+
+SEAT = (0.5, 14.4, 0.0)        # shots 10-11: where I sit on the front lawn (14 m), back against the house roof, facing the street
+VAN_STOP = (6.3, 9.6, 0.0)   # the van parks on the lawn beside my left sneaker, nose to the house (rot 180)
+
+def seat(c, f, expr=None, lean=-14, body_extra=(0, 0, 0), shade=None, **over):
+    """Key me sitting on the lawn, legs straight out (soles up like walls, raised 2 deg so the heels don't sink).
+    No body twist here: it swings the legs (and the shoes) sideways, torso leaned back `lean` deg against the roof.
+    The lean is added back onto the legs (blocky: body lean tilts the legs too) and onto the resting arms (hands on the thighs)."""
+    U = c.U; L = lean + body_extra[0]
+    d = dict(la=(26 + L, 8), ra=(26 + L, 8), le=48, re=48, ll=(92 + L, 5), rl=(92 + L, 5), lk=0, rk=0, body=(L, 0, body_extra[2]))
+    d.update(over)
+    c.root.location = (SEAT[0], SEAT[1], SEAT[2] + 0.49 * U - 2.0 * U); c.root.rotation_euler = (0, 0, 0)
+    c.pose(**d)
+    if shade:      # shade the eyes: that hand flat in front of the brow (solved), e.g. shade='L'
+        bpy.context.view_layer.update()
+        tgt = c.neck.matrix_world @ Vector(((0.22 if shade == 'L' else -0.22) * U, -1.25 * U, 1.12 * U))
+        dd = {k: v for k, v in d.items() if k not in (('la', 'le') if shade == 'L' else ('ra', 're'))}
+        best = reach_grid(c, shade, tgt, fwds=range(60, 181, 5), outs=range(-80, 61, 5), bends=(40, 60, 80, 100, 120, 140), twists=(0, 30), **dd)
+        print('shade miss', round(best[0], 2), best[1:])
+    c.key(f)
+    if expr: c.face(f, expr)
+    return c
+
+def night_set(van_loc=VAN_STOP, van_rot=180, door=None):
+    """Me (14 m) + the black van with real headlight beams and a sliding door. Returns (me, van)."""
+    me = W2.giant(14)
+    van = W2.van('van', van_loc, van_rot)
+    van_beams('van'); van_door('van', door); van_hubs('van')
+    return me, van
+
+def van_hubs(name):
+    Mh = M('Chrome', '#dfe6ea', rough=0.2, metal=0.9); Mk = M('HubDark', '#3b3f45', rough=0.4)
+    for w in van_wheels(name):
+        if w.name.endswith(('_hub', '_spk', '_spk2')): continue
+        T.cyl(w.name + '_hub', 0.22, 0.22, 0.32, (0, 0, 0), Mh, seg=16).parent = w
+        T.box(w.name + '_spk', (0.36, 0.06, 0.33), (0, 0, 0), Mk).parent = w
+        T.box(w.name + '_spk2', (0.06, 0.36, 0.33), (0, 0, 0), Mk).parent = w
+        w.rotation_mode = 'ZYX'
+
+def van_wheel_spin(name, VK, R=0.42):
+    """Spin the wheels by the distance driven between the van keys VK = [(f, x, y, z, ...)]."""
+    ws = [w for w in van_wheels(name) if not w.name.endswith(('_hub', '_spk', '_spk2'))]
+    dist = 0.0; prev = None
+    for k in VK:
+        f, p = k[0], Vector(k[1:3])
+        if prev is not None: dist += (p - prev).length
+        prev = p
+        for w in ws:
+            w.rotation_euler = (dist / R, rad(90), 0); w.keyframe_insert('rotation_euler', frame=f)
+
+def linear_after_finish_wheels(name):
+    linear([w for w in van_wheels(name) if not w.name.endswith(('_hub', '_spk', '_spk2'))])
 
 # ------------------------------------------------------------------------------------------------ render
 def render_block(s, mode, KEYF, script_file):

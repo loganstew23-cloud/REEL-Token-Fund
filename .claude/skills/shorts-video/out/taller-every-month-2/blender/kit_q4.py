@@ -1,7 +1,7 @@
 """Story kit for shots 13-17 of 'Taller Every Month, Part 2' (q4).   import kit_q4 as K
 Acting helpers + small props; the shared worlds are world.py / world2.py (never edited here). Helpers copied from Part 1 kits.
   sole_z(c) / ground(c, g)  lowest shoe point; shift the ROOT so the soles sit exactly on g (works with root scale).
-  prone(c, head, rz, ...)   giant lying on his belly, chin on his folded hands (sphinx), solved so nothing sinks into the lawn.
+  prone(c, f, at, rz, ...)   giant lying on his belly, chin on his folded hands (sphinx), solved so nothing sinks into the lawn.
   LAYOUT (front lawn, night):  my head (neck) at HEAD, facing +X (east); body runs west over the lawn; the scientist stands
                                east of my face. hh_tree + mailbox removed (they would stick through my legs).
   dust_puffs()              brown-grey dust puffs blasting out and up at a mountain's foot (puffs scale in and out).
@@ -61,6 +61,10 @@ def sole_z(c):
                 z = min(z, (mw @ Vector((x * U, y * U, -1.0 * U))).z)
     return z
 
+def street_z(y):
+    """Maple Street surface z: sidewalks (|y| 4.75..7.15) 0.12, road 0.03, grass 0."""
+    return 0.12 if 4.75 < abs(y) < 7.15 else (0.03 if abs(y) <= 4.5 else 0.0)
+
 def ground(c, g):
     """Shift the root so the lowest sole point is on g (call after the pose, before c.key)."""
     c.root.location.z += g - sole_z(c)
@@ -72,19 +76,19 @@ def low_z(c, parts=None):
         for v in o.bound_box: z = min(z, (o.matrix_world @ Vector(v)).z)
     return z
 
-SPHINX = dict(la=(92, -18, 0), ra=(92, -18, 0), le=92, re=92, ll=(0, 3), rl=(0, 3), lk=0, rk=0, head=(-64, 0, 0))
+SPHINX = dict(la=(92, 35, 0), ra=(92, 35, 0), le=76, re=76, ll=(0, 3), rl=(0, 3), lk=0, rk=0, head=(-64, 0, 0))
 
-def prone(c, f, head, rz, pitch=76.0, g=0.0, expr=None, **over):
+def prone(c, f, at, rz, pitch=76.0, g=0.0, expr=None, **over):
     """Lie on the belly (head toward rz's facing), chest raised by (90 - pitch) deg on the forearms, chin on the hands.
-    The legs are folded back down onto the lawn. head = world (x, y) of the neck joint. Root solved so the lowest point
+    The legs are folded back down onto the lawn. at = world (x, y) of the neck joint. Root solved so the lowest point
     of arms/torso/legs is on the lawn g."""
     a = 90.0 - pitch; d = dict(SPHINX); d.update(over)
-    ll, rl = d['ll'], d['rl']; d['ll'] = (ll[0] + a, ll[1]); d['rl'] = (rl[0] + a, rl[1])
+    ll, rl = d['ll'], d['rl']; d['ll'] = (ll[0] - a, ll[1]); d['rl'] = (rl[0] - a, rl[1])
     c.root.rotation_euler = (rad(pitch), 0, rad(rz)); c.pose(**d)
     c.root.location = (0, 0, 0)
     for _ in range(3):
         bpy.context.view_layer.update(); n = c.neck.matrix_world.translation
-        c.root.location.x += head[0] - n.x; c.root.location.y += head[1] - n.y
+        c.root.location.x += at[0] - n.x; c.root.location.y += at[1] - n.y
         c.root.location.z += g - low_z(c)
     if f is not None:
         c.key(f)
@@ -95,7 +99,7 @@ def prone(c, f, head, rz, pitch=76.0, g=0.0, expr=None, **over):
 def dust_mat():
     if 'DustPuff' in bpy.data.materials: return bpy.data.materials['DustPuff']
     m = bpy.data.materials.new('DustPuff'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear()
-    o = N.new('ShaderNodeOutputMaterial'); d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (*B.lin('#8f8f9e'), 1)
+    o = N.new('ShaderNodeOutputMaterial'); d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (*B.lin('#c4c8d8'), 1)
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
     lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.5
     mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.1; mr.inputs['To Max'].default_value = 0.85
@@ -164,6 +168,46 @@ def breath_keys(keys, amp=0.045):
     for f, v in keys:
         rt.scale = (1.0 + amp * 0.15 * v, 1.0 + amp * 0.15 * v, 1.0 + amp * v); rt.keyframe_insert('scale', frame=f)
 
+def eyes_shut(f_open=None):
+    """world2 bug: the breather's glowing eye spheres (emission 12, sampled as lights) leak yellow light round the closed lids,
+    so the 'sleeping' mountain shows two lit slits. Hide the eyes + pupils while closed; f_open = frame they appear (shot 17)."""
+    for sd in ('L', 'R'):
+        for n in ('eye_' + sd, 'pupil_' + sd):
+            o = bpy.data.objects[n]
+            if f_open is None: o.hide_render = True
+            else: B.show(o, 1, False); B.show(o, f_open, True)
+
+def lids(show_at=None):
+    """The rock lids are plain boxes that read as two dark windows while closed: hide them (show_at = frame they appear)."""
+    for sd in ('L', 'R'):
+        o = bpy.data.objects['lid_' + sd]
+        if show_at is None: o.hide_render = True
+        else: B.show(o, 1, False); B.show(o, show_at, True)
+
+def creases(hide_at=None, r=1.3):
+    """Closed-eye creases on the breather: two dark curved lines (like a sleeping Roblox face) lying ON the slope where the
+    eyes are (ray-cast onto the mountain, lids ignored). hide_at = frame they vanish (eyes opening). Parented to the breather."""
+    bpy.context.view_layer.update()
+    cs = {sd: bpy.data.objects['eye_' + sd].matrix_world.translation.copy() for sd in ('L', 'R')}   # read before hiding
+    hid = [o for o in bpy.data.objects if o.name.startswith(('lid_', 'eye_', 'pupil_'))]
+    for o in hid: o.hide_viewport = True
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene
+    Kc = M('CreaseInk', '#0f1a12', rough=0.9); rt = H['breather']; out = []
+    mt = bpy.data.objects['br_mount']
+    for sd in ('L', 'R'):
+        c = cs[sd]; pts = []
+        for i in range(9):
+            t = -1 + 2 * i / 8; x = c.x + t * 13.0; z = c.z - 1.0 - 3.2 * (1 - t * t)
+            o = Vector((x, c.y - 60, z)); hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, o, Vector((0, 1, 0)))
+            y = (loc.y if hit and ob == mt else c.y) - 0.4
+            if not (hit and ob == mt): print('crease: no hit', sd, i)
+            pts.append((x, y, z))
+        tb = T.tube('crease_' + sd, pts, r, Kc, None)
+        tb.parent = rt; tb.matrix_parent_inverse = rt.matrix_world.inverted(); out.append(tb)
+        if hide_at is not None: B.show(tb, 1, True); B.show(tb, hide_at, False)
+    for o in hid: o.hide_viewport = False
+    return out
+
 def eye_lights(energy_keys):
     """Yellow point lights in front of the breather's eyes (they light the slope as the eyes open). energy_keys [(f, W)]."""
     out = []
@@ -176,15 +220,34 @@ def eye_lights(energy_keys):
         out.append(o)
     return out
 
+def fill(name, loc, target, energy=400, size=6.0, color=(0.75, 0.82, 1.0)):
+    """Soft area light aimed at target (moonlit face fill so the decal face reads at night)."""
+    o = W.area(name, loc, energy, size, color); T.aim(o, target); return o
+
 # ------------------------------------------------------------------------------------------------ front-lawn layout (night shots 14-15)
 HEAD = Vector((1.5, 11.8))        # my neck joint (x, y) lying on the front lawn, facing +X
-SCI = Vector((7.6, 10.2))         # where the scientist stands (east of my face)
+SCI = Vector((6.4, 10.6))         # where the scientist stands (east of my face)
 
 def front_lawn_night(x0=-50, x1=40):
     W2.night()
     Hh = W.town(detail=1.0, downtown_on=False, school_on=False, x0=x0, x1=x1); W2.lamp_glow(); fix_lamps()
-    remove(['hh_tree', 'hh_mail'])
+    remove(['hh_tree', 'hh_mail'] + [o.name for o in bpy.data.objects if o.name.startswith('vt') and '_' not in o.name
+                                       and o.location.y > 0 and -18 < o.location.x < 20])
     return Hh
+
+def far_ground(y0=232.0, y1=830.0):
+    """world.street()'s ground stops at y 240, the range starts at y ~380: the night sky shows through the gap as a pale strip
+    along the mountains' feet. Fill it with lawn."""
+    T.box('farground', (1800, y1 - y0, 0.2), (0, (y0 + y1) / 2, -0.1), W.grass_mat())
+
+def mountain_night(fg_trees=True, eyes_at=None):
+    """Shots 16-17: night, the range, the breather with its eyes shut, lawn to the mountains' feet, a few dark pines close to
+    the camera (camera ~ (-45, 150, 4) looking north) for depth and scale."""
+    W2.night(); W2.mountains(); eyes_shut(eyes_at); lids(eyes_at); creases(eyes_at)
+    far_ground(20.0, 830.0)
+    if fg_trees:
+        for k, (x, y, h) in enumerate([(-53, 171, 11), (-35, 176, 9), (-62, 196, 13), (-27, 201, 10), (-47, 222, 7)]):
+            W.tree(f'fgt{k}', (x, y, 0), h, k)
 
 # ------------------------------------------------------------------------------------------------ render block
 def render_block(s, mode, KEYF, script_file):

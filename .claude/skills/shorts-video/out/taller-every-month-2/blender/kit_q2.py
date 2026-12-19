@@ -40,8 +40,27 @@ def tree_branch(name, tree_root, h, side=(1, 0), z=0.86, length=3.2, r=0.16):
     p1 = base + Vector((dx * length * 0.55, dy * length * 0.55, h * z))
     p2 = base + Vector((dx * length, dy * length, h * z + 0.15))
     T.tube(name, [tuple(p0), tuple(p1), tuple(p2)], r, M('Bark', '#8a5a36', rough=0.9))
-    T.sphere(name + '_leaf', 0.55, tuple(p2 + Vector((dx * 0.35, dy * 0.35, 0.15))), M('Leaf1', '#5cbf45', rough=0.8), seg=10, ring=6)
-    return p1 + Vector((dx * 0.2, dy * 0.2, r))
+    T.sphere(name + '_leaf', 0.3, tuple(p2 + Vector((dx * 0.25, dy * 0.25, 0.1))), M('Leaf1', '#5cbf45', rough=0.8), seg=10, ring=6)
+    for k, t in enumerate((0.7, 0.9)):     # two small leaf tufts along it
+        q = p1.lerp(p2, t); T.sphere(f'{name}_tuft{k}', 0.22, tuple(q + Vector((0, 0, r + 0.12))), M('Leaf1', '#5cbf45', rough=0.8), seg=8, ring=6)
+    q = p1.lerp(p2, 0.55); return q + Vector((0, 0, r * 0.8))       # the cat's seat: past the crown, before the tip
+
+def big_tape(name, length, ft_per_m=2.8, w=0.42):
+    """W2.tape_measure, but wide enough to read in a wide 9:16 frame: tape `w` m wide, a tick every foot, big numbers every 10 ft
+    (numbers are the only writing allowed). Case at the bottom (z 0), hook on top. Returns root."""
+    root = B.empty(name)
+    Y = M('TapeYellow', '#f7c815', rough=0.45); K = M('TapeInk', '#111111', rough=0.6)
+    T.box(name + '_tape', (w, 0.02, length), (0, 0, length / 2), Y).parent = root
+    nft = int(length * ft_per_m)
+    for f in range(1, nft + 1):
+        z = f / ft_per_m; big = f % 10 == 0; half = f % 5 == 0
+        lw = w * (0.55 if big else (0.38 if half else 0.24))
+        T.box(f'{name}_t{f}', (lw, 0.026, 0.035), (-w / 2 + lw / 2, -0.003, z), K).parent = root
+        if big: W.text(f'{name}_n{f}', str(f), (w * 0.12, -0.016, z + 0.16), (90, 0, 0), 0.27, K, root, extrude=0.004)
+    B.rbox(name + '_case', (0.62, 0.32, 0.62), (0, 0, 0.31), M('TapeCase', '#f39c12', rough=0.4), root, 0.07)
+    T.cyl(name + '_casehub', 0.16, 0.16, 0.34, (0, 0, 0.31), M('TapeHub', '#2b2b2b', rough=0.5), rot=(rad(90), 0, 0)).parent = root
+    B.rbox(name + '_hook', (w + 0.06, 0.1, 0.06), (0, -0.03, length), M('TapeMetal', '#b8bcc2', metal=0.8, rough=0.3), root, 0.0)
+    return root
 
 # ------------------------------------------------------------------------------------------------ rig additions
 def giant_fingers(c, side='R'):
@@ -124,6 +143,14 @@ def plant(c, f, loc, rot_z, pose='stand', expr=None, ground=None, post=None, **o
     if expr: c.face(f, expr)
     return c
 
+def knees_z(c):
+    """Lowest world z of the lower legs (kneeling: the shins lie on the ground)."""
+    bpy.context.view_layer.update(); z = 1e9
+    for sd in ('L', 'R'):
+        o = bpy.data.objects[f'{c.name}.lleg{sd}']
+        z = min(z, min((o.matrix_world @ Vector(v)).z for v in o.bound_box))
+    return z
+
 def face_to(a, b):
     return math.degrees(math.atan2(b[0] - a[0], -(b[1] - a[1])))
 
@@ -166,6 +193,41 @@ def reach(c, side, target, iters=30, **pose):
     c.pose(**dict(pose, **{key: (fw, o), ek: b}))
     return m, (fw, o), b
 
+def fingertip(c, side='R'):
+    """World position of the straight index fingertip (giant_fingers)."""
+    bpy.context.view_layer.update(); sx = 1 if side == 'R' else -1
+    return c.el[side].matrix_world @ Vector((sx * 0.22 * c.U, -0.22 * c.U, -1.62 * c.U))
+
+_WARM = {}
+def reach_tip(c, side, target, fwds=range(-90, 181, 15), outs=range(-45, 91, 15), bends=(0, 40, 80), warm=True, **pose):
+    """Arm angles (fwd, out, bend) that put the index fingertip nearest `target`, root fixed. Leaves c posed; returns the pose dict.
+    Coarse grid on the first call per character+side, then warm-started coordinate descent (fast)."""
+    key = 'la' if side == 'L' else 'ra'; ek = 'le' if side == 'L' else 're'; target = Vector(target)
+    def ev(fw, o, b):
+        c.pose(**dict(pose, **{key: (fw, o), ek: b})); return (fingertip(c, side) - target).length
+    wk = (c.name, side)
+    m = 1e9
+    if warm and wk in _WARM:
+        fw, o, b = _WARM[wk]; m = ev(fw, o, b); steps = (20, 10, 5, 2.5, 1.0)
+    if m > 0.6:
+        best = None
+        for b in bends:
+            for o in outs:
+                for fw in fwds:
+                    m = ev(fw, o, b)
+                    if best is None or m < best[0]: best = [m, fw, o, b]
+        m, fw, o, b = best; steps = (7.5, 4, 2, 1.0)
+    for step in steps:
+        for _ in range(6):
+            moved = False
+            for dfw, do, db in ((step, 0, 0), (-step, 0, 0), (0, step, 0), (0, -step, 0), (0, 0, step), (0, 0, -step)):
+                mm = ev(fw + dfw, o + do, min(150, max(0, b + db)))
+                if mm < m - 1e-4: m, fw, o, b = mm, fw + dfw, o + do, min(150, max(0, b + db)); moved = True
+            if not moved: break
+    _WARM[wk] = (fw, o, b)
+    d = dict(pose, **{key: (fw, o), ek: b}); c.pose(**d); d['_miss'] = m
+    return d
+
 def key_obj(o, f, loc=None, rot=None, scale=None):
     if loc is not None: o.location = loc; o.keyframe_insert('location', frame=f)
     if rot is not None: o.rotation_euler = tuple(rad(a) for a in rot); o.keyframe_insert('rotation_euler', frame=f)
@@ -184,9 +246,18 @@ def tail_flick(tail, f0, f1, step=3, amp=28):
         tail.rotation_euler = (rad(8), rad(amp * (1 if i % 2 else -1)), 0); tail.keyframe_insert('rotation_euler', frame=f); f += step; i += 1
 
 # ------------------------------------------------------------------------------------------------ render block
+INFO_PREFIX = ('cat', 'hero.neck', 'hero.head')
 def render_block(s, mode, KEYF, script_file):
     D = os.path.dirname(os.path.dirname(os.path.abspath(script_file))); NN = os.path.basename(script_file)[4:6]
     W2.lean()
+    if mode == 'info':
+        for f in sorted(set(KEYF.values())):
+            s.frame_set(f); bpy.context.view_layer.update()
+            print('INFO frame', f, 'cam', tuple(round(v, 2) for v in s.camera.matrix_world.translation))
+        for o in bpy.data.objects:
+            if o.name.startswith(INFO_PREFIX) and o.type in ('MESH', 'CURVE', 'EMPTY'):
+                print('INFO', o.name, tuple(round(v, 2) for v in o.matrix_world.translation), tuple(round(v, 2) for v in o.dimensions))
+        return
     if mode == 'anim':
         T.render_anim(os.path.join(D, 'renders', 'tmp', 'shot' + NN))
     else:
