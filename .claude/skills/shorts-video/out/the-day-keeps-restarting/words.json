@@ -1,0 +1,641 @@
+[
+{
+"word": "At",
+"start": 0.0,
+"end": 0.231
+},
+{
+"word": "3:07",
+"start": 0.231,
+"end": 0.692
+},
+{
+"word": "every",
+"start": 0.692,
+"end": 1.269
+},
+{
+"word": "afternoon",
+"start": 1.269,
+"end": 2.307,
+"brk": true
+},
+{
+"word": "the",
+"start": 2.979,
+"end": 3.242
+},
+{
+"word": "whole",
+"start": 3.242,
+"end": 3.68
+},
+{
+"word": "day",
+"start": 3.68,
+"end": 3.943
+},
+{
+"word": "rewinds",
+"start": 3.943,
+"end": 4.557,
+"brk": true
+},
+{
+"word": "At",
+"start": 5.492,
+"end": 5.701
+},
+{
+"word": "first",
+"start": 5.701,
+"end": 6.223,
+"brk": true
+},
+{
+"word": "he",
+"start": 6.495,
+"end": 6.623
+},
+{
+"word": "thinks",
+"start": 6.623,
+"end": 7.006
+},
+{
+"word": "it's",
+"start": 7.006,
+"end": 7.262
+},
+{
+"word": "a",
+"start": 7.262,
+"end": 7.39
+},
+{
+"word": "dream",
+"start": 7.39,
+"end": 7.71,
+"brk": true
+},
+{
+"word": "He",
+"start": 8.165,
+"end": 8.297
+},
+{
+"word": "writes",
+"start": 8.297,
+"end": 8.693
+},
+{
+"word": "it",
+"start": 8.693,
+"end": 8.825
+},
+{
+"word": "on",
+"start": 8.825,
+"end": 8.957
+},
+{
+"word": "his",
+"start": 8.957,
+"end": 9.156
+},
+{
+"word": "hand",
+"start": 9.156,
+"end": 9.42,
+"brk": true
+},
+{
+"word": "Gone",
+"start": 9.956,
+"end": 10.339,
+"brk": true
+},
+{
+"word": "Only",
+"start": 10.798,
+"end": 11.151
+},
+{
+"word": "his",
+"start": 11.151,
+"end": 11.415
+},
+{
+"word": "memory",
+"start": 11.415,
+"end": 11.943
+},
+{
+"word": "survives",
+"start": 11.943,
+"end": 12.648,
+"brk": true
+},
+{
+"word": "He's",
+"start": 13.292,
+"end": 13.533
+},
+{
+"word": "eaten",
+"start": 13.533,
+"end": 13.833
+},
+{
+"word": "this",
+"start": 13.833,
+"end": 14.073
+},
+{
+"word": "same",
+"start": 14.073,
+"end": 14.314
+},
+{
+"word": "sandwich",
+"start": 14.314,
+"end": 14.794,
+"brk": true
+},
+{
+"word": "two",
+"start": 15.014,
+"end": 15.233
+},
+{
+"word": "hundred",
+"start": 15.233,
+"end": 15.745
+},
+{
+"word": "times",
+"start": 15.745,
+"end": 16.11,
+"brk": true
+},
+{
+"word": "He",
+"start": 16.854,
+"end": 16.972
+},
+{
+"word": "searches",
+"start": 16.972,
+"end": 17.444
+},
+{
+"word": "for",
+"start": 17.444,
+"end": 17.621
+},
+{
+"word": "the",
+"start": 17.621,
+"end": 17.797
+},
+{
+"word": "root",
+"start": 17.797,
+"end": 18.033,
+"brk": true
+},
+{
+"word": "The",
+"start": 18.466,
+"end": 18.647
+},
+{
+"word": "scientist",
+"start": 18.647,
+"end": 19.193,
+"brk": true
+},
+{
+"word": "Making",
+"start": 19.531,
+"end": 19.955
+},
+{
+"word": "toast",
+"start": 19.955,
+"end": 20.308,
+"brk": true
+},
+{
+"word": "The",
+"start": 20.705,
+"end": 20.892
+},
+{
+"word": "watch",
+"start": 20.892,
+"end": 21.204
+},
+{
+"word": "guy",
+"start": 21.204,
+"end": 21.392,
+"brk": true
+},
+{
+"word": "Cuckoo",
+"start": 21.755,
+"end": 22.133
+},
+{
+"word": "clocks",
+"start": 22.133,
+"end": 22.511,
+"brk": true
+},
+{
+"word": "The",
+"start": 22.946,
+"end": 23.12
+},
+{
+"word": "power",
+"start": 23.12,
+"end": 23.41
+},
+{
+"word": "plant",
+"start": 23.41,
+"end": 23.7,
+"brk": true
+},
+{
+"word": "Closed",
+"start": 24.124,
+"end": 24.505
+},
+{
+"word": "on",
+"start": 24.505,
+"end": 24.632
+},
+{
+"word": "Tuesdays",
+"start": 24.632,
+"end": 25.139,
+"brk": true
+},
+{
+"word": "But",
+"start": 25.877,
+"end": 26.133
+},
+{
+"word": "every",
+"start": 26.133,
+"end": 26.56
+},
+{
+"word": "time",
+"start": 26.56,
+"end": 26.902,
+"brk": true
+},
+{
+"word": "the",
+"start": 27.155,
+"end": 27.358
+},
+{
+"word": "clock",
+"start": 27.358,
+"end": 27.696
+},
+{
+"word": "tower",
+"start": 27.696,
+"end": 28.034
+},
+{
+"word": "chimes",
+"start": 28.034,
+"end": 28.44
+},
+{
+"word": "backwards",
+"start": 28.44,
+"end": 29.049,
+"brk": true
+},
+{
+"word": "A",
+"start": 29.458,
+"end": 29.571
+},
+{
+"word": "feather",
+"start": 29.571,
+"end": 29.967
+},
+{
+"word": "on",
+"start": 29.967,
+"end": 30.081
+},
+{
+"word": "his",
+"start": 30.081,
+"end": 30.251
+},
+{
+"word": "shoulder",
+"start": 30.251,
+"end": 30.704,
+"brk": true
+},
+{
+"word": "And",
+"start": 31.092,
+"end": 31.325
+},
+{
+"word": "a",
+"start": 31.325,
+"end": 31.48
+},
+{
+"word": "sound",
+"start": 31.48,
+"end": 31.867,
+"brk": true
+},
+{
+"word": "right",
+"start": 32.288,
+"end": 32.765
+},
+{
+"word": "before",
+"start": 32.765,
+"end": 33.338
+},
+{
+"word": "3:07",
+"start": 33.338,
+"end": 33.72,
+"brk": true
+},
+{
+"word": "This",
+"start": 34.797,
+"end": 35.078
+},
+{
+"word": "time",
+"start": 35.078,
+"end": 35.358,
+"brk": true
+},
+{
+"word": "he",
+"start": 35.583,
+"end": 35.701
+},
+{
+"word": "skips",
+"start": 35.701,
+"end": 35.996
+},
+{
+"word": "the",
+"start": 35.996,
+"end": 36.173
+},
+{
+"word": "sandwich",
+"start": 36.173,
+"end": 36.646,
+"brk": true
+},
+{
+"word": "And",
+"start": 36.856,
+"end": 37.03
+},
+{
+"word": "climbs",
+"start": 37.03,
+"end": 37.379
+},
+{
+"word": "the",
+"start": 37.379,
+"end": 37.553
+},
+{
+"word": "clock",
+"start": 37.553,
+"end": 37.844
+},
+{
+"word": "tower",
+"start": 37.844,
+"end": 38.134,
+"brk": true
+},
+{
+"word": "Two",
+"start": 38.535,
+"end": 38.717
+},
+{
+"word": "minutes",
+"start": 38.717,
+"end": 39.141
+},
+{
+"word": "left",
+"start": 39.141,
+"end": 39.383,
+"brk": true
+},
+{
+"word": "And",
+"start": 40.04,
+"end": 40.301
+},
+{
+"word": "then",
+"start": 40.301,
+"end": 40.649
+},
+{
+"word": "he",
+"start": 40.649,
+"end": 40.823
+},
+{
+"word": "sees",
+"start": 40.823,
+"end": 41.17
+},
+{
+"word": "it",
+"start": 41.17,
+"end": 41.344,
+"brk": true
+},
+{
+"word": "The",
+"start": 41.802,
+"end": 42.008
+},
+{
+"word": "cause",
+"start": 42.008,
+"end": 42.351
+},
+{
+"word": "of",
+"start": 42.351,
+"end": 42.488
+},
+{
+"word": "it",
+"start": 42.488,
+"end": 42.625
+},
+{
+"word": "all",
+"start": 42.625,
+"end": 42.831,
+"brk": true
+},
+{
+"word": "was",
+"start": 43.841,
+"end": 44.065
+},
+{
+"word": "a",
+"start": 44.065,
+"end": 44.215
+},
+{
+"word": "pigeon",
+"start": 44.215,
+"end": 44.663,
+"brk": true
+},
+{
+"word": "One",
+"start": 45.741,
+"end": 45.935
+},
+{
+"word": "breadcrumb",
+"start": 45.935,
+"end": 46.581
+},
+{
+"word": "trail",
+"start": 46.581,
+"end": 46.903
+},
+{
+"word": "later",
+"start": 46.903,
+"end": 47.226,
+"brk": true
+},
+{
+"word": "it's",
+"start": 47.482,
+"end": 47.941
+},
+{
+"word": "3:08",
+"start": 47.941,
+"end": 48.4,
+"brk": true
+},
+{
+"word": "For",
+"start": 48.619,
+"end": 48.84
+},
+{
+"word": "the",
+"start": 48.84,
+"end": 49.062
+},
+{
+"word": "first",
+"start": 49.062,
+"end": 49.43
+},
+{
+"word": "time",
+"start": 49.43,
+"end": 49.725
+},
+{
+"word": "ever",
+"start": 49.725,
+"end": 50.02,
+"brk": true
+},
+{
+"word": "Next",
+"start": 50.756,
+"end": 50.986
+},
+{
+"word": "morning",
+"start": 50.986,
+"end": 51.388,
+"brk": true
+},
+{
+"word": "a",
+"start": 51.633,
+"end": 51.802
+},
+{
+"word": "brand",
+"start": 51.802,
+"end": 52.222
+},
+{
+"word": "new",
+"start": 52.222,
+"end": 52.475
+},
+{
+"word": "day",
+"start": 52.475,
+"end": 52.727,
+"brk": true
+},
+{
+"word": "Then",
+"start": 53.183,
+"end": 53.579
+},
+{
+"word": "he",
+"start": 53.579,
+"end": 53.777
+},
+{
+"word": "hears",
+"start": 53.777,
+"end": 54.271
+},
+{
+"word": "it",
+"start": 54.271,
+"end": 54.469,
+"brk": true
+}
+]

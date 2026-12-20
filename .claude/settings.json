@@ -1,0 +1,12 @@
+{
+  "extraKnownMarketplaces": {
+    "reel-token-fund": {
+      "source": { "source": "github", "repo": "loganstew23-cloud/REEL-Token-Fund", "ref": "main" }
+    }
+  },
+  "enabledPlugins": {
+    "caveman@anthropic-plugin-directory": true,
+    "gia-chief-of-staff@anthropic-plugin-directory": true,
+    "ponytail@reel-token-fund": true
+  }
+}

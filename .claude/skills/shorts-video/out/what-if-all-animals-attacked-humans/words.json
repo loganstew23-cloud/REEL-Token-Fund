@@ -1,0 +1,647 @@
+[
+{
+"word": "What",
+"start": 0.11,
+"end": 0.41
+},
+{
+"word": "if",
+"start": 0.41,
+"end": 0.56
+},
+{
+"word": "every",
+"start": 0.56,
+"end": 0.936
+},
+{
+"word": "animal",
+"start": 0.936,
+"end": 1.386
+},
+{
+"word": "on",
+"start": 1.386,
+"end": 1.536
+},
+{
+"word": "Earth",
+"start": 1.536,
+"end": 1.911
+},
+{
+"word": "attacked",
+"start": 1.911,
+"end": 2.511
+},
+{
+"word": "humans\u2026",
+"start": 2.511,
+"end": 3.037
+},
+{
+"word": "at",
+"start": 3.257,
+"end": 3.418
+},
+{
+"word": "the",
+"start": 3.418,
+"end": 3.66
+},
+{
+"word": "same",
+"start": 3.66,
+"end": 3.982
+},
+{
+"word": "time",
+"start": 3.982,
+"end": 4.304,
+"brk": true
+},
+{
+"word": "Your",
+"start": 5.024,
+"end": 5.328
+},
+{
+"word": "pets",
+"start": 5.328,
+"end": 5.632
+},
+{
+"word": "go",
+"start": 5.632,
+"end": 5.783
+},
+{
+"word": "first",
+"start": 5.783,
+"end": 6.163,
+"brk": true
+},
+{
+"word": "Almost",
+"start": 6.383,
+"end": 6.798
+},
+{
+"word": "a",
+"start": 6.798,
+"end": 6.936
+},
+{
+"word": "billion",
+"start": 6.936,
+"end": 7.419
+},
+{
+"word": "dogs",
+"start": 7.419,
+"end": 7.696
+},
+{
+"word": "turn",
+"start": 7.696,
+"end": 7.972
+},
+{
+"word": "around",
+"start": 7.972,
+"end": 8.386,
+"brk": true
+},
+{
+"word": "Then",
+"start": 8.856,
+"end": 9.162
+},
+{
+"word": "the",
+"start": 9.162,
+"end": 9.392
+},
+{
+"word": "farms",
+"start": 9.392,
+"end": 9.774,
+"brk": true
+},
+{
+"word": "Three",
+"start": 9.994,
+"end": 10.31
+},
+{
+"word": "chickens",
+"start": 10.31,
+"end": 10.816
+},
+{
+"word": "for",
+"start": 10.816,
+"end": 11.006
+},
+{
+"word": "every",
+"start": 11.006,
+"end": 11.322
+},
+{
+"word": "human\u2026",
+"start": 11.322,
+"end": 11.701
+},
+{
+"word": "and",
+"start": 11.921,
+"end": 12.098
+},
+{
+"word": "they're",
+"start": 12.098,
+"end": 12.51
+},
+{
+"word": "basically",
+"start": 12.51,
+"end": 13.041
+},
+{
+"word": "tiny",
+"start": 13.041,
+"end": 13.276
+},
+{
+"word": "dinosaurs",
+"start": 13.276,
+"end": 13.806,
+"brk": true
+},
+{
+"word": "Lions",
+"start": 14.276,
+"end": 14.842,
+"brk": true
+},
+{
+"word": "Only",
+"start": 15.039,
+"end": 15.252
+},
+{
+"word": "about",
+"start": 15.252,
+"end": 15.518
+},
+{
+"word": "twenty-five",
+"start": 15.518,
+"end": 16.104
+},
+{
+"word": "thousand",
+"start": 16.104,
+"end": 16.53
+},
+{
+"word": "left",
+"start": 16.53,
+"end": 16.743,
+"brk": true
+},
+{
+"word": "We",
+"start": 16.963,
+"end": 17.084
+},
+{
+"word": "outnumber",
+"start": 17.084,
+"end": 17.628
+},
+{
+"word": "them",
+"start": 17.628,
+"end": 17.87
+},
+{
+"word": "three",
+"start": 17.87,
+"end": 18.172
+},
+{
+"word": "hundred",
+"start": 18.311,
+"end": 18.632
+},
+{
+"word": "thousand",
+"start": 18.632,
+"end": 18.999
+},
+{
+"word": "to",
+"start": 18.999,
+"end": 19.091
+},
+{
+"word": "one",
+"start": 19.091,
+"end": 19.228,
+"brk": true
+},
+{
+"word": "By",
+"start": 19.698,
+"end": 19.849
+},
+{
+"word": "weight",
+"start": 19.849,
+"end": 20.301,
+"brk": true
+},
+{
+"word": "humans",
+"start": 20.521,
+"end": 20.899
+},
+{
+"word": "and",
+"start": 20.899,
+"end": 21.089
+},
+{
+"word": "our",
+"start": 21.089,
+"end": 21.278
+},
+{
+"word": "farm",
+"start": 21.278,
+"end": 21.53
+},
+{
+"word": "animals",
+"start": 21.53,
+"end": 21.972
+},
+{
+"word": "are",
+"start": 21.972,
+"end": 22.161
+},
+{
+"word": "ninety-six",
+"start": 22.161,
+"end": 22.792
+},
+{
+"word": "percent",
+"start": 22.792,
+"end": 23.234
+},
+{
+"word": "of",
+"start": 23.371,
+"end": 23.494
+},
+{
+"word": "all",
+"start": 23.494,
+"end": 23.679
+},
+{
+"word": "mammals",
+"start": 23.679,
+"end": 24.111,
+"brk": true
+},
+{
+"word": "Against",
+"start": 24.581,
+"end": 24.993
+},
+{
+"word": "big",
+"start": 24.993,
+"end": 25.17
+},
+{
+"word": "animals\u2026",
+"start": 25.17,
+"end": 25.642
+},
+{
+"word": "we'd",
+"start": 25.862,
+"end": 26.1
+},
+{
+"word": "actually",
+"start": 26.1,
+"end": 26.575
+},
+{
+"word": "win",
+"start": 26.575,
+"end": 26.753,
+"brk": true
+},
+{
+"word": "But",
+"start": 27.173,
+"end": 27.358
+},
+{
+"word": "big",
+"start": 27.358,
+"end": 27.542
+},
+{
+"word": "animals",
+"start": 27.542,
+"end": 27.973
+},
+{
+"word": "were",
+"start": 27.973,
+"end": 28.219
+},
+{
+"word": "never",
+"start": 28.219,
+"end": 28.527
+},
+{
+"word": "the",
+"start": 28.527,
+"end": 28.711
+},
+{
+"word": "problem",
+"start": 28.711,
+"end": 29.142,
+"brk": true
+},
+{
+"word": "For",
+"start": 29.812,
+"end": 30.039
+},
+{
+"word": "every",
+"start": 30.039,
+"end": 30.416
+},
+{
+"word": "person",
+"start": 30.416,
+"end": 30.87,
+"brk": true
+},
+{
+"word": "there",
+"start": 31.083,
+"end": 31.456
+},
+{
+"word": "are",
+"start": 31.456,
+"end": 31.679
+},
+{
+"word": "two",
+"start": 31.679,
+"end": 31.903
+},
+{
+"word": "and",
+"start": 31.903,
+"end": 32.127
+},
+{
+"word": "a",
+"start": 32.127,
+"end": 32.276
+},
+{
+"word": "half",
+"start": 32.276,
+"end": 32.574
+},
+{
+"word": "million",
+"start": 32.574,
+"end": 33.096
+},
+{
+"word": "ants",
+"start": 33.096,
+"end": 33.394,
+"brk": true
+},
+{
+"word": "And",
+"start": 33.864,
+"end": 34.083
+},
+{
+"word": "trillions",
+"start": 34.083,
+"end": 34.739
+},
+{
+"word": "of",
+"start": 34.739,
+"end": 34.885
+},
+{
+"word": "mosquitoes",
+"start": 34.885,
+"end": 35.614,
+"brk": true
+},
+{
+"word": "They",
+"start": 35.834,
+"end": 36.053
+},
+{
+"word": "already",
+"start": 36.053,
+"end": 36.437
+},
+{
+"word": "kill",
+"start": 36.437,
+"end": 36.656
+},
+{
+"word": "more",
+"start": 36.656,
+"end": 36.875
+},
+{
+"word": "people",
+"start": 36.875,
+"end": 37.203
+},
+{
+"word": "than",
+"start": 37.203,
+"end": 37.422
+},
+{
+"word": "any",
+"start": 37.422,
+"end": 37.587
+},
+{
+"word": "other",
+"start": 37.587,
+"end": 37.861
+},
+{
+"word": "animal",
+"start": 37.861,
+"end": 38.189,
+"brk": true
+},
+{
+"word": "Rats",
+"start": 38.659,
+"end": 38.909
+},
+{
+"word": "chew",
+"start": 38.909,
+"end": 39.16
+},
+{
+"word": "the",
+"start": 39.16,
+"end": 39.347
+},
+{
+"word": "power",
+"start": 39.347,
+"end": 39.66
+},
+{
+"word": "lines",
+"start": 39.66,
+"end": 39.973,
+"brk": true
+},
+{
+"word": "Termites",
+"start": 40.176,
+"end": 40.669
+},
+{
+"word": "eat",
+"start": 40.669,
+"end": 40.853
+},
+{
+"word": "the",
+"start": 40.853,
+"end": 41.038
+},
+{
+"word": "houses",
+"start": 41.038,
+"end": 41.407,
+"brk": true
+},
+{
+"word": "The",
+"start": 41.627,
+"end": 41.839
+},
+{
+"word": "cities",
+"start": 41.839,
+"end": 42.262
+},
+{
+"word": "go",
+"start": 42.262,
+"end": 42.403
+},
+{
+"word": "dark",
+"start": 42.403,
+"end": 42.685,
+"brk": true
+},
+{
+"word": "The",
+"start": 43.205,
+"end": 43.425
+},
+{
+"word": "last",
+"start": 43.425,
+"end": 43.719
+},
+{
+"word": "humans",
+"start": 43.719,
+"end": 44.16
+},
+{
+"word": "hide",
+"start": 44.16,
+"end": 44.454
+},
+{
+"word": "in",
+"start": 44.454,
+"end": 44.601
+},
+{
+"word": "sealed",
+"start": 44.601,
+"end": 45.041
+},
+{
+"word": "bunkers\u2026",
+"start": 45.041,
+"end": 45.629
+},
+{
+"word": "\u2026until",
+"start": 46.199,
+"end": 46.665
+},
+{
+"word": "they",
+"start": 46.665,
+"end": 46.976
+},
+{
+"word": "hear",
+"start": 46.976,
+"end": 47.287
+},
+{
+"word": "one",
+"start": 47.287,
+"end": 47.52
+},
+{
+"word": "tiny",
+"start": 47.681,
+"end": 48.385
+},
+{
+"word": "buzz",
+"start": 48.58,
+"end": 48.708,
+"brk": true
+}
+]

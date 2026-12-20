@@ -30,6 +30,8 @@ dependencies = [
     "json5>=0.17.3",
     "tomlkit>=0.15.2",
     "google-auth[requests]>=2.56.3",
+    # cryptography 49+ ships no Intel macOS wheels, so uv would build it from source.
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "requests[socks]>=2.34.2",
     "pystray>=0.19.5; sys_platform == 'win32' or sys_platform == 'darwin'",
     "Pillow>=13.0.0; sys_platform == 'win32' or sys_platform == 'darwin'",
@@ -116,6 +118,7 @@ dev = [
 [tool.ruff]
 target-version = "py314"
 line-length = 88
+extend-exclude = ["caveman"]
 
 [tool.ruff.lint]
 select = [
@@ -147,7 +150,7 @@ skip-magic-trailing-comma = false
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
-addopts = "-p e2e.thread_diagnostics -n auto --dist=worksteal"
+addopts = "-p e2e.thread_diagnostics -n auto --dist=worksteal --ignore=caveman"
 tmp_path_retention_policy = "failed"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
@@ -175,6 +178,7 @@ min-severity = "warn"
 enabled-ignores = []
 python-version = "3.14"
 search-path = ["src", "."]
+project-excludes = ["**/node_modules", "**/__pycache__", "**/venv/**", "**/.[!/.]*/**", "caveman/**"]
 # Optional voice_local extra: torch, transformers, librosa for local whisper transcription
 ignore-missing-imports = [
     "torch",
@@ -191,3 +195,6 @@ ignore-missing-imports = [
 
 [tool.pyrefly.errors]
 explicit-any-use = "error"
+no-any-return = "error"
+unknown-return-type = "error"
+unknown-attribute-type = "error"

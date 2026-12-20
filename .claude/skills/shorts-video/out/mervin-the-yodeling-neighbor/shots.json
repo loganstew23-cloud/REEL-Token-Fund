@@ -1,0 +1,98 @@
+[
+ {
+  "text": "Your neighbor Mervin yodels on his roof at 3 a.m., wearing 7 rubber ducks as a hat.",
+  "start": 0.06,
+  "end": 4.88,
+  "cut_in": 0.0,
+  "cut_out": 5.09,
+  "len": 5.09
+ },
+ {
+  "text": "You just want one night of sleep, but Mervin keeps the whole street awake.",
+  "start": 5.3,
+  "end": 8.78,
+  "cut_in": 5.09,
+  "cut_out": 8.95,
+  "len": 3.86
+ },
+ {
+  "text": "So you pound on his door, and Mervin hands you a spoonful of snow.",
+  "start": 9.12,
+  "end": 12.28,
+  "cut_in": 8.95,
+  "cut_out": 12.47,
+  "len": 3.52
+ },
+ {
+  "text": "\"Mervin, the only thing freezing tonight is my patience,\" you yell.",
+  "start": 12.66,
+  "end": 15.88,
+  "cut_in": 12.47,
+  "cut_out": 16.13,
+  "len": 3.66
+ },
+ {
+  "text": "Mervin just winks, and his goose turns all 4 kitchen taps to a slow drip.",
+  "start": 16.38,
+  "end": 20.38,
+  "cut_in": 16.13,
+  "cut_out": 20.57,
+  "len": 4.44
+ },
+ {
+  "text": "Then Mervin knits a giant sweater, and pulls it over his house.",
+  "start": 20.76,
+  "end": 23.64,
+  "cut_in": 20.57,
+  "cut_out": 23.84,
+  "len": 3.27
+ },
+ {
+  "text": "\"Nice sweater, Mervin. Does your house get cold feet too?\" you laugh.",
+  "start": 24.04,
+  "end": 27.28,
+  "cut_in": 23.84,
+  "cut_out": 27.43,
+  "len": 3.59
+ },
+ {
+  "text": "But that night, a line of frost creeps along the pipe under your sink.",
+  "start": 27.58,
+  "end": 31.0,
+  "cut_in": 27.43,
+  "cut_out": 31.18,
+  "len": 3.75
+ },
+ {
+  "text": "Then the big freeze hits, and your porch thermometer drops to minus 31.",
+  "start": 31.36,
+  "end": 35.12,
+  "cut_in": 31.18,
+  "cut_out": 35.32,
+  "len": 4.14
+ },
+ {
+  "text": "At 3 a.m., your pipes burst.",
+  "start": 35.52,
+  "end": 37.4,
+  "cut_in": 35.32,
+  "cut_out": 37.61,
+  "len": 2.29
+ },
+ {
+  "text": "You see, a dripping tap keeps water moving and lets pressure escape, so the pipe won't burst.",
+  "start": 37.82,
+  "end": 42.32,
+  "cut_in": 37.61,
+  "cut_out": 42.53,
+  "len": 4.92
+ },
+ {
+  "text": "So you sleep in Mervin's sweater house, in a duck hat, as the goose yodels.",
+  "start": 42.74,
+  "end": 46.42,
+  "cut_in": 42.53,
+  "cut_out": 47.11,
+  "len": 4.58
+ }
+]

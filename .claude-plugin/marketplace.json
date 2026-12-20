@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "reel-token-fund",
+  "description": "Plugins bundled in this repo.",
+  "owner": { "name": "loganstew23-cloud" },
+  "plugins": [
+    {
+      "name": "ponytail",
+      "description": "Caveman-code plugin (ponytail): lazy senior dev mode with skills, commands and hooks.",
+      "source": "./caveman",
+      "category": "productivity"
+    }
+  ]
+}

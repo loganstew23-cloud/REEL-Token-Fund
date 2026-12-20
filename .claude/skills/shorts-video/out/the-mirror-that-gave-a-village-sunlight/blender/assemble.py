@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Assemble the Short: renders/tmp/shotNN/f_####.jpg (12 fps, on twos) -> 1080x1920 30 fps clips cut to each shot's exact
+voice span (shots.json cut_in..cut_out) -> one MP4 with voice.mp3. Missing shots become a black placeholder (reported).
+usage: python3 assemble.py [out.mp4]"""
+import json, os, subprocess, sys, glob
+
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+shots = json.load(open(os.path.join(D, 'shots.json')))
+tmp = os.path.join(D, 'renders', 'tmp'); os.makedirs(tmp, exist_ok=True)
+out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(D, 'short_phone.mp4')
+clips, missing = [], []
+for i, s in enumerate(shots, 1):
+    dur = s['cut_out'] - s['cut_in']
+    frames = sorted(glob.glob(os.path.join(tmp, f'shot{i:02d}', 'f_*.jpg')))
+    if any(os.path.getsize(f) == 0 for f in frames): frames = []      # still rendering (empty placeholders): treat as missing
+    clip = os.path.join(tmp, f'clip{i:02d}.mp4')
+    if frames:
+        first = int(os.path.basename(frames[0])[2:6])
+        vf = f"scale=1080:1920:flags=lanczos,fps=30,tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS"
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-framerate', '12', '-start_number', str(first), '-i', os.path.join(tmp, f'shot{i:02d}', 'f_%04d.jpg'),
+               '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', clip]
+    else:
+        missing.append(i)
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r=30:d={dur:.3f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', clip]
+    subprocess.run(cmd, check=True); clips.append(clip)
+lst = os.path.join(tmp, 'clips.txt'); open(lst, 'w').write(''.join(f"file '{c}'\n" for c in clips))
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', os.path.join(D, 'voice.mp3'),
+                '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
+d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]))
+print(f'wrote {out}  {d:.2f} s' + (f'  MISSING shots (black): {missing}' if missing else ''))

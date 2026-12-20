@@ -1,0 +1,17 @@
+import sys; import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'blender'))
+import bpy, blocky as B, toolkit as T
+s=B.reset(spp=16, pct=40, blur=False); B.sunny()
+s.render.resolution_x=1600; s.render.resolution_y=1000
+B.rbox('ground',(30,30,0.2),(0,0,-0.1),B.mat('deck','#c8a27a'),bevel=0)
+L=B.Blocky('louis',1.7,shirt='#e9e4da',pants='#4b5d78',hair='#4a2c1a',hair_style='messy',bandana='#d23a2a',soot=1.0,straps='#5b6f8f')
+L.place((0,0,0)); L.P('wave_a'); L.face(1,'grin')
+R=B.Blocky('rich',1.9,shirt='#f7f2e6',pants='#f2efe6',hat=('top','#1e1e22','#d8b23a'),glasses='gold',chain='#e0b23a',belly=0.5)
+R.place((1.6,0,0)); R.P('sip'); R.face(1,'smirk')
+C=B.Blocky('cap',1.85,shirt='#1d2d55',pants='#1d2d55',hat=('captain','#1d2d55'),tie='#e0b23a')
+C.place((-1.6,0,0)); C.P('point'); C.face(1,'scream')
+W=B.Blocky('w',1.6,shirt='#7a6a58',pants='#3c3a38',hat=('hardhat','#e8b62a'),soot=0.6)
+W.place((3.2,0,0)); W.P('shovel_throw'); W.face(1,'tired')
+G=B.Blocky('g',1.7,shirt='#f08bb0',pants='#ffffff',hair='#f2d26a',hair_style='long',hat=('sun','#e9d19a','#f08bb0'),glasses='plain')
+G.place((-3.2,0,0)); G.P('cheer'); G.face(1,'worried')
+B.cam((0,-7,1.4),(0,0,1.0),lens=30)
+T.render(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'renders', 'look', 'face.jpg'))

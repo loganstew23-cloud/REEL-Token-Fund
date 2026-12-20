@@ -1,0 +1,218 @@
+[
+ {
+  "text": "In this world, we never leave the boat.",
+  "start": 0.04,
+  "end": 2.3,
+  "cut_in": 0.0,
+  "cut_out": 2.47,
+  "len": 2.47
+ },
+ {
+  "text": "There's no land left.",
+  "start": 2.64,
+  "end": 3.78,
+  "cut_in": 2.47,
+  "cut_out": 3.99,
+  "len": 1.52
+ },
+ {
+  "text": "Just ocean, forever.",
+  "start": 4.2,
+  "end": 5.68,
+  "cut_in": 3.99,
+  "cut_out": 5.85,
+  "len": 1.86
+ },
+ {
+  "text": "And one giant ship carries the last city on Earth.",
+  "start": 6.02,
+  "end": 8.94,
+  "cut_in": 5.85,
+  "cut_out": 9.07,
+  "len": 3.22
+ },
+ {
+  "text": "Behind us swim sharks the size of skyscrapers.",
+  "start": 9.2,
+  "end": 12.04,
+  "cut_in": 9.07,
+  "cut_out": 12.22,
+  "len": 3.15
+ },
+ {
+  "text": "If the ship ever stops, they catch us.",
+  "start": 12.4,
+  "end": 14.28,
+  "cut_in": 12.22,
+  "cut_out": 14.47,
+  "len": 2.25
+ },
+ {
+  "text": "So the whole city works to keep it moving.",
+  "start": 14.66,
+  "end": 16.48,
+  "cut_in": 14.47,
+  "cut_out": 16.69,
+  "len": 2.22
+ },
+ {
+  "text": "I'm Louis, and I live in the poorest part.",
+  "start": 16.9,
+  "end": 18.74,
+  "cut_in": 16.69,
+  "cut_out": 18.89,
+  "len": 2.2
+ },
+ {
+  "text": "The boiler room.",
+  "start": 19.04,
+  "end": 19.7,
+  "cut_in": 18.89,
+  "cut_out": 19.87,
+  "len": 0.98
+ },
+ {
+  "text": "It's a hundred and twenty degrees down here.",
+  "start": 20.04,
+  "end": 21.98,
+  "cut_in": 19.87,
+  "cut_out": 22.17,
+  "len": 2.3
+ },
+ {
+  "text": "We shovel coal fourteen hours a day.",
+  "start": 22.36,
+  "end": 24.36,
+  "cut_in": 22.17,
+  "cut_out": 24.52,
+  "len": 2.35
+ },
+ {
+  "text": "We drink what drips off the pipes.",
+  "start": 24.68,
+  "end": 26.38,
+  "cut_in": 24.52,
+  "cut_out": 26.52,
+  "len": 2.0
+ },
+ {
+  "text": "It tastes like rust.",
+  "start": 26.66,
+  "end": 27.66,
+  "cut_in": 26.52,
+  "cut_out": 27.86,
+  "len": 1.34
+ },
+ {
+  "text": "We sleep in shifts, next to the furnace.",
+  "start": 28.06,
+  "end": 30.04,
+  "cut_in": 27.86,
+  "cut_out": 30.25,
+  "len": 2.39
+ },
+ {
+  "text": "Way up top, the rich live on the sun deck.",
+  "start": 30.46,
+  "end": 32.58,
+  "cut_in": 30.25,
+  "cut_out": 32.73,
+  "len": 2.48
+ },
+ {
+  "text": "They float in pools, sip cold drinks, and they've never even seen a shark.",
+  "start": 32.88,
+  "end": 36.68,
+  "cut_in": 32.73,
+  "cut_out": 36.86,
+  "len": 4.13
+ },
+ {
+  "text": "Then one night, the furnace goes dark.",
+  "start": 37.04,
+  "end": 38.94,
+  "cut_in": 36.86,
+  "cut_out": 39.12,
+  "len": 2.26
+ },
+ {
+  "text": "The ship slows.",
+  "start": 39.3,
+  "end": 40.18,
+  "cut_in": 39.12,
+  "cut_out": 40.34,
+  "len": 1.22
+ },
+ {
+  "text": "And the sharks start closing in.",
+  "start": 40.5,
+  "end": 41.92,
+  "cut_in": 40.34,
+  "cut_out": 42.12,
+  "len": 1.78
+ },
+ {
+  "text": "Up top, the rich are screaming.",
+  "start": 42.32,
+  "end": 43.92,
+  "cut_in": 42.12,
+  "cut_out": 44.08,
+  "len": 1.96
+ },
+ {
+  "text": "So I crawl into the coal chute, and find what's jamming it.",
+  "start": 44.24,
+  "end": 46.72,
+  "cut_in": 44.08,
+  "cut_out": 46.86,
+  "len": 2.78
+ },
+ {
+  "text": "A golden pool chair.",
+  "start": 47.0,
+  "end": 48.34,
+  "cut_in": 46.86,
+  "cut_out": 48.37,
+  "len": 1.51
+ },
+ {
+  "text": "From the sun deck.",
+  "start": 48.4,
+  "end": 49.18,
+  "cut_in": 48.37,
+  "cut_out": 49.34,
+  "len": 0.97
+ },
+ {
+  "text": "I rip it out, the fire roars back, and a jaw snaps shut right behind us.",
+  "start": 49.5,
+  "end": 53.48,
+  "cut_in": 49.34,
+  "cut_out": 53.68,
+  "len": 4.34
+ },
+ {
+  "text": "The next morning, the rich threw a party to thank the captain.",
+  "start": 53.88,
+  "end": 56.4,
+  "cut_in": 53.68,
+  "cut_out": 56.58,
+  "len": 2.9
+ },
+ {
+  "text": "But that chair didn't fall by accident.",
+  "start": 56.76,
+  "end": 58.54,
+  "cut_in": 56.58,
+  "cut_out": 58.76,
+  "len": 2.18
+ },
+ {
+  "text": "Somebody pushed it.",
+  "start": 58.98,
+  "end": 59.84,
+  "cut_in": 58.76,
+  "cut_out": 60.5,
+  "len": 1.74
+ }
+]

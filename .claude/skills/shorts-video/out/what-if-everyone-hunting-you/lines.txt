@@ -1,0 +1,12 @@
+0.45 | The whole world is hunting you.
+0.3 | But you get three items to defend yourself. Choose wisely.
+0.3 | Eight billion hunters. Five billion phones. A billion cameras.
+0.2 | Item one: an invisibility cloak. No camera can see you.
+0.4 | But thermal cameras see body heat. You glow like a light bulb.
+0.2 | Item two: a clone machine. Now there are fifty of you.
+0.4 | But even clones have different fingerprints. They find the real you.
+0.35 | And humans are endurance hunters. They'll jog after you for hours.
+0.25 | Item three: a rocket. The one place no one can follow.
+0.3 | Up here, there are only about ten people.
+0.5 | But… all ten of them are looking at you.
+0.0 | So… which three items would YOU pick? Tell me, before they find you.
