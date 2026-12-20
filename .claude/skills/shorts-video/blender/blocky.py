@@ -297,7 +297,9 @@ class Blocky:
                 worried=('frown', 'eyes_wide', 'brow_worried'), angry=('frown', 'eyes', 'brow_angry'), sleep=('flat', 'eyes_shut', None),
                 smirk=('smirk', 'eyes', 'brow_angry'), tired=('flat', 'eyes_shut', 'brow_worried'), shock=('open', 'eyes_wide', 'brow_worried'),
                 determined=('flat', 'eyes', 'brow_angry'), yell=('scream', 'eyes', 'brow_angry'), happy=('grin', 'eyes_shut', None),
-                chill=('smirk', 'eyes_chill', None), meh=('flat', 'eyes_chill', None))
+                chill=('smirk', 'eyes_chill', None), meh=('flat', 'eyes_chill', None),
+                ah=('open', 'eyes_chill', 'brow_worried'), achoo=('scream', 'eyes_shut', 'brow_worried'),   # 2026-12-20 sneeze build-up / blast
+                strain=('flat', 'eyes_shut', 'brow_angry'))
 
     def set_face(self, mouth, eyes, brow, f=None, key=True):
         on = set() if NO_FACE else ({mouth, eyes} | ({brow} if brow else set()))
@@ -500,6 +502,10 @@ POSES = {
     'nod':      dict(la=(-6, 3), ra=(-6, 3), le=6, re=6, head=(14, 0, 0)),
     'phone':    dict(la=(0, 6), ra=(90, -15, 0), re=160, head=(4, 0, -16)),                   # right hand (phone) at the right ear, head tilted into it
     'armrest':  dict(la=(0, 6), ra=(55, -40, 0), re=95, body=(0, 0, -6), head=(0, 0, -8)),      # right forearm out flat (leaning on something)
+    # 2026-12-20 (Sneeze Town): sneeze cycle. 'ah' = head + chest back, shoulders up; 'achoo' = whip forward, arms jolt, knees dip
+    'ah':       dict(la=(-10, 14), ra=(-10, 14), le=25, re=25, head=(-28, 0, 0), body=(-12, 0, 0), lift=0.02),
+    'achoo':    dict(la=(25, 22), ra=(25, 22), le=40, re=40, head=(30, 0, 0), body=(24, 0, 0), lk=14, rk=14, ll=(8, 0), rl=(8, 0), lift=-0.04),
+    'hold_nose': dict(la=(0, 6), ra=(70, -25, 0), re=150, head=(6, 0, 0), body=(4, 0, 0)),     # right finger under the nose (holding a sneeze in)
 }
 
 def cycle(c, f0, f1, a, b, kind='run', period=8, rot_z=None, expr=None, arms=True, bob=None):
@@ -560,3 +566,78 @@ def shake(cam_obj, f0, f1, amp=0.03, freq=6.0, seed=1):
         if fc.data_path == 'rotation_euler':
             m = fc.modifiers.new('NOISE'); m.scale = 12.0 / freq; m.strength = amp; m.phase = seed * 7 + fc.array_index * 13
             m.use_restricted_range = True; m.frame_start = f0; m.frame_end = f1; m.blend_in = 2; m.blend_out = 2
+
+
+# ==================================================================================== SNEEZE / GROW FX (2026-12-20, Sneeze Town)
+def mouth_world(c, f):
+    """World point just in front of c's mouth at frame f (after c's keys are in)."""
+    sc = bpy.context.scene; sc.frame_set(int(f)); bpy.context.view_layer.update()
+    U = c.U; zc = c.hh / 2 + 0.04 * U
+    return c.neck.matrix_world @ Vector((0, -c.hr - 0.08 * U, zc - 0.22 * U))
+
+def facing(c, f):
+    """Unit vector c's face points along at frame f (head included)."""
+    sc = bpy.context.scene; sc.frame_set(int(f)); bpy.context.view_layer.update()
+    m = c.neck.matrix_world.to_3x3(); v = m @ Vector((0, -1, 0)); return v.normalized()
+
+def puff_mat():
+    if 'SneezePuff' in _M: return _M['SneezePuff']
+    m = bpy.data.materials.new('SneezePuff'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (0.93, 0.97, 1.0, 1); p.inputs['Roughness'].default_value = 1.0
+    p.inputs['Emission Color'].default_value = (0.9, 0.95, 1.0, 1); p.inputs['Emission Strength'].default_value = 0.35 * T.gain()
+    try: p.inputs['Alpha'].default_value = 0.82
+    except Exception: pass
+    _M['SneezePuff'] = m; return m
+
+def puff(name, origin, direction, f, reach=1.6, size=0.12, n=16, life=7, seed=1, spread=0.35):
+    """Cartoon sneeze blast: n soft white puffs + droplets burst from origin along direction at frame f, spread in a cone,
+    grow, slow down and shrink away over `life` frames. Origin/direction in world space (see mouth_world/facing)."""
+    r = random.Random(seed); d = Vector(direction).normalized(); o0 = Vector(origin)
+    side = d.cross(Vector((0, 0, 1))); side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0)); up = side.cross(d).normalized()
+    root = empty(name, (0, 0, 0)); out = []
+    for k in range(n):
+        drop = k >= n * 0.7
+        rr = size * (0.25 if drop else r.uniform(0.7, 1.3))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+        o = T.mesh_obj(f'{name}_{k}', bm, puff_mat(), smooth=True); o.parent = root; o.visible_shadow = False
+        dirk = (d + side * r.uniform(-spread, spread) + up * r.uniform(-spread * 0.6, spread * 0.8)).normalized()
+        dist = reach * r.uniform(0.55, 1.15) * (1.3 if drop else 1.0)
+        f0 = f + r.uniform(0, 1.2)
+        for ff, t, s in ((1, 0, 0.0), (f0 - 0.01, 0, 0.0), (f0, 0.05, 0.4), (f0 + 1.5, 0.55, 1.0), (f0 + life * 0.6, 0.88, 1.15), (f0 + life, 1.0, 0.0)):
+            if ff < 1: continue
+            o.location = o0 + dirk * dist * t; sc = max(s * rr, 0.0005); o.scale = (sc, sc, sc)
+            o.keyframe_insert('location', frame=ff); o.keyframe_insert('scale', frame=ff)
+        out.append(o)
+    return root
+
+def grow(o, f, factor=10.0, n=(1.5, 4, 7), anticip=0.9, base=None):
+    """Sneeze growth pop on object o (origin at its base): small squash at f, overshoot to factor*1.18, settle to factor.
+    Keys scale only; o keeps its base scale before f."""
+    b = Vector(base) if base is not None else o.scale.copy()
+    for ff, k in ((max(1, f - 1), 1.0), (f, anticip), (f + n[0], factor * 1.18), (f + n[1], factor * 0.93), (f + n[2], factor)):
+        o.scale = b * k; o.keyframe_insert('scale', frame=ff)
+    o.scale = b
+
+def ring(name, loc, f, r1=30.0, life=8, thick=0.25, z_up=True):
+    """Expanding shock ring (soft white torus) from loc at frame f to radius r1 over `life` frames, thinning out."""
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.06, major_segments=64, minor_segments=8, location=loc)
+    o = bpy.context.active_object; o.name = name; o.data.materials.append(puff_mat()); o.visible_shadow = False
+    for p in o.data.polygons: p.use_smooth = True
+    if not z_up: o.rotation_euler = (rad(90), 0, 0)
+    for ff, s, t in ((1, 0.001, 1), (f, 0.2, 1), (f + life * 0.5, r1 * 0.7, 0.8), (f + life, r1, 0.001)):
+        o.scale = (s, s, max(t * thick / 0.06, 0.001) * (1 if s > 0.01 else 0.01)); o.keyframe_insert('scale', frame=ff)
+    return o
+
+def sneeze(c, f, loc=None, rot_z=None, pose_after='stand', expr_after='shock', build=6, puff_kw=None, seed=1, **over):
+    """Full sneeze on c landing at frame f: 'ah' build-up from f-build (head back, eyes heavy), 'achoo' snap at f + puff,
+    recover by f+5. Returns (origin, direction) of the blast. Any pose overrides go to the 'achoo' key."""
+    c.at(f - build, loc, rot_z, 'stand', 'flat')
+    c.at(f - build * 0.55, loc, rot_z, 'ah', 'ah')
+    c.at(f - 1, loc, rot_z, 'ah', 'ah', head=(-34, 0, 0), body=(-15, 0, 0))
+    c.at(f, loc, rot_z, 'achoo', 'achoo', **over)
+    c.at(f + 2, loc, rot_z, 'achoo', None, head=(20, 0, 0), body=(14, 0, 0))
+    c.at(f + 5, loc, rot_z, pose_after, expr_after)
+    o, d = mouth_world(c, f), facing(c, f)
+    kw = dict(reach=1.4 * c.h / 1.8, size=0.11 * c.h / 1.8); kw.update(puff_kw or {})
+    puff(f'{c.name}_puff{f}', o, d, f, seed=seed, **kw)
+    return o, d

@@ -31,8 +31,9 @@ Ending: 4th-wall break — he's about to sneeze at the viewer; hard cut on the i
 ## Narration
 In this town, every time someone sneezes, whatever's in front of them gets ten times bigger. So nobody covers their mouth. We aim. My dad sneezed at a pizza once. We ate it for a month. The gym guys sneeze at their arms, which honestly isn't fair. But you learn fast where not to point your face. My neighbor sneezed at his cat. Now the cat owns the house. So this town has one rule. No flowers. Ever. Then this spring, the wind blew in from the next town over. And it smelled like flowers. The whole town sneezed at the exact same time. Mailboxes the size of houses. Pigeons the size of planes. Mrs. Patterson sneezed at a bee. Nobody goes outside anymore. I've been holding mine in for three days. And right now, I'm looking at you.
 
+Voice delivery: natural and plain, like telling a friend; emotion stays light (no acting, no shouting, no whispering).
+
 ## Voice script
-Delivery: natural and plain, like telling a friend; emotion stays light (no acting, no shouting, no whispering).
 [calm] In this town, every time someone sneezes, whatever's in front of them gets ten times bigger.
 [casual] So nobody covers their mouth. We aim.
 [casual] My dad sneezed at a pizza once. We ate it for a month.
