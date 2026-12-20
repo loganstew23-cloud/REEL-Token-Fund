@@ -3,7 +3,7 @@
 Roblox-style short (blocky.py rig + sky only; new small-town world built from scratch). First-person, dry and human.
 User's premise (2026-12-20): every sneeze makes the nearest thing grow 10x, and the WHOLE TOWN sneezes; open with "In this town".
 Invented story, no real fact claimed. Narrator = a teen ("me"). Length: about 52 s, 15 shots.
-Emotion arc: curiosity (hook) → desire/fun (aiming sneezes) → dread (flowers) → shock (town-wide sneeze) → creepy-funny 4th-wall end.
+Emotion arc: curiosity (hook) → desire/fun (aiming sneezes) → dread (flowers) → shock (town-wide sneeze) → quiet, dry 4th-wall end.
 
 ## Hook (0-2 s)
 A blocky guy alone, close-up, head tilting back "ah... ah..." → CHOO: a white sneeze puff blasts a donut in his hand and it
@@ -32,21 +32,22 @@ Ending: 4th-wall break — he's about to sneeze at the viewer; hard cut on the i
 In this town, every time someone sneezes, whatever's in front of them gets ten times bigger. So nobody covers their mouth. We aim. My dad sneezed at a pizza once. We ate it for a month. The gym guys sneeze at their arms, which honestly isn't fair. But you learn fast where not to point your face. My neighbor sneezed at his cat. Now the cat owns the house. So this town has one rule. No flowers. Ever. Then this spring, the wind blew in from the next town over. And it smelled like flowers. The whole town sneezed at the exact same time. Mailboxes the size of houses. Pigeons the size of planes. Mrs. Patterson sneezed at a bee. Nobody goes outside anymore. I've been holding mine in for three days. And right now, I'm looking at you.
 
 ## Voice script
-[curious] In this town, every time someone sneezes, whatever's in front of them gets ten times bigger.
+Delivery: natural and plain, like telling a friend; emotion stays light (no acting, no shouting, no whispering).
+[calm] In this town, every time someone sneezes, whatever's in front of them gets ten times bigger.
 [casual] So nobody covers their mouth. We aim.
-[proud] My dad sneezed at a pizza once. We ate it for a month.
+[casual] My dad sneezed at a pizza once. We ate it for a month.
 [dry] The gym guys sneeze at their arms, which honestly isn't fair.
-[nervous] But you learn fast where not to point your face.
-[awkward] My neighbor sneezed at his cat. Now the cat owns the house.
-[serious] So this town has one rule. No flowers. Ever.
-[uneasy] Then this spring, the wind blew in from the next town over.
-[worried] And it smelled like flowers.
-[panicked] The whole town sneezed at the exact same time.
-[shocked] Mailboxes the size of houses. Pigeons the size of planes.
-[horrified] Mrs. Patterson sneezed at a bee.
-[hushed] Nobody goes outside anymore.
-[strained] I've been holding mine in for three days.
-[creepy whisper] And right now, I'm looking at you.
+[casual] But you learn fast where not to point your face.
+[dry] My neighbor sneezed at his cat. Now the cat owns the house.
+[calm] So this town has one rule. No flowers. Ever.
+[calm] Then this spring, the wind blew in from the next town over.
+[slightly uneasy] And it smelled like flowers.
+[a little faster] The whole town sneezed at the exact same time.
+[a little faster] Mailboxes the size of houses. Pigeons the size of planes.
+[dry] Mrs. Patterson sneezed at a bee.
+[quiet] Nobody goes outside anymore.
+[quiet] I've been holding mine in for three days.
+[quiet] And right now, I'm looking at you.
 
 ## Upload
 Title: In This Town, Every Sneeze Makes Things 10x Bigger
