@@ -1,3 +1,5 @@
+**DELIVERED 2026-12-21**: `short_phone_subs.mp4` (58.5 s, word captions) sent. Helper frames came from branches claude/snow-globe-frames-a..f.
+
 # Snow Globe: status (2026-12-21)
 "In This Town, The Sky Is Made of Glass". Roblox-style, 15 shots, 58.56 s. Voice: Will +1.5 st (calm, a little enthusiastic). Darker dusk + Christmas town (user).
 Restart check: send_later 2026-12-21 14:00 CT (trig_01AES3C82vSS9xJCiWxZ14DT).
