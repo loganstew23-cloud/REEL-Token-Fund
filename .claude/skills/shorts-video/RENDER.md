@@ -9,7 +9,7 @@ Split the shots into 4 contiguous quarters, as evenly as possible; earlier quart
 - 8 shots: 1-2, 3-4, 5-6, 7-8
 - 15 shots: 1-4, 5-8, 9-12, 13-15
 
-Launch `shorts-render-q1` … `shorts-render-q4` (`.claude/agents/`) in parallel. Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
+Launch `shorts-render-q1` … `shorts-render-q4` (`.claude/agents/`) in parallel, each with `isolation: "worktree"` (own branch; the lead merges accepted ones: `HELPERS.md`). Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
 
 ## Before the split
 Write `out/<slug>/CONTRACT.md` (world height field and layout, sun, cast with one detail + one colour each, recurring sets and props, continuity) and `AGENT_BRIEF.md`. Put the video's shared world in `out/<slug>/blender/world.py` (built from `blender/toolkit.py`) and render shot 1's first frame yourself: that look is the one user gate.

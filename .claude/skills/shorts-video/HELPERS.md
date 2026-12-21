@@ -8,6 +8,18 @@ Use both on every Short, without being asked (user: "always there to help you an
 the approved look frames. They write `out/<slug>/blender/shotNN.py`, test key frames (one Blender at a time each), fix flaws, hand back.
 They share this machine's 4 CPUs, so they build and test; they do NOT render the full animation.
 
+**Worktrees (standard since 2026-12-21, user's ask):** launch every build agent with `isolation: "worktree"`, so each works in its own
+checkout on its own branch and a bad agent can't break shared files for the others. Steps:
+1. Before launching, commit the session branch with everything the agents need (`world.py`, script, `shots.json`, briefs, `voice.mp3`);
+   worktrees start from the committed state, so uncommitted or gitignored files (e.g. `renders/look/`) are missing there: give those as
+   absolute paths in the main checkout.
+2. Agents edit only their own `shotNN.py` + `kit_qN.py`, commit on their branch, never push; they report worktree path, branch, commit.
+3. The lead reviews key frames (in the worktree's `out/<slug>/renders/`), then merges accepted branches into the session branch:
+   `git merge --no-edit <agent branch>`. Rejected: send it back with SendMessage (its worktree stays).
+4. A shared-file fix (`world.py` etc.) is made by the lead on the session branch; agents that need it run `git merge --no-edit <session branch>`.
+5. After the merge, push the session branch (render helpers clone it), then `git worktree remove <path>` and `git branch -d <agent branch>`.
+   Each worktree is a full checkout of the tracked files (repo ~1.6 GB with history): remove them promptly to save disk.
+
 ## 2. Cloud render helpers (render the frames): 3 extra machines
 Each helper is a separate cloud session with its own CPUs (~3x faster than this container). Commit + push the shot scripts first,
 then call `mcp__claude-code-remote__create_session` once per helper with:
