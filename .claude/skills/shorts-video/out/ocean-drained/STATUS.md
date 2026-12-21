@@ -4,3 +4,4 @@
 - 2026-12-21 Script approved. Voice done: ElevenLabs Brian (nPczCjzI2devNBz1zQrb), no pitch change, 57.55 s; words.json, shots.json (15 shots). world.py + shot01.py (hook) built. User: the drop must look UNREALISTICALLY DEEP (W.cliff, 1300 m, W.spires).
 - deep.py built + tested: town, walls, trench, footprints, giant, Everest, wrecks, cliff road, ridge, rain, falling ocean, flood, under water. prompts.md, CONTRACT.md, AGENT_BRIEF.md written.
 - Only gate left: user approves the hook look. Then world sets for shots 4-15 -> 4 build agents in worktrees -> render helpers -> assemble -> word captions -> merge to main once.
+- Hook done, full 90-frame motion test OK (renders/look/hook_preview.mp4). WAITING: user look approval. Render plan: PCT=75 SPP=16 (~100 s a frame, 2 at a time).
