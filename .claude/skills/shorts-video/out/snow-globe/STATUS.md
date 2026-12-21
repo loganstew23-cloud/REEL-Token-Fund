@@ -5,6 +5,7 @@ Restart check: send_later 2026-12-21 14:00 CT (trig_01AES3C82vSS9xJCiWxZ14DT).
 ## Done
 - script.md, voice.mp3, shots.json (merged per voice line: scripts/merge_shots.py), words.json.
 - blender/world.py: globe (glass sky + glare, fog shell, base), Christmas town (lights, wreaths, plaza tree), GN snow, cast, dog, kitchen, giant bedroom, carpet, giant kid.
-- Look frame renders/look/hook.jpg (looktests/look.py) sent for approval.
+- Look frame renders/look/hook.jpg APPROVED (2026-12-21). CONTRACT.md, AGENT_BRIEF.md, prompts.md written.
+- 4 build agents launched (q1 01-04, q2 05-08, q3 09-12, q4 13-15); all hit the usage limit ~16:00 UTC, resumed 20:00 UTC.
 ## Next
-- On approval: CONTRACT.md, AGENT_BRIEF.md, prompts.md -> 4 build agents (1-4, 5-8, 9-12, 13-15) -> push -> 3 render helpers + local -> fetch -> assemble -> STYLE=word subtitles -> send.
+- Agents hand back -> review key frames -> push -> 3 render helpers + local (HELPERS.md) -> fetch -> assemble -> STYLE=word subtitles -> send.
