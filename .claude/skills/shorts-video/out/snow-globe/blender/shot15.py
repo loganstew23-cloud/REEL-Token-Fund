@@ -4,7 +4,7 @@ The giant dog lies flat under the desk and pushes its head out of the dark over 
 black nose fills the sky above me, SNIFFING (nudges in/out, nostrils flare f6/f10/f14/f18, breath puffs on f12/f19 that shove me
 back); I'm tiny at the bottom looking up ('shock' -> 'worried' -> 'scream'). On "seatbelt" (f26) the head rears up and the JAW
 DROPS open right above us (teeth, tongue, lit by the wreck's Christmas glow, f28-31), then CHOMPS DOWN while the camera PUSHES INTO
-THE MOUTH (f31-38, the glow dies as the jaws close); fully black for the last 3 frames (f39-41, black card)."""
+THE MOUTH (f31-38, the glow dies as the jaws close); fully black for the last 4 frames (f38-41, black card)."""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as W
@@ -127,7 +127,7 @@ def key_energy(lt, pts):
     for f, k in pts: lt.data.energy = e0 * k; lt.data.keyframe_insert('energy', frame=f)
 key_energy(nl, ((1, 0.15), (6, 0.5), (10, 1.0), (31, 1.0), (34, 0.3), (36, 0.0)))     # the head comes down INTO the glow; jaws close it off
 key_energy(mo, ((1, 0.0), (25, 0.0), (28, 1.0), (32, 1.0), (34, 0.25), (36, 0.0)))
-K.black_card(cam, 39)
+K.black_card(cam, 38)  # 38: f38 pokes into the tongue (pink flash)
 B.finish()
 B.shake(cam, 1, 24, amp=0.004, freq=3.0, seed=2)
 B.shake(cam, 12, 16, amp=0.012, freq=7.0, seed=4); B.shake(cam, 26, 32, amp=0.015, freq=7.0, seed=6)
