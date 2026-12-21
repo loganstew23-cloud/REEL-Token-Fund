@@ -8,6 +8,7 @@ Use both on every Short, without being asked (user: "always there to help you an
 the approved look frames. They write `out/<slug>/blender/shotNN.py`, test key frames (one Blender at a time each), fix flaws, hand back.
 They share this machine's 4 CPUs, so they build and test; they do NOT render the full animation.
 
+**Worktrees (standard since 2026-12-21, user's ask):** no approval per merge (user: "I just want the final results to all be merged at the end"): the lead merges accepted agent branches into the session branch itself, without asking, and at delivery merges the whole video into main once.
 **Worktrees (standard since 2026-12-21, user's ask):** launch every build agent with `isolation: "worktree"`, so each works in its own
 checkout on its own branch and a bad agent can't break shared files for the others. Steps:
 1. Before launching, commit the session branch with everything the agents need (`world.py`, script, `shots.json`, briefs, `voice.mp3`);
