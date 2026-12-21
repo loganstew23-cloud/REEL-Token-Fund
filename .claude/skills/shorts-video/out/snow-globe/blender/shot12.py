@@ -68,7 +68,7 @@ lie(21, TOPM + 2.2 + 0.9 * U, 'push', 'shock', rx=55, la=(60, 10), ra=(60, 10), 
 lie(27, TOPM + 2.2 + 1.0 * U, 'push', 'open', rx=40, la=(55, 10), ra=(55, 10), le=15, re=15, head=(-45, 30, 0), lk=60, rk=60)
 lie(FRAMES, TOPM + 2.2 + 1.0 * U, 'push', None, rx=40, la=(55, 10), ra=(55, 10), le=15, re=15, head=(-45, -30, 0), lk=60, rk=60)
 # small + short poof (lead review: the big one hid me): it clears by f10, so I read lying there f7-16
-B.puff('landpuff', LAND + Vector((0, 0, 3.4 + 2.4)), (0, 0, 1), F_LAND, reach=1.6, size=0.3, n=10, life=5, seed=5, spread=1.6)
+B.puff('landpuff', LAND + Vector((0, 0, 3.4 + 2.4)), (0, 0, 1), F_LAND, reach=1.1, size=0.13, n=8, life=5, seed=5, spread=1.6)
 B.ring('landring', (LAND.x, LAND.y, TOPM + 1.6), F_LAND, r1=6.0, life=4, thick=0.12)
 rg = bpy.data.objects['landring']                    # blocky.ring only thins z: at the end it stays a flat white ring of radius r1
 rg.hide_render = False; rg.keyframe_insert('hide_render', frame=1); rg.hide_render = True; rg.keyframe_insert('hide_render', frame=F_LAND + 4)
