@@ -10,7 +10,7 @@ THE GLOBE (town scale, people 1.6-1.8 m):
   GLASS: sphere radius RG=48 around the centre -> glass top at z 34; meets the ground at r = RG0 (45.9). Camera-visible only.
   FOG:   shell just outside the glass (radius 49.6): white-grey 'end of the world' with huge faint dark shapes.
          W.fog_reveal(f, v): v 0 = fog, 1 = fully clear (shows the giant bedroom outside). Camera-visible only.
-  BASE:  dark wood + gold band under the ground (seen from outside only), bottom at world z = -40 (sits on the desk).
+  BASE:  dark wood + gold band under the ground (seen from outside only), bottom at world z = DESK_Z = -22.5 (sits on the desk).
   PLAZA (r < 10, cobbles) with the CLOCK TOWER at (0, 0): 4.6 m square, clock faces at z 24-28 (numbers 12/3/6/9), open belfry,
         roof platform top z = PLAT_Z (31.9) with a low rail; the glass is 2.1 m above it (a 1.62 m kid reaching up touches it).
   RING ROAD r 14.5..18 (packed snow). 4 spoke paths N/E/S/W.
@@ -24,7 +24,8 @@ THE GLOBE (town scale, people 1.6-1.8 m):
   KITCHEN (interior, breakfast) at (300, 0, 0): W.kitchen() -> table top z 0.78, cereal bowl H['bowl'], window north.
 
 OUTSIDE (giant scale, S = 600: one real metre = 600 m):
-  W.bedroom(): dark night bedroom. The globe stands on a DESK (top z = -40, i.e. the base bottom). Floor z = FLOOR_Z (-490).
+  W.bedroom(): dark night bedroom. The globe stands on a DESK (top z = DESK_Z = -22.5, the base bottom). Floor z = FLOOR_Z (-472.5).
+  W.outside(room=True, kid=False): call after globe()/town() in a shot that also shows the room (switches the haze first).
         Desk lamp (warm), moonlit window (cool), bed, shelves, toy blocks with numbers, the round RUG under the desk.
   W.giant_kid(): Roblox kid, h = 1300 m (head ~ 330 m wide: the eye is bigger than the whole town).
   W.dog(name, s): blocky dog; s = 1 -> 0.45 m at the shoulder (the town dog); s = 600 -> the giant dog (shots 14-15).
@@ -47,8 +48,8 @@ CZ, RG = -14.0, 48.0
 RG0 = math.sqrt(RG * RG - CZ * CZ)        # 45.9: where the glass meets the ground
 PLAT_Z = 31.9                              # clock tower roof platform top
 S_ROOM = 600.0
-DESK_Z = -40.0
-FLOOR_Z = DESK_Z - 0.75 * S_ROOM          # -490
+DESK_Z = -22.5
+FLOOR_Z = DESK_Z - 0.75 * S_ROOM          # -472.5
 
 def glass_z(x, y):
     """Height of the glass sky above town point (x, y) (town-local)."""
@@ -205,9 +206,9 @@ def globe(fog=True, glass=True, base=True):
         fo = T.mesh_obj('FogShell', bm, fog_mat(), smooth=True); fo.parent = g; cam_only(fo); H['fog'] = fo
     if base:
         Mw = M('BaseWood', '#3a2218', rough=0.35); Mg = M('BaseGold', '#c9a04a', rough=0.25, metal=0.9)
-        T.cyl('Base', RG0 + 2.5, RG0 + 7.5, 37.0, (0, 0, -CZ - 2.5 - 18.5), Mw, seg=96).parent = g
+        T.cyl('Base', RG0 + 2.5, RG0 + 6.0, 20.0, (0, 0, -CZ - 2.5 - 10.0), Mw, seg=96).parent = g
         T.cyl('BaseBand', RG0 + 3.6, RG0 + 3.6, 3.0, (0, 0, -CZ - 6.0), Mg, seg=96).parent = g
-        T.cyl('BaseFoot', RG0 + 8.5, RG0 + 8.5, 2.5, (0, 0, -CZ - 38.75), Mg, seg=96).parent = g
+        T.cyl('BaseFoot', RG0 + 7.0, RG0 + 7.0, 2.5, (0, 0, -CZ - 21.25), Mg, seg=96).parent = g
         T.cyl('BaseLip', RG0 + 1.2, RG0 + 2.6, 2.2, (0, 0, -CZ - 1.6), Mw, seg=96).parent = g
     return g
 
@@ -681,7 +682,7 @@ def bedroom():
     T.cyl('R_lamparm', 0.008 * S, 0.008 * S, 0.36 * S, (0.06 * S, -0.04 * S, 0.18 * S), Ml, seg=10, rot=(rad(12), rad(-20), 0)).parent = lamp
     sh = T.cyl('R_lampshade', 0.05 * S, 0.12 * S, 0.12 * S, (0.16 * S, -0.1 * S, 0.34 * S), Ml, seg=24, rot=(rad(-35), rad(50), 0)); sh.parent = lamp
     T.sphere('R_bulb', 0.035 * S, (0.2 * S, -0.13 * S, 0.3 * S), M('BulbGlow', '#fff2cc', emit=6, haze=False), seg=16, ring=10).parent = lamp
-    light('R_lampL', (-0.55 * S + 0.2 * S, 0.3 * S - 0.13 * S, DESK_Z + 0.29 * S), 2.2e8, (1.0, 0.78, 0.5), 0.05 * S)
+    light('R_lampL', (-0.55 * S + 0.2 * S, 0.3 * S - 0.13 * S, DESK_Z + 0.29 * S), 7e7, (1.0, 0.78, 0.5), 0.05 * S)
     R['lamp'] = lamp
     # window (moonlit) on the back wall, bed on the right, shelf on the left
     T.box('R_window', (1.2 * S, 0.02 * S, 1.0 * S), (0.9 * S, 2.19 * S, fz + 1.6 * S), M('NightSky', '#1d2f6b', emit=0.7, haze=False))
@@ -700,6 +701,14 @@ def bedroom():
     # rug
     T.cyl('R_rug', 1.3 * S, 1.3 * S, 0.01 * S, (0, -0.6 * S, fz + 0.005 * S), M('Rug', '#5b6fa8', rough=0.95), seg=64)
     H['room'] = R; return R
+
+def outside(room=True, kid=False):
+    """Call AFTER the globe/town in a 'globe' shot that also shows the giant room: switches haze to the room's (so materials
+    built from here on don't wash out at 1000 m), builds the bedroom (+ the giant kid if asked). Returns H['room']."""
+    T.HAZE[:] = [B.lin('#121a36'), 2500.0, 30000.0, 0.6]
+    r = bedroom() if room else None
+    if kid: giant_kid()
+    return r
 
 def carpet(centre=(0.0, -360.0), r=60.0, density=1.4, pile=7.0, name='Carpet', seed=4):
     """Giant carpet tufts (GN instances) on the rug top around centre (x, y), radius r. pile = tuft height (m)."""
