@@ -1,0 +1,137 @@
+[
+ {
+  "text": "In this town, once a year, the whole world shakes. And then it snows.",
+  "start": 0.04,
+  "end": 5.28,
+  "cut_in": 0.0,
+  "cut_out": 5.52,
+  "len": 5.52,
+  "frames": 66
+ },
+ {
+  "text": "So everyone ties their house down. Even the dog wears a seatbelt.",
+  "start": 5.76,
+  "end": 9.36,
+  "cut_in": 5.52,
+  "cut_out": 9.58,
+  "len": 4.06,
+  "frames": 49
+ },
+ {
+  "text": "The sky here is made of glass. You can touch it from the clock tower.",
+  "start": 9.8,
+  "end": 13.82,
+  "cut_in": 9.58,
+  "cut_out": 14.06,
+  "len": 4.48,
+  "frames": 54
+ },
+ {
+  "text": "Past the glass, there's only white fog. Grandpa says that's the end of the world.",
+  "start": 14.3,
+  "end": 19.1,
+  "cut_in": 14.06,
+  "cut_out": 19.35,
+  "len": 5.29,
+  "frames": 63
+ },
+ {
+  "text": "This year, the shaking started at breakfast. And it didn't stop.",
+  "start": 19.6,
+  "end": 23.42,
+  "cut_in": 19.35,
+  "cut_out": 23.61,
+  "len": 4.26,
+  "frames": 51
+ },
+ {
+  "text": "On day two, the whole town slid sideways. Houses rolled like dice.",
+  "start": 23.8,
+  "end": 28.48,
+  "cut_in": 23.61,
+  "cut_out": 28.72,
+  "len": 5.11,
+  "frames": 61
+ },
+ {
+  "text": "On day three, we were upside down, and the snow fell up.",
+  "start": 28.96,
+  "end": 32.24,
+  "cut_in": 28.72,
+  "cut_out": 32.41,
+  "len": 3.69,
+  "frames": 44
+ },
+ {
+  "text": "Then we heard it. A crack, right across the sky.",
+  "start": 32.58,
+  "end": 35.92,
+  "cut_in": 32.41,
+  "cut_out": 36.13,
+  "len": 3.72,
+  "frames": 45
+ },
+ {
+  "text": "The fog wasn't fog. It was a room. And something was looking in.",
+  "start": 36.34,
+  "end": 40.78,
+  "cut_in": 36.13,
+  "cut_out": 41.02,
+  "len": 4.89,
+  "frames": 59
+ },
+ {
+  "text": "An eye. Bigger than our whole town.",
+  "start": 41.26,
+  "end": 43.68,
+  "cut_in": 41.02,
+  "cut_out": 43.91,
+  "len": 2.89,
+  "frames": 35
+ },
+ {
+  "text": "Then the sky shattered.",
+  "start": 44.14,
+  "end": 45.58,
+  "cut_in": 43.91,
+  "cut_out": 45.82,
+  "len": 1.91,
+  "frames": 23
+ },
+ {
+  "text": "We landed on a carpet the size of a country.",
+  "start": 46.06,
+  "end": 48.52,
+  "cut_in": 45.82,
+  "cut_out": 48.73,
+  "len": 2.91,
+  "frames": 35
+ },
+ {
+  "text": "Above us, a giant kid was holding what was left of our sky.",
+  "start": 48.94,
+  "end": 52.66,
+  "cut_in": 48.73,
+  "cut_out": 52.86,
+  "len": 4.13,
+  "frames": 50
+ },
+ {
+  "text": "Then the floor started shaking again.",
+  "start": 53.06,
+  "end": 54.88,
+  "cut_in": 52.86,
+  "cut_out": 55.13,
+  "len": 2.27,
+  "frames": 27
+ },
+ {
+  "text": "And this dog was not wearing a seatbelt.",
+  "start": 55.38,
+  "end": 57.72,
+  "cut_in": 55.13,
+  "cut_out": 58.56,
+  "len": 3.43,
+  "frames": 41
+ }
+]
