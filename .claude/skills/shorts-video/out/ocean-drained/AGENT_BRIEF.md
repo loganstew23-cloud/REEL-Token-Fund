@@ -3,7 +3,7 @@
 Look examples: `D/renders/look/*.jpg`. Match that colour and sharpness.
 ## Each script `D/blender/shotNN.py`
 setup -> sets (only what is seen) -> cast/props -> `T.anim_setup(FRAMES)` -> keys -> camera -> `B.finish()` -> `A.render_block(s, mode, KEYF, __file__)`. Args `-- <a|b|c|frame|anim> <pct> <spp>`. Your helpers go in `D/blender/kit_q<N>.py`.
-- Camera from a `path(f)` function keyed every 2 frames: smooth, eased, one direction. Print height above ground + distance to big props; keep a clear lane so nothing blocks or brushes the lens. Shutter .12.
+- Camera from a `path(f)` function keyed every 2 frames: smooth, eased, one direction. Print height above ground + distance to big props; keep a clear lane so nothing blocks or brushes the lens. NO motion blur, no depth-of-field smear (user: moving video must be as clear as the stills).
 - Every verb acted, landing on its word frame. Feet on the ground, hands really hold props. Faces change with the beat.
 - Scene build must stay under 25 s and a 70% / 16 spp frame under 90 s on ONE thread pair (`RTHREADS=2`). Never use bpy.ops in loops or closest_point_on_mesh/ray_cast on objects (each forces a full scene refresh, cost us 100 s): use W.join/W.put.
 ## Check

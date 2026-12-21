@@ -9,12 +9,12 @@ from mathutils import Vector
 import toolkit as T, blocky as B, blocky_town as BT, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 FRAMES = 45; KEYF = dict(a=1, b=20, c=45)
-s = W.setup('day', spp, pct); s.render.motion_blur_shutter = .12; gz = W.gz; rad = math.radians
+s = W.setup('day', spp, pct); s.render.use_motion_blur = False; gz = W.gz; rad = math.radians
 W.terrain(); W.beach(); W.boats(); W.cliff(); W.spires(range(6))
 # ---- camera path: one pull-back at a steady apparent speed, rising early so it glides OVER the coral (never through it)
 D0, D1 = 5.5, 262.0
 def path(f):
-    t = min(1, (f - 1) / 43.0); u = .75 * T.ease(t) + .25 * t; d = D0 * (D1 / D0) ** u; el = rad(0.5 + 33.0 * T.ease(min(1, u / .55)) - 5 * T.ease(max(0, (u - .6) / .4))); az = rad(-1 - 8 * u)
+    t = min(1, (f - 1) / 43.0); u = .45 * T.ease(t) + .55 * t; d = D0 * (D1 / D0) ** u; el = rad(0.5 + 33.0 * T.ease(min(1, u / .55)) - 5 * T.ease(max(0, (u - .6) / .4))); az = rad(-1 - 8 * u)
     w = u ** 4.5; tgt = Vector((0.1 + 4.0 * w, 1.2 - 150 * w, 1.62 - 128 * w)); loc = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d
     return loc, tgt, 30 - 8 * u
 LANE = [(q.x, q.y, 1.5 + .10 * abs(q.y)) for q in (path(1 + k * .25)[0] for k in range(177)) if -75 < q.y < -4 and q.z - gz(q.x, q.y) < 9]

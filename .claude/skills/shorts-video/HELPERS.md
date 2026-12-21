@@ -39,11 +39,11 @@ Then `python3 blender/assemble.py out/<slug>` once every shot dir is full.
 You are a render helper for the "<TITLE>" short. Only render frames and push them; do not change any code or files.
 1. In the repo (branch <SESSION_BRANCH>): if /opt/bpy/bin/python is missing, run `bash .claude/skills/shorts-video/scripts/setup_blender.sh`.
 2. `cd .claude/skills/shorts-video` and run, in the background with a 2-hour timeout:
-   `RTHREADS=2 WORKERS=2 PCT=50 SPP=10 bash blender/render_queue.sh out/<slug> <SHOTS>`. Wait for it to finish (resumable; rerun if it
+   `RTHREADS=2 WORKERS=2 PCT=75 SPP=16 bash blender/render_queue.sh out/<slug> <SHOTS>`. Wait for it to finish (resumable; rerun if it
    stops early or a wait times out). Do not poll with short sleeps.
 3. Check each out/<slug>/renders/tmp/shotNN/ holds its full count of non-empty f_*.jpg (<COUNTS>). If fewer, rerun step 2.
 4. `git add -f` ONLY those frame files, commit "<slug>: shots <SHOTS> frames", push: `git push -u origin HEAD:<BRANCH>` (retry on network errors).
 5. Reply with the frame counts and the commit hash. No pull request.
 ```
-Slice variant (one part of a heavy shot): in step 2 run two workers 20 s apart:
-`cd out/<slug>/blender && FRANGE=<lo>-<hi> FPS=24 RTHREADS=2 /opt/bpy/bin/python shotNN.py -- anim 50 10`, then delete 0-byte frames and rerun if any are missing.
+Slice variant (one part of a heavy shot): step 2 runs `bash scripts/render_slice.sh out/<slug> <NN> <lo> <hi>` instead.
+**Quality (user 2026-12-21, angry about a grainy preview):** never show a draft-quality VIDEO; motion blur OFF; PCT=75 SPP=16 is the floor.

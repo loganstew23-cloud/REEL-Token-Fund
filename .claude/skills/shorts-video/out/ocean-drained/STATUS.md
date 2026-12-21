@@ -5,3 +5,4 @@
 - deep.py built + tested: town, walls, trench, footprints, giant, Everest, wrecks, cliff road, ridge, rain, falling ocean, flood, under water. prompts.md, CONTRACT.md, AGENT_BRIEF.md written.
 - Only gate left: user approves the hook look. Then world sets for shots 4-15 -> 4 build agents in worktrees -> render helpers -> assemble -> word captions -> merge to main once.
 - Hook done, full 90-frame motion test OK (renders/look/hook_preview.mp4). WAITING: user look approval. Render plan: PCT=75 SPP=16 (~100 s a frame, 2 at a time).
+- User: draft preview looked 'grainy', stills clear. Causes: 28% / 5 spp draft + motion blur. Fix: motion blur OFF everywhere, PCT=75 SPP=16 minimum. NEVER send a low-res draft video again; previews at final quality. Hook re-rendering at final quality -> then look approval.

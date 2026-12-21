@@ -28,7 +28,7 @@ EDGE_Y = -168.0; DEEP = 1300.0; FLOOR_Z = -1330.0
 def setup(mode='day', spp=16, pct=100, blur=True):
     """'day' = bright morning at the coast."""
     s = B.reset(spp=spp, pct=pct, blur=blur); H.clear(); _P.clear(); _COLS.clear()
-    s.render.motion_blur_shutter = 0.2                       # crisp frames (user: sharpness)
+    s.render.use_motion_blur = False                         # user 2026-12-21: blur made the moving video 'grainy'; crisp frames only
     if mode == 'day':
         H['sun'] = B.sunny(elev=40, azim=-38, energy=3.9, top='#2f7fd6', mid='#6fb4ee', horizon='#cfe9fb', amb=0.75, sun_color=(1.0, 0.92, 0.78), amb_color='#8fbdf0')
         T.HAZE[:] = [B.lin('#bfe0f7'), 260.0, 5200.0, 0.62]
