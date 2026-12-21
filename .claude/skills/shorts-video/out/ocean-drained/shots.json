@@ -1,0 +1,137 @@
+[
+ {
+  "text": "If the ocean drained overnight, what would we find at the bottom?",
+  "start": 0.06,
+  "end": 3.46,
+  "cut_in": 0.0,
+  "cut_out": 3.73,
+  "len": 3.73,
+  "frames": 45
+ },
+ {
+  "text": "One morning, the beach just kept going. No waves. Not even a puddle.",
+  "start": 4.0,
+  "end": 8.32,
+  "cut_in": 3.73,
+  "cut_out": 8.56,
+  "len": 4.83,
+  "frames": 58
+ },
+ {
+  "text": "It was sand for about fifty miles, and then a giant drop.",
+  "start": 8.8,
+  "end": 12.48,
+  "cut_in": 8.56,
+  "cut_out": 12.75,
+  "len": 4.19,
+  "frames": 50
+ },
+ {
+  "text": "First, everyone went treasure hunting. There are about three million shipwrecks down there.",
+  "start": 13.02,
+  "end": 17.56,
+  "cut_in": 12.75,
+  "cut_out": 17.83,
+  "len": 5.08,
+  "frames": 61
+ },
+ {
+  "text": "Then the air got thin. It was sinking into the hole the ocean left.",
+  "start": 18.1,
+  "end": 21.9,
+  "cut_in": 17.83,
+  "cut_out": 22.17,
+  "len": 4.34,
+  "frames": 52
+ },
+ {
+  "text": "So our whole city packed up, and moved down after it.",
+  "start": 22.44,
+  "end": 25.38,
+  "cut_in": 22.17,
+  "cut_out": 25.58,
+  "len": 3.41,
+  "frames": 41
+ },
+ {
+  "text": "We drove past the longest mountains on Earth. Almost nobody had ever seen them.",
+  "start": 25.78,
+  "end": 30.28,
+  "cut_in": 25.58,
+  "cut_out": 30.52,
+  "len": 4.94,
+  "frames": 59
+ },
+ {
+  "text": "Two miles down, we built a new town.",
+  "start": 30.76,
+  "end": 32.96,
+  "cut_in": 30.52,
+  "cut_out": 33.17,
+  "len": 2.65,
+  "frames": 32
+ },
+ {
+  "text": "But one hole went deeper. You could drop Mount Everest in it.",
+  "start": 33.38,
+  "end": 36.76,
+  "cut_in": 33.17,
+  "cut_out": 36.95,
+  "len": 3.78,
+  "frames": 45
+ },
+ {
+  "text": "And in the mud next to it, there were footprints. Each one was bigger than our town.",
+  "start": 37.14,
+  "end": 41.84,
+  "cut_in": 36.95,
+  "cut_out": 42.07,
+  "len": 5.12,
+  "frames": 61
+ },
+ {
+  "text": "They weren't going in. They were coming out.",
+  "start": 42.3,
+  "end": 44.7,
+  "cut_in": 42.07,
+  "cut_out": 44.89,
+  "len": 2.82,
+  "frames": 34
+ },
+ {
+  "text": "Then it started to rain. And the rain was salty.",
+  "start": 45.08,
+  "end": 47.92,
+  "cut_in": 44.89,
+  "cut_out": 48.15,
+  "len": 3.26,
+  "frames": 39
+ },
+ {
+  "text": "The ocean never drained. Something drank it.",
+  "start": 48.38,
+  "end": 51.12,
+  "cut_in": 48.15,
+  "cut_out": 51.32,
+  "len": 3.17,
+  "frames": 38
+ },
+ {
+  "text": "And now, it was giving it back.",
+  "start": 51.52,
+  "end": 53.42,
+  "cut_in": 51.32,
+  "cut_out": 53.71,
+  "len": 2.39,
+  "frames": 29
+ },
+ {
+  "text": "So what would you find at the bottom of the ocean? Us.",
+  "start": 54.0,
+  "end": 56.76,
+  "cut_in": 53.71,
+  "cut_out": 57.55,
+  "len": 3.84,
+  "frames": 46
+ }
+]
