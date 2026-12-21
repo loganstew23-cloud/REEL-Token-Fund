@@ -2,4 +2,5 @@
 - 2026-12-21 Script written. WAITING: user reads the script first, then deeper voice (no pitch up), then world + first frame look.
 - User rules: hook = beach with people, zoom out to an empty sea; camera not too fast, readable; color, sharpness and detail in every frame.
 - 2026-12-21 Script approved. Voice done: ElevenLabs Brian (nPczCjzI2devNBz1zQrb), no pitch change, 57.55 s; words.json, shots.json (15 shots). world.py + shot01.py (hook) built. User: the drop must look UNREALISTICALLY DEEP (W.cliff, 1300 m, W.spires).
+- deep.py built + tested: town, walls, trench, footprints, giant, Everest, wrecks, cliff road, ridge, rain, falling ocean, flood, under water. prompts.md, CONTRACT.md, AGENT_BRIEF.md written.
 - Only gate left: user approves the hook look. Then world sets for shots 4-15 -> 4 build agents in worktrees -> render helpers -> assemble -> word captions -> merge to main once.

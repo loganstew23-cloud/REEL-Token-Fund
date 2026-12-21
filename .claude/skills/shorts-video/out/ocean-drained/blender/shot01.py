@@ -9,10 +9,17 @@ from mathutils import Vector
 import toolkit as T, blocky as B, blocky_town as BT, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 FRAMES = 45; KEYF = dict(a=1, b=20, c=45)
-s = W.setup('day', spp, pct); gz = W.gz; rad = math.radians
+s = W.setup('day', spp, pct); s.render.motion_blur_shutter = .12; gz = W.gz; rad = math.radians
 W.terrain(); W.beach(); W.boats(); W.cliff(); W.spires(range(6))
-CLEAR = [(0, .3, 3.4), (11, -30, 8), (-13, -22, 6), (-4.6, -9.5, 2.6), (5.2, -13, 2.6), (2, -44, 3), (1, -84, 3), (10, -66, 15)] + [(-52 + j * 5.6, -100 - j * 15, 15) for j in range(-5, 6)]
-W.reef(760, (-70, 75), (-128, -7), 1, CLEAR, (.7, 1.6), big=.10); W.reef(190, (-16, 18), (-34, -5.5), 5, CLEAR, (.45, .95)); W.reef(46, (-5.5, 6), (-6.5, -2.0), 9, CLEAR, (.16, .36), 1.0, 0); W.reef(230, (-170, 170), (-185, -120), 2, CLEAR, (1.2, 2.8))
+# ---- camera path: one pull-back at a steady apparent speed, rising early so it glides OVER the coral (never through it)
+D0, D1 = 5.5, 262.0
+def path(f):
+    t = min(1, (f - 1) / 43.0); u = .75 * T.ease(t) + .25 * t; d = D0 * (D1 / D0) ** u; el = rad(0.5 + 33.0 * T.ease(min(1, u / .55)) - 5 * T.ease(max(0, (u - .6) / .4))); az = rad(-1 - 8 * u)
+    w = u ** 4.5; tgt = Vector((0.1 + 4.0 * w, 1.2 - 150 * w, 1.62 - 128 * w)); loc = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d
+    return loc, tgt, 30 - 8 * u
+LANE = [(q.x, q.y, 1.5 + .10 * abs(q.y)) for q in (path(1 + k * .25)[0] for k in range(177)) if -75 < q.y < -4 and q.z - gz(q.x, q.y) < 9]
+CLEAR = LANE[::3] + [(0, .3, 3.4), (11, -30, 8), (-13, -22, 6), (-4.6, -9.5, 2.6), (5.2, -13, 2.6), (2, -44, 3), (1, -84, 3), (10, -66, 15)] + [(-52 + j * 5.6, -100 - j * 15, 15) for j in range(-5, 6)]
+W.reef(760, (-70, 75), (-128, -7), 1, CLEAR, (.7, 1.6), big=.10); W.reef(190, (-16, 18), (-34, -5.5), 5, CLEAR, (.45, .95)); W.reef(46, (-5.5, 6), (-6.5, -2.0), 9, CLEAR, (.16, .36), 1.0, 0); W.reef(150, (-9, 10), (-60, -4), 21, [c for c in CLEAR if c not in LANE[::3]], (.26, .55), .8, 0); W.reef(230, (-170, 170), (-185, -120), 2, CLEAR, (.9, 2.1))
 B.clouds((0, 500, 0), 12, (300, 1100), (150, 300), (50, 100), 6)
 
 T.anim_setup(FRAMES)
@@ -46,12 +53,8 @@ W.crowd(sp, 3)
 W.H['wheel'].rotation_euler = (0, 0, 0); W.H['wheel'].keyframe_insert('rotation_euler', frame=1); W.H['wheel'].rotation_euler = (0, rad(16), 0); W.H['wheel'].keyframe_insert('rotation_euler', frame=FRAMES)
 for c in W.H['cabins']:
     c.keyframe_insert('rotation_euler', frame=1); c.rotation_euler = (0, rad(-16), 0); c.keyframe_insert('rotation_euler', frame=FRAMES)
-# ---- camera: one exponential pull-back (constant apparent speed), eased in and out
 cam = T.camera((0, -6, 2), (0, 3, 1.5), 30)
-D0, D1 = 5.5, 330.0
 for f in range(1, FRAMES + 1, 2):
-    t = (f - 1) / 44.0; u = .45 * T.ease(t) + .55 * t; d = D0 * (D1 / D0) ** u; el = rad(0.5 + 24.0 * T.ease(u * 1.05)); az = rad(-1 + 7 * u)
-    w = u ** 4; tgt = Vector((0.1 - 6.0 * w, 1.2 - 150 * w, 1.62 - 78 * w)); loc = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d
-    T.cam_key(cam, f, loc, tgt, lens=30 - 5.5 * u)
+    loc, tgt, le = path(f); T.cam_key(cam, f, loc, tgt, lens=le)
 B.finish()
 A.render_block(s, mode, KEYF, __file__)

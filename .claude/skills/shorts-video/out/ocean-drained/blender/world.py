@@ -127,16 +127,16 @@ def cliff_mat():
         L.new(v, r.inputs['Fac']); return r.outputs['Color']
     h = mth('ADD', sp.outputs['Z'], mth('MULTIPLY', nz(g.outputs['Position'], .018), 34.0))
     fr = mth('FRACT', mth('DIVIDE', h, 96.0), 0.0)
-    bands = ramp(fr, [(0, '#c9566b'), (.12, '#f0a45c'), (.26, '#ffd98a'), (.33, '#d8704f'), (.48, '#8f4f9c'), (.60, '#e07f8a'), (.72, '#5a6fc0'), (.84, '#f4b26a'), (.93, '#7a4a94')], 'CONSTANT')
+    bands = ramp(fr, [(0, '#cf6a5e'), (.13, '#eda765'), (.24, '#f8d492'), (.30, '#d97a55'), (.46, '#b9566a'), (.58, '#e79a7c'), (.70, '#a8587f'), (.78, '#f0b574'), (.92, '#7f5f9e')], 'CONSTANT')
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'SOFT_LIGHT'; mx.inputs['Factor'].default_value = .6; L.new(bands, mx.inputs[6]); 
     gr = ramp(nz(g.outputs['Position'], .35, 5), [(.35, '#3a3a3a'), (.65, '#e0e0e0')], 'LINEAR'); L.new(gr, mx.inputs[7])
-    d = N.new('ShaderNodeMapRange'); d.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['Z'], d.inputs['Value']); d.inputs['From Min'].default_value = -190; d.inputs['From Max'].default_value = -820; d.inputs['To Max'].default_value = .95
+    d = N.new('ShaderNodeMapRange'); d.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['Z'], d.inputs['Value']); d.inputs['From Min'].default_value = -95; d.inputs['From Max'].default_value = -430; d.inputs['To Max'].default_value = .95
     dk = N.new('ShaderNodeMix'); dk.data_type = 'RGBA'; L.new(d.outputs[0], dk.inputs['Factor']); L.new(mx.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (*B.lin('#101f63'), 1)
     L.new(dk.outputs[2], p.inputs['Base Color'])
     b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .7; b.inputs['Distance'].default_value = 1.6; L.new(nz(g.outputs['Position'], .22, 6), b.inputs['Height']); L.new(b.outputs[0], p.inputs['Normal'])
     # depth fog: far below everything melts into glowing dark blue (not sky haze)
-    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*B.lin('#1a3a9c'), 1); em.inputs['Strength'].default_value = T.gain() * .55
-    ms = N.new('ShaderNodeMixShader'); d2 = N.new('ShaderNodeMapRange'); d2.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['Z'], d2.inputs['Value']); d2.inputs['From Min'].default_value = -230; d2.inputs['From Max'].default_value = -1250; d2.inputs['To Max'].default_value = .85
+    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*B.lin('#12307f'), 1); em.inputs['Strength'].default_value = T.gain() * .6
+    ms = N.new('ShaderNodeMixShader'); d2 = N.new('ShaderNodeMapRange'); d2.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['Z'], d2.inputs['Value']); d2.inputs['From Min'].default_value = -130; d2.inputs['From Max'].default_value = -900; d2.inputs['To Max'].default_value = .8
     L.new(d2.outputs[0], ms.inputs[0]); L.new(p.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], N['Material Output'].inputs['Surface'])
     m.cycles.emission_sampling = 'NONE'; B._M['Cliff'] = m; return m
 
@@ -153,20 +153,20 @@ def two(name, c1, c2, scale=3.0, rough=0.6):
 
 # ==================================================================================== MESH HELPERS
 def join(objs, name):
-    """Join objects into one mesh datablock (prototype for cheap copies)."""
-    bpy.context.view_layer.update()
-    for o in bpy.context.selected_objects: o.select_set(False)
-    dg = bpy.context.evaluated_depsgraph_get(); new = []
+    """Merge objects into one mesh datablock (prototype for cheap copies). Pure bmesh: no operators, no depsgraph (100x faster)."""
+    bm = bmesh.new(); mats = []
     for o in objs:
-        if o.type == 'CURVE':                                # curves -> real meshes (join needs one type)
-            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); q = bpy.data.objects.new(o.name, me); T.link(q); q.matrix_basis = o.matrix_basis.copy(); bpy.data.objects.remove(o); o = q
-        for md in list(o.modifiers): o.modifiers.remove(md)
-        o.select_set(True); new.append(o)
-    objs = new
-    bpy.context.view_layer.objects.active = objs[0]
-    if len(objs) > 1: bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active
-    o.data.transform(o.matrix_basis); me = o.data; me.name = name; me.use_fake_user = True; bpy.data.objects.remove(o); return me
+        me = bpy.data.meshes.new_from_object(o) if o.type == 'CURVE' else o.data; n0 = len(bm.faces); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        ms = [m for m in (o.data.materials if len(o.data.materials) else [])]; mx = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale); vs = set()
+        for k in range(n0, len(bm.faces)):
+            f = bm.faces[k]; m = ms[min(f.material_index, len(ms) - 1)] if ms else None
+            if m not in mats: mats.append(m)
+            f.material_index = mats.index(m); vs.update(f.verts)
+        bmesh.ops.transform(bm, matrix=mx, verts=list(vs))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for m in mats: me.materials.append(m)
+    for o in objs: bpy.data.objects.remove(o)
+    me.use_fake_user = True; return me
 
 def put(me, loc, rot=(0, 0, 0), s=1.0, parent=None, name=None):
     o = bpy.data.objects.new(name or me.name, me); T.link(o); o.location = loc; o.rotation_euler = rot
@@ -330,8 +330,11 @@ def cliff(ledge_coral=300, glow=260, x=(-420, 420)):
         if q < .25: put(rock_mesh(r.randrange(6)), loc, (0, 0, r.uniform(0, 6)), sc)
         else: put(coral_mesh(r.choice(['branch', 'brain', 'tubes', 'table', 'fan', 'branch']), r.randrange(8)), loc, (0, 0, r.uniform(-.8, .8)), sc)
         k += 1
+    for k in range(170):
+        u = r.uniform(-230, 230); h = r.uniform(270, 900); q = f(u, h); c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]
+        T.sphere(f'wglow{k}', r.uniform(.5, 1.9), (q[0], q[1] - .4, q[2]), B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
     for k in range(glow):
-        c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'glow{k}', r.uniform(1.6, 5), (r.uniform(-700, 700), -330 - 900 * r.random() ** 1.5, FLOOR_Z + r.uniform(5, 330)), B.glow(f'Bio{c}', c, 3.0), seg=8, ring=6)
+        c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'glow{k}', r.uniform(1.6, 5), (r.uniform(-700, 700), -330 - 900 * r.random() ** 1.5, FLOOR_Z + r.uniform(5, 330)), B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
     return o
 
 def spire(name, x, y, top, R=22, seed=0):
@@ -522,10 +525,10 @@ def hills():
     bm = bmesh.new(); xs = range(-900, 901, 20); ys = range(95, 700, 20); rows = [[bm.verts.new((x, y, 3 + sm(95, 330, y) * (62 + 75 * abs(noise.noise(Vector((x / 210, y / 210, 2)))) + 60 * noise.noise(Vector((x / 320, 1, 7)))))) for x in xs] for y in ys]
     for j in range(len(ys) - 1):
         for i in range(len(xs) - 1): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
-    o = T.mesh_obj('Hills', bm, two('HillG', '#4fb04a', '#8fd05a', .012, .9), smooth=True); bpy.context.view_layer.update()
+    o = T.mesh_obj('Hills', bm, two('HillG', '#4fb04a', '#8fd05a', .012, .9), smooth=True)
     r = random.Random(4); tm = None
     for k in range(150):
-        x, y = r.uniform(-380, 380), r.uniform(105, 330); ok, loc, _, _ = o.closest_point_on_mesh((x, y, 60)); s = r.uniform(3, 6)
+        x, y = r.uniform(-380, 380), r.uniform(105, 330); s = r.uniform(3, 6)
         z = 3 + sm(95, 330, y) * (62 + 75 * abs(noise.noise(Vector((x / 210, y / 210, 2)))) + 60 * noise.noise(Vector((x / 320, 1, 7))))
         if k % 3 == 0:
             c = ['#ffffff', '#ffd8a8', '#ffb3a7', '#a8e0ea', '#ffe58a'][k % 5]; key = f'P_hh{c}'
