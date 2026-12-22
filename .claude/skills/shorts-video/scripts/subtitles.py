@@ -6,6 +6,7 @@
 Words come from script.md "## Narration" (exact spelling), timed by ElevenLabs word timestamps of voice.mp3.
 Style: 2-3 word chunks, Inter ExtraBold, white with thick black outline, the spoken word turns yellow, small pop-in;
 placed low (bottom of text ~80% down), just above the Shorts title/button zone.
+CRF=20 (env) makes a smaller, phone-friendly file that still looks sharp (default 17).
 STYLE=word (env): one word at a time, lowercase, yellow with a thick black outline, small pop-in, lower middle
 (the look of the user's Roblox-style reference video, first used in out/we-never-leave-the-boat).
 """
@@ -84,5 +85,5 @@ ass.write_text('\n'.join([
      'Style: S,Inter ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,80,80,400,1'), '',
     '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'] + ev) + '\n')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', f'ass={ass}', '-c:v', 'libx264', '-preset', 'slow',
-                '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', str(dst)], check=True)
+                '-crf', os.environ.get('CRF', '17'), '-pix_fmt', 'yuv420p', '-c:a', 'copy', str(dst)], check=True)
 print(f'wrote {dst}  ({len(chunks)} chunks, {len(words) - len(known)} of {len(words)} words untimed)')

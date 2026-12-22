@@ -15,3 +15,4 @@
 - Shot 09 fixed + merged, rendering on the lead machine. Left to build: 05-08 (q2).
 - Shots 05-08 reviewed OK + merged; rendering: -k = 05, -l = 06+08, -m = 07. ALL SHOTS BUILT. Next: fetch frames (d..m), contact sheets, assemble, STYLE=word captions, deliver, merge main once, remove worktrees.
 - Shot 07: helper M never started; split to branches -m1 (2-60) and -m2 (61-119) on the helpers that did 15 and 03.
+- 2026-12-22 DELIVERED: short_phone_subs.mp4 (57.5 s, word captions), all 15 shots checked, merged to main. Voice only, no sound effects (user never answered that).
