@@ -8,7 +8,7 @@ import bpy
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A, blocky_town as BT
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
-F = 85; KEYF = dict(a=20, b=33, c=72); rad = math.radians
+F = 85; KEYF = dict(a=20, b=33, c=72); rad = math.radians; GIANT = (30.0, .62, 34.0)   # distance, how far down the frame (1 = bottom edge), body height
 s = W.setup('old', spp, pct); T.anim_setup(F)
 last = Q.cutaway(F); Q.depth_dark(-34, -58); Q.cellar(); w = Q.stone_wall()
 # ---- the wall: three hits, then it falls away from us into the dark
@@ -54,10 +54,22 @@ for f, x, y, z, rx, rz in ((1, 1.0, -1.75, 0, 0, 60), (3, 1.0, -1.75, 0, 38, 60)
 RP = Vector((1.62, 6.3, 0)); bk = B.empty('Bucket', RP); W.put(W.join([Q.loft([(0, 0), (.22, 0), (.29, .42), (.26, .42), (.2, .04), (0, .04)], W.wood('Bkt', '#c98a4c', '#96602f'), 20), T.tube('bh', [(math.cos(t) * .28, 0, .40 + math.sin(t) * .34) for t in [math.pi * j / 10 for j in range(11)]], .016, W.Ir())] + [T.tube('bb', [(math.cos(k * math.tau / 24) * q, math.sin(k * math.tau / 24) * q, z) for k in range(25)], .014, W.Ir()) for q, z in ((.245, .10), (.285, .33))] + [T.cyl('rp', .022, .022, 70, (0, 0, 35.72), W.M('Rope', '#e8c890', .9), seg=8)], 'BucketM'), (0, 0, 0), parent=bk); h2 = W.put(Q.hen_mesh(), (0, 0, .20), (0, 0, rad(-30)), 1.15, bk)
 for f in range(40, F + 3, 4): A.key_obj(h2, f, rot=(0, 0, -30 + 28 * math.sin(f * .55)))
 # ---- the last lamp at the bottom goes out
-out = [(1, 1), (76, 1), (76.8, .35), (77.6, 1), (79, .2), (80, .75), (81.2, .0), (88, .0)]; Q.key_light(W.H['last'], out); Q.key_glow('GlowLast', [(f, max(k, .02)) for f, k in out]); Q.key_glow('GlowHalo', out)
+out = [(1, 1), (74, 1), (74.8, .35), (75.6, 1), (76.6, .2), (77.2, .75), (78, .0), (88, .0)]; Q.key_light(W.H['last'], out); Q.key_glow('GlowLast', [(f, max(k, .02)) for f, k in out]); Q.key_glow('GlowHalo', out)
 # ---- light
 W.light('Day', (2.2, -4.2, 2.3), 330, '#6a9cff', .5); W.light('Cool', (6, 6, -20), 9000, '#5a7aff', 2.0); W.light('Fill', (.9, -3.4, 2.3), 45, '#ffd09a', .5); g = W.light('Gap', (.8, 1.8, 1.4), 160, '#ff9a4a', .6); Q.key_light(g, [(1, .2), (FALL, .2), (24, 1), (87, 1)])
 P_ = [(1, (1.50, -4.60, 1.50), (-.34, 0, 1.02), 22), (20, (1.44, -4.28, 1.50), (-.36, 0, 1.02), 22), (34, (1.30, -3.35, 1.50), (-.02, 1.8, .92), 22), (41, (1.16, -1.62, 1.48), (.24, 8.0, -.6), 22), (47, (.86, .62, 1.30), (.30, 14, -3.4), 22), (52, (.76, 2.0, -1.2), (.24, 18, -7.0), 22), (64, (.50, 2.3, -11.6), (.06, 18.5, -18.8), 22), (76, (.32, 2.3, -25.0), (0, 18.5, -34.2), 22), (87, (.20, 2.3, -37.2), (0, 18.5, -48.2), 22)]
 path = Q.catmull(P_); Q.cam_path(P_, F)
 for f in range(1, F + 3, 2): z = path(max(f, 44))[0].z; A.key_obj(bk, f, RP + Vector((.05 * math.sin(f * .21), .04 * math.cos(f * .17), min(-.6, z * .985) - 1.75 )), (2 * math.sin(f * .21), 0, f * 1.1))
+# ---- in the black below the last floor the stone giant (shot 1) opens its eyes when the last lamp is out
+Q.frame(F); cam = s.camera; fr = [cam.matrix_world @ v for v in cam.data.view_frame(scene=s)]; o_ = cam.matrix_world.translation; mid = (fr[0] + fr[1] + fr[2] + fr[3]) / 4
+dn = ((fr[1] + fr[2]) / 2 - mid); TG = o_ + (mid + dn * GIANT[1] - o_).normalized() * GIANT[0]; print('giant eyes at', [round(v, 1) for v in TG])
+L0 = {o for o in bpy.data.objects if o.type == 'LIGHT'}; GD = B.flat('GiantDark', '#0a1026') if hasattr(B, 'flat') else B.glow('GiantDark', '#0a1230', .35); gi = W.statue(TG, GIANT[2], 0, dict(ra=(4, 6), la=(4, 6), head=(-30, 0, 0))); bpy.context.view_layer.update(); ey = [o for o in gi.root.children_recursive if '.f_eyes_e' in o.name]; c_ = sum((o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8) for o in ey), Vector()) / len(ey)
+gi.root.animation_data_clear(); gi.root.location = Vector(gi.root.location) + TG - c_
+for o in gi.root.children_recursive:
+    if o.type == 'LIGHT' or o.name.startswith(('StG', 'StC')): o.hide_render = True
+W.statue_eyes(79, 80.6)
+for o in [o for o in bpy.data.objects if o.type == 'LIGHT' and o not in L0]: print('giant light off', o.name, o.data.energy); bpy.data.objects.remove(o)   # his lamp must not tint the city
+for o in gi.root.children_recursive:      # only the eyes and a faint dark shape: nothing of him before the lamp is out
+    if o.type == 'MESH' and '.f_eyes_e' not in o.name: o.data.materials.clear(); o.data.materials.append(GD)
+    if o.type == 'MESH': B.show(o, 1, False); B.show(o, 78.5, True)
 W.finish(); A.render_block(s, mode, KEYF, __file__)
