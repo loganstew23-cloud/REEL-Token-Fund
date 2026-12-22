@@ -1,0 +1,15 @@
+01 F51 If@2 every@5 volcano@8 erupted@15 at@20 the@22 same@24 time,@28 where@39 would@41 we@43 live?@45
+02 F66 About@4 1,350@9 of@27 them@28 can@31 still@34 blow.@38 One@47 morning,@50 they@57 all@59 did.@62
+03 F36 By@4 lunch,@6 there@13 was@15 lava@18 running@23 down@26 our@28 street.@30
+04 F39 So,@4 we@7 tied@9 balloons@12 to@17 our@18 houses@20 and@26 just@28 took@31 off.@34
+05 F54 Everything@4 below@10 us@13 was@15 on@17 fire,@20 but@30 up@31 here,@33 we@39 had@41 a@43 whole@44 city.@49
+06 F54 Kids@4 walked@7 to@10 school@13 on@16 rope@19 bridges.@21 We@31 cooked@33 dinner@36 over@40 a@43 volcano.@44
+07 F58 Then@4 the@6 ash@9 covered@12 the@16 sun,@18 and@25 it@27 started@29 to@32 snow.@35 The@44 snow@46 was@49 black.@51
+08 F33 For@4 a@6 whole@8 year,@12 nobody@19 saw@23 the@26 sky.@28
+09 F55 We@4 only@7 saw@10 the@13 volcanoes,@14 and@27 they@28 were@30 all@33 starting@36 to@40 lean@42 the@45 same@47 way.@50
+10 F39 So@4 we@6 threw@7 out@11 everything@14 heavy@19 and@25 went@26 up@28 through@29 the@32 ash.@34
+11 F34 The@4 stars@6 were@9 still@12 there,@14 but@22 they@24 were@25 moving.@28
+12 F37 Those@4 were@6 never@8 volcanoes.@12 They@25 were@27 engines.@30
+13 F36 Earth@4 wasn't@7 blowing@11 up.@16 It@22 was@24 running@26 away.@30
+14 F46 And@4 behind@6 us,@11 the@17 stars@19 were@23 going@25 out@29 one@35 by@37 one.@41
+15 F46 So@4 where@8 would@10 we@12 live?@14 Anywhere@23 it@28 can't@29 find@33 us.@36

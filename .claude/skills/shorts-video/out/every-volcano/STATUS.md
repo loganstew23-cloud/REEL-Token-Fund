@@ -1,0 +1,9 @@
+# STATUS: every-volcano ("If Every Volcano Erupted at the Same Time, Where Would We Live?")
+USER (2026-12-22 bedtime): "I approve everything so ... just fully build through the video." NO approval gates. If usage runs out: resume at 6:40 am Central and finish.
+- [x] script.md, voice.mp3 (56.98 s), shots.json (15 shots), words.json
+- [x] blender/world.py + space.py + look tests
+- [x] shot01.py hook, CONTRACT.md, prompts.md, AGENT_BRIEF.md (build agents launched ~08:40 UTC: q1 = 2-4, q2 = 5-8, q3 = 9-11, q4 = 12-15)
+- [ ] 4 build agents (worktrees) shots 2-15 -> review -> merge
+- [ ] render helpers + lead, PCT=75 SPP=16, motion blur OFF -> fetch frames -> contact sheets
+- [ ] assemble, captions (CRF=20 STYLE=word), few soft SFX (16 dB under voice), verify, SendUserFile + PushNotification + title/desc/tags/pinned comment (in script.md)
+- [ ] one merge to main; KNOWLEDGE.md; delete 6:40 reminder trig_015L91gyPz6QHRNzvwpL3UMK if done before
