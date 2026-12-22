@@ -13,3 +13,4 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 
 - 09:58 UTC: shot06 camera swing slowed (frames from D before commit de2cd86 are OLD: replace them with D's redo). C also 15 (48-93), D also 14 (68-93) then 06 again.
 - shot06 redo split: G 2-55, F 56-109 (not D). 04, 08 in and checked. NEVER fetch shot06 from D's branch.
+- 10:18 UTC: shot12 pull-back smoothed; old frames from I (c721ec5) are OLD. Redo: I 2-38, D 39-75. In and checked: 01 03 04 08 10 11 13 14.
