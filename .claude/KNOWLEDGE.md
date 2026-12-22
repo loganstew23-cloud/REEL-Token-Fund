@@ -79,3 +79,4 @@ A short index of what past sessions learned. Each line says where the full detai
 - Giant/baby eyes: anything stuck on an eyeball (glints, stars) must sit at r < the lid's radius (glint 1.04, lid 1.09), or it shows through closed lids. Always look at one frame with the eyes SHUT before rendering.
 - `W.finish()` in city mode frosts every prop grey unless named in `noFrost=(...)`; `W.sun`'s halo cuts a thumb in front of it (put halo 1.35-1.7 R behind); `W.cloudland(hole=)` shows no town, use kit_q1 `cut_hole` + `city_below` (stolen-sun).
 - "worried" brows on me merge with the ginger fringe and read as angry: use 'open' or eyes_wide for fear/surprise.
+- Partial redo of a shot: do it only AFTER the helper's full shot is in, then move the old frames to renders/tmp/old/shotNN/ first. lead_pull fills missing frames with the helper's OLD copies while a local redo runs, and the redo then skips them.
