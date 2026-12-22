@@ -69,6 +69,13 @@ while y < -40:
         q = y + rf.uniform(0, 5); x = rf.uniform(-8.4, -6.5) if rf.random() < .7 else rf.uniform(5.6, 7.5); kd = rf.choice(['star', 'star', 'clam', 'brain', 'rock', 'anemone', 'branch', 'tubes']); sc = rf.uniform(.22, .55)
         put(W.rock_mesh(rf.randrange(6)) if kd == 'rock' else W.coral_mesh(kd, rf.randrange(8)), (x, q, rz(q) + .03), (PIT, 0, rf.uniform(0, 6)), sc)
     y += 5
+# ---- sand blown over the asphalt, starfish and shells on the lane
+SD = K.two('DriftSand', '#f0b98a', '#d98f86', .5, .9)
+for k in range(44):
+    x = rf.choice((-1, -1, 1)) * rf.uniform(4.2, 5.6); y = rf.uniform(-385, -240); L_, w_ = rf.uniform(1.4, 4.2), rf.uniform(.3, .9); v = []
+    for q in range(28): an = q * math.tau / 28; yy = y + math.sin(an) * L_ * (1 + .2 * math.cos(3 * an + k)); v.append((x + math.cos(an) * w_ * (1 + .25 * math.sin(2 * an + k)), yy, rz(yy) + .172 + .0004 * k))
+    T.tri_obj('drift', v, [tuple(range(28))], SD)
+for k in range(60): x, y = rf.uniform(-4.9, -2.4) if k % 4 else rf.uniform(1.2, 4.6), rf.uniform(-385, -250); put(W.coral_mesh(rf.choice(['star', 'star', 'clam']), rf.randrange(8)), (x, y, rz(y) + .175), (PIT, 0, rf.uniform(0, 6)), rf.uniform(.2, .42))
 # ---- cast: me on the roof, legs over the windscreen, holding the rack; kid behind waving; grandpa driving
 g = K.H['wagon_g']; me = K.me(); me.root.parent = g
 def sit(f, e=None, **ov): me.sit_at((-.35, -.95, 2.0), ov.pop('rz', 0), 'sit', f, e, **{**dict(la=(30, 38), ra=(30, 38), le=6, re=6, ll=(84, 4), rl=(84, 4), lk=72, rk=72), **ov})

@@ -24,12 +24,16 @@ for o in [o for o in bpy.data.objects if o not in before and o.type == 'MESH' an
 r = random.Random(11); CO = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b']
 def norm(x, y, d=3.0): return Vector((-(rz(x + d, y) - rz(x - d, y)) / (2 * d), -(rz(x, y + d) - rz(x, y - d)) / (2 * d), 1)).normalized()
 for k in range(620):                                                                                     # coral forest + glow all over the lower slopes
-    x = 9 + 130 * r.random() ** 1.3; y = Y0 + 60 - 640 * r.random() ** 1.15; z = rz(x, y); nn = norm(x, y); sc = (.55 + .030 * x) * r.uniform(.7, 1.6)
+    x = 9 + 130 * r.random() ** 1.3; y = Y0 + 60 - 640 * r.random() ** 1.15; z = rz(x, y); nn = norm(x, y); sc = (.55 + .024 * x) * r.uniform(.7, 1.6)
     if k % 5 < 2: c = CO[r.randrange(4)]; T.sphere(f'rg{k}', .16 + .008 * x, (x, y, z + .3), B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
-    else: put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if k % 5 != 4 else W.rock_mesh(r.randrange(6)), (x, y, z), (nn + Vector((0, 0, 1))).normalized().to_track_quat('Z', 'Y').to_euler(), sc)
+    else: put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if k % 5 != 4 or x > 42 else W.rock_mesh(r.randrange(6)), (x, y, z), (nn + Vector((0, 0, 1))).normalized().to_track_quat('Z', 'Y').to_euler(), sc)
 for k in range(150):                                                                                     # verge: small stuff between road and slopes
     x = r.choice((-1, 1)) * r.uniform(5.7, 8.5); y = Y0 - 60 + 130 * r.random(); put(W.coral_mesh(r.choice(['star', 'star', 'anemone', 'brain', 'clam', 'tubes', 'branch']), r.randrange(8)), (x, y, rz(max(x, 0), y) if x > 0 else .4), (0, 0, r.uniform(0, 6)), r.uniform(.2, .5))
 for y in range(int(Y0 - 330), int(Y0 + 80), 10): T.cyl('gp', .13, .13, 1.3, (5.7, y, 1.2), M('PostR', '#ff8a3d', .5), seg=8); T.sphere('gpl', .16, (5.7, y, 1.95), B.glow('PostGl', '#ffd76b', 2.0), seg=8, ring=6)
+for k in range(210):                                                                                     # the flat side of the road, kept off the camera's line
+    x, y = -6.5 - 60 * r.random() ** 1.3, Y0 - 230 + 300 * r.random(); sc = (.4 + .03 * abs(x)) * r.uniform(.6, 1.5)
+    if any((x - q.x) ** 2 + (y - q.y) ** 2 < (2 + 1.6 * sc) ** 2 and q.z < 2 + 2.4 * sc for q in pts): continue
+    put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if k % 5 else W.rock_mesh(r.randrange(6)), (x, y, .4), (0, 0, r.uniform(0, 6)), sc)
 PL = []
 for k, (x, y, h) in enumerate([(17, Y0 - 22, 7), (23, Y0 - 52, 10), (15, Y0 + 12, 6), (34, Y0 - 78, 13), (24, Y0 + 34, 9), (46, Y0 - 30, 14), (30, Y0 - 130, 13), (52, Y0 - 170, 17)]):
     z = rz(x, y); T.cyl(f'ch{k}', 1.9, .85, h, (x, y, z + h / 2 - .3), K.big_rock(), seg=11, smooth=False); T.cyl(f'chl{k}', .98, 1.05, .5, (x, y, z + h - .4), K.big_rock(), seg=11, smooth=False); T.sphere(f'chg{k}', .82, (x, y, z + h - .25), B.glow('Vent', '#ff8a2f', 3.0), seg=12, ring=8); PL.append(K.plume(f'pl{k}', (x, y, z + h - .1), 13 + h * .7, .75, 2.4 + h * .12, k, (3.5, -5)))
@@ -37,9 +41,15 @@ for k, (x, y, h) in enumerate([(17, Y0 - 22, 7), (23, Y0 - 52, 10), (15, Y0 + 12
 # sand drifts, starfish and shells blown over the asphalt
 SD = two('DriftSand', '#e9a98f', '#c98ad0', .5, .9)
 for k in range(46):
-    x = r.choice((-1, 1)) * r.uniform(3.2, 5.4); y = Y0 - 70 + 150 * r.random(); L_, w_ = r.uniform(1.6, 4.5), r.uniform(.5, 1.5); v = [(x + math.cos(q * .5236) * w_ * (1 + .25 * math.sin(q * 2.3 + k)), y + math.sin(q * .5236) * L_ * (1 + .2 * math.cos(q * 1.7 + k)), .806 + .0004 * k) for q in range(12)]; T.tri_obj('drift', v, [tuple(range(12))], SD)
+    x = r.choice((-1, 1)) * r.uniform(4.3, 5.5); y = Y0 - 70 + 150 * r.random(); L_, w_ = r.uniform(1.4, 4.2), r.uniform(.35, .95); v = [(x + math.cos(q * .2244) * w_ * (1 + .25 * math.sin(q * .4488 + k)), y + math.sin(q * .2244) * L_ * (1 + .2 * math.cos(q * .6732 + k)), .806 + .0004 * k) for q in range(28)]; T.tri_obj('drift', v, [tuple(range(28))], SD)
 for k in range(70): x, y = r.uniform(-5, 5), Y0 - 60 + 135 * r.random(); put(W.coral_mesh(r.choice(['star', 'star', 'clam']), r.randrange(8)), (x, y, .81), (0, 0, r.uniform(0, 6)), r.uniform(.22, .42) if abs(x + 1.4) > 1.4 else .16)
 
+for k in range(64):                                                                                      # close to the lens: starfish, shells, little corals on the lanes beside our wheels
+    x = r.uniform(-4.9, -3.05) if k % 2 else r.uniform(.5, 4.8); y = Y0 + 2 + 56 * r.random(); kd = r.choice(['star', 'star', 'star', 'clam', 'anemone', 'brain']); put(W.coral_mesh(kd, r.randrange(8)), (x, y, .81), (0, 0, r.uniform(0, 6)), r.uniform(.24, .44) * (.7 if kd in ('anemone', 'brain') else 1))
+for k in range(34):                                                                                      # first frames: the strip of road right under the lens
+    x = r.uniform(-4.9, -2.75) if k % 5 < 3 else r.uniform(.2, 2.6); y = Y0 - 4 + 10 * r.random(); put(W.coral_mesh(r.choice(['star', 'star', 'clam']), r.randrange(8)), (x, y, .81), (0, 0, r.uniform(0, 6)), r.uniform(.16, .30))
+for y in range(int(Y0 - 200), int(Y0 + 80), 4):                                                         # glowing road studs
+    for x in (-4.95, 4.95): T.sphere('stud', .085, (x, y, .83), B.glow('StudG', '#5ff5ff', 2.2), (1, 1.4, .7), seg=8, ring=6)
 T.anim_setup(FRAMES)
 for k, o in enumerate(PL):
     for f in range(1, FRAMES + 4, 4): q = 1 + .05 * math.sin(f * .5 + k); K.key(o, 'scale', f, (q, q, 1 + .03 * math.sin(f * .37 + k * 2))); K.key(o, 'rotation_euler', f, (.02 * math.sin(f * .3 + k), .03 * math.sin(f * .23 + k), .012 * f))
@@ -69,9 +79,10 @@ gd = W.beach_folk(6, 'drv', 1.42); gd.root.parent = g; gd.sit_at((.42, -.35, .72
 T.cyl('strw', .2, .2, .05, (.42, -.86, 1.28), M('Tyre', '#26262b', .8), seg=18, rot=(rad(66), 0, 0)).parent = g
 # ---- jelly swarm drifts up between us and the peaks (nobody@41)
 for k in range(26):
-    c = ['#ff6bd6', '#5ff5ff', '#ffd76b', '#9dff7a'][k % 4]; sc = r.uniform(.8, 2.4); l, tg, _ = path(50); fw = (tg - l).normalized(); rt = fw.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(fw); d = r.uniform(22, 95); p0 = l + fw * d + rt * d * r.uniform(-.46, .34) + up * d * r.uniform(-.42, .34); j = K.jelly(f'jl{k}', c, sc); ph = r.uniform(0, 6)
+    c = ['#ff6bd6', '#5ff5ff', '#ffd76b', '#9dff7a'][k % 4]; sc = r.uniform(.8, 2.4); l, tg, _ = path(38); fw = (tg - l).normalized(); rt = fw.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(fw); d = r.uniform(34, 100); sc = min(sc, d / 30); p0 = l + fw * d + rt * d * r.uniform(-.44, .30) + up * d * r.uniform(-.14, .44); j = K.jelly(f'jl{k}', c, sc); ph = r.uniform(0, 6)
     p0.z = max(p0.z, 7)
-    for f in range(20, FRAMES + 6, 6): e = max(0, 1 - (f - 20) / 26); K.key(j, 'location', f, p0 + Vector((math.sin(f * .15 + ph) * .9, 0, .30 * (f - 50) - 26 * e * e))); q_ = sc * (1 + .10 * math.sin(f * .9 + ph)); K.key(j, 'scale', f, (q_, q_, sc * sc / q_)); K.key(j, 'rotation_euler', f, (.14 * math.sin(f * .1 + ph), .14 * math.cos(f * .1 + ph), ph))
+    f0 = 27 + 9 * r.random(); K.key(j, 'scale', 1, (.001,) * 3); K.key(j, 'scale', f0, (.001,) * 3)
+    for f in [f0 + 5 + 5 * i for i in range(8)]: e = max(0, 1 - (f - f0) / 18); K.key(j, 'location', f, p0 + Vector((math.sin(f * .15 + ph) * .9, 0, .30 * (f - 50) - 16 * e * e))); q_ = sc * (1 + .10 * math.sin(f * .9 + ph)); K.key(j, 'scale', f, (q_, q_, sc * sc / q_)); K.key(j, 'rotation_euler', f, (.14 * math.sin(f * .1 + ph), .14 * math.cos(f * .1 + ph), ph))
 cam = T.camera((0, 0, 0), (0, 1, 0), 22)
 for f in range(1, FRAMES + 1, 2): l, t, le = path(f); T.cam_key(cam, f, l, t, lens=le)
 B.finish(); K.linear_all(cv); [K.linear_all(w) for w in K.H['wagon_wh']]

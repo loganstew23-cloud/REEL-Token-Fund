@@ -19,7 +19,7 @@ CAR = Vector((-8.0, -63.2)); PARK = [('house', '#ff8a3d', 0, (9.5, -58.5), 118),
 def path(f):
     t = (f - 1) / 31; u = .35 * t + .65 * T.ease(t); az = rad(-100 + 27 * u); R = 72.5 + 25 * u; loc = Vector((math.cos(az) * R, math.sin(az) * R, 4.3 + 37 * u ** 1.25)); tgt = Vector((0, 0, 25 - 7 * u)); return loc, tgt, 18.5
 LANE = [(p.x, p.y, 5.5) for p in (path(1 + k)[0] for k in range(16))]
-CL = LANE + [(*CAR, 4)] + [(*q[3], 7) for q in PARK]
+CL = LANE + [(*CAR, 4), (1.8, -62.5, 2), (5.7, -66.2, 3)] + [(*q[3], 7) for q in PARK]
 D.flora(620, (-60, 75), (-112, -50), 4, 56, (.45, 1.3), .36, CL); D.flora(210, (-190, 200), (-140, 260), 2, 60, (1.4, 4.2), .45, CL); D.flora(90, (-200, 200), (90, 520), 7, 60, (4, 8), .3)
 
 T.anim_setup(FRAMES)
@@ -60,7 +60,10 @@ for k, (kd, c, sd, q, rz) in enumerate(PARK): v = K.loaded_truck(f'pk{k}', kd, c
 me = K.me(); fw = Vector((math.sin(rad(-62)), -math.cos(rad(-62)))); ME = CAR + fw * .55; roof = lambda x, y: gz(*CAR) + 1.98
 K.act(me, ME.x, ME.y, 0, [(1, 'stand', 'open', dict(rz=-20, ra=(20, 120), re=10, head=(-20, 0, 4), body=(-4, 0, 0))), (5, 'stand', None, dict(rz=-20, ra=(20, 158), re=4, head=(-32, 6, 6), body=(-7, 0, 0))), (10, 'stand', None, dict(rz=-20, ra=(20, 150), re=8, head=(-28, 0, 4), body=(-6, 0, 0))), (13, 'stand', 'smile', dict(rz=40, head=(0, 20, 0), la=(20, 20), ra=(20, 20), le=30, re=30)), (16, 'stand', 'grin', dict(rz=112, la=(70, 10), ra=(70, 10), le=60, re=60, head=(-6, 0, 0))), (22, 'stand', None, dict(rz=112, la=(60, 10), ra=(60, 10), le=70, re=70, head=(-6, -10, 0))), (25, 'cheer', 'grin', dict(rz=100, lift=.0)), (28, 'cheer', None, dict(rz=90, la=(20, 135), ra=(20, 135), le=30, re=30)), (32, 'cheer', None, dict(rz=80))], roof)
 kid = W.beach_folk(2, 'kidT'); act(kid, CAR + Vector((-3.6, .2)), 20, [(1, 'stand', 'open', dict(head=(-26, -10, 0), la=(10, 30), ra=(10, 30))), (8, 'point', None, dict(ra=(150, 10), head=(-30, 0, 0))), (14, 'stand', 'grin', dict(rz=120, head=(-4, 10, 0))), (20, 'cheer', None, dict(rz=140)), (23, 'stand', None, dict(rz=140, la=(20, 100), ra=(20, 100), le=40, re=40)), (26, 'cheer', None, dict(rz=140)), (29, 'stand', None, dict(rz=140, la=(20, 100), ra=(20, 100), le=40, re=40)), (32, 'cheer', None, dict(rz=140))])
-lady = W.beach_folk(1, 'ladyT'); act(lady, Vector((-1.5, -57.5)), 190, [(1, 'stand', 'smile', dict(la=(95, 60), ra=(95, 60))), (5, 'stand', None, dict(la=(120, 90), ra=(120, 90), le=30, re=30)), (9, 'stand', None, dict(la=(95, 60), ra=(95, 60))), (13, 'stand', None, dict(la=(120, 90), ra=(120, 90), le=30, re=30)), (18, 'shrug', None, {}), (25, 'cheer', None, {}), (32, 'cheer', None, {})])
+lady = W.beach_folk(1, 'ladyT'); act(lady, Vector((1.8, -62.5)), 190, [(1, 'stand', 'smile', dict(la=(95, 60), ra=(95, 60))), (5, 'stand', None, dict(la=(120, 90), ra=(120, 90), le=30, re=30)), (9, 'stand', None, dict(la=(95, 60), ra=(95, 60))), (13, 'stand', None, dict(la=(120, 90), ra=(120, 90), le=30, re=30)), (18, 'shrug', None, {}), (25, 'cheer', None, {}), (32, 'cheer', None, {})])
+bo = W.beach_folk(0, 'boT'); gl = W.beach_folk(4, 'glT')                                   # stay in frame to the end: watch, then jump for joy when the lights come on
+act(bo, Vector((4.6, -65.6)), 172, [(1, 'stand', 'open', dict(head=(-20, 0, 0), ra=(20, 120))), (9, 'point', 'smile', dict(ra=(95, 10))), (18, 'shrug', None, {}), (24, 'stand', None, dict(la=(40, 20), ra=(40, 20))), (26, 'cheer', 'grin', {}), (29, 'stand', None, dict(la=(20, 100), ra=(20, 100), le=40, re=40)), (32, 'cheer', None, {})])
+act(gl, Vector((6.9, -66.8)), 150, [(1, 'stand', 'smile', dict(la=(40, 20), ra=(40, 20), le=60, re=60)), (12, 'stand', None, dict(la=(60, 10), ra=(60, 10), le=80, re=80)), (24, 'stand', None, dict(la=(60, 10), ra=(60, 10), le=80, re=80)), (26, 'cheer', 'grin', {}), (28, 'stand', None, dict(la=(20, 110), ra=(20, 110), le=40, re=40)), (30, 'cheer', None, {}), (32, 'stand', None, dict(la=(20, 110), ra=(20, 110), le=40, re=40))])
 r = random.Random(6); sp = []
 for k in range(46):
     an, R = r.uniform(0, math.tau), r.choice((11.5, 23.2, 31.8, 45.5, 48.5)); x, y = math.cos(an) * R, math.sin(an) * R
