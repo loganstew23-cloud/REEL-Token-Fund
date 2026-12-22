@@ -105,7 +105,7 @@ class Baby:
         for sd, sx in (('L', 1), ('R', -1)):
             e = B.empty(f'beye{sd}', s.fp(sx * 25, .585, -.012), c.head, (0, 0, rad(sx * 25))); e.scale = (.190 * U, .090 * U, .255 * U); s.eye[sd] = e; T.sphere(f'beb{sd}', 1, (0, 0, 0), _eye_mat(), seg=96, ring=64).parent = e
             for n, x, z, r_, mm in (('a', .24, .36, .27, Wt), ('b', -.36, -.20, .12, Wt), ('c', .10, -.62, .17, Go)): y = -math.sqrt(max(0, 1 - x * x - z * z)) * 1.0; q = T.sphere(f'begl{sd}{n}', r_, (x, y, z), mm, (1.12, .35, .88 if n != 'c' else .5), 36, 24); q.parent = e
-            q = W.put(W.star_mesh(), (.02, -1.12, .10), (0, 0, 0), .001, e); q.color = (*B.lin('#ffe07a'), 1); s.star[sd] = q
+            q = W.put(W.star_mesh(), (.0, -1.14, -.02), (0, 0, 0), .001, e); q.color = (*B.lin('#ffe07a'), 1); s.star[sd] = q
             bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.09); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -.02], context='VERTS'); q = T.mesh_obj(f'blid{sd}', bm, Sk, smooth=True); q.visible_shadow = False; q.parent = e; s.lid[sd] = q
             q = T.sphere(f'bpool{sd}', 1, (0, -.60, -.76), tear_mat(), (.70, .55, .24), 20, 12); q.parent = e; s.pool[sd] = q
             bz = B.empty(f'bbrow{sd}', s.fp(sx * 25, .915, .012), c.head, (0, 0, rad(sx * 25))); shaped(f'bbr{sd}', [('b', [(x * .17 * U, 0, .035 * U * (1 - x * x)) for x in [q / 5 - 1 for q in range(11)]])], .036 * U, M('GiantBrow', '#6a3fb0', .7), bz); s.brw[sd] = bz
@@ -143,15 +143,17 @@ class Baby:
         s.op.scale = (max(.001, w * min(1, op * 1.6)), max(.001, min(1, op * 3)), max(.001, op)); s.mth.scale = (1,) * 3 if op < .12 else (.001,) * 3
         if f is not None: s.op.keyframe_insert('scale', frame=f); s.mth.keyframe_insert('scale', frame=f)
     def eyes_star(s, f, k):
-        for q in s.star.values(): q.scale = (max(.001, .52 * k),) * 3; q.scale.y = max(.001, .15 * k); q.keyframe_insert('scale', frame=f)
+        for q in s.star.values(): q.scale = (max(.001, .46 * k),) * 3; q.scale.y = max(.001, .15 * k); q.keyframe_insert('scale', frame=f)
     # ---- body + arms
     def body(s, f, lean=12, twist=0, side=0, nod=8, turn=0, tilt=0, lift=0.0, seat=None, legs=(24, 24), kn=(8, 8)):
         c = s.c; c.sit_at(seat or s.seat, 0, 'sit', None, None, body=(lean, twist, side), head=(nod, turn, tilt), lift=lift, lk=kn[0], rk=kn[1])
         for sd, sx, o in (('L', 1, legs[0]), ('R', -1, legs[1])): c.hip[sd].rotation_euler = (rad(-90 - lean + 2), 0, rad(sx * o))
         c.root.location.z -= 0; c.key(f); bpy.context.view_layer.update()
     def shoulder(s, sd): sx = 1 if sd == 'L' else -1; return s.c.pelvis.matrix_world @ Vector((sx * 1.16 * s.U, -.08 * s.U, 1.56 * s.U))
-    def arm(s, f, sd, wrist, pole):
-        a = s.shoulder(sd); e = ik(a, wrist, s.l1, s.l2, pole); d = Vector(wrist) - e; w = e + d.normalized() * s.l2; orient(s.seg[sd][0], a, e, f); orient(s.seg[sd][1], e, w, f); return e
+    def arm(s, f, sd, wrist, pole, stretch=1.0):
+        """stretch > 1 = longer arm segments (a reach toward the lens)."""
+        for o in s.seg[sd]: o.scale = (1, 1, stretch)
+        l1, l2 = s.l1 * stretch, s.l2 * stretch; a = s.shoulder(sd); e = ik(a, wrist, l1, l2, pole); d = Vector(wrist) - e; w = e + d.normalized() * l2; orient(s.seg[sd][0], a, e, f); orient(s.seg[sd][1], e, w, f); return e
     def hug_hands(s, R=SR, hs=None):
         """Two chubby hands lying on a ball of radius R (each root sits at the ball centre)."""
         s.R = R; s.hh = {}; hs = hs or .66 * s.U; Sk = _skin(); Na = M('GiantNailB', '#d3beff', .4)
@@ -324,3 +326,29 @@ def cookie(loc, s=1.0, rz=0.0):
     m = W.two('BlockCookie', '#e0a052', '#c07c36', 3.0, .9); q = W.put(star_solid(), loc, (rad(90), 0, rad(rz)), s); q.scale.y = s * .55; q.material_slots[0].link = 'OBJECT'; q.material_slots[0].material = m; r = random.Random(3)
     for k in range(9): a = r.uniform(0, 6.3); d = s * r.uniform(1.0, 1.7); T.sphere('crumb', s * r.uniform(.03, .08), (loc[0] + math.cos(a) * d, loc[1] + math.sin(a) * d * .7, loc[2] - s * .1 + .02), m, (1, .8, .7), 8, 6)
     return q
+class FingerHand:
+    """The baby's left hand with one stretched pointing finger. Local frame: finger TIP at 0, finger points to -X, thumb up +Z, back of the hand to -Y."""
+    def __init__(s, hs):
+        s.hs = hs; e = s.root = B.empty('bpoint', (0, 0, 0)); Sk = _skin(); Na = M('GiantNailB', '#d3beff', .4); t = .30 * hs; x = 0; s.curl = []
+        bz = 0.0
+        for k, (l, w) in enumerate(((.25, .82), (.29, .92), (.33, 1.0))):                   # tip -> knuckle, a soft arch
+            B.rbox(f'bpf{k}', ((l + .30 * w) * hs, t * w, t * w), ((x + l / 2 + (.13 * .82 if k == 0 else 0)) * hs, 0, bz * hs), Sk, e, t * w * .46, rot=(0, rad((-5, 0, 5)[k]), 0), seg=7); x += l; bz += (.018, .0, -.02)[k]
+        B.rbox('bpn', (.20 * hs, t * .16, t * .38), (.17 * hs, -t * .385, .012 * hs), Na, e, t * .07, rot=(0, rad(-5), 0), seg=5)
+        px = (x + .36) * hs; B.rbox('bpp', (.98 * hs, .50 * hs, 1.06 * hs), (px, .02 * hs, -.30 * hs), Sk, e, .23 * hs, seg=6)
+        for j in range(3):                                                                    # the others curled away
+            z = (-.29 - .27 * j) * hs; q = B.empty(f'bpc{j}', (px - .42 * hs, 0, z), e); s.curl.append(q)
+            for (cx, cy, l, r_) in ((-.10, .02, .34, 0), (-.14, .22, .30, 78), (.06, .36, .26, 160)): B.rbox('bpcs', (l * hs, t * .98, t * .98), (cx * hs, cy * hs, 0), Sk, q, t * .44, rot=(0, 0, rad(-r_)), seg=6)
+        for k, (cx, cz, l, r_) in enumerate(((-.06, .06, .44, 34), (-.33, .20, .36, 8))): B.rbox(f'bpt{k}', (l * hs, t * 1.02, t * 1.02), (px + cx * hs, .06 * hs, cz * hs), Sk, e, t * .45, rot=(0, rad(r_), 0), seg=6)
+        s.wrist = Vector((px + .52 * hs, .02 * hs, -.22 * hs))
+    def at(s, f, tip, rz=0.0, ry=0.0, rx=0.0):
+        """rz turns the pointing direction (0 = to -X), ry > 0 dips the wrist."""
+        s.root.location = tip; s.root.rotation_euler = (rad(rx), rad(ry), rad(rz)); s.root.keyframe_insert('location', frame=f); s.root.keyframe_insert('rotation_euler', frame=f); m = Matrix.Translation(Vector(tip)) @ s.root.rotation_euler.to_matrix().to_4x4(); return m @ s.wrist
+def light_stars(pts, f0, F, c='#ffc94a', k=.62, face=None, name='LSt'):
+    """Star-shaped patches of lamp light that bloom on the walls from f0. pts = [(loc, size)]."""
+    if 'StarPatch' not in B._M:
+        g = W.mk('StarPatch'); em = g.N.new('ShaderNodeEmission'); tr = g.N.new('ShaderNodeBsdfTransparent'); ad = g.N.new('ShaderNodeMixShader'); ad.inputs[0].default_value = k; em.inputs['Color'].default_value = (*B.lin(c), 1); em.inputs['Strength'].default_value = 1.15 * T.gain(); g.L.new(tr.outputs[0], ad.inputs[1]); g.L.new(em.outputs[0], ad.inputs[2]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface'])
+        bm = bmesh.new(); bm.faces.new([bm.verts.new((math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .52), 0, math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .52))) for i in range(10)]); me = bpy.data.meshes.new('patch'); bm.to_mesh(me); bm.free(); me.materials.append(g.m); W._P['P_patch'] = me
+    r = random.Random(6)
+    for n, (lc, sz) in enumerate(pts):
+        o = W.put(W._P['P_patch'], lc, (0, 0, 0), .001); T.camera_only(o); a = r.uniform(-20, 20); f1 = f0 + r.uniform(0, 5)
+        for f, v in ((1, .001), (f1, .001), (f1 + 4, 1.12), (f1 + 7, 1.0), (F + 4, 1.06)): o.scale = (max(.001, sz * v),) * 3; o.rotation_euler = (0, rad(a + (f - f1) * 1.1), 0); o.keyframe_insert('scale', frame=f); o.keyframe_insert('rotation_euler', frame=f)
