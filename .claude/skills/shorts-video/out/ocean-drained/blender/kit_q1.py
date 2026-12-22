@@ -207,3 +207,23 @@ def walk(c, f0, f1, pos, rot=None, per=8, expr=None, over=None, run=False):
     return c
 
 def at(c, f, x, y, rz, pose, e=None, **k): return A.plant(c, f, (x, y, W.gz(x, y)), rz, pose, e, **k)
+
+def to_col(root, name):
+    """Move a built prop (empty + children) into a hidden collection so that it can be stamped cheaply with stamp()."""
+    col = bpy.data.collections.new(name)
+    for o in [root] + list(root.children_recursive):
+        for u in list(o.users_collection): u.objects.unlink(o)
+        col.objects.link(o)
+    return col
+
+def stamp(col, loc, rot=(0, 0, 0), s=1.0):
+    e = bpy.data.objects.new(col.name + 'i', None); e.instance_type = 'COLLECTION'; e.instance_collection = col; e.location = loc; e.rotation_euler = rot; e.scale = (s,) * 3; T.link(e); return e
+
+def coins(name, pt, f, n=16, seed=2):
+    """Gold coins jump out of the chest at frame f and rain back."""
+    r = random.Random(seed); go = M('Gold', '#ffbf1f', .3, emit=.28); p0 = Vector(pt)
+    for k in range(n):
+        o = T.cyl(f'{name}{k}', .075, .075, .025, p0, go, seg=12); a = r.uniform(0, 6.28); d = r.uniform(.15, .75); h = r.uniform(.5, 1.1); f0 = f + r.uniform(0, 1.5); sp = r.uniform(4, 9)
+        for ff, t in ((1, 0), (f0 - .01, 0), (f0, .02), (f0 + 2, .28), (f0 + 4, .55), (f0 + 6, .82), (f0 + 7.4, 1.0)):
+            o.location = p0 + Vector((math.cos(a) * d * t, math.sin(a) * d * t, 4 * h * t * (1 - t) - .55 * t)); o.rotation_euler = (sp * t, sp * .6 * t, 0); o.scale = (.001,) * 3 if t in (0, 1.0) else (1, 1, 1)
+            for ch in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(ch, frame=ff)
