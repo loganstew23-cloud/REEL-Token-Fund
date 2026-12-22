@@ -46,3 +46,10 @@ If someone stole the Sun, how would you steal it back? It happened at lunch. By 
 [calm] So I made a trade. My night light, for theirs.
 [casual, a little happy] By morning, the Sun was back, and the whole town cheered.
 [quiet, slightly uneasy] But I forgot to ask one thing. Does the baby have a brother?
+
+## Upload
+Title: If Someone Stole the Sun, How Would You Steal It Back?
+Description: It happened at lunch. By dinner, the ocean was frozen. So I climbed above the clouds to find the thief, and it was not who I thought. Wait for the last second.
+Tags: what if, what if animation, stolen sun, what if the sun disappeared, giant, castle in the clouds, heist, funny story, bedtime story, roblox story, roblox animation, animated story, twist ending, roblox shorts
+Hashtags: #shorts #whatif #roblox #animation
+Pinned comment (comment bait): "What would YOU trade to get the Sun back?"

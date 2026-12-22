@@ -7,3 +7,4 @@
 - 23:12 UTC baby eye glints showed through closed lids: fixed in kit_q4.py. REDO all of 12 (2-119) and 13 (2-85). Queue for free helpers, in order: 06, 04, 08, 12 (2-60), 12 (61-119), 13, 15 (64-87).
 - 23:16 UTC all 15 shots built + merged. Lead renders 11 (2-60) with 2 workers. Running: A 02, B+C 09, D 10, E 11 (61-123), F 03, G 05, H 07, I 14.
 - 23:28 UTC received + checked: 01, 02, 10, 09 (2-86). Running: A 13, B 04, C 09 (87-171), D 12 (2-60), E 11 (61-123), F 03, G 05 (old turn: redo frames ~26-38 after), H 06, I 14, lead 11 (2-60). To give out: 07 (2-97), 12 (61-119), 08 (2-43), 15 (64-87).
+- 23:35 UTC 4 build agents done, all merged (423894e0). Upload text written. Shot 05 redo frames 22-41 (smoother turn). Running/queue as above.
