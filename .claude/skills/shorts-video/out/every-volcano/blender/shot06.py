@@ -66,7 +66,8 @@ for f, e in ((1, 'open'), (44, 'grin')): k.face(f, e)
 W.light('cookF', (11.6, -5.6, 2.6), 170, '#ffd2a0', .9, h); W.light('kidsF', (31, 0, 3.4), 160, '#ffe0c0', 1.2)
 cam = T.camera((0, -12, 2), (0, 0, 3), 26); ez = T.ease
 def path(f):
-    g = ez(max(0, min(1, (f - 17) / 24.0))); A1 = Vector((36.3 - .315 * (f - 1), .1, 2.75)); A2 = Vector((13.1 - .02 * (f - 40), -8.2 + .03 * (f - 40), 3.0)); loc = A1.lerp(A2, g); yaw = 7 + 27.5 * ez(max(0, min(1, (f - 15) / 22.0))); pitch = -6 - 17 * g
+    t = max(0, min(1, (f - 14) / 28.0)); g = .3 * t + .7 * t * t * (3 - 2 * t)   # slow long glide (was a 1 s whip)
+    A1 = Vector((36.3 - .315 * (f - 1), .1, 2.75)); A2 = Vector((13.1 - .02 * (f - 40), -8.2 + .03 * (f - 40), 3.0)); loc = A1.lerp(A2, g); y = max(0, min(1, (f - 12) / 27.0)); yaw = 7 + 27.5 * (.3 * y + .7 * y * y * (3 - 2 * y)); pitch = -6 - 17 * g
     d = Vector((-math.sin(rad(yaw)) * math.cos(rad(pitch)), math.cos(rad(yaw)) * math.cos(rad(pitch)), math.sin(rad(pitch)))); return loc, loc + d * 50, 26 - .8 * g
 for f in range(1, F + 3, 2): loc, tgt, le = path(f); T.cam_key(cam, f, loc, tgt, lens=le)
 W.finish(); A.render_block(s, mode, KEYF, __file__)
