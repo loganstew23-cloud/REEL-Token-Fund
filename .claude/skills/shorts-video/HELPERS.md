@@ -32,6 +32,7 @@ A heavy shot can be split across machines with `FRANGE=lo-hi` (see the template'
 
 Collect: when a helper reports (or `git ls-remote origin 'refs/heads/claude/<slug>-frames-*'` shows its branch),
 `bash scripts/fetch_frames.sh out/<slug> claude/<slug>-frames-a` (copies only missing frames, leaves them untracked).
+`bash scripts/lead_pull.sh <slug>` does this for every helper branch with a new commit, checks each full shot (count, size, flashes, camera jumps) and makes a contact sheet per shot in `renders/tmp/chk/`: read every sheet. Its header says how to redo a shot.
 Then `python3 blender/assemble.py out/<slug>` once every shot dir is full.
 
 ### Helper prompt template
