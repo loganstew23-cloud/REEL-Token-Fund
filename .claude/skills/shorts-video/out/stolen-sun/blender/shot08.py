@@ -12,7 +12,7 @@ F = 21; KEYF = dict(a=3, b=11, c=19); rad = math.radians; PY, KZ = Q.PLATE_Y, Q.
 s = W.setup('castle', spp, pct); T.anim_setup(F); Q.courtyard(); W.cloudland(near=(-10, 10, 94, 110), fine=.5, seed=4)
 C0, C1 = Vector((-3.5, PY - 6.7, 3.45)), Vector((-.55, PY - 2.75, KZ + 2.45)); L0, L1 = Vector((-.1, PY, 4.0)), Vector((.0, PY + 1.5, KZ + 2.15))
 def path(f): t = (f - 1) / (F - 1); t = .45 * T.ease(t) + .55 * t; return C0.lerp(C1, t), L0.lerp(L1, t), 25
-Q.castle(F, C0, power=.55, back=False, wisps=False); Q.clear([(-40, 40, 60, 132)]); C = W.cloud_ice(); r = random.Random(9)
+Q.S['close'] = True; Q.castle(F, C0, power=.55, back=False, wisps=False); Q.clear([(-40, 40, 60, 132)]); C = W.cloud_ice(); r = random.Random(9)
 for k, (x, y, z, sz) in enumerate(((0, -1.25, .30, .82), (-1.3, -1.0, .2, .8), (1.5, -1.1, .22, .95), (2.9, -1.5, .3, 1.2), (-2.9, -1.2, .3, 1.1), (-4.9, -2.6, .25, 1.0), (4.8, -2.4, .4, 1.4), (-1.9, -4.6, .05, .5), (1.6, -4.2, .05, .45))): q = W.put(W.puff(k, C), (x, PY + y, z), (0, 0, k * 1.3)); q.scale = (sz * 1.2, sz, sz * (.62 if k else .72))
 step_ = next(o for o in bpy.data.objects if o.name.startswith('P_cot') and o.parent is None and abs(o.location.x) < .01 and abs(o.location.y - PY + 1.25) < .01); bpy.context.view_layer.update(); pts_ = [step_.matrix_world @ v.co for v in step_.data.vertices]; G0 = max(p.z for p in pts_ if abs(p.x) < .34 and abs(p.y - PY + .84) < .22); G0 += (dz_ := 1.02 - G0); step_.location.z += dz_
 # ---- light that pours out: fan of see-through gold, dust, stars turning inside
