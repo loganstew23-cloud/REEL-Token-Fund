@@ -76,3 +76,6 @@ A short index of what past sessions learned. Each line says where the full detai
 - 2026-12-22 NEW PLACE FOR EVERY VIDEO: the user rejected a hook that reused the ocean video's beach town ("same spot/place/location I don't want that"). Reuse helper code, never a recognizable set. Check the hook place against all older videos first.
 - `BT.hold` local offset is in body units (U), not metres; the fist ends at z = -1.07, so a held prop goes at about -1.3 or it hides inside the hand.
 - `out/stolen-sun/blender/world.py` has a whole tower city (`W.city`, window lights one by one), a day-to-night-to-frost state (`W.state`), northern lights, cotton puffs, a giant grabbing hand.
+- Giant/baby eyes: anything stuck on an eyeball (glints, stars) must sit at r < the lid's radius (glint 1.04, lid 1.09), or it shows through closed lids. Always look at one frame with the eyes SHUT before rendering.
+- `W.finish()` in city mode frosts every prop grey unless named in `noFrost=(...)`; `W.sun`'s halo cuts a thumb in front of it (put halo 1.35-1.7 R behind); `W.cloudland(hole=)` shows no town, use kit_q1 `cut_hole` + `city_below` (stolen-sun).
+- "worried" brows on me merge with the ginger fringe and read as angry: use 'open' or eyes_wide for fear/surprise.
