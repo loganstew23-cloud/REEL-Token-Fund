@@ -9,3 +9,4 @@
 - Hook at FINAL quality done (renders/look/hook_v2.mp4, 90 frames, usable as final shot 1). WAITING: user look approval, then launch 4 build agents.
 - 2026-12-21 USER APPROVED the hook look ("Yes it looks better now"). Building shots 2-15 now: q1 2-4, q2 5-8, q3 9-12, q4 13-15, in worktrees.
 - 2026-12-22 02:30 UTC: agents hit the 5-hour limit, WIP of shots 2,3,5-15 merged + pushed as backup (NOT reviewed yet), agents resumed. Shot 4 not started then.
+- Shots 13-15 reviewed OK + merged; rendering on helpers (branches ocean-drained-frames-d = 13+14, -e = 15).
