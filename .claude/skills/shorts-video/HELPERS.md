@@ -47,3 +47,4 @@ You are a render helper for the "<TITLE>" short. Only render frames and push the
 ```
 Slice variant (one part of a heavy shot): step 2 runs `bash scripts/render_slice.sh out/<slug> <NN> <lo> <hi>` instead.
 **Quality (user 2026-12-21, angry about a grainy preview):** never show a draft-quality VIDEO; motion blur OFF; PCT=75 SPP=16 is the floor.
+**Reusing a finished helper:** it can only push to its own first `outcome_branch`, so tell it to push the extra frames there (not to a new branch). `create_session` refuses to start past about 9 running at once: reuse warm helpers instead of making more.
