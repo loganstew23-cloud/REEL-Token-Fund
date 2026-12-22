@@ -85,5 +85,5 @@ for k in range(26):
     for f in [f0 + 5 + 5 * i for i in range(8)]: e = max(0, 1 - (f - f0) / 18); K.key(j, 'location', f, p0 + Vector((math.sin(f * .15 + ph) * .9, 0, .30 * (f - 50) - 16 * e * e))); q_ = sc * (1 + .10 * math.sin(f * .9 + ph)); K.key(j, 'scale', f, (q_, q_, sc * sc / q_)); K.key(j, 'rotation_euler', f, (.14 * math.sin(f * .1 + ph), .14 * math.cos(f * .1 + ph), ph))
 cam = T.camera((0, 0, 0), (0, 1, 0), 22)
 for f in range(1, FRAMES + 1, 2): l, t, le = path(f); T.cam_key(cam, f, l, t, lens=le)
-B.finish(); K.linear_all(cv); [K.linear_all(w) for w in K.H['wagon_wh']]
+K.lean(); B.finish(); K.linear_all(cv); [K.linear_all(w) for w in K.H['wagon_wh']]
 A.render_block(s, mode, KEYF, __file__)
