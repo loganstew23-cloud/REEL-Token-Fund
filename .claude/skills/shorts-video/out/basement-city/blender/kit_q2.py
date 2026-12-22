@@ -1,0 +1,198 @@
+"""Helpers for shots 05-07 of basement-city (quarter 2).   import kit_q2 as Q   (after import world as W)
+GENERAL  Q.path(P) smooth camera path | Q.run(s, mode, KEYF, file) render switch (adds 's:1,8,15' = contact strip) | Q.ik / Q.act hands on points | Q.chain rope that can hang, sway or float
+MARKET   mush_mesh / mushroom / grow_light giant glowing mushrooms | stall(kind) | mask(k) + mask_rack | top_mesh spinning top | wet_floor
+SEA      sea water, whale, jetty, cave roof with moving light, tiny cliff houses, boat with real oars
+FLIP     ceiling town, plaza, dust clouds
+"""
+import bpy, bmesh, math, random, os, subprocess
+from mathutils import Vector, Euler, Matrix, noise
+import world as W
+T, B, BT, A, K, V, M, put, join, two = W.T, W.B, W.BT, W.A, W.K, W.V, W.M, W.put, W.join, W.two; NT, mk, light = V.NT, V.mk, V.light; rad = math.radians; _P = W._P
+Vec = Vector
+
+# ============================================================================================ GENERAL
+def threads(s):
+    s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '2'))
+def path(P):
+    """P = [(frame, camera xyz, target xyz, lens[, roll])] -> fn(f) = (loc, target, lens, roll). Catmull-Rom: one smooth move."""
+    rows = [(p[0], (*p[1], *p[2], p[3], p[4] if len(p) > 4 else 0.0)) for p in P]
+    def fn(f):
+        n = len(rows); i = next((k for k in range(n - 1) if rows[k][0] <= f <= rows[k + 1][0]), 0 if f < rows[0][0] else n - 2); f0, f1 = rows[i][0], rows[i + 1][0]; t = min(1, max(0, (f - f0) / (f1 - f0))); R = [rows[max(0, min(n - 1, i + k))] for k in (-1, 0, 1, 2)]; o = []
+        for j in range(8):
+            q = [r[1][j] for r in R]; ts = [r[0] for r in R]; m0 = (q[2] - q[0]) / max(1, ts[2] - ts[0]) * (f1 - f0); m1 = (q[3] - q[1]) / max(1, ts[3] - ts[1]) * (f1 - f0)
+            o.append(q[1] * (2 * t ** 3 - 3 * t * t + 1) + m0 * (t ** 3 - 2 * t * t + t) + q[2] * (3 * t * t - 2 * t ** 3) + m1 * (t ** 3 - t * t))
+        return Vector(o[:3]), Vector(o[3:6]), o[6], o[7]
+    return fn
+def run(s, mode, KEYF, file):
+    """A.render_block plus 's:1,8,15' = several test frames in one process and one picture strip renders/tmp/shotNN-strip.jpg."""
+    threads(s)
+    if not mode.startswith('s:'): return A.render_block(s, mode, KEYF, file)
+    fs = mode[2:].split(','); D = os.path.dirname(os.path.dirname(os.path.abspath(file))); NN = os.path.basename(file)[4:6]
+    for f in fs: A.render_block(s, f, {}, file)
+    subprocess.run(['montage'] + [f'{D}/renders/tmp/shot{NN}-f{int(f):02d}.jpg' for f in fs] + ['-tile', f'{min(4, len(fs))}x', '-geometry', '+3+3', f'{D}/renders/tmp/shot{NN}-strip.jpg'], check=False)
+
+def ik(c, side, target):
+    """Arm angles ((fwd, out), bend) that put c's hand on target (space of c.root's parent). Call after c.root + pose are set. (from every-volcano kit_q2)"""
+    mx = lambda o: Matrix.LocRotScale(o.location, o.rotation_euler, o.scale); t = (mx(c.root) @ mx(c.pelvis)).inverted() @ Vector(target) - c.sh[side].location; sx = 1 if side == 'L' else -1; L1, L2 = .75 * c.U, .86 * c.U
+    r2 = math.hypot(t.x, t.z); th, z = min(((math.atan2(t.x, t.z), r2), (math.atan2(-t.x, -t.z), -r2)), key=lambda q: abs(q[0])); d = min(math.hypot(t.y, z), (L1 + L2) * .999); b = math.acos(max(-1, min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))))
+    return (math.degrees(math.atan2(-t.y, -z) - math.atan2(L2 * math.sin(b), L1 + L2 * math.cos(b))), -sx * math.degrees(th)), math.degrees(b)
+def chain(name, loc, parent, n, seg, r, m, tip=True):
+    """Rope of n stiff links hanging along -Z from loc. Returns the empties: rotate each to bend it (keys: Q.bend)."""
+    L = []; p = parent
+    for k in range(n):
+        e = B.empty(f'{name}{k}', loc if k == 0 else (0, 0, -seg), p); T.cyl(f'{name}c{k}', r, r, seg * 1.12, (0, 0, -seg / 2), m, seg=8).parent = e
+        if tip and k == n - 1: T.sphere(f'{name}t', r * 1.9, (0, 0, -seg), m, seg=10, ring=8).parent = e
+        L.append(e); p = e
+    return L
+def bend(L, f, a, sway=0.0, ph=0.0, base=None):
+    """Key a chain: a = total bend about X (deg, 180 = straight up), spread over the links, plus a sway wave."""
+    n = len(L)
+    for k, e in enumerate(L): e.rotation_euler = (rad(a / n * 1.0) if base is None or k else rad(base), rad(sway * math.sin(ph + k * .9)), 0); e.keyframe_insert('rotation_euler', frame=f)
+
+# ============================================================================================ MARKET
+def wet_floor(name='WetStone', cols=('#4a3a7c', '#6a4a8e', '#3d5a94', '#7d5486'), scale=1.05, wet=.5, grout='#171033'):
+    """Irregular flagstones, rounded edges, dark joints, smooth puddles that mirror the lights."""
+    if name in B._M: return B._M[name]
+    g = mk(name); N, L, p = g.N, g.L, g.p; P = g.g.outputs['Position']; mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, .74, 1); L.new(P, mp.inputs['Vector']); wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 1.4; L.new(mp.outputs[0], wn.inputs['Vector']); wm = N.new('ShaderNodeVectorMath'); wm.operation = 'MULTIPLY_ADD'; L.new(wn.outputs['Color'], wm.inputs[0]); wm.inputs[1].default_value = (.16, .16, 0); L.new(mp.outputs[0], wm.inputs[2])
+    v = [N.new('ShaderNodeTexVoronoi') for _ in range(2)]; v[0].feature = 'DISTANCE_TO_EDGE'
+    for q in v: q.inputs['Scale'].default_value = scale; q.inputs['Randomness'].default_value = .62; q.voronoi_dimensions = '2D'; L.new(wm.outputs[0], q.inputs['Vector'])
+    e = g.rng(v[0].outputs['Distance'], .012, .055); rnd = N.new('ShaderNodeSeparateColor'); L.new(v[1].outputs['Color'], rnd.inputs[0]); c = g.ramp(rnd.outputs[0], [(0, cols[0]), (.33, cols[1]), (.66, cols[2]), (1, cols[3])], 'CONSTANT' if 0 else 'LINEAR'); fine = g.noise(P, 5.0, 5); c = g.mix(g.rng(fine, .35, .7, .35, 0), c, '#1c1440'); c = g.mix(e, grout, c); L.new(c, p.inputs['Base Color'])
+    pud = g.noise(P, .55, 3, .4); w = g.rng(pud, .46 - (wet - .5) * .3, .56 - (wet - .5) * .3); L.new(g.math('ADD', g.math('MULTIPLY', g.math('SUBTRACT', 1.0, w), .34), .07), p.inputs['Roughness']); p.inputs['Specular IOR Level'].default_value = .75
+    h = g.math('ADD', g.math('MULTIPLY', g.rng(v[0].outputs['Distance'], .0, .12), .8), g.math('MULTIPLY', fine, .35)); b = N.new('ShaderNodeBump'); b.inputs['Distance'].default_value = .05; L.new(g.math('MULTIPLY', g.math('SUBTRACT', 1.0, g.math('MULTIPLY', w, .85)), .9), b.inputs['Strength']); L.new(h, b.inputs['Height']); L.new(b.outputs[0], p.inputs['Normal']); T.add_haze(N, L, p); return g.m
+
+def _mush_mats():
+    if 'MuCap' in B._M: return [B._M[k] for k in ('MuCap', 'MuSpot', 'MuGill', 'MuStem')]
+    out = []
+    for nm in ('MuCap', 'MuSpot', 'MuGill', 'MuStem'):
+        g = mk(nm); N, L, p = g.N, g.L, g.p; oi = N.new('ShaderNodeObjectInfo'); C, lv = oi.outputs['Color'], oi.outputs['Alpha']; O = g.tc.outputs['Object']; q = g.xyz(O); r = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', q['X'], q['X']), g.math('MULTIPLY', q['Y'], q['Y'])))
+        p.inputs['Roughness'].default_value = .42
+        if nm == 'MuCap':
+            nz = g.noise(O, 7.0, 4, .5); c = g.mix(g.rng(nz, .34, .68, 0, .45), C, '#2a1160'); L.new(c, p.inputs['Base Color']); L.new(g.mix(g.rng(nz, .3, .7, .0, .35), C, '#ffffff', 'SCREEN'), p.inputs['Emission Color']); e = g.math('MULTIPLY', g.rng(r, .12, .50, .16, .80), g.rng(nz, .25, .75, 1.15, .75)); k = .95
+        elif nm == 'MuSpot': c = g.mix(.72, C, '#fff6e0'); L.new(c, p.inputs['Base Color']); L.new(c, p.inputs['Emission Color']); e = g.val('one', 1.0); k = 1.15
+        elif nm == 'MuGill': c = g.mix(g.rng(r, .10, .46), '#fff3d0', C); L.new(C, p.inputs['Base Color']); L.new(c, p.inputs['Emission Color']); e = g.rng(r, .10, .50, .74, .60); k = 1.0
+        else: nz = g.noise(O, 16.0, 4); c = g.mix(.45, C, '#efe2ff'); c = g.mix(g.rng(nz, .4, .7, 0, .5), c, '#4a3a86'); L.new(c, p.inputs['Base Color']); L.new(c, p.inputs['Emission Color']); e = g.rng(q['Z'], .1, .8, .05, .62); k = .8
+        L.new(g.math('MULTIPLY', g.math('MULTIPLY', e, lv), k * T.gain()), p.inputs['Emission Strength']); T.add_haze(N, L, p); out.append(g.m)
+    return out
+def mush_mesh(k):
+    """Giant mushroom, 1 unit tall, cap radius about .5. 4 shapes: dome, bell, wide umbrella, pointed."""
+    key = f'P_mush{k % 4}'
+    if key in _P: return _P[key]
+    Ca, Sp, Gi, St = _mush_mats(); r = random.Random(k + 5); R, H0, sq = [(.50, .34, 1.0), (.36, .46, 1.35), (.62, .22, .8), (.44, .42, 1.1)][k % 4]; rim = 1 - H0; n = 56; o = []
+    prof = [(math.sin(t * math.pi / 2) ** (1 / sq), math.cos(t * math.pi / 2)) for t in [j / 14 for j in range(15)]]
+    if k % 4 == 3: prof = [(a, b + .34 * max(0, 1 - a * 1.9)) for a, b in prof]
+    wob = lambda a, q: 1 + q * (.05 * math.sin(a * 3 + k) + .03 * math.sin(a * 7 + k * 2))
+    bm = bmesh.new(); ring = [[bm.verts.new((math.cos(i * math.tau / n) * R * a * wob(i * math.tau / n, a), math.sin(i * math.tau / n) * R * a * wob(i * math.tau / n, a), rim + H0 * b * .96 - .02 * a * math.sin(i * math.tau / n * 5 + k))) for i in range(n)] for a, b in prof[1:]]; top = bm.verts.new((0, 0, rim + H0 * prof[0][1] * .96))
+    lip = [bm.verts.new((v.co.x * .965, v.co.y * .965, v.co.z - .035)) for v in ring[-1]]; ring.append(lip)
+    for i in range(n):
+        bm.faces.new((top, ring[0][i], ring[0][(i + 1) % n]))
+        for j in range(len(ring) - 1): bm.faces.new((ring[j][i], ring[j + 1][i], ring[j + 1][(i + 1) % n], ring[j][(i + 1) % n]))
+    lipz = [(v.co.x, v.co.y, v.co.z) for v in lip]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o.append(T.mesh_obj('cap', bm, Ca, smooth=True))
+    bm = bmesh.new(); m = n * 2; G = []   # gills: deep radial folds
+    for j in range(5):
+        t = j / 4; row = []
+        for i in range(m): a = i * math.tau / m; x, y, z = lipz[(i // 2) % n]; x2, y2, z2 = lipz[(i // 2 + i % 2) % n]; q = Vector(((x + x2) / 2, (y + y2) / 2, (z + z2) / 2)); s = Vector((math.cos(a) * .07, math.sin(a) * .07, rim + .03)); v = q.lerp(s, t); v.z += (.022 if i % 2 else -.022) * math.sin(math.pi * min(1, t * 1.15 + .02)) + .05 * math.sin(t * math.pi) ; row.append(bm.verts.new(v))
+        G.append(row)
+    for j in range(4):
+        for i in range(m): bm.faces.new((G[j][i], G[j][(i + 1) % m], G[j + 1][(i + 1) % m], G[j + 1][i]))
+    o.append(T.mesh_obj('gill', bm, Gi))
+    for i in range(15 if k % 4 != 1 else 12):   # spots: flat domes lying on the cap
+        t = .16 + .74 * ((i + .5) / 15) ** .62; a = i * 2.4 + r.uniform(-.2, .2); u = t * 14; j = int(u); f = u - j; pa, pb = prof[j], prof[min(14, j + 1)]; ra = (pa[0] + (pb[0] - pa[0]) * f); zb = pa[1] + (pb[1] - pa[1]) * f; nrm = Vector((-(pb[1] - pa[1]) * H0 * math.cos(a), -(pb[1] - pa[1]) * H0 * math.sin(a), (pb[0] - pa[0]) * R)).normalized(); s = r.uniform(.028, .062) * (1 - .25 * t); e = T.sphere('sp', 1, (math.cos(a) * R * ra * wob(a, ra), math.sin(a) * R * ra * wob(a, ra), rim + H0 * zb * .96), Sp, (s, s, s * .30), 16, 10); e.rotation_euler = nrm.to_track_quat('Z', 'Y').to_euler(); o.append(e)
+    bm = bmesh.new(); S = []; lx = r.uniform(-.05, .05)   # stem: bulb foot, slight lean, ruffled skirt
+    for j in range(13):
+        t = j / 12; q = .075 + .06 * (1 - t) ** 3 + .018 * t; S.append([bm.verts.new((math.cos(i * math.tau / 28) * q * (1 + .06 * math.sin(i * math.tau / 28 * 7)) + lx * math.sin(t * math.pi), math.sin(i * math.tau / 28) * q * (1 + .06 * math.sin(i * math.tau / 28 * 7)), t * (rim + .05) - .03)) for i in range(28)])
+    for j in range(12):
+        for i in range(28): bm.faces.new((S[j][i], S[j][(i + 1) % 28], S[j + 1][(i + 1) % 28], S[j + 1][i]))
+    o.append(T.mesh_obj('stem', bm, St, smooth=True)); bm = bmesh.new(); zk = rim * .74; q = [[bm.verts.new((math.cos(i * math.tau / 40) * rr + lx * .7, math.sin(i * math.tau / 40) * rr, zk - zz + (.012 * math.sin(i * math.tau / 40 * 8) if rr > .12 else 0))) for i in range(40)] for rr, zz in ((.08, 0), (.125, .03), (.165, .085))]
+    for j in range(2):
+        for i in range(40): bm.faces.new((q[j][i], q[j + 1][i], q[j + 1][(i + 1) % 40], q[j][(i + 1) % 40]))
+    o.append(T.mesh_obj('skirt', bm, St, smooth=True)); _P[key] = join(o, key); return _P[key]
+def mushroom(k, loc, h, c, lvl=.08, rz=0, tilt=(0, 0), power=0.0, squash=1.0, name=None):
+    """One giant mushroom h metres tall. lvl = start brightness. power > 0 adds a real light under the cap (o['pw'])."""
+    o = put(mush_mesh(k), loc, (rad(tilt[0]), rad(tilt[1]), rad(rz)), (h * squash, h * squash, h), None, name or f'mu{k}'); o.color = (*B.lin(c), lvl); L = None
+    if power: L = light(o.name + 'L', (loc[0], loc[1], loc[2] + h * .40), power, c, h * .10); L['pw'] = power; L.data.energy = power * lvl
+    return o, L
+def light_up(mu, f, lo=.08, hi=1.0, over=1.3, n=(1.5, 4), breathe=.05, F=60):
+    """Mushroom switches on at f: soft swell with an overshoot, then slow breathing."""
+    o, L = mu; keys = [(1, lo), (f, lo), (f + n[0], hi * over), (f + n[0] + n[1], hi)] + [(q, hi * (1 + breathe * (1 if i % 2 else -1))) for i, q in enumerate(range(int(f) + 9, F + 8, 7))]
+    for q, v in keys:
+        o.color = (*o.color[:3], v); o.keyframe_insert('color', frame=q)
+        if L: L.data.energy = L['pw'] * v; L.data.keyframe_insert('energy', frame=q)
+
+STRIPE = [('#e8453c', '#fff0d0'), ('#17a398', '#ffe08a'), ('#8a4fe0', '#ffd0ea'), ('#f0932e', '#fff0d0'), ('#e84f90', '#d8fff4'), ('#3f7fe8', '#fff0d0')]
+def stall(kind, k=0):
+    """Market stall 3 m wide, front faces -Y (goods lean to the buyer). kinds: fruit, cloth, jars, pots, lamps, bare (no goods, for masks)."""
+    key = f'P_stall_{kind}{k % 6}'
+    if key in _P: return _P[key]
+    r = random.Random(k * 3 + len(kind)); c, c2 = STRIPE[k % 6]; Wd, Wd2 = W.wood(), two('WoodD', '#7d4b30', '#5a3324', 2.0, .8); a, b = M(f'Str{c}', c, .7), M(f'Str{c2}', c2, .7); bx = T.box; o = []
+    for x in (-1.42, 1.42): o += [bx('p', (.11, .11, 2.55), (x, -.78, 1.27), Wd), bx('p', (.11, .11, 3.05), (x, .72, 1.52), Wd)]
+    n = 10
+    for j in range(n):   # striped awning + scalloped edge
+        x = -1.62 + (j + .5) * 3.24 / n; m = a if j % 2 else b; o += [bx('a', (3.24 / n, 2.15, .05), (x, -.12, 2.83), m, rot=(rad(17), 0, 0)), T.cyl('s', 3.24 / n / 2, 3.24 / n / 2, .045, (x, -1.165, 2.44), m, seg=16, rot=(rad(90), 0, 0)), bx('s', (3.24 / n, .045, .12), (x, -1.165, 2.50), m)]
+    for j in range(7): o.append(bx('f', (.44, .06, .78), (-1.35 + j * .45, -.70, .42), Wd if j % 2 else Wd2))
+    o += [bx('t', (3.1, 1.25, .08), (0, -.28, .86), Wd), bx('b', (2.9, .06, 1.3), (0, .74, 1.75), Wd2), bx('sh', (2.8, .34, .05), (0, .58, 1.62), Wd)]
+    if kind == 'fruit':
+        FR = [('#ff5a3c', 1), ('#ffb02e', 1), ('#8fe04a', 1), ('#c04fe0', .8), ('#ff6fa0', .9), ('#ffe04a', 1.1)]
+        for i in range(4):
+            x = -1.1 + i * .73; o += [bx('c', (.66, .74, .05), (x, -.42, 1.0), Wd2, rot=(rad(20), 0, 0)), bx('c', (.66, .04, .16), (x, -.77, .95), Wd, rot=(rad(20), 0, 0)), bx('c', (.66, .04, .16), (x, -.09, 1.20), Wd, rot=(rad(20), 0, 0))] + [bx('c', (.03, .74, .16), (x + q, -.42, 1.07), Wd, rot=(rad(20), 0, 0)) for q in (-.33, .33)]
+            cc, sz = FR[(i + k) % 6]; m = M(f'Fr{cc}', cc, .35)
+            for u in range(4):
+                for v in range(4): o.append(T.sphere('fr', .088 * sz, (x - .24 + u * .16, -.67 + v * .165, 1.02 + v * .06 + r.uniform(0, .03)), m, (1, 1, .92), 10, 8))
+            for u in range(3):
+                for v in range(3): o.append(T.sphere('fr', .088 * sz, (x - .16 + u * .16, -.58 + v * .165, 1.14 + v * .06), m, (1, 1, .92), 10, 8))
+        for i in range(6): cc, _ = FR[(i + 2 + k) % 6]; o.append(T.sphere('g', .13, (-1.05 + i * .42, .56, 1.76), M(f'Fr{cc}', cc, .35), (1, 1, 1.15), 12, 8))
+    elif kind == 'cloth':
+        CL = ['#ff5f8a', '#ffc13c', '#1fc0b0', '#8a5cf0', '#ff7a3c', '#4a8ff0', '#f7ead0']
+        for i in range(7): cc = CL[(i + k) % 7]; m = two(f'Cl{cc}', cc, tuple(int(cc[q:q + 2], 16) / 255 * .72 for q in (1, 3, 5)), 5, .9); o += [T.cyl('r', .085, .085, 1.0, (-1.15 + i * .38, -.32, 1.0), m, seg=12, rot=(rad(76), 0, 0)), T.cyl('r', .03, .03, 1.03, (-1.15 + i * .38, -.32, 1.0), Wd, seg=8, rot=(rad(76), 0, 0)), bx('h', (.36, .03, 1.15), (-1.15 + i * .38, .50, 2.05 + r.uniform(-.08, .08)), m, rot=(rad(-5), 0, 0))]
+    elif kind == 'jars':
+        Gl = B.glow('JarG', '#6fd8c0', .55); Fy = B.glow('Fly', '#fff08a', 2.6)
+        for i in range(9):
+            x = -1.2 + (i % 5) * .6 + (.3 if i > 4 else 0); y, z = (-.55, .90) if i < 5 else (.0, .90); h = r.uniform(.30, .44); o += [T.cyl('j', .15, .15, h, (x, y, z + h / 2), Gl, seg=16), T.cyl('j', .10, .12, .07, (x, y, z + h + .02), Wd, seg=14)]
+            for q in range(9): t = r.uniform(0, 6.28); o.append(T.sphere('f', .017, (x + math.cos(t) * .152, y + math.sin(t) * .152, z + r.uniform(.05, h - .04)), Fy, seg=6, ring=4))
+        for i in range(5): x = -1.15 + i * .56; o += [T.cyl('j', .13, .13, .32, (x, .56, 1.81), Gl, seg=14), T.cyl('j', .09, .11, .06, (x, .56, 2.0), Wd, seg=12)] + [T.sphere('f', .017, (x + math.cos(t) * .132, .56 + math.sin(t) * .132, 1.81 + r.uniform(-.12, .12)), Fy, seg=6, ring=4) for t in [r.uniform(3.2, 6.2) for _ in range(6)]]
+    elif kind == 'pots':
+        PC = ['#e8743c', '#2fa8b0', '#c94f7a', '#ffc94a', '#6f5ce0']
+        for i in range(10): x = -1.22 + (i % 5) * .6; y, z, s = (-.55, .90, 1.0) if i < 5 else (.56, 1.645, .75); cc = PC[(i * 2 + k) % 5]; m = two(f'Pt{cc}', cc, tuple(int(cc[q:q + 2], 16) / 255 * .75 for q in (1, 3, 5)), 6, .4); o += [T.sphere('p', .20 * s, (x, y, z + .19 * s), m, (1, 1, .95), 16, 10), T.cyl('n', .10 * s, .13 * s, .13 * s, (x, y, z + .41 * s), m, seg=16), T.cyl('n', .205 * s, .205 * s, .035 * s, (x, y, z + .22 * s), W.Wh(), seg=18)]
+    elif kind == 'lamps':
+        for i in range(8): x = -1.2 + (i % 4) * .8; y, z = (-.45, 1.10) if i < 4 else (-.60, 2.02); cc = ['#ffc45a', '#ff8a5a', '#ff7fa8', '#8fe8d8'][(i + k) % 4]; o += [T.sphere('l', .19, (x, y, z), B.glow(f'Lan{cc}', cc, 1.9), (1, 1, 1.15), 16, 10)] + [T.cyl('c', .09, .09, .05, (x, y, z + q), M('LanC', '#8a2f3f', .6), seg=10) for q in (-.21, .21)] + ([T.cyl('s', .01, .01, .45, (x, y, z + .42), W.Ir(), seg=5)] if i > 3 else [])
+    o += [T.sphere('hl', .13, (0, -.95, 2.28), B.glow('Lan#ffc45a', '#ffc45a', 1.9), (1, 1, 1.15), 14, 10), T.cyl('hc', .06, .06, .04, (0, -.95, 2.13), M('LanC', '#8a2f3f', .6), seg=10), T.cyl('hs', .008, .008, .30, (0, -.95, 2.55), W.Ir(), seg=5)]
+    _P[key] = join(o, key); return _P[key]
+
+MASKC = [('#f4e7cf', '#d9443f'), ('#e8573c', '#ffd25a'), ('#1fa898', '#fff0d0'), ('#7a4fd0', '#ffc13c'), ('#f2b53c', '#7a2fa0'), ('#3f6fd8', '#ffd0ea')]
+def mask(k, name=None, parent=None, loc=(0, 0, 0), s=1.0):
+    """Carved wooden mask, .5 m tall, faces -Y, black hollow eyes. Returns its empty (turn it round Z)."""
+    e = B.empty(name or f'mask{k}', loc, parent); e.scale = (s,) * 3; key = f'P_mask{k % 6}'
+    if key not in _P:
+        c, c2 = MASKC[k % 6]; Ma, Mb, Bk = two(f'Mk{c}', c, tuple(int(c[q:q + 2], 16) / 255 * .74 for q in (1, 3, 5)), 7, .55), M(f'Mk2{c2}', c2, .5), M('MaskHole', '#07040f', .9); o = []; w, h = [(.17, .25), (.19, .22), (.155, .28), (.20, .24), (.18, .25), (.165, .27)][k % 6]; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > .12], context='VERTS')
+        for v in bm.verts: v.co = Vector((v.co.x * w * (1 - .22 * max(0, -v.co.z)), v.co.y * .13, v.co.z * h))
+        f = T.mesh_obj('m', bm, Ma, smooth=True); o.append(f); ys = lambda x, z: -.13 * math.sqrt(max(.02, 1 - (x / w) ** 2 - (z / h) ** 2)); el = lambda x, z, a, b, m, d=.03, rot=0: T.sphere('e', 1, (x, ys(x, z) + .004, z), m, (a, d, b), 16, 10)
+        for q in (-1, 1):
+            i = el(q * w * .42, h * .16, w * .23, [.022, .035, .045, .026, .05, .03][k % 6], Bk); i.rotation_euler = (0, rad(q * [18, -14, 0, 24, 0, -20][k % 6]), 0); o.append(i); i = T.box('b', (w * .55, .03, .024), (q * w * .42, ys(q * w * .42, h * .42) - .008, h * .42), Mb, rot=(0, rad(q * [18, -14, 8, 26, -10, -18][k % 6]), 0)); o.append(i); o.append(el(q * w * .55, -h * .20, .026, .026, Mb, .016))
+        o.append(T.cyl('n', .016, .032, .14, (0, ys(0, -.02) - .018, -h * .06), Ma, seg=8))
+        o.append(el(0, -h * .50, w * [.42, .30, .20, .5, .16, .36][k % 6], [.022, .06, .055, .030, .05, .035][k % 6], Bk, .03))
+        if k % 6 in (0, 3, 5): o += [T.box('t', (.022, .02, .026), (x * .036, ys(x * .036, -h * .50) - .020, -h * .50 + .014), W.Wh()) for x in (-1.5, -.5, .5, 1.5)]
+        if k % 6 in (1, 3): o += [T.cyl('h', .045, .006, .20, (q * w * .72, -.02, h * 1.02), Mb, seg=10, rot=(0, rad(q * 26), 0)) for q in (-1, 1)]
+        elif k % 6 in (0, 4): o += [T.cyl('h', .028, .012, .17, (math.sin(rad(x)) * h * .98 * .85, .0, math.cos(rad(x)) * h * 1.08), Mb, seg=8, rot=(0, rad(x), 0)) for x in (-50, -25, 0, 25, 50)]
+        else: o.append(T.sphere('j', .04, (0, ys(0, h * .68) - .005, h * .68), Mb, (1, .5, 1), 12, 8))
+        _P[key] = join(o, key)
+    put(_P[key], (0, 0, 0), parent=e, name=e.name + '_m'); return e
+
+def spin_top(loc, F, s=1.0, name='Top'):
+    """Wooden toy top, spinning and slowly wobbling."""
+    e = B.empty(name, loc); i = B.empty(name + 'i', (0, 0, 0), e); key = 'P_top'
+    if key not in _P:
+        pr = [(.004, 0), (.02, .035), (.07, .09), (.135, .15), (.15, .185), (.135, .215), (.05, .245), (.028, .27), (.024, .36), (.032, .375), (.0, .385)]; cs = ['#ffd25a', '#ffd25a', '#e5402f', '#17b0a4', '#fff0d0', '#e5402f', '#7a4fd0', '#ffd25a', '#ffd25a', '#ffd25a']; n = 32; bm = bmesh.new(); R = [[bm.verts.new((math.cos(q * math.tau / n) * r, math.sin(q * math.tau / n) * r, z)) for q in range(n)] for r, z in pr]
+        for j in range(len(pr) - 1):
+            for q in range(n): f = bm.faces.new((R[j][q], R[j][(q + 1) % n], R[j + 1][(q + 1) % n], R[j + 1][q])); f.material_index = j if not (j in (3, 5) and q % 8 < 4) else 4; f.smooth = True
+        o = T.mesh_obj('tp', bm); [o.data.materials.append(M(f'Tp{c}{j}', c, .3)) for j, c in enumerate(cs)]; _P[key] = join([o], key)
+    put(_P[key], (0, 0, 0), parent=i, s=s, name=name + 'm')
+    for f in range(1, F + 4, 2): w = f * .55; A.key_obj(e, f, loc, (9 * math.cos(w), 9 * math.sin(w), 0)); A.key_obj(i, f, rot=(0, 0, f * 47))
+    A.linear([i]); return e
+def glow_worms(n, box, z, seed=3, cols=('#7ff0ff', '#8fffd0', '#c9a0ff'), thread=(.5, 2.6), s=(.05, .13), strands=.35):
+    """Cave roof stars: glowing worms, some on beaded threads. box = (x0, x1, y0, y1), z = fn(x, y) roof height."""
+    r = random.Random(seed); o = []
+    for k in range(n):
+        x, y = r.uniform(box[0], box[1]), r.uniform(box[2], box[3]); zz = z(x, y); m = B.glow(f'Worm{(c := r.choice(cols))}', c, 1.7); q = r.uniform(*s); o.append(T.sphere('w', q, (x, y, zz), m, seg=6, ring=4))
+        if r.random() < strands:
+            L = r.uniform(*thread); [o.append(T.sphere('w', q * .55, (x, y, zz - L * j / 6), m, seg=5, ring=4)) for j in range(1, 7)]
+    w = put(join(o, 'Worms'), (0, 0, 0)); w.visible_shadow = False; w.visible_diffuse = False; return w
