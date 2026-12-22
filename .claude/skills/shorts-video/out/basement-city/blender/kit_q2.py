@@ -238,9 +238,9 @@ def column(x, y, r, h, seed=0, m=None):
 def _fade(g, sh):
     """Mix a shader with clear by value node 'Show' (0 = invisible)."""
     tr = g.N.new('ShaderNodeBsdfTransparent'); ms = g.N.new('ShaderNodeMixShader'); g.L.new(g.val('Show', 1), ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(sh.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
-def cave_wall(r=126, c=(0, 12), h=46, m=None, a=(-100, 100), seed=2):
+def cave_wall(r=126, c=(0, 12), h=46, m=None, a=(-100, 100), seed=2, z0=-2):
     """Curved rock wall behind the far houses."""
-    bm = bmesh.new(); n, k = 70, 14; R = [[bm.verts.new((c[0] + math.sin(q := rad(a[0] + (a[1] - a[0]) * i / n)) * (d := r + 7 * noise.noise(Vector((i * .22, j * .5, seed))) + 2.5 * noise.noise(Vector((i * .7, j * 1.4, seed))) - .10 * j * j), c[1] + math.cos(q) * d, -2 + h * j / k)) for i in range(n + 1)] for j in range(k + 1)]
+    bm = bmesh.new(); n, k = 70, 14; R = [[bm.verts.new((c[0] + math.sin(q := rad(a[0] + (a[1] - a[0]) * i / n)) * (d := r + 7 * noise.noise(Vector((i * .22, j * .5, seed))) + 2.5 * noise.noise(Vector((i * .7, j * 1.4, seed))) - .10 * j * j), c[1] + math.cos(q) * d, z0 + h * j / k)) for i in range(n + 1)] for j in range(k + 1)]
     for j in range(k):
         for i in range(n): bm.faces.new((R[j][i], R[j][i + 1], R[j + 1][i + 1], R[j + 1][i]))
     return T.mesh_obj('CaveWall', bm, m, smooth=True)
@@ -326,3 +326,44 @@ def jetty(x=-2.0, y0=-14.0, y1=2.6, w=1.7, z=.62):
     o += [T.tube('co', [(x + .42 + math.cos(j * .5) * (.24 - .015 * k), y1 - .75 + math.sin(j * .5) * (.24 - .015 * k), z + .03 + k * .045) for j in range(14)], .026, M('Rope', '#e8c890', .9)) for k in range(5)]
     o += [T.sphere('bu', .20, (x - .58, y1 - .62, z + .20), M('Bu', '#ff5a3c', .4), seg=16, ring=12), T.cyl('bu', .205, .205, .07, (x - .58, y1 - .62, z + .20), W.Wh(), seg=18)]
     put(join(o, 'Jetty'), (0, 0, 0)); return (lx + .52, ly, z + 2.38)
+
+# ============================================================================================ FLIP
+def ambient(k):
+    """Scale the soft fill light of the world (camera view of the sky stays)."""
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.type == 'BACKGROUND' and not n.inputs['Color'].is_linked: n.inputs['Strength'].default_value *= k
+def lit_glass(name='WinGlass2', dark='#1c2a52', warm='#ffc65a', strength=1.5):
+    """House windows, dark until the wave passes: lit where local street y < value 'LitY' (keys: V.key_val). Make it BEFORE the first V.cottage()."""
+    g = mk(name); p = g.p; p.inputs['Base Color'].default_value = (*B.lin(dark), 1); p.inputs['Roughness'].default_value = .12; y = g.xyz(g.g.outputs['Position'])['Y']; k = g.rng(g.math('SUBTRACT', g.val('LitY', -99), y), 0, 3); nz = g.noise(g.g.outputs['Position'], .7, 2); g.L.new(g.mix(g.rng(nz, .4, .66, 0, .5), warm, '#fff0c0'), p.inputs['Emission Color']); g.L.new(g.math('MULTIPLY', k, strength * T.gain()), p.inputs['Emission Strength']); T.add_haze(g.N, g.L, p); return g.m
+def ceiling_town(Z=15.0, n=6, seed=4):
+    """A cosy street hanging from the cave roof: root turned over, so everything inside is built the right way up (street z 0, along Y, house fronts at x +-5.4)."""
+    r = random.Random(seed); R = B.empty('Town', (0, 0, Z), rot=(0, math.pi, 0)); st = T.box('Street', (6.4, 100, .3), (0, 34, -.15), wet_floor('StreetC', ('#d9825a', '#c76a5c', '#e09a68', '#b5607a'), 2.2, .12, '#5a2f55')); gr = T.box('Lawn', (150, 150, .3), (0, 34, -.20), V.grass_mat()); sw = [T.box('Side', (1.35, 100, .22), (x, 34, .0), two('Pave', '#f0cdb0', '#cfa0a0', 1.4, .8)) for x in (-3.8, 3.8)]
+    for o in [st, gr] + sw: o.parent = R; W.camera_only(o)
+    Wt = M('TrimW', '#fffdf6', .5); fk = []
+    for i in range(n):
+        for sd in (-1, 1):
+            y = 1.6 + i * 10.6 + (3.0 if sd > 0 else 0); put(V.cottage((i * 2 + (sd > 0) * 5 + 2) % 8, 1 + (i + (sd > 0)) % 2), (sd * 5.5, y, 0), (0, 0, rad(-90 * sd)), 1, R, f'ct{i}{sd}')
+            put(V.cottage((i * 3 + (sd > 0) * 4) % 8, 1 + i % 2), (sd * 19, y + 4, 0), (0, 0, rad(-90 * sd)), 1, R, f'cu{i}{sd}'); put(V.tree_mesh(i + (sd > 0) * 2), (sd * 4.7, y + 5.3, 0), (0, 0, i), .85 + .1 * (i % 3), R, f'tr{i}{sd}'); put(V.tree_mesh(i + 1), (sd * 14.5, y + 1, 0), (0, 0, i * 2), 1.3, R, f'ts{i}{sd}')
+            fk += [T.box('f', (.08, .22, .72), (sd * 4.50, y - 3.9 + k * .40, .46), Wt) for k in range(8)] + [T.box('f', (.05, 3.1, .08), (sd * 4.53, y - 2.5, z), Wt) for z in (.30, .62)]
+            fk += [T.sphere('b', .42, (sd * 5.05, y + q, .34), two(f'Bsh{q > 0}', '#3f9a58', '#7fcf5c', 3, .9), (1, 1.1, .9), 12, 8) for q in (-1.4, 1.5)] + [T.sphere('bf', .07, (sd * 5.05 - sd * .40 * math.cos(a), y + q + .36 * math.sin(a), .42 + .2 * math.sin(a * 2)), M('Bfl', '#ff8fc0', .7), seg=6, ring=4) for q in (-1.4, 1.5) for a in (0, .9, -.9)]
+    put(join(fk, 'Fences'), (0, 0, 0), parent=R)
+    for i in range(8):   # street lamps
+        sd = -1 if i % 2 else 1; y = -.6 + i * 6.6; o = [T.cyl('p', .09, .06, 3.3, (0, 0, 1.65), W.Ir(), seg=10), T.cyl('p', .16, .13, .30, (0, 0, .15), W.Ir(), seg=10), T.tube('p', [(0, 0, 3.2), (-sd * .1, 0, 3.55), (-sd * .55, 0, 3.6), (-sd * .72, 0, 3.4)], .04, W.Ir()), T.sphere('l', .22, (-sd * .72, 0, 3.12), B.glow('LampP', '#ffc45a', 1.9), (1, 1, 1.15), 16, 12), T.cyl('c', .25, .06, .14, (-sd * .72, 0, 3.38), W.Ir(), seg=12)]; put(join(o, f'SLamp{i}'), (sd * 3.35, y, .1), parent=R)
+    for nm, y, sd, c in (('A', 8.4, 1, '#3f8fe8'), ('B', 21.0, -1, '#ffb02e')): q = BT.car('Car' + nm, (sd * 2.3, y, .0), 0, c); q.parent = R
+    q = BT.mailbox('MB', (3.75, 3.2, .1), -90, '#e8453c'); q.parent = R; f = []   # washing line and bunting over the street
+    for i, y in enumerate((2.6, 9.5, 17.5, 27)):
+        a, b = Vector((-5.4, y, 4.3)), Vector((5.4, y + 1.2, 4.3)); pt = lambda t: a.lerp(b, t) - Vector((0, 0, 1.0 * 4 * t * (1 - t))); f.append(T.tube('w', [pt(k / 14) for k in range(15)], .02, M('Rope', '#e8c890', .9)))
+        for k in range(13): p_ = pt((k + .7) / 14); bm = bmesh.new(); bm.faces.new([bm.verts.new(p_ + Vector((-.24, 0, 0))), bm.verts.new(p_ + Vector((.24, 0, 0))), bm.verts.new(p_ + Vector((0, 0, -.5)))]); f.append(T.mesh_obj('fl', bm, M(f'Flg{k % 6}', V.PAL[k % 6], .7)))
+    put(join(f, 'Bunting'), (0, 0, 0), parent=R); put(V.cottage(4, 2), (0, 68, 0), (0, 0, 0), 1.7, R, 'ctEnd'); return R
+def plaza(R=15.0, seed=3):
+    """Bare round stone floor over a dark drop: paving rings, worn edge, short posts with rope."""
+    r = random.Random(seed); o = [T.cyl('pl', R, R - 1.2, 2.4, (0, 4, -1.2), W.stone('PlazaS', '#6a5590', '#8a6098', '#b0788a', .5), seg=72)]; put(join(o, 'Plaza'), (0, 0, 0)); o = []; cs = [('#a884b0', '#80649a'), ('#c49aa8', '#9c7690'), ('#8f7cc0', '#6a5a9c'), ('#d8a890', '#b08088')]
+    for k in range(1, 15):
+        q0 = k * .98; m = max(6, int(q0 * 6.28 / 1.35))
+        for i in range(m):
+            a0, a1 = (i + .02 + (k % 2) * .5) / m * math.tau, (i + .98 + (k % 2) * .5) / m * math.tau
+            if r.random() < .03: continue
+            bm = bmesh.new(); z = r.uniform(.0, .035); P = [(q, a) for q, a in ((q0 - .46, a0), (q0 + .46, a0), (q0 + .46, (a0 + a1) / 2), (q0 + .46, a1), (q0 - .46, a1), (q0 - .46, (a0 + a1) / 2))]; up = [bm.verts.new((math.cos(a) * (q - (.02 if q > q0 else -.02)), 4 + math.sin(a) * (q - (.02 if q > q0 else -.02)), z)) for q, a in P]; dn = [bm.verts.new((math.cos(a) * q, 4 + math.sin(a) * q, -.10)) for q, a in P]; bm.faces.new(up); [bm.faces.new((up[j], dn[j], dn[(j + 1) % 6], up[(j + 1) % 6])) for j in range(6)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); c = r.randrange(4) if r.random() < .5 else k % 2; o.append(T.mesh_obj('pv', bm, two(f'PlzP{c}', *cs[c], 1.3, .8)))
+    o.append(T.cyl('ce', .50, .50, .10, (0, 4, -.02), two('PlzP3', *cs[3], 1.3, .8), seg=32)); n = 26
+    for i in range(n): a = i * math.tau / n; o += [B.rbox('po', (.34, .34, r.uniform(.7, 1.05)), (math.cos(a) * (R - .5), 4 + math.sin(a) * (R - .5), .42), W.stone(), None, .04, (r.uniform(-.05, .05), r.uniform(-.05, .05), a))]
+    o.append(T.tube('pr', [(math.cos(i * math.tau / 104) * (R - .5), 4 + math.sin(i * math.tau / 104) * (R - .5), .72 - .16 * abs(math.sin(i * math.pi / 4))) for i in range(105)], .035, M('Rope', '#e8c890', .9))); q = put(join(o, 'PlazaTop'), (0, 0, 0)); q.visible_shadow = False; bpy.data.objects['Plaza'].visible_shadow = False; return q
