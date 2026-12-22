@@ -223,7 +223,7 @@ def brick_wall(x0=-4.5, x1=3.7, h=3.1, seed=1):
             if not in_hole(a + s / 2, b + s / 2, 1.04): bm.faces.new((v(a, b), v(a + s, b), v(a + s, b + s), v(a, b + s)))
     o = T.mesh_obj('Mortar', bm, mo); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .19; m.offset = 0; w['mortar'] = o; bm = bmesh.new(); [bm.faces.new([bm.verts.new((HOLE[0] + math.cos(k * math.tau / 32) * 1.52, 0, max(.0, HOLE[1] + math.sin(k * math.tau / 32) * 1.48))) for k in range(32)])]; pl = T.mesh_obj('MortarPlug', bm, mo); m = pl.modifiers.new('s', 'SOLIDIFY'); m.thickness = .16; m.offset = 0; w['plug'] = pl; H['wall'] = w; return w
 def burst(w, f0, F=60, power=1.0, seed=2, floor=0.055, edge=5.0, hit=None, spread=1.0, crumbs=46):
-    """The hole bursts at f0: loose bricks fly to +Y from the hit point, bounce on `floor`, and fall into the deep past y = edge. crumbs = small chips."""
+    """The hole bursts at f0: loose bricks fly to +Y from the hit point, bounce on `floor`, and fall into the deep past y = edge. crumbs = small chips. A past f0 (hole already open) still keys the closed pose at frame 1: use kit_q1.burst_done(w) for that."""
     r = random.Random(seed); hx, hz = hit or HOLE; B.show(w['plug'], 1, True); B.show(w['plug'], f0, False)
     if crumbs and not w.get('cr'):
         w['cr'] = 1
@@ -249,7 +249,7 @@ def front_door(loc=(0, 0, 0), rz=0, parent=None, name='Door', frame=True, m=None
     R = B.empty(name, loc, parent, (0, 0, rad(rz)))
     if 'P_door' not in _P:
         Rd = m or two('DoorR', '#e2342f', '#c42430', 1.2, .45); o = [B.rbox('d', (1.1, .09, 2.25), (.55, 0, 1.13), Rd, None, .02), T.cyl('rw', .27, .27, .12, (.55, 0, 1.72), Wh(), seg=28, rot=(rad(90), 0, 0)), T.cyl('rg', .21, .21, .14, (.55, 0, 1.72), B.glow('DoorWin', '#ffcf6a', 1.25), seg=28, rot=(rad(90), 0, 0)), T.box('m1', (.03, .16, .42), (.55, 0, 1.72), Wh()), T.box('m2', (.42, .16, .03), (.55, 0, 1.72), Wh())]
-        for s in (-1, 1): o += [B.rbox('p', (.36, .03, .62), (x, s * .05, .50), two('DoorR2', '#b81f2b', '#a01826', 1.2, .5), None, .01) for x in (.32, .78)] + [T.sphere('k', .055, (.98, s * .10, 1.05), Br(), seg=14, ring=10), T.box('7a', (.15, .02, .035), (.55, s * .055, 1.30), Br()), T.box('7b', (.035, .02, .23), (.575, s * .055, 1.195), Br(), rot=(0, rad(22 * -s * -1), 0))]
+        for s in (-1, 1): o += [B.rbox('p', (.36, .03, .62), (x, s * .05, .50), two('DoorR2', '#b81f2b', '#a01826', 1.2, .5), None, .01) for x in (.32, .78)] + [T.sphere('k', .055, (.98, s * .10, 1.05), Br(), seg=14, ring=10), T.box('7a', (.165, .024, .04), (.55, s * .056, 1.315), Br()), T.box('7b', (.042, .020, .25), (.55 - s * .028, s * .056, 1.205), Br(), rot=(0, rad(-20 * s), 0))]
         _P['P_door'] = join(o, 'P_door'); f = [T.box('f', (.14, .24, 2.45), (x, 0, 1.22), Wh()) for x in (-.65, .65)] + [T.box('f', (1.6, .28, .18), (0, 0, 2.42), Wh()), T.box('f', (1.35, .34, .08), (0, 0, .02), two('Step', '#c9a07a', '#96705e', .9, .85))]; _P['P_doorf'] = join(f, 'P_doorf')
     h = B.empty(name + '_h', (-.55, 0, .04), R); put(_P['P_door'], (0, 0, 0), parent=h, name=name + '_m')
     if frame: put(_P['P_doorf'], (0, 0, 0), parent=R, name=name + '_f')
