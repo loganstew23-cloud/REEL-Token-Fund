@@ -4,8 +4,8 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 - [x] blender/world.py + space.py + look tests
 - [x] shot01.py hook, CONTRACT.md, prompts.md, AGENT_BRIEF.md (build agents launched ~08:40 UTC: q1 = 2-4, q2 = 5-8, q3 = 9-11, q4 = 12-15)
 - [ ] 4 build agents (worktrees) shots 2-15 -> review -> merge
-- render helpers (branch claude/every-volcano-frames-<x>): A 01 session_01CmyU1qNLx3BnpEsVdcZy6c | B 09 session_01CmyU1rSBAP34yN55KPHdJn | C 10 session_01CmyU1qT1EJauWs753ASBrW | D 11 session_01CmyU1oRmGUHmMPjKDi4o9w | E 02 session_01CmyU1rM8nwN5A18npFkK2d | F 03 session_01CmyU1qSKZCM74pnV6KyHor | G 04 session_01CmyU1mqTVcsnAtBPBN3Cqk
-- merged + accepted: shots 01-04, 09-11. Still building: q2 (05-08), q4 (12-15). Collect frames: scratchpad lead_pull.sh or scripts/fetch_frames.sh
+- render helpers (branch claude/every-volcano-frames-<x>): A 01 session_01CmyU1qNLx3BnpEsVdcZy6c | B 09 session_01CmyU1rSBAP34yN55KPHdJn | C 10 session_01CmyU1qT1EJauWs753ASBrW | D 11 session_01CmyU1oRmGUHmMPjKDi4o9w | E 02 session_01CmyU1rM8nwN5A18npFkK2d | F 03 session_01CmyU1qSKZCM74pnV6KyHor | G 04 session_01CmyU1mqTVcsnAtBPBN3Cqk | H 07 session_01CmyU1qosrN6deeVxyiWDEH | I 12+13 session_01CmyU1nKq3rJsuuZ9kDRWDA | A also 05, D also 06 | lead renders 14 here
+- merged + accepted: shots 01-07, 09-14. Frames in and checked: 01, 11. Still building: 08 (q2), 15 (q4). Collect frames: scratchpad lead_pull.sh or scripts/fetch_frames.sh
 - [ ] render helpers + lead, PCT=75 SPP=16, motion blur OFF -> fetch frames -> contact sheets
 - [~] sfx.json + 13 clips made (mix.wav works; recheck times against the picture)
 - [ ] assemble, captions (CRF=20 STYLE=word), few soft SFX (16 dB under voice), verify, SendUserFile + PushNotification + title/desc/tags/pinned comment (in script.md)
