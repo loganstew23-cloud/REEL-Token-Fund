@@ -16,3 +16,4 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 - 10:18 UTC: shot12 pull-back smoothed; old frames from I (c721ec5) are OLD. Redo: I 2-38, D 39-75. In and checked: 01 03 04 08 10 11 13 14.
 - 15 in and checked.
 - 10:41 UTC: all frames in and checked except 02 (helper E still rendering). Next: assemble.py, subtitles.py (CRF=20 STYLE=word), verify, send, merge main.
+- 10:57 UTC: shot02 frames 2-111 had the OLD goggles strap: redo split A 2-15, B 16-29, C 30-43, D 44-57, E 58-71, F 72-85, G 86-99, H 100-111 (E's commit da24d0d is OLD). Then assemble + deliver.
