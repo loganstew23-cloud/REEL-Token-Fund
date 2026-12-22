@@ -34,9 +34,8 @@ def gz(x, y):
     for d in _near(x, y): t = sm(1.2, -3.4, d); z = z * (1 - t) - 17.0 * t + 4.8 * sm(-.6, 2.6, d) * (1 - sm(3.6, 15.0, d)) * sm(40, 50, math.hypot(x, y))
     return z + sm(0, 90, abs(x) - 210) * 26
 def pt(x, y):
-    for d in _near(x, y):
-        if d < 17: return sm(.8, -2.4, d) - sm(-.4, 2.2, d) * (1 - sm(4.5, 14.0, d))
-    return 0.0
+    ds = list(_near(x, y)); d = min(ds) if ds else 99.          # nearest print wins (first-in-list left a hard colour seam between two close rims)
+    return sm(.8, -2.4, d) - sm(-.4, 2.2, d) * (1 - sm(4.5, 14.0, d)) if d < 17 else 0.0
 def prints(): D.gz, D.pt = gz, pt
 
 # ------------------------------------------------------------------------------------ TRENCH
@@ -52,14 +51,17 @@ def rock():
 
 def _out(h, sd): return .045 * h + _terr(h + 6 * n2(sd, h, 50., 1.), 135, 13)
 def north(u, h): e = D.edge(u); return (u, e - (_out(h, 7) + sm(0, 40, h) * (30 * abs(n2(u, h * .25, 60., 4.)) + 9 * n2(u, h, 22., 6.) + 3 * n2(u, h, 8., 3.))), gz(u, e) - h)
-def south(u, h): return (u, TR_Y - TW + (_out(h, 9) + sm(0, 40, h) * (34 * abs(n2(u, h * .25, 70., 14.)) + 9 * n2(u, h, 22., 16.))) - 24 * n2(u, 0, 90., 9.), 6 - h)
-def trench(dots=300, corals=110, fine_x=5.0):
-    m = rock(); us = [-330 + fine_x * k for k in range(int(660 / fine_x) + 1)]; hs = [0, 1, 2.5, 5] + [9 + 5.5 * k for k in range(110)] + [620 + 18 * k for k in range(61)]
+def south(u, h):
+    if h == 0: return (u, TR_Y - TW - 90, 5.9)              # lip strip that joins the far floor (no floating slab)
+    h -= .9; return (u, TR_Y - TW + (_out(h, 9) + sm(0, 40, h) * (34 * abs(n2(u, h * .25, 70., 14.)) + 9 * n2(u, h, 22., 16.))) - 24 * n2(u, 0, 90., 9.), 6 - h)
+def trench(dots=300, corals=110, near=None):
+    """near = x: extra fine wall mesh around that x (when the camera looks at the wall close up)."""
+    m = rock(); us = [-330 + 5 * k for k in range(133)] if near is None else W._lines(-330, 330, near - 48, near + 48, 1.3, 1.1, 7); hs = ([0, 1, 2.5, 5] + [9 + 5.5 * k for k in range(110)] if near is None else [0, .6, 1.4, 2.4] + [3.6 + 1.6 * k for k in range(95)] + [156 + 7 * k for k in range(66)]) + [620 + 18 * k for k in range(61)]
     _wall('TrN', north, us, hs, m); _wall('TrS', south, us[::-1], hs, m)
     for s in (-1, 1):
         def e(u, h, s=s): return (s * (D.WX + 34 - .35 * _out(h, 3 + s) - 24 * abs(n2(u, h * .25, 60., s + 20)) - 6 * n2(u, h, 20., s)), u, 12 - h)
         vs_ = [TR_Y - TW - 60 + 9 * k for k in range(int((TW + 130) / 9))]; _wall(f'TrE{s}', e, vs_[::-1] if s > 0 else vs_, hs, m)
-    T.box('TrFloor', (1400, 1500, 2), (0, TR_Y - 400, -TD), m); T.box('FarFloor', (900, 900, 2), (0, TR_Y - TW - 445, 5), D.mud_mat()); r = random.Random(3)
+    T.box('TrFloor', (1400, 1500, 2), (0, TR_Y - 400, -TD), m); T.box('FarFloor', (900, 900, 2), (0, TR_Y - TW - 505, 4.8), D.mud_mat()); r = random.Random(3)
     for k in range(dots):
         c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; h = 70 + 1350 * r.random() ** .8; q = (north if k % 3 == 0 else south)(r.uniform(-280, 280), h)
         if k % 5 == 0: s = r.choice((-1, 1)); q = (s * (D.WX - 10 - .35 * _out(h, 3 + s)), TR_Y - TW * r.random(), 12 - h)
@@ -127,7 +129,7 @@ def puddle(name, x, y, z, r, seed=0):
     bm.faces.new(vs); o = T.mesh_obj(name, bm, m); o.location = (x, y, z); return o
 
 def lamp(name, loc, col, e, r=.4):
-    d = bpy.data.lights.new(name, 'POINT'); d.energy = e; d.color = B.lin(col); d.shadow_soft_size = r; o = bpy.data.objects.new(name, d); T.link(o); o.location = loc; return o
+    d = bpy.data.lights.new(name, 'POINT'); d.energy = e; d.color = B.lin(col); d.shadow_soft_size = r; o = bpy.data.objects.new(name, d); T.link(o); o.location = loc; o.visible_glossy = False; return o      # hidden from mirrors: puddles would show a white disc
 
 def pace(F, up, slow, end, floor=.1):
     """Camera progress table u(f), 0 -> 1: speeds up over `up` frames, slows from `slow` to `end`, never fully stops (floor)."""
@@ -151,7 +153,7 @@ def garden(n, fpos, fz, seed=1, s=(.3, .8), glow=.35, clear=()):
 
 def everest(h=1350.0, R=335.0, flag=True):
     """Everest: ridged flat-shaded mountain, white snow with blue-violet rock faces and a red flag on the summit. Origin = base centre."""
-    na, nr = 150, 84; vs, fs, mi = [(0, 0, h)], [], []
+    na, nr = 150, 84; vs, fs = [(0, 0, h)], []
     def hh(a, t):
         c, s = math.cos(a), math.sin(a); px, py = c * t * 3.0, s * t * 3.0; rg = 1 - abs(math.sin(a * 1.5 + .7 + .9 * n2(px, py, 1.4, 3.))); sp = 1 - abs(n2(px, py, .55, 7.)) * 2.1; s3 = 1 - abs(n2(px, py, .22, 2.)) * 2
         z = 1 - t ** 1.12 + sm(0, .25, t) * (1 - t) ** .6 * (.24 * (rg - .55) + .08 * (sp - .55) + .03 * (s3 - .5)) + .014 * sm(0, .06, t) * (s3 - .5); return z * h
@@ -161,12 +163,10 @@ def everest(h=1350.0, R=335.0, flag=True):
     fs += [(0, 1 + k, 1 + (k + 1) % na) for k in range(na)]
     for i in range(nr - 1):
         for k in range(na): p = 1 + i * na; k2 = (k + 1) % na; fs.append((p + k, p + na + k, p + na + k2, p + k2))
-    for f in fs:
-        a, b, c = (Vector(vs[f[i]]) for i in (0, 1, 2)); n = (b - a).cross(c - a); n.normalize(); m_ = (a + b + c) / 3; mi.append(1 if abs(n.z) < .115 + .20 * n2(m_.x + m_.y, m_.z * .6, 70., 5.) + .05 * (1 - m_.z / h) and m_.z < .965 * h else 0)
-    me = bpy.data.meshes.new('Everest'); me.from_pydata(vs, [], fs)
-    for q in (('EvSnow', '#ffffff', '#e6f2ff', .16), ('EvRock', '#4f6fd0', '#8a62c4', 0)):
-        m = two(q[0], q[1], q[2], .03, .7); p = m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (.75, .88, 1, 1); p.inputs['Emission Strength'].default_value = q[3] * T.gain(); me.materials.append(_fog(m, -760, -1560, .84, '#2436a8', .6))
-    me.polygons.foreach_set('material_index', mi); o = bpy.data.objects.new('Everest', me); T.link(o)
+    me = bpy.data.meshes.new('Everest'); me.from_pydata(vs, [], fs); m = two('EvSnow', '#ffffff', '#e6f2ff', .03, .7); nt = m.node_tree; N, L = nt.nodes, nt.links; p = N['Principled BSDF']; src = p.inputs['Base Color'].links[0].from_socket
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.016, .016, .0062); L.new(tc.outputs['Object'], mp.inputs[0]); n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = 7; n.inputs['Roughness'].default_value = .62; L.new(mp.outputs[0], n.inputs['Vector'])      # rock ribs show through the snow (shader, so edges stay fine close up)
+    f = N.new('ShaderNodeMapRange'); L.new(n.outputs['Fac'], f.inputs['Value']); f.inputs['From Min'].default_value = .545; f.inputs['From Max'].default_value = .565; k = N.new('ShaderNodeMix'); k.data_type = 'RGBA'; L.new(f.outputs[0], k.inputs[0]); L.new(src, k.inputs[6]); rk = N.new('ShaderNodeValToRGB'); rk.color_ramp.elements[0].color = (*B.lin('#3f5cc4'), 1); rk.color_ramp.elements[1].color = (*B.lin('#9a72d0'), 1); rk.color_ramp.elements[0].position = .56; rk.color_ramp.elements[1].position = .68; L.new(n.outputs['Fac'], rk.inputs[0]); L.new(rk.outputs[0], k.inputs[7]); L.new(k.outputs[2], p.inputs['Base Color'])
+    L.new(k.outputs[2], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .15 * T.gain(); me.materials.append(_fog(m, -760, -1560, .84, '#2436a8', .6)); o = bpy.data.objects.new('Everest', me); T.link(o)
     if flag:
         T.cyl('evp', 2.4, 1.8, 50, (0, 0, h + 20), M('PoleW', '#ffffff'), seg=8).parent = o; bm = bmesh.new(); g = [[bm.verts.new((2 + 5 * i, 2. * math.sin(i * 1.1), h + 44 - 11 * j)) for j in (0, 1, 2)] for i in range(8)]
         for i in range(7):
@@ -176,40 +176,48 @@ def everest(h=1350.0, R=335.0, flag=True):
 
 def snow_burst(ev, f_land, h=1350.0, base=-TD, n=150, seed=5):
     """Loose snow lagging behind the falling mountain, then a white cloud ring rolling out at its foot."""
-    r = random.Random(seed); m = _fog(M('SnowPuff', '#f4f9ff', .8, emit=.12), -700, -1700, .72, '#2f47c0', .7); x0, y0 = ev.location.x, ev.location.y
+    r = random.Random(seed); m = _fog(M('SnowPuff', '#f4f9ff', .8, emit=.12), -900, -1750, .42, '#3f5ad0', .7); x0, y0 = ev.location.x, ev.location.y
     for k in range(n):
         a = r.uniform(0, 6.28); d = r.uniform(20, 260); o = T.sphere(f'sn{k}', r.uniform(1.8, 7) * r.uniform(.6, 1), (0, 0, 0), m, (1, r.uniform(.7, 1), r.uniform(.8, 2.4)), seg=8, ring=6); z = r.uniform(.15, 1.15) * h; lag = r.uniform(1.5, 6)
         for f, zz in ((1, 2700), (f_land - 11 + lag, 700 + z), (f_land + lag, base + z), (f_land + 9 + lag, base + z * .4)): A.key_obj(o, f, (x0 + math.cos(a) * d * (1.1 if f > f_land else 1), y0 + math.sin(a) * d * (1.1 if f > f_land else 1), zz))
         A.linear([o])
-    for k in range(44):
-        a = k * math.tau / 44 + r.uniform(-.05, .05); s = r.uniform(55, 105); o = T.sphere(f'sb{k}', 1, (0, 0, 0), m, seg=12, ring=8)
-        for f, q, dd, z in ((1, .001, 200, 0), (f_land, .001, 230, 0), (f_land + 2, .8, 300, 120), (f_land + 5, 1.1, 330, 300), (f_land + 11, 1.25, 350, 440)): A.key_obj(o, f, (x0 + math.cos(a) * dd, y0 + math.sin(a) * dd, base + z), None, s * q)
+    for k in range(130):
+        a = k * 2.399; s = r.uniform(16, 46); up = r.uniform(0, 1) ** 1.5; o = T.sphere(f'sb{k}', 1, (0, 0, 0), m, seg=12, ring=8)
+        for f, q, dd, z in ((1, .001, 200, 0), (f_land, .001, 230, 0), (f_land + 2, .8, 315, 60 + 160 * up), (f_land + 5, 1.1, 335 - 50 * up, 120 + 430 * up), (f_land + 11, 1.25, 350 - 60 * up, 150 + 560 * up)): A.key_obj(o, f, (x0 + math.cos(a) * dd, y0 + math.sin(a) * dd, base + z), None, s * q)
 
 def lantern(name, c, side='R', e=60, col='#ffd98a'):
     """Hand lantern with a real warm light, held by Blocky c."""
     g = B.empty(name); K_ = M('LhDark', '#2b3a5a', .5); T.cyl(name + 'b', .13, .13, .05, (0, 0, -.34), K_, seg=12).parent = g; T.cyl(name + 'g', .10, .10, .24, (0, 0, -.2), B.glow('LanternG', col, 2.6), seg=12).parent = g; T.cyl(name + 't', .14, .04, .09, (0, 0, -.04), K_, seg=12).parent = g
-    d = bpy.data.lights.new(name + 'L', 'POINT'); d.energy = e; d.color = (1, .74, .42); d.shadow_soft_size = .2; o = bpy.data.objects.new(name + 'L', d); T.link(o); o.parent = g; o.location = (0, -.05, -.62); BT.hold(c, g, side, (0, 0, -1.02)); return g
+    d = bpy.data.lights.new(name + 'L', 'POINT'); d.energy = e; d.color = (1, .74, .42); d.shadow_soft_size = .2; o = bpy.data.objects.new(name + 'L', d); T.link(o); o.parent = g; o.location = (0, 0, -.2); o.visible_glossy = False
+    for q in g.children: q.visible_shadow = False
+    BT.hold(c, g, side, (0, 0, -1.02)); return g
 
 # ------------------------------------------------------------------------------------ RAIN (D.rain stops after 1 of its 6 groups, and its wrap keys ease / jump)
-def rain(cam, look, n=3200, f_start=10, F=40, spread=34, dmax=46, v=.78, seed=3):
+def rain(cam, look, n=3200, f_start=7, F=40, spread=34, dmin=3.4, dmax=46, v=.78, seed=3):
     """Every drop falls once, straight and steady (no wrap, no jump): v = metres per key frame (12 fps unit). Streaks get thicker with
     distance so far rain still shows; none closer than 1.3 m to the lens path. cam, look = xy points at the shot start. Returns the moving empties."""
-    r = random.Random(seed); az0 = math.atan2(look[1] - cam[1], look[0] - cam[0]); m = M('RainQ3', '#dff1ff', .2, alpha=.55, emit=.40) if 0 else B.mat('RainQ3', '#d8ecff', .25, emit=.42); out = []
-    for lay, (vm, lean) in enumerate(((1.0, .03), (.9, .045), (1.12, .02))):
-        vv = v * vm; vs, fs = [], []
-        for _ in range(n // 3):
-            d = 1.3 + (dmax - 1.3) * r.random() ** 1.35; a = az0 + rad(r.uniform(-spread, spread)); x, y = cam[0] + math.cos(a) * d, cam[1] + math.sin(a) * d; R = max(.0045, .00135 * d) * r.uniform(.8, 1.2); L = r.uniform(.30, .62) * (1 + d / 60)
-            hit = f_start + (F + (.8 * d + 6) / vv - f_start) * r.random() ** .8; z = vv * hit; k = len(vs)
+    r = random.Random(seed); az0 = math.atan2(look[1] - cam[1], look[0] - cam[0]); m = B.mat('RainQ3', '#a9d2ff', .25, emit=.20); out = []; G = 6
+    for lay in range(G):                                       # 6 groups switch on one after the other: drizzle -> downpour
+        vv = v * (.9 + .05 * lay); lean = .02 + .006 * lay; vs, fs = [], []
+        for _ in range(n // G):
+            d = dmin + (dmax - dmin) * r.random() ** 1.3; a = az0 + rad(r.uniform(-spread, spread)); x, y = cam[0] + math.cos(a) * d, cam[1] + math.sin(a) * d; R = (.0026 + .00095 * d) * r.uniform(.8, 1.2); L = r.uniform(.30, .62) * (1 + d / 60)
+            z = r.uniform(0, vv * F + .8 * d + 6); k = len(vs)
             for q in (0, 1): vs += [(x + math.cos(b) * R + lean * L * q, y + math.sin(b) * R, z + L * q) for b in (0, 2.09, 4.19)]
             fs += [(k + i, k + (i + 1) % 3, k + 3 + (i + 1) % 3, k + 3 + i) for i in range(3)]
         me = bpy.data.meshes.new(f'Rain{lay}'); me.from_pydata(vs, [], fs); me.materials.append(m); o = bpy.data.objects.new(f'Rain{lay}', me); T.link(o); o.visible_shadow = False
         for f in (0, F + 2): A.key_obj(o, f, (0, 0, -vv * f))
+        for f, h in ((0, True), (f_start + 1.5 * lay, False)): o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
         out.append(o)
     return out
+def rain_fix(objs):
+    """After B.finish(): straight steady fall, hard on/off switch."""
+    for o in objs:
+        for fc in B._fcurves(o.animation_data.action):
+            for k in fc.keyframe_points: k.interpolation = 'CONSTANT' if fc.data_path == 'hide_render' else 'LINEAR'
 
 def splashes(spots, f0=12, F=40, seed=2, every=5):
     """Little crowns that pop where drops land: spots = [(x, y, z, size)]. Each one repeats with its own offset."""
-    m = B.mat('RainQ3', '#d8ecff', .25, emit=.42); r = random.Random(seed); key = 'P_splash'
+    m = B.mat('RainQ3', '#a9d2ff', .25, emit=.20); r = random.Random(seed); key = 'P_splash'
     if key not in W._P:
         o = [T.tube('sr', [(math.cos(a) * .5, math.sin(a) * .5, .02) for a in [k * math.tau / 14 for k in range(15)]], .035, m)]
         for k in range(6): a = k * math.tau / 6; e = T.cyl('sc', .03, .012, .42, (math.cos(a) * .42, math.sin(a) * .42, .20), m, seg=5); e.rotation_euler = Vector((math.cos(a) * .6, math.sin(a) * .6, 1)).to_track_quat('Z', 'Y').to_euler(); o += [e, T.sphere('sd', .05, (math.cos(a) * .58, math.sin(a) * .58, .5), m, seg=6, ring=4)]
@@ -222,3 +230,17 @@ def splashes(spots, f0=12, F=40, seed=2, every=5):
             f += every + r.uniform(0, 2.5)
         out.append(o)
     return out
+
+def dress_ends(ks):
+    """Lit windows, frames, flower boxes and ribs on the bare short sides of inner container homes hm<k> (they face the camera in shot 12)."""
+    Y, Wh = M('WinWarm', '#ffd98a', .5, emit=1.1), M('LgWhite', '#fdfdfb', .5); r = random.Random(7)
+    for k in ks:
+        g = 0
+        while bpy.data.objects.get(f'hm{k}g{g}'):
+            p = bpy.data.objects[f'hm{k}g{g}']; c = bpy.data.objects[f'hm{k}b{g}'].data.materials[0]; nm = f'hm{k}{g}'
+            for s in (-1, 1):
+                for y in (-1.45, -1.1, 1.1, 1.45): T.box(nm + 'er', (.10, .14, 2.4), (s * 3.72, y, 1.35), bpy.data.materials.get('ContD' + c.name[4:], c)).parent = p
+                T.box(nm + 'ef', (.12, 1.62, 1.5), (s * 3.72, 0, 1.55), Wh).parent = p; T.box(nm + 'ew', (.12, 1.36, 1.24), (s * 3.76, 0, 1.55), Y).parent = p
+                T.box(nm + 'em', (.14, .08, 1.24), (s * 3.78, 0, 1.55), Wh).parent = p; T.box(nm + 'en', (.14, 1.36, .08), (s * 3.78, 0, 1.55), Wh).parent = p; B.rbox(nm + 'eb', (.42, 1.6, .3), (s * 3.95, 0, .66), M('BenchW', '#e08a3c', .6), p, .04)
+                for q in range(4): T.sphere(nm + 'eq', .19, (s * 3.97, -.6 + q * .4, .88), M(f'Flw{q % 3}', ['#ff5d8f', '#ffd23f', '#5fe08a'][q % 3], .6), seg=10, ring=8).parent = p
+            g += 1

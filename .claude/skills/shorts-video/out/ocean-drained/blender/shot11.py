@@ -9,11 +9,11 @@ from mathutils import Vector
 import toolkit as T, blocky as B, blocky_town as BT, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 FRAMES = 34; KEYF = dict(a=1, b=18, c=34); rad = math.radians
-s = D.setup('deep', spp, pct); K.FOG[:] = [-12, -330, .97]; K.prints(); D.ground(); D.walls(); K.town(); D.flora(420, y=(-318, 300), seed=2, s=(1.5, 5.0)); K.trench(200, 60); K.spur()
+s = D.setup('deep', spp, pct); K.FOG[:] = [-3, -66, .97]; K.prints(); D.ground(); D.walls(); K.town(); D.flora(420, y=(-318, 300), seed=2, s=(1.5, 5.0)); K.trench(260, 60, near=K.SP_X); K.spur()
 sz, gz = K.spz, K.gz; tip = K.spine(.955)
 # ---- camera: one backward glide, slows down at the end
 U = K.pace(FRAMES, 5, 12, 33, .12)
-END = Vector((tip.x - 2.0, tip.y - 14.5, tip.z + 16.0)); START = Vector((96, -262, 108))
+END = Vector((tip.x - 1.6, tip.y - 11.5, tip.z + 14.0)); START = Vector((96, -262, 108))
 def path(f):
     u = min(1, U(f)); loc = START.lerp(END, u); loc.z = START.z + (END.z - START.z) * u ** 1.5; el = rad(-39 + 6 * u); az = rad(8 - 21 * u)
     d = Vector((-math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))); return loc, loc + d * 60, 23 - 3 * u
@@ -30,6 +30,16 @@ while len(q) < 420:                                            # small sea life 
 it = iter(q); K.garden(400, lambda r: next(it), gz, 4, (.8, 3.0), .5)
 for k in range(46):                                            # broken slabs torn up round the heel of the first print + along the lip
     x = r.uniform(-60, 190); y = D.edge(x) + r.uniform(1, 9); W.put(W.rock_mesh(r.randrange(6)), (x, y, gz(x, y)), (r.uniform(-.6, .6), r.uniform(-.6, .6), r.uniform(0, 6)), r.uniform(1.2, 5.5))
+for k in range(70):                                            # glowing eyes-like dots on the near wall; most blink off as we look down
+    c = K.BIO[k % 4]; q = K.north(K.SP_X + r.uniform(-60, 60), r.uniform(16, 130)); o = T.sphere(f'nd{k}', r.uniform(.22, .6), (q[0], q[1] - .4, q[2]), B.glow(f'Bio{c}', c, 2.4), seg=10, ring=8)
+    if k % 3: f = r.uniform(25, 32); A.key_obj(o, 1, None, None, 1); A.key_obj(o, f, None, None, 1); A.key_obj(o, f + .8, None, None, .001)
+for i, (px, py, _) in enumerate(D.PRINTS[:4]):                  # squashed sea life + pools on the print floors
+    def inp(r, px=px, py=py):
+        while True:
+            x, y = px + r.uniform(-40, 40), py + r.uniform(-60, 62)
+            if gz(x, y) < -16.3: return x, y
+    K.garden(110, inp, gz, 30 + i, (.7, 2.6), .5)
+    for k in range(5): x, y = inp(r); K.puddle(f'pp{i}{k}', x, y, gz(x, y) + .05, r.uniform(2, 5), k + i)
 P = lambda c, f, x, y, rz, pose='stand', e=None, **o: A.plant(c, f, (x, y, sz(x, y)), rz, pose, e, **o)
 m = W.me(); x, y = tip.x - .2, tip.y + .5
 P(m, 1, x, y, 172, 'stand', 'flat', head=(4, 0, 0)); P(m, 14, x, y, 172, 'point', None, ra=(70, 0), head=(6, -10, 0)); P(m, 20, x, y, 172, 'point', 'worried', ra=(62, -4), head=(8, 0, 0)); P(m, 23, x, y, 172, 'stand', None, head=(0, 46, 0), la=(6, 20), ra=(10, 20))
