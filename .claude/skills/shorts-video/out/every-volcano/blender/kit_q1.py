@@ -217,15 +217,15 @@ class Rope:
         m = m or M('Rope', '#e8c890', .9); k = f'P_seg{r}{m.name}'
         if k not in W._P: W._P[k] = W.join([T.cyl('s', r, r, 1.0, (0, 0, 0), m, seg=8), T.sphere('b', r, (0, 0, .5), m, seg=8, ring=6)], k)
         s.n = n; s.o = [W.put(W._P[k], (0, 0, 0), parent=parent, name=f'{name}{j}') for j in range(n)]
-    def pts(s, f, P):
+    def pts(s, f, P, fix=None):
         P = [Vector(p) for p in P]; L = [0]
         for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
         def at(d):
             for i in range(len(P) - 1):
                 if d <= L[i + 1] or i == len(P) - 2: return P[i].lerp(P[i + 1], (d - L[i]) / max(1e-6, L[i + 1] - L[i]))
-        q = [at(L[-1] * j / s.n) for j in range(s.n + 1)]
+        q = [at(L[-1] * j / s.n) for j in range(s.n + 1)]; q = [fix(v) for v in q] if fix else q
         for j, o in enumerate(s.o):
-            d = q[j + 1] - q[j]; o.location = (q[j] + q[j + 1]) / 2; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler('XYZ', o.rotation_euler); o.scale = (1, 1, max(.001, d.length))
+            d = q[j + 1] - q[j]; o.location = (q[j] + q[j + 1]) / 2; u = d.normalized(); b = math.atan2(u.x, u.z); b += math.tau * round((o.rotation_euler.y - b) / math.tau); o.rotation_euler = (math.asin(max(-1, min(1, -u.y))), b, 0); o.scale = (1, 1, max(.001, d.length))
             for c in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(c, frame=f)
 def sag(a, b, s, n=8):
     a, b = Vector(a), Vector(b); return [a.lerp(b, k / n) - Vector((0, 0, s * 4 * (k / n) * (1 - k / n))) for k in range(n + 1)]
