@@ -41,7 +41,7 @@ REST = dict(ra=(50, -8), re=92, la=(10, 14), le=20); BITE = dict(ra=(66, -22), r
 P(1, 'smile', head=(2, 0, 0), lk=78, rk=92, **REST); P(4, 'open', head=(6, -4, 0), lk=86, rk=84, **BITE); P(6, 'happy', head=(4, -4, 0), lk=92, rk=76, **BITE)
 for k, f in enumerate((8, 10, 12)): P(f, None, head=((-3, 5)[k % 2], 0, (5, -5)[k % 2]), lk=(84, 78, 84)[k], rk=(86, 92, 86)[k], **REST)
 P(14, 'flat', head=(0, 0, 0), lk=84, rk=84, **REST); P(18, 'meh', head=(2, 24, 5), lk=84, rk=84, ra=(46, -4), re=86, la=(12, 14), le=22); P(21, 'meh', head=(1, -26, -5), lk=83, rk=85, ra=(46, -4), re=86, la=(12, 14), le=22)
-P(27, 'flat', head=(-2, -6, 0), lk=84, rk=84, ra=(46, -4), re=86, la=(12, 14), le=22); P(32, 'worried', head=(-14, 10, 4), lk=86, rk=82, ra=(42, 0), re=78, la=(16, 18), le=26); P(37, 'worried', head=(-10, 20, 3), body=(-2, 4, 0), lk=84, rk=84, ra=(40, 2), re=76, la=(20, 20), le=30)
+P(27, 'flat', head=(-2, -6, 0), lk=84, rk=84, ra=(46, -4), re=86, la=(12, 14), le=22); P(32, 'open', head=(-14, 10, 4), lk=86, rk=82, ra=(42, 0), re=78, la=(16, 18), le=26); P(37, 'open', head=(-10, 20, 3), body=(-2, 4, 0), lk=84, rk=84, ra=(40, 2), re=76, la=(20, 20), le=30)
 P(44, 'shock', head=(-10, 38, 2), body=(-3, 10, 0), lk=86, rk=86, ra=(38, 6), re=72, la=(30, 26), le=40); P(49, None, head=(-15, 50, 2), body=(-5, 14, 0), lk=88, rk=88, ra=(38, 8), re=70, la=(36, 32), le=46); P(54, None, head=(-16, 54, 2), body=(-5, 15, 0), lk=87, rk=88, ra=(38, 8), re=70, la=(36, 32), le=46)
 # ---- two sleepy crew: heads sink, one jerks awake, both stare up at the end
 hats = ['#ff7a2f', '#3f8fe8']; sh = [('#ffb02e', '#4a3a72', '#8d5a3a'), ('#3f8fe8', '#5a4030', '#c98d5e')]

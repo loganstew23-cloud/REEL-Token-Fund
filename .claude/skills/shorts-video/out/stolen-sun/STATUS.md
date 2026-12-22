@@ -3,3 +3,4 @@
 - 2026-12-22 user: first hook looked like the ocean video (beach). Place changed to an island TOWER CITY; hook = lunch on a steel beam. Old beach hook kept in `blender/old/`. Hook pictures sent.
 - Order: voice > words > world.py > shot01 > 4 build agents (02-04, 05-08, 09-11, 12-15) > sfx > helpers render > lead_pull > assemble > captions (STYLE=word) > check > send > one merge to main.
 - 2026-12-22 22:00 UTC shot 01 final script done (frames given to a cloud helper), sfx + sfx.json made, 4 build agents running. Restart time if powered off: 8:30 pm Central.
+- 23:07 UTC all shots but 04 built and merged. Rendered + checked: 01, 12, 15. Jobs: A 02, B+C 09, D 10, E 11 (61-123), F 03, G 13, H 07, I 14, lead 11 (2-60). To give out: 05 (2-79), 06 (2-79), 08 (2-43), 04 (2-85). TODO lead: redo shot 15 frames 64-87 (face 'open' instead of 'worried'), after shot 11.
