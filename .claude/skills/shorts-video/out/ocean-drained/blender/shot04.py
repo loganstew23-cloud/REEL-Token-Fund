@@ -15,7 +15,7 @@ rg = K.far_shelf(-1400); rg.inputs['From Min'].default_value = -900; rg.inputs['
 gz = W.gz; Z0 = gz(0, CY)
 G = lambda x, y, dz=0.0: Vector((x, CY + y, gz(x, CY + y) + dz))          # shot space: +x = away from the camera, +y = screen left
 def path(f):
-    t = (f - 1) / 60.0; g = .26 * K.soft(t, .1) + .74 * K.soft((f - 25) / 34.0, .34); d = 4.0 * (92.0 / 4.0) ** g; el = rad(9 + 32 * K.sm(.10, .95, g)); az = rad(5 - 3 * g)
+    t = (f - 1) / 60.0; g = .26 * K.soft(t, .1) + .74 * K.soft((f - 21) / 38.0, .34); d = 4.0 * (92.0 / 4.0) ** g; el = rad(17 + 24 * K.sm(.10, .95, g)); az = rad(5 - 3 * g)
     tg = Vector((K.lerp(.15, 2.0, g), CY + .20 - .15 * g, Z0 + 1.02)); loc = tg + Vector((-math.cos(az) * math.cos(el), -math.sin(az) * math.cos(el), math.sin(el))) * d
     pit = -el * (1 - .52 * K.sm(.25, 1, g)); look = loc + Vector((math.cos(az) * math.cos(pit), math.sin(az) * math.cos(pit), math.sin(pit))) * 10; return loc, look, 28 - 1.5 * g
 # ---------------------------------------------------------------- cast + props first (small scene = fast foot solves)
@@ -28,15 +28,17 @@ for o in list(ch.children):
 for f, z in ((1, -.34), (16.5, -.34), (19, .06), (20.5, 0)): A.key_obj(heap, f, loc=(0, 0, z))
 for f, v in ((1, 0), (14.5, 0), (15.5, -9), (16.5, -4), (18.8, -116), (21, -98), (23, -103), (26, -101)): A.key_obj(lid, f, rot=(v, 0, 0))
 gl = bpy.data.lights.new('gold', 'POINT'); gl.color = (1.0, .68, .22); gl.shadow_soft_size = .25; go = bpy.data.objects.new('gold', gl); T.link(go); go.location = G(CH[0] - .1, CH[1] + .1, 1.25)
-for f, e in ((1, 0), (16, 0), (19, 190), (22, 130), (26, 160), (32, 140), (61, 140)): gl.energy = e; gl.keyframe_insert('energy', frame=f)
+for f, e in ((1, 0), (16, 0), (19, 130), (22, 90), (26, 110), (32, 100), (61, 100)): gl.energy = e; gl.keyframe_insert('energy', frame=f)
+g2_ = bpy.data.lights.new('gold2', 'POINT'); g2_.color = (1.0, .66, .20); g2_.shadow_soft_size = .3; o2 = bpy.data.objects.new('gold2', g2_); T.link(o2); o2.location = G(-.62, .12, 1.22)      # the glow that reaches my face
+for f, e in ((1, 0), (16, 0), (19, 105), (22, 75), (26, 90), (61, 80)): g2_.energy = e; g2_.keyframe_insert('energy', frame=f)
 K.coins('cn', G(CH[0], CH[1], .85), 18.6, 18)
 m = W.me(); MX, MY, MR = .10, .82, -26
 Q(m, 1, MX, MY, MR, 'stand', 'open', ra=(52, 4), re=18, la=(48, -12), le=30, body=(16, 0, 0), head=(12, -10, 0)); Q(m, 7, MX, MY, MR, 'stand', None, ra=(56, 0), re=14, la=(52, -16), le=26, body=(20, 0, 0), head=(14, -4, 0)); Q(m, 11, MX, MY, MR, 'stand', 'determined', ra=(50, 2), re=20, la=(48, -12), le=30, body=(22, 0, 0), head=(16, -6, 0)); Q(m, 14.5, MX, MY, MR, 'stand', None, ra=(46, 2), re=24, la=(44, -12), le=34, body=(25, 0, 0), head=(16, -4, 0))
-Q(m, 18.6, MX, MY + .04, MR, 'stand', 'shock', ra=(128, 6), re=8, la=(118, -4), le=12, body=(-8, 0, 0), head=(4, -8, 0)); Q(m, 21, MX, MY + .06, MR, 'stand', None, ra=(34, 66), re=80, la=(34, 66), le=80, body=(6, 0, 0), head=(20, -8, 0)); Q(m, 24, MX, MY + .06, MR - 6, 'stand', 'grin', ra=(26, 70), re=85, la=(26, 70), le=85, body=(8, 0, 0), head=(16, -12, 0))
+Q(m, 18.6, MX, MY + .04, MR, 'stand', 'shock', ra=(128, 6), re=8, la=(118, -4), le=12, body=(-8, 0, 0), head=(4, -8, 0)); Q(m, 21, MX, MY + .06, MR, 'stand', None, ra=(30, 70), re=80, la=(8, 82), le=70, body=(6, 0, 0), head=(20, -8, 0)); Q(m, 24, MX, MY + .06, MR - 6, 'stand', 'grin', ra=(26, 70), re=85, la=(6, 84), le=75, body=(8, 0, 0), head=(16, -12, 0))
 for i, f in enumerate((28, 32, 36, 40, 44, 48, 52, 56, 61)): Q(m, f, MX, MY + .06, MR - 10, 'cheer', None, ra=(20, 150 - 25 * (i % 2)), la=(20, 150 - 25 * (i % 2)), head=(-6, -10, 5 if i % 2 else -5), lift=.02)
 m.face(27, 'grin')
 # digger, right of the chest
-dg = W.beach_folk(5); DX, DY = 3.1, -2.05; sh = K.shovel('dgs', '#ff5d8f', 1.25)
+dg = W.beach_folk(5); DX, DY = 4.0, -2.0; sh = K.shovel('dgs', '#ff5d8f', 1.25)
 for i in range(6):
     f = 1 + i * 10
     Q(dg, f, DX, DY, -62, 'stand', None, la=(58, -10), ra=(30, -8), le=20, re=50, ll=(26, 0), rl=(-14, 0), lk=30, rk=10, body=(26, -12, 0), head=(-4, 0, 0)); Q(dg, f + 3, DX, DY, -62, 'stand', None, la=(44, -10), ra=(20, -8), le=20, re=60, ll=(32, 0), rl=(-16, 0), lk=42, rk=14, body=(36, -14, 0), head=(-8, 0, 0)); Q(dg, f + 6, DX, DY, -62, 'stand', None, la=(92, -4), ra=(66, 0), le=20, re=40, ll=(14, 0), rl=(-16, 0), lk=12, rk=10, body=(-4, 22, 0), head=(-6, 16, 0))
@@ -55,7 +57,7 @@ def runner(i, p0, p1, fe, per, e, name=None, side=None, col='#ffd23f'):
     rz = math.degrees(math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])))
     for j, f in enumerate(range(fe + 2, 62, 4)): Q(c, f, *p1, rz, 'cheer' if j % 2 else 'scream', None, lift=.02)
     return c
-RUN = [((5.6, -4.4), (9.8, .9)), ((4.6, -6.4), (8.4, -.7)), ((8.6, -6.6), (12.0, -1.2)), ((7.4, 6.2), (11.6, 1.6))]
+RUN = [((5.6, -1.5), (10.4, 1.9)), ((5.2, -3.0), (10.0, .4)), ((8.4, -5.2), (12.4, -.6)), ((7.4, 6.2), (11.6, 1.6))]
 runner(0, *RUN[0], 33, 6, 'yell', None, 'R'); runner(2, *RUN[1], 35, 5, 'grin'); runner(7, *RUN[2], 33, 5, 'grin'); runner(4, *RUN[3], 31, 6, 'open')
 B.finish()
 def cup(f):
@@ -68,8 +70,8 @@ K.follow(sh, sho, 1, 61, .5)
 print('cast', time.time() - t0)
 # ---------------------------------------------------------------- sets
 W.terrain(x=(-150, 1900), y=(-1250, -60), fx=(-14, 34), fy=(CY - 24, CY + 24), fine=.6); K.crisp_sand(18)
-CL = [(q[0], q[1], 1.7) for q in K.lane(path, 40, 1)] + [(-2.2, CY + .2, 1.6)] + [(0, CY, 1.9), (3.1, CY - 2.05, 1.3), (4.7, CY + 3.0, 1.4)] + [(K.lerp(p[0], q[0], t / 5), CY + K.lerp(p[1], q[1], t / 5), .9) for p, q in RUN for t in range(6)]
-WR = [(19, 6.5, 118, 12, 1.0, 0), (27, -11, 62, -15, 1.1, 1), (4, 23, 20, 17, 1.0, 2), (10, -22, 155, -13, 1.05, 3), (-14, -13.5, 80, 20, .8, 0), (46, 14, 40, 14, 1.25, 3), (52, -26, 110, -12, 1.2, 2)]; r = random.Random(11); x = 62.0
+CL = [(q[0], q[1], 1.7) for q in K.lane(path, 40, 1)] + [(-2.2, CY + .2, 1.6)] + [(0, CY, 1.9), (4.0, CY - 2.0, 1.3), (4.7, CY + 3.0, 1.4)] + [(K.lerp(p[0], q[0], t / 5), CY + K.lerp(p[1], q[1], t / 5), .9) for p, q in RUN for t in range(6)]
+WR = [(19, 6.5, 118, 12, 1.0, 0), (27, -11, 62, -15, 1.1, 1), (4, 23, 20, 17, 1.0, 2), (10, -22, 155, -13, 1.05, 3), (-13, -21.5, 80, 20, .85, 0), (46, 14, 40, 14, 1.25, 3), (52, -26, 110, -12, 1.2, 2)]; r = random.Random(11); x = 62.0
 while x < 1600:
     hw = .47 * (x + 45) + 12; n = 6; sp = 2 * hw / n
     for j in range(n):
@@ -99,4 +101,5 @@ st = K.shovel('stk', '#19c8c0', 1.2); st.location = G(-.75, -1.62, -.12); st.rot
 cam = T.camera((0, CY, 2), (10, CY, 2), 28); K.cam_keys(cam, path, FRAMES); B.finish(); A.linear([cp, sh])
 print('build', time.time() - t0)
 if os.environ.get('RTHREADS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ['RTHREADS'])
+A.lean_paths(s, 1)
 A.render_block(s, mode, KEYF, __file__); print('total', time.time() - t0)

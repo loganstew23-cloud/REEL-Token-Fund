@@ -70,4 +70,5 @@ cam = T.camera((0, -6, 2), (0, 3, 1.5), 28); K.cam_keys(cam, path, FRAMES);
 B.finish(); A.linear([bk, sh])
 print('build', time.time() - t0)
 if os.environ.get('RTHREADS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ['RTHREADS'])
+A.lean_paths(s, 1)
 A.render_block(s, mode, KEYF, __file__); print('total', time.time() - t0)

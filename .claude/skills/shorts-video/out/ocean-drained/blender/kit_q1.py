@@ -227,3 +227,21 @@ def coins(name, pt, f, n=16, seed=2):
         for ff, t in ((1, 0), (f0 - .01, 0), (f0, .02), (f0 + 2, .28), (f0 + 4, .55), (f0 + 6, .82), (f0 + 7.4, 1.0)):
             o.location = p0 + Vector((math.cos(a) * d * t, math.sin(a) * d * t, 4 * h * t * (1 - t) - .55 * t)); o.rotation_euler = (sp * t, sp * .6 * t, 0); o.scale = (.001,) * 3 if t in (0, 1.0) else (1, 1, 1)
             for ch in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(ch, frame=ff)
+
+def deep_glow(cam_pose, n=90, top=-330, seed=3, size=.0032):
+    """Glowing sea gardens exactly where the lens looks into the dark: rays from the final camera pose (loc, look, lens) onto cliff, spires and floor; hits deeper than `top` get a small cluster of glowing dots."""
+    from mathutils.bvhtree import BVHTree
+    loc, look, le = cam_pose; loc = Vector(loc); M_ = (Vector(look) - loc).to_track_quat('-Z', 'Y').to_matrix(); trees = []
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and not o.name.endswith('top') and o.name.startswith(('Cliff', 'Spire', 'AbyssFloor')): trees.append(BVHTree.FromPolygons([o.matrix_basis @ v.co for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]))
+    r = random.Random(seed); k = t = 0
+    while k < n and t < n * 40:
+        t += 1; u, v = r.uniform(-.5, .5), r.uniform(-.5, .5); d = (M_ @ Vector((u * 36 * 9 / 16 / le, v * 36 / le, -1))).normalized(); best = None
+        for b in trees:
+            h = b.ray_cast(loc, d)
+            if h[0] and (best is None or h[3] < best[3]): best = h
+        if not best or best[0].z > top or r.random() > .25 + .75 * sm(top, top - 450, best[0].z): continue
+        c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][r.randrange(4)]; R = best[3] * size
+        for j in range(r.choice((1, 3, 5))): T.sphere(f'dgl{k}{j}', R * r.uniform(.35, 1.0) * (1 if j == 0 else .5), best[0] - d * R * 1.5 + Vector((r.gauss(0, 3), 0, r.gauss(0, 3))) * R * (1 if j else 0), B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
+        k += 1
+    return k
