@@ -35,7 +35,7 @@ r = random.Random(4)
 for j, (x, y, z, i, rz) in enumerate(((44, 34, 7, 1, -20), (54, 62, -10, 5, -10), (34, 74, 16, 6, 10), (60, 90, 24, 8, -14), (0, 72, 12, 7, 12), (-9, 46, -9, 3, 18), (-24, 74, 2, 2, 20), (-16, 104, 26, 9, 8), (22, 110, 32, 0, 0), (44, 128, 4, 4, -8), (-40, 118, 14, 1, 16), (78, 130, 10, 2, -20), (6, 150, 14, 8, 4), (-50, 160, 34, 5, 12))):
     o = W.float_house(i, (x, y, z), 1.0, rz, name=f'c{j}'); W.bob(o, F, j * 1.7, .3, .9); Q.wavers([(-3.2 + 2.6 * q + r.uniform(-.5, .5), -1.5, 0, r.uniform(-25, 25)) for q in range(3)], j * 5, 1.1, o)
 for j, (p, q) in enumerate((((44, 32, 14), (32, 38, 13)), ((8, 40, 12), (-9, 45, 1)))): Q.bunting(p, q, 1.6, 24, .8 if j < 2 else .42, None, f'bt{j}', j)
-Q.basket(6, (18.9, 1.4, -1.9), .9, F, (.4, 0, .8)); Q.basket(7, (36, 22, -7), 1.0, F, (-2, 0, 2)); Q.basket(8, (2, 30, 7), 1.0, F, (3, 0, 1))
+Q.basket(6, (17.7, 2.9, -1.4), .74, F, (.4, 0, .8)); Q.basket(7, (36, 22, -7), 1.0, F, (-2, 0, 2)); Q.basket(8, (2, 30, 7), 1.0, F, (3, 0, 1))
 W.city(F, 100, 5, False, False, False)
 # ---- our house: winch on the look-out deck, crater right below
 h = W.my_house(fly=True); P = W.porch_set(h); Q.side_deck(h); w = Q.winch(h); WX = 9.2
