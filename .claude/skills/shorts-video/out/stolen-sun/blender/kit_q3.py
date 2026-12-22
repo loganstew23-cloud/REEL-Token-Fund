@@ -449,13 +449,16 @@ def sled(name='Sled', L=1.12, w=.46):
     for i in range(3): parts.append(_apply(B.rbox('sp', (w / 3 - .012, L - .10, .035), ((i - 1) * w / 3, -L / 2, .19), Rd if i != 1 else Wd, None, .012)))
     for y in (-.16, -L * .5, -L + .20): parts.append(_apply(B.rbox('sc', (w + .03, .07, .035), (0, y, .155), Wd, None, .01)))
     for s in (-1, 1): parts += [T.tube('sr', [(s * w * .46, 0, .02), (s * w * .46, -L * .5, .02), (s * w * .46, -L * .84, .02), (s * w * .46, -L * .98, .07), (s * w * .46, -L * 1.03, .17), (s * w * .46, -L * .97, .235)], .021, G())] + [T.cyl('sq', .016, .016, .14, (s * w * .46, y, .09), G(), seg=8) for y in (-.16, -L * .5, -L + .20)]
-    put(join(parts, name + 'M'), (0, 0, 0), parent=e); return e
+    parts.append(T.tube('sc', [(-w * .30, -L + .06, .215), (-w * .22, -L - .10, .26), (0, -L - .16, .28), (w * .22, -L - .10, .26), (w * .30, -L + .06, .215)], .02, rope_mat())); put(join(parts, name + 'M'), (0, 0, 0), parent=e); return e
 def tear_mat():
     if 'StarTear' in B._M: return B._M['StarTear']
-    g = mk('StarTear'); lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; fc = lw.outputs['Facing']; vt = g.N.new('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'; g.L.new(g.g.outputs['Normal'], vt.inputs[0]); q = g.xyz(vt.outputs[0]); hl = g.math('MULTIPLY', g.rng(g.math('SQRT', g.math('ADD', g.math('POWER', g.math('ADD', q['X'], .38), 2.0), g.math('POWER', g.math('SUBTRACT', q['Y'], .62), 2.0))), .24, .17), 1.0)
+    g = mk('StarTear'); lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; fc = lw.outputs['Facing']; vt = g.N.new('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'; g.L.new(g.g.outputs['Normal'], vt.inputs[0]); q = g.xyz(vt.outputs[0]); hl = g.math('MULTIPLY', g.rng(g.math('ABSOLUTE', g.math('ADD', q['X'], .34)), .22, .15), g.rng(g.math('ABSOLUTE', g.math('SUBTRACT', q['Y'], .60)), .14, .08))
     c = g.ramp(fc, [(0, '#bff0ff'), (.45, '#6fcbff'), (.80, '#3f8cf0'), (1, '#e8fbff')]); c = g.mix(hl, c, '#ffffff'); em = g.N.new('ShaderNodeEmission'); g.L.new(c, em.inputs['Color']); em.inputs['Strength'].default_value = .62 * T.gain(); tr = g.N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.80, .93, 1, 1); mx = g.N.new('ShaderNodeMixShader'); g.L.new(g.math('MAXIMUM', g.rng(fc, .15, .95, .34, .92), hl), mx.inputs[0]); g.L.new(tr.outputs[0], mx.inputs[1]); g.L.new(em.outputs[0], mx.inputs[2]); g.L.new(mx.outputs[0], g.N['Material Output'].inputs['Surface']); return g.m
-def tear(F, L=1.7, w=.95, h=.62):
+def tear(F, L=1.55, w=.95, h=.60):
     """A tear as big as a bathtub, lying on the floor; front (round) end to -Y. Returns root at its front foot."""
     e = B.empty('Tear'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=28, radius=1.0)
-    for v in bm.verts: t = max(0.0, min(1.0, (v.co.y + 1) / 2)); k = 1 - .62 * t ** 1.6; v.co = Vector((v.co.x * w / 2 * k, (v.co.y + 1) * L / 2, max(0, (v.co.z * .62 + .38)) * h * (1 - .55 * t ** 1.5)))
-    o = T.mesh_obj('TearM', bm, tear_mat(), smooth=True); o.parent = e; o.visible_shadow = False; _wave(o, F, lambda co: (co.y * 5.0, Vector((co.x * .10, 0, co.z * .13))), 7); return e
+    def sh(p): t = max(0.0, min(1.0, (p.y + 1) / 2)); k = 1 - .62 * t ** 1.6; return Vector((p.x * w / 2 * k, (p.y + 1) * L / 2, max(0, (p.z * .62 + .38)) * h * (1 - .55 * t ** 1.5)))
+    for v in bm.verts: v.co = sh(v.co)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = T.mesh_obj('TearM', bm, tear_mat(), smooth=True); o.parent = e; o.visible_shadow = False; _wave(o, F, lambda co: (co.y * 5.0, Vector((co.x * .10, 0, co.z * .13))), 7)
+    for d, r_ in (((.40, .05, .90), .042), ((.60, .22, .66), .022), ((-.55, -.1, .80), .022)): n = Vector(d).normalized(); q = T.sphere('TearGl', r_, sh(n) * 1.01, glow_c('#ffffff', .95), (1.25, 1.5, .5), 16, 10); q.parent = e; q.visible_shadow = False      # painted glints
+    return e
