@@ -19,12 +19,20 @@ G = lambda: M('HallGold', '#ffc24a', .30, .40, .14)
 Brs = lambda: M('HallBrass', '#f0ae3c', .3, .4, .12)
 
 # ==================================================================================== scene
-def start(spp, pct, F, azim=0, elev=52, e=1.2, c=(.86, .80, 1.0)):
-    _P.clear(); s = W.setup('hall', spp, pct); T.anim_setup(F); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '2')); s.cycles.transparent_max_bounces = 14
+def start(spp, pct, F, azim=0, elev=52, e=1.2, c=(.86, .80, 1.0), amb=.55):
+    _P.clear(); q = list(W.MODES['hall']); q[5] = amb; W.MODES['hall'] = tuple(q); s = W.setup('hall', spp, pct); T.anim_setup(F); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '2')); s.cycles.transparent_max_bounces = 14
     key_dir(azim, elev, e, c); return s
 def key_dir(azim, elev=52, e=1.2, c=(.86, .80, 1.0)):
     """Soft key light: azim 0 = from -Y (behind a walker to +Y), 180 = from +Y."""
     o = W.H['sun']; o.rotation_euler = (rad(90 - elev), 0, rad(azim)); o.data.energy = e; o.data.color = c; o.data.angle = rad(8)
+def dim(k):
+    """Turn down the self-glow of walls, floor, carpet and shelf backs (call before finish): the door light then rules."""
+    for n, m in B._M.items():
+        if n.startswith(('Hall', 'PlumWood', 'Storm', 'Cub', 'Gate', 'Door')) and n != 'HallGold':
+            for q in m.node_tree.nodes:
+                if q.type == 'BSDF_PRINCIPLED': q.inputs['Emission Strength'].default_value *= k
+                elif q.type == 'EMISSION' and n in ('CubGlow', 'HallVault'):
+                    if q.inputs['Strength'].is_linked: l = q.inputs['Strength'].links[0]; s = l.from_socket; x = m.node_tree.nodes.new('ShaderNodeMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = k; m.node_tree.links.new(s, x.inputs[0]); m.node_tree.links.new(x.outputs[0], q.inputs['Strength'])
 def ghost(o, shadow=True):
     """Seen by camera and mirrors only: lets the soft ambient light through."""
     o.visible_diffuse = False; o.visible_shadow = not shadow; return o
@@ -78,7 +86,7 @@ def carpet_mat():
     c = g.mix(g.rng(g.noise(P, 1.2, 4), .35, .65), '#c4184f', '#e0305e'); c = g.mix(g.rng(d, 1.03, 1.0), c, '#5b2fc0'); c = g.mix(inside(d, .90, .97), c, '#ffc24a'); c = g.mix(g.rng(m('ABSOLUTE', m('SUBTRACT', d, .74)), .035, .02), c, '#2fd0c0'); c = g.mix(st, c, '#ffd862')
     ty2 = m('SUBTRACT', m('FRACT', m('ADD', m('DIVIDE', q['Y'], 3.0), .5)), .5); r2 = m('SQRT', m('ADD', m('POWER', m('SUBTRACT', ax, 1.72), 2.0), m('POWER', m('MULTIPLY', ty2, 3.0), 2.0))); r3 = m('SQRT', m('ADD', m('POWER', m('SUBTRACT', ax, 1.86), 2.0), m('POWER', m('SUBTRACT', m('MULTIPLY', ty2, 3.0), .10), 2.0))); moon = m('MULTIPLY', g.rng(r2, .32, .30), g.rng(r3, .25, .27)); c = g.mix(moon, c, '#ffe9a8')
     c = g.mix(g.rng(ax, 2.20, 2.22), c, '#ffb93a'); c = g.mix(g.rng(ax, 2.32, 2.34), c, '#1e8fa8'); c = g.mix(m('MULTIPLY', g.rng(ax, 2.34, 2.36), g.rng(m('ABSOLUTE', m('SUBTRACT', m('FRACT', m('DIVIDE', q['Y'], .5)), .5)), .22, .18)), c, '#ff8fb8'); c = g.mix(g.rng(ax, 2.70, 2.72), c, '#ffc24a')
-    g.L.new(c, p.inputs['Base Color']); g.L.new(c, p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .16 * T.gain(); p.inputs['Roughness'].default_value = .95; wv = m('ADD', m('SINE', m('MULTIPLY', q['X'], 90.0)), m('SINE', m('MULTIPLY', q['Y'], 90.0))); b = g.N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .18; b.inputs['Distance'].default_value = .02; g.L.new(wv, b.inputs['Height']); g.L.new(b.outputs[0], p.inputs['Normal']); T.add_haze(g.N, g.L, p); return g.m
+    g.L.new(c, p.inputs['Base Color']); g.L.new(c, p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .16 * T.gain(); p.inputs['Roughness'].default_value = .95; wv = m('ADD', m('SINE', m('MULTIPLY', q['X'], 90.0)), m('SINE', m('MULTIPLY', q['Y'], 90.0))); b = g.N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .012; b.inputs['Distance'].default_value = .02; g.L.new(wv, b.inputs['Height']); g.L.new(b.outputs[0], p.inputs['Normal']); T.add_haze(g.N, g.L, p); return g.m
 def cub_mat():
     """Back of a shelf cubby: its own glow colour (object colour), brightest in the middle, wallpaper dots."""
     if 'CubGlow' in B._M: return B._M['CubGlow']
@@ -95,12 +103,13 @@ def planet_mat(k):
     S = [('#ff8a4a', '#ffd08a', '#e0523f', '#fff0c8'), ('#3fa8ff', '#9fe6ff', '#2f5fd8', '#e6fbff'), ('#ff6fb0', '#ffc0dc', '#b0409a', '#ffe6f4'), ('#5fd68a', '#d8ffb0', '#1f9a86', '#fff6b0'), ('#a87aff', '#e0c8ff', '#5f3fd0', '#ffb0f0'), ('#ffc93f', '#fff0a0', '#f08a2f', '#ffffff')][k % 6]; n = f'StarPlanet{k % 6}'
     if n in B._M: return B._M[n]
     g = mk(n); p = g.p; P = g.tc.outputs['Object']; q = g.xyz(P); w = g.noise(P, 1.1, 4, 1.5); t = g.math('FRACT', g.math('ADD', g.math('MULTIPLY', q['Z'], .95), g.math('MULTIPLY', w, .55))); c = g.ramp(t, [(0, S[0]), (.22, S[1]), (.42, S[0]), (.60, S[2]), (.78, S[3]), (1, S[0])]); g.L.new(c, p.inputs['Base Color']); g.L.new(c, p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .30 * T.gain(); p.inputs['Roughness'].default_value = .4; T.add_haze(g.N, g.L, p); return g.m
-def fade_mat(name, stops, k=1.0, axis='Z', lo=0.0, hi=1.0, edge=None):
+def fade_mat(name, stops, k=1.0, axis='Z', lo=0.0, hi=1.0, edge=None, soft=False):
     """Additive glow with a colour ramp along an object axis (comet tails, beams). stops: (pos, colour, alpha). edge = (axis, half width): soft sides."""
     if name in B._M: return B._M[name]
     g = mk(name); q = g.xyz(g.tc.outputs['Object']); t = g.N.new('ShaderNodeMapRange'); g.L.new(q[axis], t.inputs['Value']); t.inputs['From Min'].default_value = lo; t.inputs['From Max'].default_value = hi; c = g.ramp(t.outputs[0], [(a, b) for a, b, _ in stops]); al = g.ramp(t.outputs[0], [(a, '#%02x%02x%02x' % ((int(255 * x),) * 3)) for a, _, x in stops])
     em = g.N.new('ShaderNodeEmission'); g.L.new(c, em.inputs['Color']); s = g.math('MULTIPLY', g.math('MULTIPLY', al, g.val('Power', 1.0)), k * T.gain())
     if edge: s = g.math('MULTIPLY', s, g.rng(g.math('ABSOLUTE', q[edge[0]]), edge[1], 0.0))
+    if soft: at = g.N.new('ShaderNodeAttribute'); at.attribute_name = 'soft'; s = g.math('MULTIPLY', s, g.rng(at.outputs['Fac'], 0, 1))
     g.L.new(s, em.inputs['Strength']); tr = g.N.new('ShaderNodeBsdfTransparent'); ad = g.N.new('ShaderNodeAddShader'); g.L.new(em.outputs[0], ad.inputs[0]); g.L.new(tr.outputs[0], ad.inputs[1]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface']); return g.m
 
 # ==================================================================================== hall
@@ -134,7 +143,7 @@ def hall(k0, k1, F, gaps=(), seed=1, stars=True, items=True):
     ghost(T.box('Floor', (30, L + 4, 1), (0, cy, -.5), floor_mat()), False); T.box('Carpet', (5.8, L + 4, .05), (0, cy, .025), carpet_mat())
     rib, sh = proto('Q_rib', _rib), proto('Q_shelf', _shelf)
     for k in range(k0, k1 + 2):
-        ghost(put(rib, (0, k * BAY, 0)))
+        if k * BAY < Y_DOOR - 1: ghost(put(rib, (0, k * BAY, 0)))
         if stars and k * BAY < Y_DOOR - 1:                                              # star chandelier under every arch
             e = B.empty(f'Chand{k}', (0, k * BAY, 31.6)); T.cyl('ch', .06, .06, 7.0, (0, 0, -3.5), Brs(), seg=6).parent = e; spin(put(star_mesh('#ffd04a', 1.35), (0, 0, -8.6), (0, 0, 0), 1.75, e), F, 80 + 20 * (k % 3)); T.tube('chr', [(math.cos(tau * j / 16) * 2.0, math.sin(tau * j / 16) * 2.0, -7.4) for j in range(17)], .07, Brs(), e)
             for j in range(3): a = tau * j / 3 + k; q = (math.cos(a) * 2.0, math.sin(a) * 2.0); T.cyl('ch2', .03, .03, 1.2, (*q, -8.0), Brs(), seg=5).parent = e; put(star_mesh(W.STAR_C[(k + j) % 6], 1.2), (*q, -9.1), (0, 0, a), .62, e)
@@ -394,7 +403,7 @@ def crayon(loc, L=8.0, c='#ff7a2f', rz=30, r=.62):
     return e
 
 # ==================================================================================== the giant door
-def door(y=Y_DOOR, gap=1.25, w=15.5, h=29.0):
+def door(y=Y_DOOR, gap=2.1, w=15.5, h=29.0):
     """Giant nursery door: blue planks, nailed gold stars, ring handle far too high, gold light under and round it."""
     D = wood_mat('DoorBlue', '#22409c', '#2f5cc4', '#162a6e', .5, .5); g = G(); wall_end(y + 1.6); n = 7; pw = w / n; r = random.Random(5)
     q = [_apply(B.rbox('d', (pw - .10, .9, h - gap), (-w / 2 + pw * (i + .5), y, gap + (h - gap) / 2), D, None, .10)) for i in range(n)]
@@ -403,4 +412,50 @@ def door(y=Y_DOOR, gap=1.25, w=15.5, h=29.0):
     q += [T.cyl('hp', 1.25, 1.25, .5, (-5.0, y - .7, 14.9), g, seg=32, rot=(math.pi / 2, 0, 0)), T.tube('hr', [(-5.0 + 1.35 * math.sin(tau * i / 28), y - 1.15 - .15 * math.cos(tau * i / 28), 13.5 + 1.35 * math.cos(tau * i / 28)) for i in range(29)], .26, g)]
     ghost(put(join(q, 'GDoor'), (0, 0, 0)), False); Fr = wood_mat('PlumWoodL', '#8a3f7c', '#a85490', '#5a2458')
     ghost(put(join([T.box('f', (2.0, 2.2, h + 1.6), (s * (w / 2 + 1.25), y + .2, (h + 1.6) / 2), Fr) for s in (-1, 1)] + [T.box('f2', (w + 5, 2.2, 2.2), (0, y + .2, h + 1.4), Fr)] + [T.box('f3', (.3, 2.4, h + 1), (s * (w / 2 + .42), y + .1, h / 2), g) for s in (-1, 1)], 'GFrame'), (0, 0, 0)), False)
-    T.box('DGlow', (w + .5, .1, h), (0, y + .62, h / 2 + .1), glow_c('#ffd35a', 1.7, .7)).visible_shadow = False
+    T.box('DGlow', (w + .5, .1, h), (0, y + .62, h / 2 + .1), glow_c('#ffb12e', 1.12, .12)).visible_shadow = False
+def door_light(F, power=9000.0, keys=((1, 1.0),), rays=9, y=Y_DOOR, x=0.0, reach=26.0):
+    """Gold sunlight through the gap: one real lamp behind the door (long shadows toward the lens), fan of light rays on the floor, glow over the gap. keys = (f, strength)."""
+    l = W.light('GapSun', (x, y + 3.0, 1.55), power, '#ffb63c', .28); m = fade_mat('GapRay', ((0, '#ff8a2a', 0), (.30, '#ff9a34', .22), (.70, '#ffb84a', .50), (1, '#ffe08a', 1.0)), 1.15, 'Y', -reach, 0.0, None, True); r = random.Random(8); e = B.empty('Rays', (0, y - .45, 0))
+    for i in range(rays):
+        a = -1.05 + 2.1 * (i + .5) / rays + r.uniform(-.05, .05); w = r.uniform(.08, .16); L = reach * r.uniform(.7, 1.0); x0 = a * 6.4; bm = bmesh.new(); n = 14; rows = [[bm.verts.new((x0 + math.sin(a * .9 + q * w) * L * i2 / n + q * .5, -math.cos(a * .9 + q * w) * L * i2 / n, .085 + .004 * i)) for q in (-1, 0, 1)] for i2 in range(n + 1)]
+        for p, q in zip(rows, rows[1:]): bm.faces.new((p[0], p[1], q[1], q[0])); bm.faces.new((p[1], p[2], q[2], q[1]))
+        o = T.camera_only(T.mesh_obj('Ray', bm, m)); o.parent = e; at = o.data.attributes.new('soft', 'FLOAT', 'POINT'); [setattr(d, 'value', float(j % 3 == 1) * min(1.0, 1.6 * (1 - (j // 3) / n))) for j, d in enumerate(at.data)]
+    bm = bmesh.new(); bm.faces.new([bm.verts.new(p) for p in ((-11, 0, 0), (11, 0, 0), (11, 0, 6.5), (-11, 0, 6.5))]); h = T.camera_only(T.mesh_obj('GapHaze', bm, fade_mat('GapHaze', ((0, '#ffb84a', .30), (.25, '#ffb04a', .36), (.6, '#ff8a4a', .12), (1, '#ff6a6a', 0)), .55, 'Z', 0, 6.5, ('X', 11)))); h.location = (0, y - 1.6, .02)
+    for f, v in keys:
+        l.data.energy = power * v; l.data.keyframe_insert('energy', frame=f); V.key_val(m, 'Power', f, v); V.key_val(B._M['GapHaze'], 'Power', f, v)
+    return l
+
+# ==================================================================================== my sun-stealing gear (shot 11)
+def lens_mat():
+    """Mirror-gold sunglass lens: sunset gradient, moving white glint (value 'Glint' -1..2)."""
+    if 'StarLens' in B._M: return B._M['StarLens']
+    g = mk('StarLens'); p = g.p; q = g.xyz(g.tc.outputs['Generated']); c = g.ramp(q['Z'], [(0, '#ff4f8a'), (.30, '#ff8a2a'), (.62, '#ffc832'), (.80, '#fff0a0'), (1, '#ffb02a')]); d = g.math('SUBTRACT', g.math('ADD', q['X'], g.math('MULTIPLY', q['Z'], .45)), g.val('Glint', -1.0)); gl = g.math('MULTIPLY', g.rng(g.math('ABSOLUTE', d), .16, .08), .9); c = g.mix(gl, c, '#ffffff'); g.L.new(c, p.inputs['Base Color']); g.L.new(c, p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .50 * T.gain(); p.inputs['Metallic'].default_value = .5; p.inputs['Roughness'].default_value = .10; p.inputs['Coat Weight'].default_value = .6; return g.m
+def shades(U, hr):
+    """Big cool sunglasses, own root at the eye line (faces -Y like the head)."""
+    e = B.empty('Shades'); K_ = M('ShadeFrame', '#1a1630', .25, .2); y = -hr - .13 * U
+    for s in (-1, 1):
+        B.rbox(f'sf{s}', (.60 * U, .10 * U, .46 * U), (s * .33 * U, y, 0), K_, e, .10 * U, (0, 0, rad(-9 * s))); B.rbox(f'sl{s}', (.50 * U, .06 * U, .36 * U), (s * .335 * U, y - .035 * U, 0), lens_mat(), e, .08 * U, (0, 0, rad(-9 * s))); B.rbox(f'sa{s}', (.07 * U, hr * 1.35, .10 * U), (s * (hr + .03 * U), y + hr * .70, .08 * U), K_, e, .02 * U)
+    B.rbox('sb', (.16 * U, .08 * U, .09 * U), (0, y - .01 * U, .08 * U), K_, e, .03 * U); return e
+def rope_mat(): return two('LeashRope', '#ffd48a', '#e09a4a', 16.0, .9)
+def rope_loops(c, n=4):
+    """Coils of rope from my right shoulder to my left hip. Returns the root (scale it to pull tight)."""
+    U = c.U; e = B.empty('RopeCoil', (.24 * U, 0, 1.10 * U), c.pelvis); P1, P2 = Vector((-.60, 0, 2.16)) * U, Vector((1.12, 0, .16)) * U; ce = (P1 + P2) / 2; ax = (P1 - P2) / 2; pr = Vector((-ax.z, 0, ax.x)).normalized(); f = lambda v, p: math.copysign(abs(v) ** p, v)
+    for k in range(n):
+        o = (k - (n - 1) / 2) * .17 * U; pts = [ce + ax * f(math.cos(tau * i / 32), .75) * (1 + .03 * (k % 2)) + pr * o + Vector((0, (.60 + .05 * (k % 2)) * U * f(math.sin(tau * i / 32), .42), 0)) - e.location for i in range(33)]; T.tube(f'rl{k}', pts, .082 * U, rope_mat(), e)
+    return e
+def sled(name='Sled', L=1.12, w=.46):
+    """Red wooden sled. Local: tail end at the origin, body along -Y, top side +Z; rotate about X to stand it on its tail."""
+    e = B.empty(name); Rd = two('SledRed', '#ff3b4a', '#e02a3c', 5.0, .45); Wd = two('SledWood', '#e8b06a', '#cf9048', 6.0, .6); parts = []
+    for i in range(3): parts.append(_apply(B.rbox('sp', (w / 3 - .012, L - .10, .035), ((i - 1) * w / 3, -L / 2, .19), Rd if i != 1 else Wd, None, .012)))
+    for y in (-.16, -L * .5, -L + .20): parts.append(_apply(B.rbox('sc', (w + .03, .07, .035), (0, y, .155), Wd, None, .01)))
+    for s in (-1, 1): parts += [T.tube('sr', [(s * w * .46, 0, .02), (s * w * .46, -L * .5, .02), (s * w * .46, -L * .84, .02), (s * w * .46, -L * .98, .07), (s * w * .46, -L * 1.03, .17), (s * w * .46, -L * .97, .235)], .021, G())] + [T.cyl('sq', .016, .016, .14, (s * w * .46, y, .09), G(), seg=8) for y in (-.16, -L * .5, -L + .20)]
+    put(join(parts, name + 'M'), (0, 0, 0), parent=e); return e
+def tear_mat():
+    if 'StarTear' in B._M: return B._M['StarTear']
+    g = mk('StarTear'); lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; fc = lw.outputs['Facing']; vt = g.N.new('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'; g.L.new(g.g.outputs['Normal'], vt.inputs[0]); q = g.xyz(vt.outputs[0]); hl = g.math('MULTIPLY', g.rng(g.math('SQRT', g.math('ADD', g.math('POWER', g.math('ADD', q['X'], .38), 2.0), g.math('POWER', g.math('SUBTRACT', q['Y'], .62), 2.0))), .24, .17), 1.0)
+    c = g.ramp(fc, [(0, '#bff0ff'), (.45, '#6fcbff'), (.80, '#3f8cf0'), (1, '#e8fbff')]); c = g.mix(hl, c, '#ffffff'); em = g.N.new('ShaderNodeEmission'); g.L.new(c, em.inputs['Color']); em.inputs['Strength'].default_value = .62 * T.gain(); tr = g.N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.80, .93, 1, 1); mx = g.N.new('ShaderNodeMixShader'); g.L.new(g.math('MAXIMUM', g.rng(fc, .15, .95, .34, .92), hl), mx.inputs[0]); g.L.new(tr.outputs[0], mx.inputs[1]); g.L.new(em.outputs[0], mx.inputs[2]); g.L.new(mx.outputs[0], g.N['Material Output'].inputs['Surface']); return g.m
+def tear(F, L=1.7, w=.95, h=.62):
+    """A tear as big as a bathtub, lying on the floor; front (round) end to -Y. Returns root at its front foot."""
+    e = B.empty('Tear'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=28, radius=1.0)
+    for v in bm.verts: t = max(0.0, min(1.0, (v.co.y + 1) / 2)); k = 1 - .62 * t ** 1.6; v.co = Vector((v.co.x * w / 2 * k, (v.co.y + 1) * L / 2, max(0, (v.co.z * .62 + .38)) * h * (1 - .55 * t ** 1.5)))
+    o = T.mesh_obj('TearM', bm, tear_mat(), smooth=True); o.parent = e; o.visible_shadow = False; _wave(o, F, lambda co: (co.y * 5.0, Vector((co.x * .10, 0, co.z * .13))), 7); return e

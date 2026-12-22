@@ -17,7 +17,7 @@ def cr(f):
     return Vector(out)
 def path(f): p = cr(f); y = rad(3 + 10 * W.sm(14, 46, f)); return p, p + Vector((-math.sin(y), -math.cos(y), .17 + .02 * W.sm(50, 85, f))) * 10, 20
 # ---- treasures on the floor beside the carpet (they come in past the lens one after the other)
-JR, JH = 1.7, 5.4; J = Vector((-1.75, 12.45, .05)); jr = Q.jar(J, JR, JH); HP = Vector((-.28, -1.0, 1.05)); Q.jar_stars(jr, JR, JH, 18, F, (.22, .36), 3, (HP, 42, 56, 9, .2))
+JR, JH = 1.7, 5.4; J = Vector((-1.75, 12.45, .05)); jr = Q.jar(J, JR, JH); HP = Vector((-.24, -1.0, 1.30)); Q.jar_stars(jr, JR, JH, 18, F, (.22, .36), 3, (HP, 42, 56, 9, .2))
 Q.aurora_rail((5.3, -3.5, 0), F, 7.0, 5.6); Q.cloud_leash((-3.9, 2.6, 0), F, 1.0, 180); Q.jar_far((4.7, 7.6, 0), .82, 5, F); Q.jar_far((-5.2, -4.5, 0), 1.0, 2, F); Q.jar_far((5.6, 17.5, 0), .95, 4, F); Q.bolt_bottle((4.0, 13.2, 0), .62, F, 20); Q.moon((-5.6, 6.6, 0), 1.5, 1, 0, 200)
 Q.planet((4.2, 21.6, 0), 1.25, 4, F); Q.planet((-4.6, -11, 0), 1.7, 0, F); Q.scrolls((6.2, 11.0, 0), 2); Q.block((-5.0, 9.2, 0), 1.7, 1, 25); Q.block((5.9, -10.5, 0), 2.3, 0, -20); Q.block((5.7, -10.2, 2.3), 1.7, 2, 15)
 for x, y, z, c, sd in ((4.6, 12, 11.2, 0, 1), (-4.7, 0, 10.4, 1, -1), (4.9, -12, 10.8, 2, 1), (-4.8, -24, 10.6, 0, -1), (4.8, 24, 11.6, 1, 1), (-5.0, 24, 11.0, 2, -1)): Q.comet((x, y, z), F, c, .95, sd)
