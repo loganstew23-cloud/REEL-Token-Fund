@@ -268,10 +268,10 @@ class Blocky:
             x0, x1 = s * ex - 0.16 * U, s * ex + 0.16 * U
             T.tube(f'{g.name}_lid{s}', [(x0, ys(x0) + 0.015 * U, ez + 0.05 * U), (x1, ys(x1) + 0.015 * U, ez + 0.05 * U)], 0.045 * U, K, g)
         # brows (angry / worried)
-        for key, tilt in (('brow_angry', 1), ('brow_worried', -1)):
+        for key, tilt in (('brow_angry', -1), ('brow_worried', 1)):      # inner ends DOWN = angry, UP = worried (was swapped until 2026-12-22)
             g = grp(key)
             for s in (1, -1):
-                x = s * ex; z = ez + 0.3 * U
+                x = s * ex; z = ez + (0.40 if key == 'brow_worried' else 0.3) * U
                 T.tube(f'{g.name}_{s}', [(x - 0.14 * U, ys(x) + 0.01 * U, z + s * tilt * 0.06 * U), (x + 0.14 * U, ys(x) + 0.01 * U, z - s * tilt * 0.06 * U)], 0.035 * U, K, g)
         mz = zc - 0.22 * U; y0 = ys(0) + 0.01 * U
         def mouth_arc(key, w, d, up=True, r=0.035):

@@ -1,0 +1,15 @@
+01 F41 If@1 someone@4 stole@10 the@13 sun,@16 how@26 would@27 you@29 steal@31 it@34 back?@36
+02 F45 It@4 happened@5 at@9 lunch.@11 By@20 dinner,@23 the@29 ocean@31 was@35 frozen.@38
+03 F42 Everybody@4 else@9 looked@12 for@14 a@16 flashlight.@17 I@30 looked@31 for@33 a@35 ladder.@36
+04 F42 The@4 clouds@6 had@10 frozen@13 solid,@19 so@29 I@31 could@31 walk@34 on@37 them.@38
+05 F39 Then@4 I@6 found@7 a@9 sock.@11 It@20 was@21 the@23 size@25 of@29 a@30 bus.@32
+06 F39 The@4 footprints@6 led@13 up@15 to@16 a@18 castle@20 made@25 of@27 storm@29 clouds.@33
+07 F48 Two@4 giants@7 were@12 guarding@14 the@18 gate.@20 Luckily,@28 they@35 were@37 both@39 snoring,@42
+08 F21 so@4 I@6 went@7 in@9 through@11 the@13 keyhole.@14
+09 F85 Inside,@4 it@14 was@15 full@19 of@22 stolen@25 sky,@30 stars@42 in@47 jars,@50 a@62 rainbow@64 rolled@72 up@75 like@76 a@79 rug,@80
+10 F53 and@4 at@5 the@7 very@8 end,@12 one@21 door@24 with@31 sunlight@34 coming@40 out@43 from@45 under@47 it.@50
+11 F61 I@4 had@5 a@7 rope,@8 a@15 sled,@18 and@25 really@28 good@31 sunglasses.@34 Then@48 I@50 heard@51 crying.@54
+12 F59 It@4 was@5 a@7 giant@9 baby,@15 and@23 it@24 was@26 scared@28 of@31 the@32 dark.@34 Our@43 sun@46 was@50 its@52 nightlight.@54
+13 F42 So@7 I@9 made@10 a@12 trade,@13 my@23 nightlight@26 for@34 theirs.@36
+14 F46 By@4 morning,@6 the@13 sun@15 was@18 back,@20 and@27 the@28 whole@31 town@34 cheered.@39
+15 F51 But@4 I@6 forgot@7 to@11 ask@13 one@16 thing:@19 Does@28 the@30 baby@32 have@36 a@38 brother?@40

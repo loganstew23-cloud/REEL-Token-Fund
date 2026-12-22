@@ -1,3 +1,4 @@
-# STATUS: stolen-sun
-USER 2026-12-22: picked idea 3 ("If someone stole the Sun, how would you steal it back?") from the crazy, no-facts list.
-- [~] script.md written, shown to the user; NO voice until they approve it
+# Stolen Sun: status
+- 2026-12-22 script approved ("Build it"); voice (Brian, 59.4 s), timings done.
+- 2026-12-22 user: first hook looked like the ocean video (beach). Place changed to an island TOWER CITY; hook = lunch on a steel beam. Old beach hook kept in `blender/old/`. Hook pictures sent.
+- Order: voice > words > world.py > shot01 > 4 build agents (02-04, 05-08, 09-11, 12-15) > sfx > helpers render > lead_pull > assemble > captions (STYLE=word) > check > send > one merge to main.

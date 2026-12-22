@@ -1,0 +1,13 @@
+# Contract: Stolen Sun (Roblox style, funny-calm, a little eerie, warm twist)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup` first, `T.anim_setup(F)`, `W.finish()` (NOT B.finish), `A.render_block(...)` last. F per shot = prompts.md.
+- NOT A BEACH (user 2026-12-22): no sand, palms, umbrellas, pier, beach hotels. The town is the TOWER CITY (`W.city`). Nothing may look like our ocean video.
+- NO words or letters on screen. Never a grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- The Sun is gone in 2-13 but it is never black: northern lights, stars, lit windows, glowing ice, my warm star lamp. Faces, me and the main shape always clearly visible on a phone.
+- Camera (user): ONE clear steady move per shot, easy to notice, never insanely fast. No spins, whip-pans, roll, shake.
+- Every action is really acted, on its word frame. Hands hold props. Feet on the ground.
+- ME: `W.me()` = mint hoodie, purple trousers, ginger hair, red scarf + star night light on the left hip (from shot 3 to 13; shots 1 and 2 and 15 without scarf and lamp: I gave the lamp away; 14: scarf, no lamp).
+- CLUES (never explain, never point): star lamp on my belt; the striped sock is a BABY sock (red `#ff4f6d` / white stripes, same as `W.striped`); toy blocks (giant, pastel, no letters) lie near the castle and in the hall; the baby wears only ONE sock.
+- GIANTS: lilac skin `W.GIANT_SKIN`. The thief hand = `W.hand(...)`: purple sleeve, gold cuff. The baby's own hands = Blocky rig or `W.hand(sleeve='#7fd4ff', cuff='#ffffff', chubby=1.15)` for the close finger shot.
+- LOOK PER SHOT (mode): 1, 2, 3, 14, 15 'city' (+ `W.state(f, night, frost, lit)`) | 4, 5 'cloud' | 6, 7 'castle' | 8 'castle' outside | 9, 10, 11 'hall' | 12, 13 'nursery'.
+- STATE: 2 night 0.75 -> 1, frost 0 -> 1, lit 1 | 3 night 1 frost 1 lit 1 | 14 night 1 -> 0, frost 1 -> 0, lit 1 -> 0 | 15 night 1, frost 0, lit 1.
+- The Sun is a solid glowing ball: `W.sun(loc, R, cam_loc)`; in the nursery add one warm `W.light` just in front of it (it does not light things by itself). Everything near it gets gold light.
