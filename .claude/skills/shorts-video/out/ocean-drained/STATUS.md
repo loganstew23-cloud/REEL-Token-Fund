@@ -12,3 +12,4 @@
 - Shots 13-15 reviewed OK + merged; rendering on helpers (branches ocean-drained-frames-d = 13+14, -e = 15).
 - Shots 2-4 reviewed OK + merged; rendering: -f = 02, -g = 03, -h = 04.
 - Shots 10-12 reviewed OK + merged; rendering: -i = 10, -j = 11+12. Shot 09 sent back (Everest must read as a mountain).
+- Shot 09 fixed + merged, rendering on the lead machine. Left to build: 05-08 (q2).
