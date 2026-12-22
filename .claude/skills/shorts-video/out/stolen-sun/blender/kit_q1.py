@@ -221,3 +221,131 @@ def lump_mat():
 def coil(loc, R=.34, n=5, c=('#e8c98a', '#c79a56')):
     """Coil of thick harbour rope with a loose end."""
     Rp = two('QuayRope', c[0], c[1], 14, .9); pts = [(math.cos(i * .42) * (R - .028 * (i % 15) / 15 * (i // 45)), math.sin(i * .42) * R, .035 + .062 * i * .42 / math.tau) for i in range(int(n * 15))]; o = T.tube('coil', pts, .036, Rp); o.location = loc; e = T.tube('coile', [(R, 0, .035), (R + .2, .22, .035), (R + .55, .12, .035), (R + .75, -.12, .035), (R + 1.1, -.05, .035)], .036, Rp); e.location = loc; e.rotation_euler = (0, 0, -.5); return o
+
+# ==================================================================================== FROZEN STREET
+def beam_mat(name='TorchBeam', c='#ffe9a8', k=.55):
+    """Thin additive light cone: bright at the torch, fades along local -Z (length 1) and at the rim. Strength * object colour alpha-less red channel (key o.color)."""
+    if name in B._M: return B._M[name]
+    g = W.mk(name); em = g.N.new('ShaderNodeEmission'); tr = g.N.new('ShaderNodeBsdfTransparent'); ad = g.N.new('ShaderNodeAddShader'); z = g.math('MULTIPLY', g.xyz(g.tc.outputs['Object'])['Z'], -1.0); lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; oi = g.N.new('ShaderNodeObjectInfo'); on = g.xyz(oi.outputs['Color'])['X']
+    a = g.math('MULTIPLY', g.math('POWER', g.math('MAXIMUM', g.math('SUBTRACT', 1.0, z), 0.0), 2.5), g.math('POWER', g.math('SUBTRACT', 1.0, lw.outputs['Facing']), 1.4)); a = g.math('MULTIPLY', a, on); em.inputs['Color'].default_value = lin(c); g.L.new(g.math('MULTIPLY', a, k * T.gain()), em.inputs['Strength']); g.L.new(em.outputs[0], ad.inputs[0]); g.L.new(tr.outputs[0], ad.inputs[1]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface']); return g.m
+def torch(c, side='R', L=4.0, r=.62, col='#ff4f6d', spot=0.0, name=None):
+    """Flashlight in the fist, beam along the forearm. Returns dict with key(f, on)."""
+    U = c.U; n = name or c.name + 'to'; e = B.empty(n); BT.hold(c, e, side, (0, -.02, -1.10)); e.scale = (1.55,) * 3; L, r = L / 1.55, r / 1.55; Bd = M('Torch' + col, col, .35); St = M('TorchSteel', '#dfe6f5', .3, .5)
+    own([T.cyl(n + 'b', .035, .035, .16, (0, 0, 0), Bd, seg=16), T.cyl(n + 'h', .058, .038, .07, (0, 0, -.11), St, seg=18), T.cyl(n + 'k', .038, .038, .02, (0, 0, .085), St, seg=16)], e)
+    gl = W.mk('LampTorch') if 'LampTorch' not in B._M else None
+    if gl: oi = gl.N.new('ShaderNodeObjectInfo'); on = gl.xyz(oi.outputs['Color'])['X']; gl.p.inputs['Base Color'].default_value = lin('#8f96b8'); gl.p.inputs['Emission Color'].default_value = lin('#fff2c0'); gl.L.new(gl.math('MULTIPLY', on, 4.0 * T.gain()), gl.p.inputs['Emission Strength'])
+    ln = T.cyl(n + 'l', .052, .052, .012, (0, 0, -.150), B._M['LampTorch'], seg=18); ln.parent = e
+    if 'P_beam' not in W._P:
+        bm = bmesh.new(); N_ = 28; rows = [[bm.verts.new((math.cos(q * math.tau / N_) * (.05 + .95 * t), math.sin(q * math.tau / N_) * (.05 + .95 * t), -t)) for q in range(N_)] for t in (0, .15, .35, .6, .8, 1)]
+        for i in range(5):
+            for q in range(N_): bm.faces.new((rows[i][q], rows[i][(q + 1) % N_], rows[i + 1][(q + 1) % N_], rows[i + 1][q]))
+        me = bpy.data.meshes.new('P_beam'); bm.to_mesh(me); bm.free(); me.materials.append(beam_mat()); me.shade_smooth(); W._P['P_beam'] = me
+    bo = W.put(W._P['P_beam'], (0, 0, -.15), (0, 0, 0), (r, r, L), e); T.camera_only(bo); sp = None
+    if spot:
+        l = bpy.data.lights.new(n + 's', 'SPOT'); l.energy = 0; l.color = B.lin('#ffe2a0'); l.spot_size = 2 * math.atan(r / L) * 1.35; l.spot_blend = .5; l.shadow_soft_size = .05; sp = bpy.data.objects.new(n + 's', l); T.link(sp); sp.parent = e; sp.location = (0, 0, -.20)
+    def key(f, on):
+        for o in (ln, bo): o.color = (on, on, on, 1); o.keyframe_insert('color', frame=f)
+        if sp: sp.data.energy = spot * on; sp.data.keyframe_insert('energy', frame=f)
+    key(-1, 0); return dict(root=e, key=key, beam=bo, spot=sp)
+def flick(t, f):
+    """Torch clicks on at f with a short flicker."""
+    for q, v in ((f - .4, 0), (f, 1.2), (f + .7, .25), (f + 1.3, 1)): t['key'](q, v)
+def ladder(L=15.0, w=.52, name='Ladder'):
+    """Very long wooden ladder. Axis = local Y (front end at -Y side y=0 .. L), rungs along X, iron bands and a red rag at the far end."""
+    e = B.empty(name); Wd = glowy(two('LadderWood', '#ffb35a', '#e08a3a', 5, .7), '#ff9a3a', .16); Rg = glowy(two('LadderRung', '#ffd08a', '#f0aa58', 5, .7), '#ffb45a', .16); Ir = M('LadderIron', '#3a4470', .4, .5); o = []
+    for x in (-1, 1): o.append(B.rbox('r', (.062, L, .10), (x * w / 2, L / 2, 0), Wd, None, .018))
+    for k in range(int(L / .34)): o.append(T.cyl('g', .026, .026, w, (0, .22 + k * .34, 0), Rg, seg=10, rot=(0, rad(90), 0)))
+    for y in (.05, L / 3, L * 2 / 3, L - .05): o += [T.box('i', (.068, .10, .098), (x * w / 2, y, 0), Ir) for x in (-1, 1)]
+    q = W.put(W.join(o, name + 'm'), (0, 0, 0), parent=e); rg = T.tri_obj(name + 'rag', [(0, L - .1, -.02), (.16, L - .06, -.02), (.10, L - .02, -.55), (-.05, L - .1, -.50)], [(0, 1, 2, 3)], M('ScarfRag', '#ff3f55', .9), e, .01); return e
+def snow_air(F, box=(-6, 6, 0, 22, 0, 9), n=420, fall=.10, seed=3, r=(.008, .022), at=(0, 0, 0), c='#ffffff'):
+    """Fine glitter snow drifting down for the whole shot (one mesh, two copies so it never runs out)."""
+    rr = random.Random(seed); m = M('StarSnow', c, .6, emit=.9, haze=False); bm = bmesh.new(); H_ = box[5] - box[4]
+    for _ in range(n):
+        p = Vector((rr.uniform(box[0], box[1]), rr.uniform(box[2], box[3]), rr.uniform(box[4], box[5]))); s = rr.uniform(*r); vs = [bm.verts.new(p + Vector(q) * s) for q in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+        for a, b, c_ in ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)): bm.faces.new((vs[a], vs[b], vs[c_]))
+    o = T.mesh_obj('SnowAir', bm, m); o2 = bpy.data.objects.new('SnowAir2', o.data); T.link(o2)
+    for q, dz in ((o, 0), (o2, H_)):
+        q.visible_shadow = False
+        for f in (-1, F + 4): q.location = Vector(at) + Vector((.02 * f, -.01 * f, dz - fall * f)); q.keyframe_insert('location', frame=f)
+    return o, o2
+def snow_pile(loc, s=1.0, k=0):
+    q = W.put(W.puff(k, snow_mat()), loc, (0, 0, k * 1.7)); q.scale = (s * 1.3, s, s * .55); return q
+def snow_mat():
+    if 'SnowIce' in B._M: return B._M['SnowIce']
+    g = W.mk('SnowIce'); up = g.xyz(g.g.outputs['Normal'])['Z']; c = g.mix(g.rng(g.math('ADD', up, g.math('MULTIPLY', g.noise(g.g.outputs['Position'], .8, 4), .4)), -.1, .8), '#8fb0f0', '#eef6ff'); g.L.new(c, g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = .7; b = g.N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .2; b.inputs['Distance'].default_value = .1; g.L.new(g.noise(g.g.outputs['Position'], 9, 3), b.inputs['Height']); g.L.new(b.outputs[0], g.p.inputs['Normal']); T.add_haze(g.N, g.L, g.p); return g.m
+def glowy(m, c, k):
+    """A little self-light so a prop stays readable at night."""
+    p = m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = lin(c); p.inputs['Emission Strength'].default_value = k * T.gain(); return m
+def footprints(paths, z=.006, s=1.0, seed=2):
+    """Trodden prints in the snow: paths = [(x0, y0, x1, y1)]; soft blue dents (sole + heel), one mesh."""
+    m = M('PrintIce', '#8ea3e4', .95); bm = bmesh.new(); rr = random.Random(seed); zz = z
+    for x0, y0, x1, y1 in paths:
+        d = Vector((x1 - x0, y1 - y0)); n = int(d.length / .42); d.normalize(); q = Vector((-d.y, d.x))
+        for k in range(n):
+            c = Vector((x0, y0)) + d * (k * .42 + rr.uniform(-.04, .04)) + q * (.15 if k % 2 else -.15) + Vector((rr.uniform(-.03, .03), rr.uniform(-.03, .03)))
+            zz += .00006
+            for off, l, w_ in ((.060, .100, .074), (-.112, .050, .060)):
+                f = bm.faces.new([bm.verts.new((*(c + d * (off + math.cos(a) * l) * s + q * math.sin(a) * w_ * s), zz)) for a in [i * math.tau / 14 for i in range(14)]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    o = T.mesh_obj('Prints', bm, m); o.visible_shadow = False; return o
+
+# ==================================================================================== HOLE IN THE FROZEN CLOUD
+def cut_hole(ground, hx, hy, r):
+    """Cut the cloud ground round (hx, hy) and add a thick rounded frozen lip that opens like a bell below."""
+    me = ground.data; bm = bmesh.new(); bm.from_mesh(me); dd = [v for v in bm.verts if math.hypot(v.co.x - hx, v.co.y - hy) < r * 1.15]; bmesh.ops.delete(bm, geom=dd, context='VERTS'); bm.to_mesh(me); bm.free()
+    PR = [(1.58, -.20), (1.44, -.02), (1.32, .10), (1.20, .27), (1.09, .39), (1.00, .40), (.94, .30), (.915, .12), (.93, -.08), (1.0, -.26), (1.2, -.42), (1.7, -.55), (2.8, -.7), (4.6, -.8)]; n = 120; bm = bmesh.new(); rows = []
+    for i, u in enumerate(np.linspace(0, len(PR) - 1, 46)):
+        pr = spline(PR, np.array([u]))[0]; w = max(0, 1 - abs(u - 4.8) / 3.6); row = []
+        for k in range(n):
+            a = k * math.tau / n; lump = .5 + noise.noise(Vector((math.cos(a) * 2.3, math.sin(a) * 2.3, 1.7))) + .35 * noise.noise(Vector((math.cos(a) * 6, math.sin(a) * 6, 4.0))); rr = r * (pr[0] + .10 * (lump - .5) * w); row.append(bm.verts.new((hx + math.cos(a) * rr, hy + math.sin(a) * rr, pr[1] + (.16 * (lump - .5)) * w)))
+        rows.append(row)
+    for i in range(len(rows) - 1):
+        for k in range(n): bm.faces.new((rows[i][k], rows[i + 1][k], rows[i + 1][(k + 1) % n], rows[i][(k + 1) % n]))
+    return T.mesh_obj('HoleLip', bm, W.cloud_ice(), smooth=True)
+def city_below(z=-150.0, size=1600):
+    """The town far down in the dark: street grid of light, thousands of lit windows, a soft warm glow."""
+    g = W.mk('LampTownBelow'); em = g.N.new('ShaderNodeEmission'); q = g.xyz(g.g.outputs['Position'])
+    def cell(sc, sx, th, seed):
+        vo = g.N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 1.0; vo.inputs['Randomness'].default_value = .55; c = g.N.new('ShaderNodeCombineXYZ'); g.L.new(g.math('MULTIPLY', q['X'], sc), c.inputs[0]); g.L.new(g.math('MULTIPLY', q['Y'], sc * sx), c.inputs[1]); c.inputs[2].default_value = seed; g.L.new(c.outputs[0], vo.inputs['Vector']); r = g.xyz(vo.outputs['Color']); return g.math('MULTIPLY', g.rng(vo.outputs['Distance'], th, th * .45), g.rng(r['X'], .35, .45)), r['Y']
+    a, ra = cell(.30, 1.0, .30, 0.0); b, rb = cell(.13, 1.0, .34, 9.0)
+    def road(v, w): f = g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('DIVIDE', v, 46.0)), .5)); return g.rng(f, w, w * .3)
+    rd = g.math('MAXIMUM', road(q['X'], .055), road(q['Y'], .055)); bl = g.noise(g.g.outputs['Position'], .02, 2); c = g.mix(g.rng(bl, .3, .7), '#16246e', '#3a2a8c'); c = g.mix(g.math('MULTIPLY', rd, .85), c, '#ff9a3a'); c = g.mix(a, c, g.ramp(ra, [(0, '#ffd27a'), (.5, '#ffb04a'), (.72, '#ff7fa8'), (.86, '#6fe0ff')], 'CONSTANT')); c = g.mix(b, c, g.ramp(rb, [(0, '#fff0b8'), (.7, '#ffc85a'), (.9, '#8ff4ff')], 'CONSTANT'))
+    g.L.new(c, em.inputs['Color']); g.L.new(g.math('MULTIPLY', g.math('ADD', .55, g.math('ADD', g.math('MULTIPLY', a, .9), g.math('ADD', g.math('MULTIPLY', b, 1.3), g.math('MULTIPLY', rd, .35)))), T.gain()), em.inputs['Strength']); g.L.new(em.outputs[0], g.N['Material Output'].inputs['Surface'])
+    o = T.box('TownBelow', (size, size, .1), (0, 0, z), g.m); return o
+def ring_fx(loc, f0, R=1.7, name='ring'):
+    """Ice ring that runs out from a stamp: glowing ring + short cracks + chips that jump up and fall back."""
+    if 'IceRing' not in B._M:
+        g = W.mk('IceRing'); em = g.N.new('ShaderNodeEmission'); tr = g.N.new('ShaderNodeBsdfTransparent'); mx = g.N.new('ShaderNodeMixShader'); oi = g.N.new('ShaderNodeObjectInfo'); em.inputs['Color'].default_value = lin('#a8fbff'); em.inputs['Strength'].default_value = 1.5 * T.gain(); g.L.new(g.xyz(oi.outputs['Color'])['X'], mx.inputs[0]); g.L.new(tr.outputs[0], mx.inputs[1]); g.L.new(em.outputs[0], mx.inputs[2]); g.L.new(mx.outputs[0], g.N['Material Output'].inputs['Surface'])
+    m = B._M['IceRing']; rr = random.Random(int(f0 * 7)); bm = bmesh.new(); n = 72; h = .02
+    for w0, w1 in ((.90, 1.0), (.70, .735)):
+        v = [[bm.verts.new((math.cos(a) * w * (1 + .02 * math.sin(a * 7)), math.sin(a) * w * (1 + .02 * math.sin(a * 7)), 0)) for a in [k * math.tau / n for k in range(n)]] for w in (w0, w1)]
+        for k in range(n): bm.faces.new((v[0][k], v[1][k], v[1][(k + 1) % n], v[0][(k + 1) % n]))
+    o = T.mesh_obj(name, bm, m); o.location = Vector(loc) + Vector((0, 0, .05)); o.visible_shadow = False
+    for f, s_, c in ((1, .001, 0), (f0 - .3, .001, 0), (f0, .18, 1), (f0 + 3, R * .72, 1), (f0 + 6, R, .55), (f0 + 9, R * 1.12, 0)): o.scale = (s_, s_, 1); o.color = (c, c, c, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('color', frame=f)
+    bm = bmesh.new()                                                                        # jagged crack star that stays
+    for k in range(9):
+        a = k * math.tau / 9 + rr.uniform(-.25, .25); p = Vector((math.cos(a) * .16, math.sin(a) * .16, 0)); w = .030
+        for i in range(rr.randint(3, 5)):
+            a += rr.uniform(-.6, .6); q = p + Vector((math.cos(a), math.sin(a), 0)) * rr.uniform(.14, .26); s_ = Vector((-math.sin(a), math.cos(a), 0)); w2 = w * .68; f = bm.faces.new([bm.verts.new(x) for x in (p - s_ * w / 2, p + s_ * w / 2, q + s_ * w2 / 2, q - s_ * w2 / 2)]); p = q; w = w2
+            if f.normal.z < 0: f.normal_flip()
+    o = T.mesh_obj(name + 'c', bm, m); o.location = Vector(loc) + Vector((0, 0, .045)); o.visible_shadow = False
+    for f, s_, c in ((1, .001, 0), (f0 - .3, .001, 0), (f0 + 1.2, 1.05, 1), (f0 + 6, 1, .65), (60, 1, .5)): o.scale = (s_, s_, 1); o.color = (c, c, c, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('color', frame=f)
+    ch = W.join([T.tri_obj('c', [(-.5, -.3, 0), (.5, -.35, 0), (.1, .55, 0), (0, 0, .5), (0, 0, -.4)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)], W.ice_mat('IceClear', '#c4ecff', '#f2fcff'))], 'P_chip')
+    for k in range(16):
+        a = rr.uniform(0, math.tau); v = rr.uniform(.05, .13); vz = rr.uniform(.12, .26); s_ = rr.uniform(.05, .11); o = W.put(ch, loc); T0 = vz / .028
+        o.scale = (.001,) * 3; o.keyframe_insert('scale', frame=f0 - .3); o.scale = (s_,) * 3; o.keyframe_insert('scale', frame=f0 + .3)
+        for i in range(6): t = T0 * i / 5; o.location = Vector(loc) + Vector((math.cos(a) * (.18 + v * t), math.sin(a) * (.18 + v * t), max(.03, vz * t - .028 * t * t))); o.rotation_euler = (t * .8 + k, t * .5, k); o.keyframe_insert('location', frame=f0 + t); o.keyframe_insert('rotation_euler', frame=f0 + t)
+def crystals(loc, s=1.0, seed=1, n=9):
+    """Cluster of standing ice crystals (six-sided, pointed)."""
+    rr = random.Random(seed); m = W.ice_mat('IceCrystal', '#7fd8ff', '#e2fbff'); o = []
+    for k in range(n): a = rr.uniform(0, math.tau); d = rr.uniform(0, .34) * s; h = rr.uniform(.35, 1.0) * s * (1.2 - d / s); w = rr.uniform(.05, .10) * s; e = Euler((-math.sin(a) * d * .9 / s, math.cos(a) * d * .9 / s, a)); c = Vector((math.cos(a) * d, math.sin(a) * d, 0)); ax = e.to_matrix() @ Vector((0, 0, 1)); o += [T.cyl('c', w * .85, w, h, c + ax * h / 2, m, seg=6, rot=tuple(e), smooth=False), T.cyl('t', w, .004, w * 2.2, c + ax * (h + w * 1.1), m, seg=6, rot=tuple(e), smooth=False)]
+    return W.put(W.join(o, f'cryst{seed}'), loc)
+def kite(loc, rot, s=1.0):
+    """Red and yellow diamond kite frozen in the cloud, with a stiff bow tail."""
+    e = B.empty('Kite', loc, None, tuple(rad(a) for a in rot)); P = [(0, 0, 1.0), (.62, 0, .25), (0, 0, -.9), (-.62, 0, .25), (0, -.10, .25)]; cs = ['#ff4f6d', '#ffc52e', '#ff4f6d', '#ffc52e']
+    for k, (a, b) in enumerate(((0, 1), (1, 2), (2, 3), (3, 0))): T.tri_obj(f'kt{k}', [P[a], P[b], P[4]], [(0, 1, 2)], glowy(M('KiteC' + cs[k], cs[k], .7), cs[k], .10), e, .015)
+    pts = [Vector((math.sin(t * 5) * .16, .02, -.9 - t * 1.5)) for t in [k / 12 for k in range(13)]]; T.tube('ktt', pts, .012, M('KiteRope', '#fff3dc', .8), e)
+    for k in (3, 6, 9, 12): own([T.sphere('kb', .075, pts[k] + Vector((x * .07, 0, 0)), M('KiteBow' + cs[k // 3 % 2], ['#3fb8ff', '#ff7ac8'][k // 3 % 2], .7), (1.2, .4, .7), 10, 8) for x in (-1, 1)], e)
+    e.scale = (s,) * 3; return e
