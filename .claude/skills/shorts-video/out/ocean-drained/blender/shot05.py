@@ -58,7 +58,7 @@ for k, (kd, c) in enumerate(FL):
     x0, y0, x1, h0, sd, _ = S[k % 9]; P = stream(x0 * .9 + r.uniform(-3, 3), y0, x1 + r.uniform(-4, 4), h0 + r.uniform(-.6, 1.6), sd + k); o = K.flyer(kd, f'fy{k}', c); sc = {'umb': 1.7, 'kite': 2.0, 'floatie': 2.0, 'ball': 2.0, 'towel': 1.6, 'hat': 1.8, 'leaf': 2.0}[kd]; o.scale = (sc,) * 3; q0 = r.uniform(.30, .46) if k % 3 == 0 and k < 26 else r.uniform(.0, .30 if k < 26 else .16); sp = r.uniform(.0072, .0100)
     for f in range(1, FRAMES + 3, 2):
         t = min(.995, q0 + sp * (f - 1) * (1 + .35 * sm(20, 44, f))); i = min(int(t * 110), 109); p = P[i].lerp(P[i + 1], t * 110 - i); j = .35 * math.sin(f * .4 + k)
-        q = p + Vector((j, 0, .25 * math.sin(f * .55 + k))); cl = path(min(f, FRAMES))[0]; dv = q - cl; q = cl + dv.normalized() * max(dv.length, 8.0 + 3 * sc) if f > 3 else q; K.key(o, 'location', f, q); K.key(o, 'scale', f, (sc * (1 + 1.3 * sm(.30, .62, t)),) * 3); K.key(o, 'rotation_euler', f, (.07 * f * (1 + k % 3) * .6 + k, .5 * math.sin(f * .21 + k), .05 * f + k * 2))
+        q = p + Vector((j, 0, .25 * math.sin(f * .55 + k) + 3.0 * (1 - sm(12, 30, f)) * (1 - sm(.30, .45, t)))); cl = path(min(f, FRAMES))[0]; dv = q - cl; q = cl + dv.normalized() * max(dv.length, 8.0 + 3 * sc) if f > 3 else q; K.key(o, 'location', f, q); K.key(o, 'scale', f, (sc * (1 + 1.3 * sm(.30, .62, t)),) * 3); K.key(o, 'rotation_euler', f, (.07 * f * (1 + k % 3) * .6 + k, .5 * math.sin(f * .21 + k), .05 * f + k * 2))
 # ---- cast
 C = lambda c, x, y, rz, keys: K.act(c, x, y, rz, keys)
 me = K.me(); hv = lambda n: dict(body=(44 + 7 * (n % 2), 0, 0), head=(-34 + 6 * (n % 2), 0, 0))

@@ -41,7 +41,7 @@ for k, (x, y, h) in enumerate([(17, Y0 - 22, 7), (23, Y0 - 52, 10), (15, Y0 + 12
 # sand drifts, starfish and shells blown over the asphalt
 SD = two('DriftSand', '#e9a98f', '#c98ad0', .5, .9)
 for k in range(46):
-    x = r.choice((-1, 1)) * r.uniform(4.3, 5.5); y = Y0 - 70 + 150 * r.random(); L_, w_ = r.uniform(1.4, 4.2), r.uniform(.35, .95); v = [(x + math.cos(q * .2244) * w_ * (1 + .25 * math.sin(q * .4488 + k)), y + math.sin(q * .2244) * L_ * (1 + .2 * math.cos(q * .6732 + k)), .806 + .0004 * k) for q in range(28)]; T.tri_obj('drift', v, [tuple(range(28))], SD)
+    x = r.choice((-1, 1)) * r.uniform(4.3, 5.5); y = Y0 - 70 + 150 * r.random(); L_, w_ = r.uniform(1.4, 4.2), r.uniform(.35, .95); v = [(max(-5.2, min(5.2, x + math.cos(q * .2244) * w_ * (1 + .25 * math.sin(q * .4488 + k)))), y + math.sin(q * .2244) * L_ * (1 + .2 * math.cos(q * .6732 + k)), .806 + .0004 * k) for q in range(28)]; T.tri_obj('drift', v, [tuple(range(28))], SD)
 for k in range(70): x, y = r.uniform(-5, 5), Y0 - 60 + 135 * r.random(); put(W.coral_mesh(r.choice(['star', 'star', 'clam']), r.randrange(8)), (x, y, .81), (0, 0, r.uniform(0, 6)), r.uniform(.22, .42) if abs(x + 1.4) > 1.4 else .16)
 
 for k in range(64):                                                                                      # close to the lens: starfish, shells, little corals on the lanes beside our wheels
