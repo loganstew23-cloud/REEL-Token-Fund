@@ -10,3 +10,5 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 - [~] sfx.json + 13 clips made (mix.wav works; recheck times against the picture)
 - [ ] assemble, captions (CRF=20 STYLE=word), few soft SFX (16 dB under voice), verify, SendUserFile + PushNotification + title/desc/tags/pinned comment (in script.md)
 - [ ] one merge to main; KNOWLEDGE.md; delete 6:40 reminder trig_015L91gyPz6QHRNzvwpL3UMK if done before
+
+- 09:58 UTC: shot06 camera swing slowed (frames from D before commit de2cd86 are OLD: replace them with D's redo). C also 15 (48-93), D also 14 (68-93) then 06 again.
