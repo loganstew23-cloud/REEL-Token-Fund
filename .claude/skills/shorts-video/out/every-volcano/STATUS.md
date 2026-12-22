@@ -15,3 +15,4 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 - shot06 redo split: G 2-55, F 56-109 (not D). 04, 08 in and checked. NEVER fetch shot06 from D's branch.
 - 10:18 UTC: shot12 pull-back smoothed; old frames from I (c721ec5) are OLD. Redo: I 2-38, D 39-75. In and checked: 01 03 04 08 10 11 13 14.
 - 15 in and checked.
+- 10:41 UTC: all frames in and checked except 02 (helper E still rendering). Next: assemble.py, subtitles.py (CRF=20 STYLE=word), verify, send, merge main.
