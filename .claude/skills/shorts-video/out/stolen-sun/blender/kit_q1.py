@@ -292,44 +292,54 @@ def footprints(paths, z=.006, s=1.0, seed=2):
     o = T.mesh_obj('Prints', bm, m); o.visible_shadow = False; return o
 
 # ==================================================================================== HOLE IN THE FROZEN CLOUD
+LIP = [(1.80, -.05), (1.56, .005), (1.36, .07), (1.21, .24), (1.09, .39), (1.00, .40), (.94, .30), (.915, .12), (.93, -.08), (1.0, -.26), (1.2, -.42), (1.7, -.55), (2.8, -.7), (4.6, -.8)]
+def hole_z(x, y, hole):
+    """Ground height round the hole (hx, hy, r): cloud + rounded lip."""
+    d = math.hypot(x - hole[0], y - hole[1]) / hole[2]; return W.cz(x, y) + (float(np.interp(d, [q[0] for q in LIP[5::-1]], [q[1] for q in LIP[5::-1]])) if d < 1.8 else 0)
 def cut_hole(ground, hx, hy, r):
     """Cut the cloud ground round (hx, hy) and add a thick rounded frozen lip that opens like a bell below."""
     me = ground.data; bm = bmesh.new(); bm.from_mesh(me); dd = [v for v in bm.verts if math.hypot(v.co.x - hx, v.co.y - hy) < r * 1.15]; bmesh.ops.delete(bm, geom=dd, context='VERTS'); bm.to_mesh(me); bm.free()
-    PR = [(1.58, -.20), (1.44, -.02), (1.32, .10), (1.20, .27), (1.09, .39), (1.00, .40), (.94, .30), (.915, .12), (.93, -.08), (1.0, -.26), (1.2, -.42), (1.7, -.55), (2.8, -.7), (4.6, -.8)]; n = 120; bm = bmesh.new(); rows = []
+    PR = LIP; n = 120; bm = bmesh.new(); rows = []
     for i, u in enumerate(np.linspace(0, len(PR) - 1, 46)):
         pr = spline(PR, np.array([u]))[0]; w = max(0, 1 - abs(u - 4.8) / 3.6); row = []
         for k in range(n):
-            a = k * math.tau / n; lump = .5 + noise.noise(Vector((math.cos(a) * 2.3, math.sin(a) * 2.3, 1.7))) + .35 * noise.noise(Vector((math.cos(a) * 6, math.sin(a) * 6, 4.0))); rr = r * (pr[0] + .10 * (lump - .5) * w); row.append(bm.verts.new((hx + math.cos(a) * rr, hy + math.sin(a) * rr, pr[1] + (.16 * (lump - .5)) * w)))
+            a = k * math.tau / n; lump = .5 + noise.noise(Vector((math.cos(a) * 2.3, math.sin(a) * 2.3, 1.7))) + .35 * noise.noise(Vector((math.cos(a) * 6, math.sin(a) * 6, 4.0))); rr = r * (pr[0] + .10 * (lump - .5) * w); row.append(bm.verts.new((hx + math.cos(a) * rr, hy + math.sin(a) * rr, pr[1] + W.cz(hx + math.cos(a) * rr, hy + math.sin(a) * rr) * W.sm(1.0, 1.3, pr[0]) * (1 if u < 5 else 0) + (.16 * (lump - .5)) * w)))
         rows.append(row)
     for i in range(len(rows) - 1):
         for k in range(n): bm.faces.new((rows[i][k], rows[i + 1][k], rows[i + 1][(k + 1) % n], rows[i][(k + 1) % n]))
     return T.mesh_obj('HoleLip', bm, W.cloud_ice(), smooth=True)
-def city_below(z=-150.0, size=1600):
-    """The town far down in the dark: street grid of light, thousands of lit windows, a soft warm glow."""
-    g = W.mk('LampTownBelow'); em = g.N.new('ShaderNodeEmission'); q = g.xyz(g.g.outputs['Position'])
-    def cell(sc, sx, th, seed):
-        vo = g.N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 1.0; vo.inputs['Randomness'].default_value = .55; c = g.N.new('ShaderNodeCombineXYZ'); g.L.new(g.math('MULTIPLY', q['X'], sc), c.inputs[0]); g.L.new(g.math('MULTIPLY', q['Y'], sc * sx), c.inputs[1]); c.inputs[2].default_value = seed; g.L.new(c.outputs[0], vo.inputs['Vector']); r = g.xyz(vo.outputs['Color']); return g.math('MULTIPLY', g.rng(vo.outputs['Distance'], th, th * .45), g.rng(r['X'], .35, .45)), r['Y']
-    a, ra = cell(.30, 1.0, .30, 0.0); b, rb = cell(.13, 1.0, .34, 9.0)
-    def road(v, w): f = g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('DIVIDE', v, 46.0)), .5)); return g.rng(f, w, w * .3)
-    rd = g.math('MAXIMUM', road(q['X'], .055), road(q['Y'], .055)); bl = g.noise(g.g.outputs['Position'], .02, 2); c = g.mix(g.rng(bl, .3, .7), '#16246e', '#3a2a8c'); c = g.mix(g.math('MULTIPLY', rd, .85), c, '#ff9a3a'); c = g.mix(a, c, g.ramp(ra, [(0, '#ffd27a'), (.5, '#ffb04a'), (.72, '#ff7fa8'), (.86, '#6fe0ff')], 'CONSTANT')); c = g.mix(b, c, g.ramp(rb, [(0, '#fff0b8'), (.7, '#ffc85a'), (.9, '#8ff4ff')], 'CONSTANT'))
-    g.L.new(c, em.inputs['Color']); g.L.new(g.math('MULTIPLY', g.math('ADD', .55, g.math('ADD', g.math('MULTIPLY', a, .9), g.math('ADD', g.math('MULTIPLY', b, 1.3), g.math('MULTIPLY', rd, .35)))), T.gain()), em.inputs['Strength']); g.L.new(em.outputs[0], g.N['Material Output'].inputs['Surface'])
-    o = T.box('TownBelow', (size, size, .1), (0, 0, z), g.m); return o
-def ring_fx(loc, f0, R=1.7, name='ring'):
+def city_below(z=-230.0, x=(-450, 180), y=(240, 1050), p=40.0, seed=3):
+    """The real tower town far down in the dark: plain boxes with the W facade (lit windows, doubled in size so they read), warm streets full of car lights."""
+    g = W.mk('LampTownBelow'); em = g.N.new('ShaderNodeEmission'); q = g.xyz(g.g.outputs['Position']); P = g.g.outputs['Position']
+    def fr(v): return g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('DIVIDE', v, p)), .5))
+    rd = g.math('MAXIMUM', g.rng(fr(q['X']), .16, .06), g.rng(fr(q['Y']), .16, .06)); vo = g.N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = .32; g.L.new(P, vo.inputs['Vector']); dt = g.rng(vo.outputs['Distance'], .34, .14); c = g.mix(rd, '#1a2470', '#d8702c'); c = g.mix(g.math('MULTIPLY', dt, rd), c, '#fff0b0'); g.L.new(c, em.inputs['Color']); em.inputs['Strength'].default_value = .85 * T.gain(); g.L.new(em.outputs[0], g.N['Material Output'].inputs['Surface'])
+    T.box('TownBelow', (1800, 1800, .1), (0, 200, z), g.m); wl = W._facade_mat(); r = random.Random(seed); S = 2.5; rf = [M('TownRoof%d' % k, c_, .8, emit=.22) for k, c_ in enumerate(('#5a5fb8', '#8a4fb0', '#3f86b8', '#b0567a'))]; L_ = []
+    for a in range(int(x[0] / p), int(x[1] / p)):
+        for b in range(int(y[0] / p), int(y[1] / p)):
+            w, d, h = r.uniform(.46, .66) * p, r.uniform(.46, .66) * p, r.choice((16, 24, 32, 44, 60, 78)) * r.uniform(.8, 1.2); o = T.box('tb', (w / S, d / S, h / S), (0, 0, 0), wl)
+            for v in o.data.vertices: v.co.z += h / S / 2
+            cx, cy = (a + .5) * p + p / 2, (b + .5) * p + p / 2; o.location = (cx, cy, z); o.scale = (S,) * 3; o.color = (*B.lin(r.choice(W.TOWER_C)), 1); L_.append(((w * 1.05, d * 1.05, 1.2), (cx, cy, z + h + .5), rf[(a * 3 + b) % 4]))
+    W.put(W._boxes('TownRoofs', L_), (0, 0, 0))
+def ring_fx(loc, f0, R=1.7, name='ring', hole=None):
     """Ice ring that runs out from a stamp: glowing ring + short cracks + chips that jump up and fall back."""
     if 'IceRing' not in B._M:
         g = W.mk('IceRing'); em = g.N.new('ShaderNodeEmission'); tr = g.N.new('ShaderNodeBsdfTransparent'); mx = g.N.new('ShaderNodeMixShader'); oi = g.N.new('ShaderNodeObjectInfo'); em.inputs['Color'].default_value = lin('#a8fbff'); em.inputs['Strength'].default_value = 1.5 * T.gain(); g.L.new(g.xyz(oi.outputs['Color'])['X'], mx.inputs[0]); g.L.new(tr.outputs[0], mx.inputs[1]); g.L.new(em.outputs[0], mx.inputs[2]); g.L.new(mx.outputs[0], g.N['Material Output'].inputs['Surface'])
-    m = B._M['IceRing']; rr = random.Random(int(f0 * 7)); bm = bmesh.new(); n = 72; h = .02
-    for w0, w1 in ((.90, 1.0), (.70, .735)):
-        v = [[bm.verts.new((math.cos(a) * w * (1 + .02 * math.sin(a * 7)), math.sin(a) * w * (1 + .02 * math.sin(a * 7)), 0)) for a in [k * math.tau / n for k in range(n)]] for w in (w0, w1)]
-        for k in range(n): bm.faces.new((v[0][k], v[1][k], v[1][(k + 1) % n], v[0][(k + 1) % n]))
-    o = T.mesh_obj(name, bm, m); o.location = Vector(loc) + Vector((0, 0, .05)); o.visible_shadow = False
-    for f, s_, c in ((1, .001, 0), (f0 - .3, .001, 0), (f0, .18, 1), (f0 + 3, R * .72, 1), (f0 + 6, R, .55), (f0 + 9, R * 1.12, 0)): o.scale = (s_, s_, 1); o.color = (c, c, c, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('color', frame=f)
+    m = B._M['IceRing']; rr = random.Random(int(f0 * 7)); n = 96; lx, ly = loc[0], loc[1]; zz = lambda x, y: (hole_z(lx + x, ly + y, hole) if hole else W.cz(lx + x, ly + y)) - loc[2]
+    PT = [(math.cos(a) * w * (1 + .02 * math.sin(a * 7)), math.sin(a) * w * (1 + .02 * math.sin(a * 7))) for w in (.92, 1.0, .73, .76) for a in [k * math.tau / n for k in range(n)]]; at_ = lambda s_: [(x * s_, y * s_, zz(x * s_, y * s_) + .045) for x, y in PT]
+    me = bpy.data.meshes.new(name); me.from_pydata(at_(.15), [], [(b * n + k, (b + 1) * n + k, (b + 1) * n + (k + 1) % n, b * n + (k + 1) % n) for b in (0, 2) for k in range(n)]); me.materials.append(m); o = bpy.data.objects.new(name, me); T.link(o); o.location = loc; o.visible_shadow = False; o.shape_key_add(name='Basis'); KF = [(f0, .15), (f0 + 1.5, R * .45), (f0 + 3, R * .72), (f0 + 5, R * .93), (f0 + 7, R * 1.05)]
+    for q, (f, s_) in enumerate(KF[1:], 1):
+        sk = o.shape_key_add(name=f'k{q}'); sk.data.foreach_set('co', np.array(at_(s_), np.float32).ravel())
+        for ff, v in [(KF[q - 1][0], 0), (f, 1)] + ([(KF[q + 1][0], 0)] if q + 1 < len(KF) else []): sk.value = v; sk.keyframe_insert('value', frame=ff)
+    for fc in B._fcurves(me.shape_keys.animation_data.action):
+        for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+    for f, c in ((1, 0), (f0 - .3, 0), (f0, 1), (f0 + 3, 1), (f0 + 5, .5), (f0 + 7, 0)): o.color = (c, c, c, 1); o.keyframe_insert('color', frame=f); o.scale = (1, 1, 1) if f0 <= f < f0 + 7 else (.001,) * 3; o.keyframe_insert('scale', frame=f)
     bm = bmesh.new()                                                                        # jagged crack star that stays
     for k in range(9):
         a = k * math.tau / 9 + rr.uniform(-.25, .25); p = Vector((math.cos(a) * .16, math.sin(a) * .16, 0)); w = .030
         for i in range(rr.randint(3, 5)):
             a += rr.uniform(-.6, .6); q = p + Vector((math.cos(a), math.sin(a), 0)) * rr.uniform(.14, .26); s_ = Vector((-math.sin(a), math.cos(a), 0)); w2 = w * .68; f = bm.faces.new([bm.verts.new(x) for x in (p - s_ * w / 2, p + s_ * w / 2, q + s_ * w2 / 2, q - s_ * w2 / 2)]); p = q; w = w2
             if f.normal.z < 0: f.normal_flip()
+    for v in bm.verts: v.co.z = zz(v.co.x, v.co.y)
     o = T.mesh_obj(name + 'c', bm, m); o.location = Vector(loc) + Vector((0, 0, .045)); o.visible_shadow = False
     for f, s_, c in ((1, .001, 0), (f0 - .3, .001, 0), (f0 + 1.2, 1.05, 1), (f0 + 6, 1, .65), (60, 1, .5)): o.scale = (s_, s_, 1); o.color = (c, c, c, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('color', frame=f)
     ch = W.join([T.tri_obj('c', [(-.5, -.3, 0), (.5, -.35, 0), (.1, .55, 0), (0, 0, .5), (0, 0, -.4)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)], W.ice_mat('IceClear', '#c4ecff', '#f2fcff'))], 'P_chip')
@@ -349,3 +359,7 @@ def kite(loc, rot, s=1.0):
     pts = [Vector((math.sin(t * 5) * .16, .02, -.9 - t * 1.5)) for t in [k / 12 for k in range(13)]]; T.tube('ktt', pts, .012, M('KiteRope', '#fff3dc', .8), e)
     for k in (3, 6, 9, 12): own([T.sphere('kb', .075, pts[k] + Vector((x * .07, 0, 0)), M('KiteBow' + cs[k // 3 % 2], ['#3fb8ff', '#ff7ac8'][k // 3 % 2], .7), (1.2, .4, .7), 10, 8) for x in (-1, 1)], e)
     e.scale = (s,) * 3; return e
+def soft_cracks(m, k=.30):
+    """Turn the neon cracks of W.cloud_ice down (they are fat right in front of the lens)."""
+    for n in m.node_tree.nodes:
+        if n.type == 'MATH' and n.operation == 'MULTIPLY' and abs(n.inputs[1].default_value - .75) < 1e-4 and not n.inputs[1].is_linked: n.inputs[1].default_value = k
