@@ -11,3 +11,4 @@
 - 2026-12-22 02:30 UTC: agents hit the 5-hour limit, WIP of shots 2,3,5-15 merged + pushed as backup (NOT reviewed yet), agents resumed. Shot 4 not started then.
 - Shots 13-15 reviewed OK + merged; rendering on helpers (branches ocean-drained-frames-d = 13+14, -e = 15).
 - Shots 2-4 reviewed OK + merged; rendering: -f = 02, -g = 03, -h = 04.
+- Shots 10-12 reviewed OK + merged; rendering: -i = 10, -j = 11+12. Shot 09 sent back (Everest must read as a mountain).
