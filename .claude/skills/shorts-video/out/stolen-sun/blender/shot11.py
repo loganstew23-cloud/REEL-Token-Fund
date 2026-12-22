@@ -34,7 +34,8 @@ P(20, None, ra=(4, 10), re=16, head=(-4, -10, -3), body=(-1, 0, 3), la=(fw + 4, 
 P(24, None, ra=(24, -14), re=62, head=(12, 8, 0), body=(1, 0, 2), **HL); P(26, None, ra=(26, -14), re=66, head=(8, 6, 0), body=(1, 0, 2), **HL)
 gz_ = dict(body=(-2, 0, 2), **HL); P(29, 'smirk', ra=(70, -10), re=100, head=(4, 2, 0), **gz_); P(31.5, 'flat', **R1, head=(-2, 0, 0), **gz_); P(33, None, **R1, head=(-9, 0, 0), **gz_)
 P(36, 'smirk', ra=(20, 10), re=30, head=(-14, 8, 7), body=(-4, 0, 3), **HL); P(38, None, ra=(-4, 6), re=10, head=(-4, 10, 8), body=(-4, 0, 3), **HL); P(40, None, ra=(-6, 5), re=8, head=(-15, 12, 9), body=(-5, 0, 3), rl=(-4, 7), rk=4, **HL); P(46.5, None, ra=(-6, 5), re=8, head=(-16, 13, 9), body=(-5, 0, 3), rl=(-4, 7), rk=4, **HL)
-P(48.5, 'flat', ra=(2, 10), re=20, head=(-3, 24, -16), body=(1, 0, 0), **HL); P(51, None, ra=(56, -4), re=98, head=(0, 26, -17), body=(3, 0, 0), **HL); P(52.5, None, **R2, head=(2, 10, -8), body=(4, 0, 0), **HL); P(54.5, 'shock', **R3, head=(4, 4, -4), body=(5, 0, 0), **HL); P(56.5, None, ra=(66, 2), re=104, head=(20, 2, -3), body=(4, 0, 0), **HL); P(58.5, 'shock', ra=(50, 12), re=96, head=(2, 0, -6), body=(-4, 0, 0), **HL); P(64, None, ra=(48, 13), re=94, head=(0, 0, -7), body=(-5, 0, 0), **HL)
+P(48.5, 'flat', ra=(2, 10), re=20, head=(-3, 24, -16), body=(1, 0, 0), **HL); P(51, None, ra=(56, -4), re=98, head=(0, 26, -17), body=(3, 0, 0), **HL); P(52.5, None, **R2, head=(2, 10, -8), body=(4, 0, 0), **HL); P(54.5, None, **R3, head=(4, 4, -4), body=(5, 0, 0), **HL); P(56.5, None, ra=(66, 2), re=104, head=(20, 2, -3), body=(4, 0, 0), **HL); P(58.5, None, ra=(50, 12), re=96, head=(2, 0, -6), body=(-4, 0, 0), **HL); P(64, None, ra=(48, 13), re=94, head=(0, 0, -7), body=(-5, 0, 0), **HL)
+m.set_face('flat', 'eyes_wide', None, f=54)            # big round eyes over the shades
 for f, k in ((1, 1.10), (6, 1.10), (8, 1.0), (9, .975), (11, 1.0), (62, 1.0)): A.key_obj(RL, f, scale=(k, k, k))
 for f, q in ((1, 0), (14.8, 0), (15.3, -6), (17.6, 84), (18.4, 76), (19.5, 80), (62, 80)): A.key_obj(SL, f, (SX, SY - .03, Z + .002), (-q, 0, 0))
 B.finish()
@@ -49,7 +50,7 @@ for i in range(-2, 2 * F + 8):
 [Q.V.key_val(Q.lens_mat(), 'Glint', f, v) for f, v in ((1, -.6), (33, -.6), (39, 2.0), (41, 2.0), (41.5, -.6), (62, -.6))]
 # ---- the tear rolls in from under the door
 TE = Q.tear(F)
-for f, y, k in ((1, 72.5, (1, 1, 1)), (46, 71.0, (1, 1, 1)), (50, 69.0, (.94, 1.08, .96)), (54, Y0 + .70, (.96, 1.06, .97)), (55.5, Y0 + .38, (1.14, .86, 1.12)), (57, Y0 + .43, (.96, 1.05, .96)), (59, Y0 + .41, (1.02, .98, 1.02)), (64, Y0 + .41, (1, 1, 1))): TE.location = (.16, y, Z + .004); TE.scale = k; TE.keyframe_insert('location', frame=f); TE.keyframe_insert('scale', frame=f)
+for f, y, k in ((1, 72.5, (1, 1, 1)), (46, 71.0, (1, 1, 1)), (50, 69.6, (.94, 1.08, .96)), (54, Y0 + 1.05, (.96, 1.06, .97)), (55.5, Y0 + .70, (1.12, .90, .86)), (57, Y0 + .76, (.96, 1.05, .96)), (59, Y0 + .73, (1.02, .98, 1.02)), (64, Y0 + .73, (1, 1, 1))): TE.location = (.37 + .30 * W.sm(56, 48, f), y, Z + .004); TE.scale = k; TE.keyframe_insert('location', frame=f); TE.keyframe_insert('scale', frame=f)
 # ---- lights: gold on my face from the door side, colours behind
 W.light('FaceGold', (1.3, Y0 + 3.2, 2.1), 62, '#ffd08a', .5); W.light('LowGold', (-.9, Y0 + 3.6, .5), 16, '#ff9a3a', .4); W.light('RimPink', (2.6, Y0 - 3.0, 3.6), 260, '#ff6ac0', .7); W.light('RimBlue', (-2.8, Y0 - 3.2, 3.6), 260, '#4fc0ff', .7)
 cam = T.camera(*path(1)[:2], 27)
