@@ -182,3 +182,72 @@ def key_light(l, rows):
     for f, e in rows: l.data.energy = e; l.data.keyframe_insert('energy', frame=f)
 def flutter(c, F, amp=14, base=-20):
     for f in range(1, F + 3, 3): A.key_obj(c.tail, f, rot=(base - amp * math.sin(f * .7), 0, 10 * math.sin(f * .5)))
+
+# ==================================================================================== BACK DECK (shot 14)
+def back_deck(root=None):
+    """Our back porch at the torn garden edge: planks (z .5) x -3.4..3.4, y -5.6..1.2, white rail at y 1.1 with corner posts, flower pots, an old chair, a watering can. Origin = where the narrator stands."""
+    root = B.empty('BackDeck', (0, 0, 0), root); Wt, Wd = M('TrimW', '#fffdf6', .5), W.two('Deck2', '#d99a5e', '#b97a45', 1.6, .75); o = []; r = random.Random(3)
+    for k in range(13): o.append(T.box('d', (.52, 6.8, .12), (-3.24 + k * .54, -2.2, .44), Wd))
+    o += [T.box('sk', (7.0, .12, .5), (0, 1.22, .22), Wt)]
+    for x in (-3.3, -1.1, 1.1, 3.3): o += [T.box('ps', (.14, .14, 1.12), (x, 1.1, 1.04), Wt), T.sphere('kn', .11, (x, 1.1, 1.66), Wt, seg=12, ring=8)]
+    for a, b in ((-3.3, -1.1), (-1.1, 1.1), (1.1, 3.3)): o += [T.box('rl', (b - a, .10, .09), ((a + b) / 2, 1.1, z), Wt) for z in (1.44, .74)] + [T.box('bl', (.06, .06, .68), (a + (b - a) * (j + .5) / 6, 1.1, 1.08), Wt) for j in range(6)]
+    for sx in (-1, 1): o += [T.box('ps', (.18, .18, 3.6), (sx * 3.3, 1.1, 2.2), Wt), T.box('arm', (1.7, .10, .10), (sx * 2.5, 1.1, 3.62), Wt)]
+    W.put(W.join(o, 'BackDeckM'), (0, 0, 0), parent=root); W.put(W.chunk_mesh(15.0, 13.0, 2, -3.6), (0, 0, 0), parent=root)
+    for k, x in enumerate((-2.75, 2.75)):
+        T.cyl(f'pot{k}', .15, .22, .32, (x, .62, .66), M('PotO', '#ff7f3f', .6), seg=16).parent = root; W.put(W.tree_leaf(), (x, .62, .84), parent=root, s=1.15); W.flowers([(x + .07 * j, .62 + .05 * (-1) ** j) for j in (-1, 0, 1)], .74, root)
+    W.flowers([(-3.4 + .42 * k, 1.75 + .25 * (k % 3)) for k in range(17)], 0, root); W.tufts(120, (-5, 5), (1.4, 2.7), 4, 0, root, 0, (1.0, 1.9))
+    return root
+def warm_lamps(e, F, L, base):
+    """Small living flicker for a point light."""
+    for f in range(1, F + 3, 3): L.data.energy = base * (1 + .06 * math.sin(f * 1.7) + .04 * math.sin(f * 2.9)); L.data.keyframe_insert('energy', frame=f)
+def fix_looks(c):
+    """W.goggles strap sinks into the square back hair and W.scarf's tail hangs inside the torso: rebuild the strap round the hair, move the tail outside the back."""
+    U = c.U; g = c.gog; old = bpy.data.objects.get(f'{c.name}gs'); old and bpy.data.objects.remove(old); P = []; sq = lambda v, n: math.copysign(abs(v) ** n, v)
+    for x in range(28, 333, 8): a = rad(x); b = max(0, min(1, (x - 28) / 40, (332 - x) / 40)); P.append((sq(math.sin(a), 1 - .55 * b) * (.70 + .02 * b) * U, -sq(math.cos(a), 1 - .55 * b) * (.735 + (.02 if 90 < x < 270 else 0) * b) * U, -.24 * math.cos(a) * U * b))
+    T.tube(f'{c.name}gs2', P, .075 * U, M('GogF', '#8a4a2a', .5), g)
+    if hasattr(c, 'tail'): c.tail.location = (.36 * U, .62 * U, 1.98 * U)
+def flutter(c, F, amp=9, base=13):
+    """Scarf tail swings OUT from the back (positive x rotation), never into the torso."""
+    for f in range(1, F + 3, 3): A.key_obj(c.tail, f, rot=(base + amp * math.sin(f * .7), 0, 10 * math.sin(f * .5)))
+def paper_mat(name='Paper', core='#ffe9a0', rim='#ff8a2a', on=1.35, f_off=None, F=50, flare=1.3):
+    """Paper lantern skin: bright warm middle, orange rim, thin ribs. f_off = frame it goes dark (flares just before)."""
+    if name in B._M: return B._M[name]
+    g = W.mk(name); lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; z = g.xyz(g.tc.outputs['Generated'])['Z']; rib = g.rng(g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('MULTIPLY', z, 7.0)), .5)), .40, .47); c = g.mix(g.rng(lw.outputs['Facing'], .10, .85), core, rim); c = g.mix(g.math('MULTIPLY', rib, .45), c, '#c4501c'); g.L.new(c, g.p.inputs['Emission Color']); g.p.inputs['Base Color'].default_value = (*B.lin('#5a4a78'), 1); e = g.p.inputs['Emission Strength']; e.default_value = on * T.gain()
+    if f_off is not None:
+        for f, k in ((1, 1), (f_off - 1.2, 1), (f_off - .5, flare), (f_off + .5, 0), (F + 2, 0)): e.default_value = on * k * T.gain(); e.keyframe_insert('default_value', frame=f)
+    return g.m
+def skin(e, m):
+    for c in e.children: (c.name.endswith('_g') and c.data.materials.__setitem__(0, m))
+
+# ==================================================================================== HIDING IN THE DARK (shot 15)
+def night_eyes(c, f, blink=None, F=50):
+    """White eyeballs behind the ink pupils that show from frame f on (eyes in the dark); blink = frame."""
+    U, hr = c.U, c.hr; zc = c.hh / 2 + .20 * U; W_ = M('EyeW', '#e8efff', .4, emit=.75, haze=False)
+    for s_ in (1, -1):
+        x = s_ * .26 * U; y = -math.sqrt(hr * hr - x * x) + .035 * U; o = T.sphere(f'{c.name}nw{s_}', 1, (x, y, zc + .02 * U), W_, (1, 1, 1), seg=18, ring=12); o.parent = c.head; T.camera_only(o); full = (.215 * U, .06 * U, .325 * U)
+        for t, k in [(1, 0), (f - 1, 0), (f + .5, 1)] + ([(blink - 1, 1), (blink, .08), (blink + 1.2, 1)] if blink else []) + [(F + 2, 1)]: A.key_obj(o, t, scale=(.001,) * 3 if k == 0 else (full[0], full[1] * (1 if k == 1 else .5), full[2] * k))
+def wisp(p, f, F, h=1.0, n=9, parent=None):
+    """Thin curling smoke after a candle is blown out at frame f."""
+    m = W.puff_mat('Wisp', '#6f7ac0', '#c3cdf8', None, .16); p = Vector(p)
+    for k in range(n):
+        o = W.put(W.puff_mesh(k, m), p, (k, k * 2, 0), .001, parent, f'wsp{k}'); f0 = f + k * .75; T.camera_only(o)
+        A.key_obj(o, 1, p, None, .001); A.key_obj(o, max(2, f0 - .2), p, None, .001)
+        for t in range(0, 13, 2): u = t / 12; A.key_obj(o, f0 + t, p + Vector((.16 * math.sin(u * 6 + k * .7) * u + .10 * u, .05 * math.cos(u * 5 + k) * u, h * (.06 + u) * .9)), None, (.020 + .060 * u) * (.75 + .25 * math.sin(k * 2.3)) * (1 if t < 12 else .3))
+def breath(p, d, f, n=7):
+    """Little puff of air from a mouth."""
+    m = W.puff_mat('Wisp', '#6f7ac0', '#c3cdf8', None, .16); p, d = Vector(p), Vector(d)
+    for k in range(n): o = W.put(W.puff_mesh(k, m), p, (k, k, 0), .001, None, f'br{p.x:.2f}{k}'); T.camera_only(o); q = Vector((math.sin(k * 2.1), math.cos(k * 1.7), math.sin(k * 3.3))) * .05; [A.key_obj(o, t, p + d * u + q * u, None, sc) for t, u, sc in ((1, 0, .001), (f - .5 + k * .12, 0, .001), (f + .6 + k * .12, .5, .035), (f + 2 + k * .12, .95, .03), (f + 3 + k * .12, 1.1, .001))]
+def finger(c, side='R'):
+    e = B.rbox(f'{c.name}fg', (.24 * c.U, .24 * c.U, .46 * c.U), (0, 0, -1.24 * c.U), bpy.data.objects[f'{c.name}.hand{side}'].data.materials[0], c.el[side], .08 * c.U); return e
+def solve_shh(c, side='L', head=(0, 0, 0)):
+    """Arm angles that put the raised finger on c's lips (pure maths, body space). Returns dict(la/ra, le/re)."""
+    from mathutils import Euler
+    U = c.U; sx = 1 if side == 'L' else -1; S_ = Vector((sx * 1.5, 0, 1.75)); N = Euler((rad(head[0]), rad(head[2]), rad(head[1]))).to_matrix(); mo = Vector((0, 0, 2.0)) + N @ Vector((sx * .02, -.86, .42)); best = (9e9,)
+    for f in range(10, 121, 5):
+        for o in range(-70, 31, 5):
+            for tw in range(-90, 91, 15):
+                R = Euler((rad(-f), rad(-sx * o), rad(sx * tw))).to_matrix(); e = S_ + R @ Vector((0, 0, -.75))
+                for b in range(40, 146, 7):
+                    q = R @ Euler((rad(-b), 0, 0)).to_matrix(); tip = e + q @ Vector((0, 0, -1.34)); hand = e + q @ Vector((0, 0, -.86)); d = q @ Vector((0, 0, -1)); cost = (tip - mo - Vector((0, 0, .10))).length + .55 * max(0, .75 - d.z) + 1.5 * max(0, hand.y + .75)
+                    if cost < best[0]: best = (cost, f, o, tw, b, (tip - mo).length, d.z)
+    print('DBG shh', [round(x, 2) for x in best]); k = 'l' if side == 'L' else 'r'; return {k + 'a': best[1:4], k + 'e': best[4]}
