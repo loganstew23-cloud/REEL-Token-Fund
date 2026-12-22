@@ -352,3 +352,55 @@ def light_stars(pts, f0, F, c='#ffc94a', k=.62, face=None, name='LSt'):
     for n, (lc, sz) in enumerate(pts):
         o = W.put(W._P['P_patch'], lc, (0, 0, 0), .001); T.camera_only(o); a = r.uniform(-20, 20); f1 = f0 + r.uniform(0, 5)
         for f, v in ((1, .001), (f1, .001), (f1 + 4, 1.12), (f1 + 7, 1.0), (F + 4, 1.06)): o.scale = (max(.001, sz * v),) * 3; o.rotation_euler = (0, rad(a + (f - f1) * 1.1), 0); o.keyframe_insert('scale', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+
+# ==================================================================================== SHOT 14
+def flying_scarf(c, F, col='#ff3f55', n=7, seg=.46, up=62):
+    """Scarf tail that flies up and back in the wind (chain of cloth links). Child of the pelvis."""
+    U = c.U; m = W.two('Scarf' + col, col, col, 9, .9); wm = M('ScarfW', '#fff3dc', .9); p = B.empty(c.name + 'fly', (.55 * U, .45 * U, 2.08 * U), c.pelvis, (rad(up), 0, rad(-62)))
+    for k in range(n):
+        q = B.empty(f'{c.name}fl{k}', (0, seg * U if k else 0, 0), p); B.rbox(f'{c.name}flb{k}', (.72 * U, (seg + .10) * U, .15 * U), (0, seg * U / 2, 0), wm if k in (n - 2,) else m, q, .05 * U)
+        for f in range(1, F + 5, 2): q.rotation_euler = (rad((-6 if k else 0) + 17 * math.sin(f * 1.15 - k * .95)), 0, rad(9 * math.sin(f * .8 - k * .7))); q.keyframe_insert('rotation_euler', frame=f)
+        p = q
+def cheer_crowd(spots, f0, F, seed=1):
+    """Many cheap jumping townspeople (warm coats, arms up). spots = [(x, y, z, rot_z)]; they start to jump at about f0."""
+    r = random.Random(seed); cols, calm = [], []
+    for kind, out in (('ch', cols), ('id', calm)):
+        for i in range(9):
+            c = W.folk(i, f'{kind}T{i}', warm=True)
+            if kind == 'ch': c.P('cheer', la=((14, 160), (30, 140), (160, 10), (14, 150), (150, 24), (20, 166), (165, 6), (24, 146), (12, 158))[i], ra=((14, 152), (6, 8), (165, 8), (24, 160), (20, 160), (10, 150), (150, 20), (12, 162), (40, 130))[i], le=14, re=18, head=(-24, (0, 12, -10)[i % 3], 0)); c.set_face(*c.EXPR[('happy', 'open', 'grin')[i % 3]], key=False)
+            else: c.P('idle', head=(-22, (0, 14, -12)[i % 3], 0), la=(8 + i * 3, 8), ra=(4, 10 + i)); c.set_face(*c.EXPR['open'], key=False)
+            col = bpy.data.collections.new(f'{kind}C{i}')
+            for o in [c.root] + list(c.root.children_recursive):
+                for u in list(o.users_collection): u.objects.unlink(o)
+                col.objects.link(o)
+            out.append(col)
+    for k, (x, y, z, rz) in enumerate(spots):
+        n = r.randrange(9); a = f0 + r.uniform(-2, 5); h = r.uniform(.18, .42)
+        def inst(col, nm): e = bpy.data.objects.new(f'{nm}{k}', None); e.instance_type = 'COLLECTION'; e.instance_collection = col; e.rotation_euler = (0, 0, rad(rz)); e.location = (x, y, z); T.link(e); return e
+        e, q = inst(cols[n], 'ch'), inst(calm[n], 'id')
+        for o, s0, s1 in ((e, .001, 1), (q, 1, .001)):
+            for f, v in ((1, s0), (a - .4, s0), (a, s1)): o.scale = (v,) * 3; o.keyframe_insert('scale', frame=f)
+        e.keyframe_insert('location', frame=1); e.keyframe_insert('location', frame=a); f = a
+        while f < F + 4: f += 2.2; e.location = (x, y, z + h); e.keyframe_insert('location', frame=f); f += 2.4; e.location = (x, y, z); e.keyframe_insert('location', frame=f)
+def confetti(box, f0, F, n=150, seed=2, s=.16):
+    """Paper bits that flutter down through box = (x0, x1, y0, y1, z0, z1) from f0."""
+    r = random.Random(seed); ms = [M('StarConf' + c, c, .5, emit=.25) for c in ('#ff4f8d', '#ffd23f', '#3fd0ff', '#6fe07a', '#b87bff', '#ff8a3d')]; me = []
+    for m in ms: o = T.box('cf', (s, s * .55, s * .06), (0, 0, 0), m); me.append(W.join([o], 'conf' + m.name))
+    for k in range(n):
+        q = W.put(me[k % 6], (0, 0, -90)); x, y, z = r.uniform(*box[:2]), r.uniform(*box[2:4]), r.uniform(*box[4:]); a = f0 + r.uniform(0, 7); ph = r.uniform(0, 6)
+        for f in (1, a - .5): q.scale = (.001,) * 3; q.keyframe_insert('scale', frame=f)
+        q.scale = (1, 1, 1); q.keyframe_insert('scale', frame=a + 1)
+        for f in range(int(a), F + 5, 2): t = (f - a) / 12; q.location = (x + .5 * math.sin(ph + t * 4), y, z - 3.4 * t); q.rotation_euler = (ph + t * 5, t * 4, ph + t * 3); q.keyframe_insert('location', frame=f); q.keyframe_insert('rotation_euler', frame=f)
+def ice_falls(pts, F, seed=5):
+    """Ice and snow lumps that let go and drop: pts = [(x, y, z, size, frame, 'ice' | 'snow')]."""
+    r = random.Random(seed)
+    for k, (x, y, z, s, f0, kind) in enumerate(pts):
+        o = W.put(W.puff(k, M('IceSnowLump', '#f4fbff', .8)), (x, y, z)) if kind == 'snow' else T.cyl(f'icf{k}', s * .34, .01, s * 2.4, (x, y, z), W.ice_mat(), seg=7, rot=(math.pi, 0, r.uniform(0, 3)))
+        if kind == 'snow': o.scale = (s * 1.3, s * 1.6, s * .55)
+        a = 1 if x < 0 else -1; o.keyframe_insert('location', frame=1); rx = o.rotation_euler.copy(); o.keyframe_insert('rotation_euler', frame=1); o.keyframe_insert('location', frame=f0); o.keyframe_insert('rotation_euler', frame=f0); i = 0
+        while True:
+            i += 1; t = i * 1.5 / 12; zz = z - 13 * t * t; o.location = (x + a * 1.6 * t, y - .5 * t, max(-3, zz)); o.rotation_euler = (rx.x + .5 * t, rx.y + .8 * t, rx.z); o.keyframe_insert('location', frame=f0 + i * 1.5); o.keyframe_insert('rotation_euler', frame=f0 + i * 1.5)
+            if zz < -2: break
+def link_line(o, a, b, f):
+    """Key a unit cylinder (along +Z, length 1) between two points."""
+    a, b = Vector(a), Vector(b); d = b - a; o.location = (a + b) / 2; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler('XYZ', o.rotation_euler); o.scale = (1, 1, d.length); [o.keyframe_insert(n, frame=f) for n in ('location', 'rotation_euler', 'scale')]
