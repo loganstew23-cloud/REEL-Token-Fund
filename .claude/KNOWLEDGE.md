@@ -63,3 +63,4 @@ A short index of what past sessions learned. Each line says where the full detai
 - 2026-12-22 Camera speed check: lead_check "jump" frames on a one-take shot = the move is too fast for the user. Fix: spread the move over more frames with part linear (`g = .3*t + .7*smoothstep`), re-render. Hit shots 06 and 12.
 - 2026-12-22 Kit fixes found after helpers started (goggles strap looked like a mouth from behind) cost re-renders of 4 shots: look at characters FROM BEHIND in the look test, and tell every running helper at once when a shared file changes.
 - 2026-12-22 Small sounds: high-pass bass-heavy clips at 140 Hz, measure each effect's peak against speech, keep 13-20 dB under.
+- 2026-12-22 Every Volcano delivered (57 s, 1368 frames at 75%/16 spp): 4 build agents ~80 min, then 8-9 cloud helpers ~2 h incl. redos of shots 02, 05-07, 09, 12. For a late fix split one shot into 14-frame slices over 8 helpers: done in ~13 min.
