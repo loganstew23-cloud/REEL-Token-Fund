@@ -26,6 +26,11 @@ u = Vector(at(AX, 1, 0)); side = Vector((-u.y, u.x, 0)); K.lamp('key', Vector(ME
 for k in range(9):                                             # low storm clouds between the walls
     c = B.cloud(f'sc{k}', (r.uniform(-230, 230), 90 + k * 75, r.uniform(150, 250) + k * 26), r.uniform(70, 120), seed=k + 3)
 cm = B._M['CloudSoft'].node_tree.nodes['Principled BSDF']; cm.inputs['Emission Color'].default_value = (*B.lin('#5a63b8'), 1); cm.inputs['Emission Strength'].default_value = .30 * T.gain()
+vm = B._M['CloudSoft'].copy(); vp = vm.node_tree.nodes['Principled BSDF']; vp.inputs['Emission Color'].default_value = (*B.lin('#9a45c4'), 1); vp.inputs['Emission Strength'].default_value = .30 * T.gain()      # violet ones, as in shot 13
+for q in list(vm.node_tree.nodes):
+    if q.type == 'MIX' and q.data_type == 'RGBA': q.inputs[6].default_value = (*B.lin('#6a35a0'), 1); q.inputs[7].default_value = (*B.lin('#c07be0'), 1)
+for k in (1, 2, 4, 6):
+    for o in bpy.data.objects[f'sc{k}'].children: o.data.materials.clear(); o.data.materials.append(vm)
 # ---- me
 m = W.me(); yaw = A.face_to(ME, C1); P = lambda c, f, p, rz, pose='stand', e=None, **o: A.plant(c, f, p, rz, pose, e, **o)
 R = lambda f, pose='stand', e=None, **o: P(m, f, ME, yaw, pose, e, **o)
@@ -52,14 +57,14 @@ for k, an in enumerate((-.80, .74, -.52, .95, .60, -1.05)):
 def brolly(name, c, p, f, col):
     c_h = c.hand_world('R'); o = W.umbrella(name, (c_h.x, c_h.y, c_h.z - .30), col, '#ffffff', s=.60); can = bpy.data.objects[name + '_c']
     for ff, q in ((1, .13), (f, .13), (f + 2, 1.14), (f + 4, 1.0)): A.key_obj(can, ff, None, None, (q, q, 1.25 - .25 * min(1, q)))
-FK = [(1, 285.6, 24.6, 14, '#ff5d8f', 12), (3, 274.6, 23.8, -22, '#19c8c0', 14), (0, 276.8, 20.4, -6, '#ffd23f', 13), (7, 288.0, 28.0, 34, '#ff8a3d', 15), (6, 271.6, 27.0, -40, '#b45cf0', 16)]
+FK = [(1, 284.7, 22.9, 14, '#ff4b6e', 11), (3, 274.6, 23.8, -22, '#19c8c0', 14), (0, 276.8, 20.4, -6, '#ffd23f', 13), (7, 288.0, 28.0, 34, '#ff8a3d', 15), (6, 271.6, 27.0, -40, '#b45cf0', 16)]
 for i, (fi, d, q, dy, col, f) in enumerate(FK):
     c = W.beach_folk(fi); p = at(d, q); rz = A.face_to(p, C1) + dy; H = dict(ra=(58, 6), re=84)
     P(c, f + 3, p, rz, 'stand', 'open', head=(-8, 0, 0), **H); bpy.context.view_layer.update(); brolly(f'br{i}', c, p, f, col)
     P(c, 1, p, rz, 'stand', 'smile', head=(0, 14, 0), **H); P(c, f - 5, p, rz, 'stand', None, head=(-24, -10, 0), **H); P(c, f - 1, p, rz, 'stand', None, head=(-20, 0, 0), **H); P(c, 26, p, rz, 'stand', None, head=(-4, 18, 4), **H); P(c, 32, p, rz, 'stand', 'worried', head=(-10, -8, 0), **H); P(c, 39, p, rz, 'stand', None, head=(-18, 6, 0), **H)
-kd = W.beach_folk(2); a0, a1 = at(290, 25.6), at(277.2, 24.9); A.walk(kd, 1, 14, at(292, 25.8), at(284.0, 25.4), 6, over=dict(head=(0, 0, 0)), expr='smile', sw=40)
-for f, ps in ((16, 'cheer'), (19, 'panic_a'), (22, 'cheer'), (25, 'panic_b'), (28, 'cheer')): P(kd, f, at(284.0, 25.4), A.face_to(at(284, 25.4), C1), ps, 'grin')
-P(kd, 32, at(284.0, 25.4), A.face_to(at(284, 25.4), C1), 'facepalm', 'frown'); P(kd, 39, at(284.0, 25.4), A.face_to(at(284, 25.4), C1), 'facepalm', None)
+kd = W.beach_folk(2); a0, a1 = at(290, 25.6), at(277.2, 24.9); A.walk(kd, 1, 14, at(291, 25.6), at(285.0, 24.6), 6, over=dict(head=(0, 0, 0)), expr='smile', sw=40)
+for f, ps in ((16, 'cheer'), (19, 'panic_a'), (22, 'cheer'), (25, 'panic_b'), (28, 'cheer')): P(kd, f, at(285.0, 24.6), A.face_to(at(285.0, 24.6), C1), ps, 'grin')
+P(kd, 32, at(285.0, 24.6), A.face_to(at(285.0, 24.6), C1), 'facepalm', 'frown'); P(kd, 39, at(285.0, 24.6), A.face_to(at(285.0, 24.6), C1), 'facepalm', None)
 rn = K.rain(C0, ME, n=3900, f_start=6.5, F=FRAMES)
 sp = []
 while len(sp) < 120:
