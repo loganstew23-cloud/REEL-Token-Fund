@@ -58,7 +58,7 @@ def key_sky(s, keys):
     lin_tree(t)
 
 # ------------------------------------------------------------------ storm sky
-def storm_mat(name='StormC', lo='#2e2a78', hi='#8f8ae6', emit=.16, flash=1.1):
+def storm_mat(name='StormC', lo='#2e2a78', hi='#8f8ae6', emit=.21, flash=1.05):
     if name in B._M: return B._M[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; p = N['Principled BSDF']; p.inputs['Roughness'].default_value = 1; p.inputs['Specular IOR Level'].default_value = 0
     tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0]); r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .12; r.color_ramp.elements[1].position = .72; r.color_ramp.elements[0].color = (*B.lin(lo), 1); r.color_ramp.elements[1].color = (*B.lin(hi), 1); L.new(sp.outputs['Z'], r.inputs[0]); L.new(r.outputs[0], p.inputs['Base Color'])
@@ -81,7 +81,7 @@ def storm_cloud(name, loc, size, seed=0, n=9, m=None, flat=.62):
     for k in range(n):
         x = r.uniform(-1, 1); q = 1 - abs(x) * .75; s = size * (.22 + .34 * q) * r.uniform(.85, 1.15); o = put(P[r.randrange(4)], (x * size, r.uniform(-.35, .35) * size, q * size * r.uniform(-.05, .30)), (r.uniform(-.2, .2), r.uniform(-.2, .2), r.uniform(0, 6)), (s, s * .9, s * flat), e); o.visible_shadow = False
     return e
-def bolt(name, a, b, r=2.2, seed=1, jag=.10, n=11, forks=3, c='#e9deff'):
+def bolt(name, a, b, r=2.2, seed=1, jag=.075, n=13, forks=3, c='#e9deff'):
     """Jagged lightning from a to b with forks; key visibility with B.show."""
     rr = random.Random(seed); m = B.glow('BoltG', c, 3.0); a, b = Vector(a), Vector(b); L_ = (b - a).length; e = B.empty(name)
     def line(p, q, R, k, tag):
@@ -193,10 +193,16 @@ def sky_colors(s, z='#6f78ea', m='#5a57cf', h='#3b3690'):
     r = next(n for n in s.world.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements
     for e, c in zip(r, (h, m, z)): e.color = (*B.lin(c), 1)
 
-def puddle(name, x, y, z, R, seed=0):
-    """Flat wavy rain puddle, glossy."""
-    m = M('Puddle', '#7a6fd8', .03, .35); bm = bmesh.new(); vs = [bm.verts.new((x + 1.3 * R * (1 + .22 * math.sin(3 * a + seed) + .12 * math.sin(5 * a + seed * 2)) * math.cos(a), y + .75 * R * (1 + .22 * math.sin(3 * a + seed) + .12 * math.sin(5 * a + seed * 2)) * math.sin(a), z)) for a in [k * math.tau / 48 for k in range(48)]]; bm.faces.new(vs)
-    o = T.mesh_obj(name, bm, m); o.modifiers.new('s', 'SOLIDIFY').thickness = .012; return o
+def puddle(name, x, y, z, R, seed=0, gz=None):
+    """Wavy rain puddle, glossy. gz = ground function: the sheet follows it (else flat at z)."""
+    m = M('Puddle', '#7a6fd8', .03, .35); bm = bmesh.new(); g = gz or (lambda a_, b_: z); rows = []; n = 48
+    for q in (.15, .45, .75, 1.0):
+        rows.append([])
+        for k in range(n): a = k * math.tau / n; w = q * R * (1 + q * (.22 * math.sin(3 * a + seed) + .12 * math.sin(5 * a + seed * 2))); px, py = x + 1.3 * w * math.cos(a), y + .75 * w * math.sin(a); rows[-1].append(bm.verts.new((px, py, g(px, py) + (.035 if gz and q < 1 else .008 if gz else 0))))
+    bm.faces.new(rows[0])
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in range(n): bm.faces.new((r0[k], r1[k], r1[(k + 1) % n], r0[(k + 1) % n]))
+    return T.mesh_obj(name, bm, m, smooth=True)
 def ndc(cam, p):
     """Screen position (0..1 from left, bottom) + depth of a world point at the current frame."""
     from bpy_extras.object_utils import world_to_camera_view as f
@@ -249,7 +255,7 @@ def foam_mat():
     if 'FoamQ' in B._M: return B._M['FoamQ']
     m = bpy.data.materials.new('FoamQ'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; p = N['Principled BSDF']; p.inputs['Roughness'].default_value = .7; tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0]); r = N.new('ShaderNodeValToRGB'); el = r.color_ramp.elements; el.new(.5)
     for x, (t, c) in zip(el, [(.05, '#7fd2f6'), (.40, '#d2f5ff'), (.70, '#ffffff')]): x.position = t; x.color = (*B.lin(c), 1)
-    L.new(sp.outputs['Z'], r.inputs[0]); L.new(r.outputs[0], p.inputs['Base Color']); L.new(r.outputs[0], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .10 * T.gain(); T.add_haze(N, L, p); m.cycles.emission_sampling = 'NONE'; B._M['FoamQ'] = m; return m
+    L.new(sp.outputs['Z'], r.inputs[0]); L.new(r.outputs[0], p.inputs['Base Color']); L.new(r.outputs[0], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .20 * T.gain(); T.add_haze(N, L, p); m.cycles.emission_sampling = 'NONE'; B._M['FoamQ'] = m; return m
 def _foam_mesh():
     if 'P_foam' not in W._P:
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1)

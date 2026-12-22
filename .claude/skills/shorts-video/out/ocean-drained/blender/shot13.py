@@ -42,10 +42,10 @@ K.key_scale(D.H['cheeks'], [(1, 1.18), (28, 1.18), (32, 1.32), (35, 1.24), (38, 
 K.key_value('Flash', [(1, 0), (13.0, 0), (13.5, .75), (14.5, .25), (15.0, .85), (17.5, .05), (19, 0), (29.5, 0), (30, .7), (31, .2), (31.5, .75), (34, .22), (38, .20)])
 K.key_sky(s, [(1, .62), (13.0, .62), (13.5, 1.7), (14.5, 1.0), (15.0, 1.75), (17.5, .75), (19, .62), (29.5, .62), (30, 1.6), (31, .9), (31.5, 1.6), (34, 1.0), (38, 1.0)])
 K.key_value('Veil', [(1, .985), (29.5, .95), (30, .35), (31, .55), (31.5, .15), (33, 0), (38, 0)]); K.key_value('VeilEye', [(1, .97), (25, .9), (25.5, 0), (38, 0)])
-K.sun_dir('gkey', (.45, 1, -.35), 4.0, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts'])
+K.sun_dir('gkey', (.45, 1, -.35), 4.8, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts'])
 fl = K.sun_dir('fl', (.2, 1, -.7), 0, (.80, .84, 1.0), 6); K.key_energy(fl, [(1, 0), (13.0, 0), (13.5, 2.2), (14.5, .6), (15.0, 2.4), (18, 0), (29.5, 0), (30, 2.0), (31, .6), (31.5, 2.0), (34, .7), (38, .7)])
 # ---- clouds: a bank in front that parts, collars round the shoulders, a ceiling
-pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .16)
+pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .21)
 def cl(n, loc, size, seed, to=None, f0=28, f1=35, k=11):
     e = K.storm_cloud(n, loc, size, seed, k, pk if n in ('c4', 'c5', 'd2', 'd3', 'd7', 'd8', 'd9') else None); d = Vector((8 if loc[0] >= 0 else -8, 0, 0)); A.key_obj(e, 1, loc=loc)
     if to: A.key_obj(e, f0, loc=Vector(loc) + d * .6); A.key_obj(e, f1, loc=to)
@@ -63,4 +63,4 @@ for f in range(1, FRAMES + 2, 2): T.cam_key(cam, f, *path(f))
 B.finish(); K.rain_linear()
 if os.environ.get('DBG'):
     s.frame_set(37); bpy.context.view_layer.update(); print('SHIP', E['ship'].matrix_world.translation, K.ndc(cam, E['ship'].matrix_world.translation), [K.ndc(cam, o.matrix_world.translation) for o in (G.sh['L'], G.sh['R'], G.el['R'], G.head)], [K.ndc(cam, E['ship'].matrix_world @ Vector((0, y, 8))) for y in (-75, 75)]); sys.exit()
-import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT wall', round(time.time() - t0, 1), 'cpu', round(time.process_time(), 1))

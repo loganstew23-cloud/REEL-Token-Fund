@@ -29,8 +29,8 @@ CK = D.H['cheeks']; K.key_scale(CK[:2], [(1, 1.30), (4, 1.46), (6, 1.0), (8, .86
 K.key_scale(E['eye'], [(1, 1), (4, (1, 1, .55)), (6, (1.1, 1, 1.16)), (30, (1.06, 1, 1.1))])
 s.frame_set(12); bpy.context.view_layer.update(); mw = G.head.matrix_world; M0 = mw @ Vector((0, -G.hr * .74, .27 * U)); MF = mw @ Vector((0, -G.hr * 1.5, .33 * U)); print('mouth', M0, MF)
 # ---- the ocean
-L0 = Vector((0, 235, -4)); st, grow, path = K.pour(M0, L0, (.35 * U * 1.42, .22 * U * 1.42), (105, 78)); GK = [(1, 0), (5.2, 0), (6, .06), (8, .30), (10, .62), (12, 1.0), (30, 1.0)]; grow(GK); B.show(st, 1, False); B.show(st, 5, True)
-K.key_value('Flow', [(1, 0), (30, -29 * .22)])
+L0 = Vector((0, 235, -4)); st, grow, path = K.pour(M0, L0, (.35 * U * 1.42, .22 * U * 1.42), (105, 78)); GK = [(1, 0), (5.2, 0), (6, .24), (7, .46), (8, .62), (10, .84), (12, 1.0), (30, 1.0)]; grow(GK); B.show(st, 1, False); B.show(st, 5, True)
+K.key_value('Flow', [(1, 0), (30, -29 * .34)])
 def g_at(f): return next(a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]) for a, b in zip(GK, GK[1:]) if a[0] <= f <= b[0])
 for k in range(64):          # foam on the falling head of the stream, then boiling at its foot
     an = r.uniform(0, 6.28); q = r.random() ** .5; ks = [(1, M0, 0), (5, M0, 0)]
@@ -57,8 +57,8 @@ for j in range(9): t = j * 2.0; A.key_obj(q, 11.5 + t, MF + Vector((-9.5 * t - 2
 B.show(q, 1, False); B.show(q, 11.5, True)
 # ---- storm light (same as the end of shot 13) + one flash on the heave
 K.key_value('Flash', [(1, .20), (5, .2), (5.5, .7), (6.5, .3), (7, .6), (9, .2), (30, .2)]); K.key_sky(s, [(1, 1.0), (5, 1.0), (5.5, 1.45), (6.5, 1.0), (7, 1.35), (9, 1.0), (30, 1.0)])
-K.sun_dir('gkey', (.45, 1, -.35), 4.0, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts']); K.sun_dir('fl', (.2, 1, -.7), 1.0, (.80, .84, 1.0), 6)
-pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .16)
+K.sun_dir('gkey', (.45, 1, -.35), 4.8, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts']); K.sun_dir('fl', (.2, 1, -.7), 1.0, (.80, .84, 1.0), 6)
+pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .21)
 for i, (x, y, z, sz, p) in enumerate([(-370, 330, 330, 120, 0), (365, 320, 350, 125, 0), (-440, 430, 640, 125, 0), (330, 360, 190, 110, 1), (-320, 370, 170, 95, 1), (-350, 700, 560, 130, 0), (350, 700, 550, 130, 0), (-250, 720, 720, 150, 1), (270, 720, 740, 150, 1), (-300, 800, 1130, 170, 0), (310, 800, 1180, 170, 0), (30, 900, 1420, 190, 0)]):
     e = K.storm_cloud(f'd{i}', (x, y, z), sz, 20 + i, 11, pk if p else None); A.key_obj(e, 1, loc=(x, y, z)); A.key_obj(e, 30, loc=(x * 1.03, y, z))
 b1 = K.bolt('b1', (-250, 640, 1080), (-235, 520, 60), 4.2, 7); K.flicker(b1, [(5.5, 6.5), (7, 8.5)])
@@ -78,7 +78,7 @@ run(kid, .85, -80.4, .75, -95.2, 7.5, 30, 'scream', 2, over=lambda f: dict(la=(1
 for i, (fi, x0, y0, x1, y1) in enumerate([(1, -5, -66, -11.5, -50), (3, 6, -70, 12, -50), (6, 3.2, -62, -1.5, -47), (4, -9, -74, -13, -56)]):
     c = W.beach_folk(fi, f'run{i}'); run(c, x0, y0, x1, y1, 1, 29, 'scream', i, over=lambda f: dict(la=(150, 25), ra=(150, 25), le=30, re=30)); c.face(1, 'scream')
 RN = B.empty('rainp')
-[K.puddle(f'pd{k}', x, y, gz(x, y) + .05, R, k) for k, (x, y, R) in enumerate([(-2.2, -77, .9), (2.0, -84, .8), (-1.6, -90, .7), (1.7, -72, 1.0), (3.6, -93, .9)])]
+[K.puddle(f'pd{k}', x, y, 0, R, k, gz) for k, (x, y, R) in enumerate([(-2.2, -77, .9), (2.0, -84, .8), (-1.6, -90, .7), (1.7, -72, 1.0), (3.6, -93, .9)])]
 K.rain((0, 2.8, -1), (22, 54), 26, 460, f1=FRAMES, r0=.007, parent=RN)
 key = W.T.key_light((0, -89, 1), (-.5, -1, .8), 11, 7, 1700, (1.0, .82, .62))
 # ---- camera: one steady pull-back, low
@@ -89,4 +89,4 @@ for f in range(1, FRAMES + 2, 2): T.cam_key(cam, f, *path_c(f)); A.key_obj(RN, f
 B.finish(); K.rain_linear()
 for o in bpy.data.objects:
     if o.name.startswith(('hf', 'wf')): A.linear([o])
-import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT wall', round(time.time() - t0, 1), 'cpu', round(time.process_time(), 1))

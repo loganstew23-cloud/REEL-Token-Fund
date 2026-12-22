@@ -17,22 +17,22 @@ sf = D.surface(74); sf.visible_shadow = False; sf.visible_diffuse = False; K.gob
 r = random.Random(11); T.anim_setup(FRAMES)
 BX, BY, BZ = 1.8, -10.6, .12
 # ---- camera first (everything keeps out of its lane)
-P0, P1 = Vector((5.2, -45, 15.5)), Vector((BX + .10, BY - 3.55, 1.72)); L0, L1 = Vector((0.5, 6, 6.5)), Vector((BX + .16, BY, 1.56))
+P0, P1 = Vector((5.2, -45, 15.5)), Vector((BX + .10, BY - 3.55, 1.66)); L0, L1 = Vector((0.5, 6, 6.5)), Vector((BX + .16, BY, 1.50))
 def path(f):
     t = min(1, (f - 1) / 33.0); u = .35 * t + .65 * T.ease(t); u = u + .0 * f; loc = P0.lerp(P1, u); loc.z += 3.4 * math.sin(math.pi * u); loc.x += 1.5 * math.sin(math.pi * u); q = max(0, (f - 30) / 16.0); loc.y += .22 * T.ease(q); return loc, L0.lerp(L1, T.ease(min(1, u * 1.02))), 24 + 3 * u
 LN = [path(1 + k * .5)[0] for k in range(92)]
 def free(p, d=2.2): p = Vector(p); return all((p - q).length > d for q in LN)
 # ---- bench + us
 wd = W.two('BenchWd', '#e08a3c', '#c06a2a', 2.0, .6); ir = W.M('BenchIr', '#2b3a5a', .5)
-for k in range(3): B.rbox(f'bn{k}', (2.5, .15, .07), (BX + .15, BY - .16 + k * .19, BZ + .46), wd, None, .02)
-for k in range(2): B.rbox(f'bb{k}', (2.5, .06, .16), (BX + .15, BY + .36, BZ + .72 + k * .22), wd, None, .02)
-for x in (-.95, 1.25): B.rbox(f'bl{x}', (.09, .55, .44), (BX + x, BY + .05, BZ + .22), ir, None, .02); B.rbox(f'bp{x}', (.09, .07, .62), (BX + x, BY + .36, BZ + .72), ir, None, .02)
-m = W.me(); U = m.U; seat = (BX - .30, BY - .05, BZ + .495); mk = m.mask
+for k in range(3): B.rbox(f'bn{k}', (2.5, .15, .07), (BX + .15, BY - .16 + k * .19, BZ + .36), wd, None, .02)
+for k in range(2): B.rbox(f'bb{k}', (2.5, .06, .16), (BX + .15, BY + .36, BZ + .62 + k * .22), wd, None, .02)
+for x in (-.95, 1.25): B.rbox(f'bl{x}', (.09, .55, .34), (BX + x, BY + .05, BZ + .17), ir, None, .02); B.rbox(f'bp{x}', (.09, .07, .62), (BX + x, BY + .36, BZ + .62), ir, None, .02)
+m = W.me(); U = m.U; seat = (BX - .30, BY - .05, BZ + .395); mk = m.mask
 glass = bpy.data.materials.new('LensClear'); glass.use_nodes = True; N, L = glass.node_tree.nodes, glass.node_tree.links; tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (*B.lin('#c4f4ff'), 1); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .05; pr = N['Principled BSDF']; pr.inputs['Base Color'].default_value = (*B.lin('#9feaff'), 1); pr.inputs['Roughness'].default_value = .05; L.new(tr.outputs[0], mx.inputs[1]); L.new(pr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], next(q for q in N if q.type == 'OUTPUT_MATERIAL').inputs['Surface'])
 def clear_lens(c):
     for sx in (-1, 1):
-        o = bpy.data.objects[f'{c.name}ml{sx}']; o.data.materials.clear(); o.data.materials.append(glass); f = bpy.data.objects[f'{c.name}mk{sx}']; bpy.data.objects.remove(f)       # frame becomes a ring so the eyes show
-        U_ = c.U; T.tube(f'{c.name}mr{sx}', [(sx * .28 * U_ + .245 * U_ * math.copysign(abs(math.cos(q)) ** .6, math.cos(q)), -.79 * U_, .20 * U_ * math.copysign(abs(math.sin(q)) ** .6, math.sin(q))) for q in [k * math.tau / 24 for k in range(26)]], .055 * U_, W.M('MaskF', '#ffd23f', .35), c.mask); T.box(f'{c.name}ms{sx}', (.05 * U_, .22 * U_, .30 * U_), (sx * .53 * U_, -.68 * U_, 0), W.M('MaskF', '#ffd23f', .35)).parent = c.mask
+        o = bpy.data.objects[f'{c.name}ml{sx}']; o.data.materials.clear(); o.data.materials.append(glass); o.scale = (1.28, 1, 1.5); f = bpy.data.objects[f'{c.name}mk{sx}']; bpy.data.objects.remove(f)       # frame becomes a ring so the eyes show
+        U_ = c.U; T.tube(f'{c.name}mr{sx}', [(sx * .29 * U_ + .275 * U_ * math.copysign(abs(math.cos(q)) ** .6, math.cos(q)), -.79 * U_, .255 * U_ * math.copysign(abs(math.sin(q)) ** .6, math.sin(q))) for q in [k * math.tau / 24 for k in range(26)]], .055 * U_, W.M('MaskF', '#ffd23f', .35), c.mask); T.box(f'{c.name}ms{sx}', (.05 * U_, .22 * U_, .30 * U_), (sx * .56 * U_, -.68 * U_, 0), W.M('MaskF', '#ffd23f', .35)).parent = c.mask
 def glint(c):
     for sx in (-1, 1): x = sx * .26 * c.U + .045 * c.U; T.sphere(f'{c.name}gl{sx}', .062 * c.U, (x, -math.sqrt(c.hr ** 2 - x * x) - .035 * c.U, .93 * c.U), W.B.glow('EyeGl', '#ffffff', 1.3), seg=10, ring=8).parent = c.head
 clear_lens(m); glint(m)
@@ -47,7 +47,7 @@ for f, o in [(1, dict(head=(-14, 26, 0))), (12, dict(head=(-16, 20, 2), ll=(84, 
 sit(m, 34, seat, -2, **{**armk('up'), 'head': (0, 0, 0)}); sit(m, 35, seat, -2, **{**armk('up'), 'head': (-4, 0, 0)}); sit(m, 37, seat, -2, **{**armk('dn'), 'head': (2, 0, 0)}); sit(m, 38.5, seat, -2, **{**armk('dn'), 'head': (0, 0, 0)}); sit(m, 41, seat, -2, **{**rest, 'head': (0, 0, 4)}); sit(m, 47, seat, -2, **{**rest, 'head': (-1, 0, 6)})
 for f, z, rx in [(1, 1.02, -24), (34.8, 1.02, -24), (35.4, 1.06, -20), (37, .74, 0), (37.8, .775, 0), (38.5, .76, 0)]: A.key_obj(mk, f, (0, 0, z * U), (rx, 0, 0))
 for f, e in [(1, 'open'), (12, 'smile'), (24, 'smile'), (35, 'flat'), (38, 'smile')]: m.face(f, e)
-kid = W.beach_folk(2, 'kid'); W.mask(kid, up=False); clear_lens(kid); glint(kid); ks = (BX + .62, BY - .05, BZ + .50)
+kid = W.beach_folk(2, 'kid'); W.mask(kid, up=False); clear_lens(kid); glint(kid); ks = (BX + .62, BY - .05, BZ + .40)
 for f, o in [(1, dict(ra=(20, 10), la=(20, 140), le=30, head=(-14, -22, 0))), (6, dict(la=(20, 118), le=60, head=(-14, -20, 0))), (11, dict(la=(20, 142), le=30, head=(-12, -16, 0))), (16, dict(la=(20, 118), le=60, head=(-10, -10, 0))), (22, dict(la=(26, 8), le=40, head=(-6, 0, 0), ll=(80, 5), lk=60)), (29, dict(la=(26, 8), le=40, head=(0, 6, 0), ll=(96, 5), lk=98)), (35, dict(la=(26, 8), le=40, head=(0, 34, 0))), (39, dict(la=(26, 8), le=40, head=(0, 10, 0))), (42, dict(la=(20, 142), le=30, head=(0, 0, -6))), (45, dict(la=(20, 120), le=58, head=(0, 0, -6))), (48, dict(la=(20, 142), le=30, head=(0, 0, -6)))]: sit(kid, f, ks, 4, **{**dict(ra=(24, 6), re=40, le=40), **o})
 kid.face(1, 'grin')
 # ---- neighbours: on the roofs, swimming over the street
@@ -90,4 +90,4 @@ for f in range(1, FRAMES + 2, 2): loc, tg, le = path(f); T.cam_key(cam, f, loc, 
 B.finish(); A.linear(D.H.get('bubq', []))
 if os.environ.get('DBG'):
     for f in (2, 20, 43): s.frame_set(f); print(f, 'cam', path(f)[0], 'me', K.ndc(cam, m.head.matrix_world.translation), 'mouth', m.head.matrix_world @ Vector((0, -m.hr, .42 * U)), 'whale', K.ndc(cam, w.location))
-import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT wall', round(time.time() - t0, 1), 'cpu', round(time.process_time(), 1))
