@@ -15,8 +15,8 @@ s = K.lean(D.setup('storm', spp, pct)); rad = math.radians; K.sky_colors(s); gz 
 D.ground(y=(-160, 760)); D.walls(y=(-60, 1500)); D.town(); D.flora(150, x=(-190, 190), y=(-116, 240), clear=[(0, -90, 20), (0, -66, 14)])
 r = random.Random(7)
 for i in range(84):          # coral garden along our lane (never in it)
-    sx = r.choice((-1, 1)); x, y = sx * r.uniform(3.0, 17), r.uniform(-101, -56); x += sx * (6 if y > -73 else 0); W.put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if i % 5 else W.rock_mesh(i % 6), (x, y, gz(x, y) - .03), (0, 0, r.uniform(0, 6)), r.uniform(.45, 1.1))
-for i in range(26): x, y = r.uniform(-2.6, 2.6), r.uniform(-98, -70); W.put(W.coral_mesh(['star', 'clam', 'star', 'brain'][i % 4], r.randrange(8)), (x, y, gz(x, y)), (0, 0, r.uniform(0, 6)), r.uniform(.12, .28))
+    sx = r.choice((-1, 1)); x, y = sx * r.uniform(3.0, 17), r.uniform(-101, -56); x += sx * (6 if y > -73 else 0); W.put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if i % 5 else W.rock_mesh(i % 6), (x, y, gz(x, y) - .10), (0, 0, r.uniform(0, 6)), r.uniform(.45, 1.1))
+for i in range(26): x, y = r.uniform(-2.6, 2.6), r.uniform(-98, -70); q = W.put(W.coral_mesh(['star', 'clam', 'star', 'brain'][i % 4], r.randrange(8)), (x, y, gz(x, y)), (0, 0, r.uniform(0, 6)), r.uniform(.12, .28)); q.location.z -= .12 * q.scale.x if i % 4 == 1 else .01
 T.anim_setup(FRAMES)
 # ---- the giant: winds up, then lets go
 G = K.giant(690, (0, 600, -6), 1.42, veil=False); E = K.E; U = G.U

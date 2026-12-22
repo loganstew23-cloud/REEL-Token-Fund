@@ -193,12 +193,12 @@ def sky_colors(s, z='#6f78ea', m='#5a57cf', h='#3b3690'):
     r = next(n for n in s.world.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements
     for e, c in zip(r, (h, m, z)): e.color = (*B.lin(c), 1)
 
-def puddle(name, x, y, z, R, seed=0, gz=None):
+def puddle(name, x, y, z, R, seed=0, gz=None, dome=.035):
     """Wavy rain puddle, glossy. gz = ground function: the sheet follows it (else flat at z)."""
-    m = M('Puddle', '#7a6fd8', .03, .35); bm = bmesh.new(); g = gz or (lambda a_, b_: z); rows = []; n = 48
+    m = M('Puddle', '#8a63b8', .03, .15); bm = bmesh.new(); g = gz or (lambda a_, b_: z); rows = []; n = 48
     for q in (.15, .45, .75, 1.0):
         rows.append([])
-        for k in range(n): a = k * math.tau / n; w = q * R * (1 + q * (.22 * math.sin(3 * a + seed) + .12 * math.sin(5 * a + seed * 2))); px, py = x + 1.3 * w * math.cos(a), y + .75 * w * math.sin(a); rows[-1].append(bm.verts.new((px, py, g(px, py) + (.035 if gz and q < 1 else .008 if gz else 0))))
+        for k in range(n): a = k * math.tau / n; w = q * R * (1 + q * (.22 * math.sin(3 * a + seed) + .12 * math.sin(5 * a + seed * 2))); px, py = x + 1.3 * w * math.cos(a), y + .75 * w * math.sin(a); rows[-1].append(bm.verts.new((px, py, g(px, py) + (dome if gz and q < 1 else -.004 if gz else 0))))
     bm.faces.new(rows[0])
     for r0, r1 in zip(rows, rows[1:]):
         for k in range(n): bm.faces.new((r0[k], r1[k], r1[(k + 1) % n], r0[(k + 1) % n]))
