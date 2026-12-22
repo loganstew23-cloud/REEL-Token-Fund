@@ -182,10 +182,10 @@ def air_mat(name, tint, alpha=.75, scale=(.03, 2.2), width_fade=True):
     off, front = N.new('ShaderNodeValue'), N.new('ShaderNodeValue'); off.name = 'OFF'; front.name = 'FRONT'; front.outputs[0].default_value = 9999
     cb = N.new('ShaderNodeCombineXYZ'); L.new(mth('MULTIPLY', mth('SUBTRACT', sp.outputs['X'], off.outputs[0]), scale[0]), cb.inputs[0]); L.new(mth('MULTIPLY', sp.outputs['Y'], scale[1]), cb.inputs[1])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 3; nz.inputs['Distortion'].default_value = .5; L.new(cb.outputs[0], nz.inputs['Vector'])
-    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; L.new(nz.outputs['Fac'], mr.inputs['Value']); mr.inputs['From Min'].default_value = .36; mr.inputs['From Max'].default_value = .60; mr.inputs['To Min'].default_value = .12
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; L.new(nz.outputs['Fac'], mr.inputs['Value']); mr.inputs['From Min'].default_value = .36; mr.inputs['From Max'].default_value = .60; mr.inputs['To Min'].default_value = .22
     y = sp.outputs['Y']; edge = mth('POWER', mth('MULTIPLY', mth('MULTIPLY', y, mth('SUBTRACT', 1., y)), 4.), .8); fr = N.new('ShaderNodeMapRange'); fr.interpolation_type = 'SMOOTHSTEP'; L.new(mth('SUBTRACT', front.outputs[0], sp.outputs['X']), fr.inputs['Value']); fr.inputs['From Min'].default_value = 0; fr.inputs['From Max'].default_value = 26
-    st = N.new('ShaderNodeMapRange'); st.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['X'], st.inputs['Value']); st.inputs['From Max'].default_value = 10
-    a = mth('MULTIPLY', mth('MULTIPLY', mth('MULTIPLY', mr.outputs[0], edge), mth('MULTIPLY', fr.outputs[0], st.outputs[0])), alpha); e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*B.lin(tint), 1); e.inputs[1].default_value = T.gain() * .95; tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); L.new(a, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(e.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
+    st = N.new('ShaderNodeMapRange'); st.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['X'], st.inputs['Value']); st.inputs['From Max'].default_value = 10; dp = N.new('ShaderNodeMapRange'); dp.interpolation_type = 'SMOOTHSTEP'; L.new(sp.outputs['X'], dp.inputs['Value']); dp.inputs['From Min'].default_value = 70; dp.inputs['From Max'].default_value = 270; dp.inputs['To Min'].default_value = 1; dp.inputs['To Max'].default_value = .30
+    a = mth('MULTIPLY', mth('MULTIPLY', mth('MULTIPLY', mr.outputs[0], edge), mth('MULTIPLY', mth('MULTIPLY', fr.outputs[0], dp.outputs[0]), st.outputs[0])), alpha); e = N.new('ShaderNodeEmission'); cm = N.new('ShaderNodeMix'); cm.data_type = 'RGBA'; L.new(dp.outputs[0], cm.inputs[0]); cm.inputs[6].default_value = (*B.lin('#4fb4f5'), 1); cm.inputs[7].default_value = (*B.lin(tint), 1); L.new(cm.outputs[2], e.inputs[0]); e.inputs[1].default_value = T.gain() * .95; tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); L.new(a, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(e.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
     m.cycles.emission_sampling = 'NONE'; H[name] = m; return m
 
 def ribbon(name, pts, width, m, side=None, arch=.25, u0=0.0):
@@ -241,7 +241,9 @@ def jelly(name, c, s=1.0):
         for k in range(8):
             a = k * math.tau / 8; o.append(T.tube('jt', [(math.cos(a) * (.55 + .10 * math.sin(j * 1.4 + k)), math.sin(a) * (.55 + .10 * math.sin(j * 1.4 + k)), -.1 - j * .42) for j in range(7 - k % 2 * 2)], .055, g if k % 2 else w))
         W._P[key_] = W.join(o, key_)
-    put(W._P[key_], (0, 0, 0), parent=root); return root
+    o = put(W._P[key_], (0, 0, 0), parent=root)
+    if o: o.visible_shadow = False                                                                      # glowing things throw no dark blob on the road
+    return root
 
 # ==================================================================================== CANYON (shot 8): narrows far away into a bright slit, so the depth reads in every frame
 def big_bands(m, period=250.0, wob=130.0):
@@ -269,7 +271,7 @@ def canyon(top=2300.0, y0=-700, y1=1700, coral=170, glow=200, seed=5):
             y = r.uniform(-60, 1000); z = 20 + 700 * r.random() ** 1.5; loc, nn, _, _ = bv.ray_cast(Vector((0, y, z)), Vector((s, 0, 0)))
             if loc is None: continue
             if nn.x * s > 0: nn = -nn
-            if k < glow // 2: c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'cg{s}{k}', r.uniform(1.1, 2.6), loc + nn, B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
+            if k < glow // 2: c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'cg{s}{k}', r.uniform(1.1, 2.6), loc + nn, B.glow(f'Bio{c}', c, 2.4), seg=18, ring=11)
             else: put(W.coral_mesh(r.choice(['branch', 'brain', 'tubes', 'table', 'fan']), r.randrange(8)), loc, (nn + Vector((0, 0, .9))).normalized().to_track_quat('Z', 'Y').to_euler(), r.uniform(9, 24))
 
 def light_beam(parent, L=170.0, r0=1.1, r1=13.0, c='#ffe9a0', a=.42, z=20.6):
@@ -334,3 +336,8 @@ def plume(name, loc, h=17.0, r0=.8, r1=4.2, k=0, lean=(5, 2), parent=None):
         for j in range(na):
             a = j * math.tau / na; q = Vector((math.cos(a), math.sin(a), 0)); g = 1 + .42 * noise.noise(Vector((q.x * 1.5 + k, q.y * 1.5, t * 8))) + .16 * noise.noise(Vector((q.x * 3.4 + k, q.y * 3.4, t * 18))); vs.append((cx + q.x * R * g, cy + q.y * R * g, h * t)); ht.append(t)
     fs = [(i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j) for i in range(nr) for j in range(na)]; me_ = bpy.data.meshes.new(name); me_.from_pydata(vs, [], fs); me_.shade_smooth(); me_.attributes.new('ht', 'FLOAT', 'POINT').data.foreach_set('value', ht); me_.materials.append(m); o = bpy.data.objects.new(name, me_); T.link(o); o.location = loc; o.parent = parent; return o
+
+def lean():
+    """Haze mixes emission into every material, so Cycles treats every mesh as a lamp. Only the sun and real lamps need light sampling here."""
+    if os.environ.get('NOLEAN'): return
+    for m in bpy.data.materials: m.cycles.emission_sampling = 'NONE'

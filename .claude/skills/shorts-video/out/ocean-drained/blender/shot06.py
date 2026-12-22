@@ -22,7 +22,7 @@ for k, (x, y, top, R) in enumerate([(-112, 10, -140, 19), (-190, 170, -40, 24), 
 for k, (z, al) in enumerate(((-350, .14), (-440, .22), (-540, .32), (-650, .45), (-780, .6))): K.fog_layer(z, 6000, ('#3a49b8', '#2f3fae', '#2433a0', '#1b2a8f', '#152078')[k], al, (0, 0), k)
 r = random.Random(3)
 for k in range(240):
-    c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'dt{k}', r.uniform(.8, 3.2), (-60 - 620 * r.random(), r.uniform(-420, 420), -200 - 480 * r.random()), B.glow(f'Bio{c}', c, 2.4), seg=8, ring=6)
+    c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; T.sphere(f'dt{k}', r.uniform(.8, 3.2), (-60 - 620 * r.random(), r.uniform(-420, 420), -200 - 480 * r.random()), B.glow(f'Bio{c}', c, 2.4), seg=20, ring=12)
 
 from mathutils.bvhtree import BVHTree
 def on_wall(ob, n, y, z, sz, seed, glow=.35):
@@ -33,7 +33,7 @@ def on_wall(ob, n, y, z, sz, seed, glow=.35):
         if loc is None or abs(loc.x) < 9: continue
         if nn.x > 0: nn = -nn
         k += 1; up = (nn + Vector((0, 0, .9))).normalized(); q = up.to_track_quat('Z', 'Y').to_euler(); c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]
-        if rr.random() < glow: T.sphere(f'wb{ob}{k}', rr.uniform(.5, 1.3), loc + nn * .5, B.glow(f'Bio{c}', c, 2.4), seg=10, ring=8)
+        if rr.random() < glow: T.sphere(f'wb{ob}{k}', rr.uniform(.5, 1.3), loc + nn * .5, B.glow(f'Bio{c}', c, 2.4), seg=16, ring=10)
         else: put(W.coral_mesh(rr.choice(['branch', 'brain', 'tubes', 'table', 'fan', 'branch']), rr.randrange(8)), loc, q, rr.uniform(*sz))
 on_wall('SlDn', 150, (-460, -60), (-190, -8), (2.5, 6.5), 1); on_wall('SlUp', 110, (-420, 60), (8, 150), (2.0, 5.5), 2, .1)
 
@@ -69,6 +69,13 @@ while y < -40:
         q = y + rf.uniform(0, 5); x = rf.uniform(-8.4, -6.5) if rf.random() < .7 else rf.uniform(5.6, 7.5); kd = rf.choice(['star', 'star', 'clam', 'brain', 'rock', 'anemone', 'branch', 'tubes']); sc = rf.uniform(.22, .55)
         put(W.rock_mesh(rf.randrange(6)) if kd == 'rock' else W.coral_mesh(kd, rf.randrange(8)), (x, q, rz(q) + .03), (PIT, 0, rf.uniform(0, 6)), sc)
     y += 5
+# ---- sand blown over the asphalt, starfish and shells on the lane
+SD = K.two('DriftSand', '#f0b98a', '#d98f86', .5, .9)
+for k in range(44):
+    x = rf.choice((-1, -1, 1)) * rf.uniform(4.2, 5.6); y = rf.uniform(-385, -240); L_, w_ = rf.uniform(1.4, 4.2), rf.uniform(.3, .9); v = []
+    for q in range(28): an = q * math.tau / 28; yy = y + math.sin(an) * L_ * (1 + .2 * math.cos(3 * an + k)); v.append((x + math.cos(an) * w_ * (1 + .25 * math.sin(2 * an + k)), yy, rz(yy) + .172 + .0004 * k))
+    T.tri_obj('drift', v, [tuple(range(28))], SD)
+for k in range(60): x, y = rf.uniform(-4.9, -2.4) if k % 4 else rf.uniform(1.2, 4.6), rf.uniform(-385, -250); put(W.coral_mesh(rf.choice(['star', 'star', 'clam']), rf.randrange(8)), (x, y, rz(y) + .175), (PIT, 0, rf.uniform(0, 6)), rf.uniform(.2, .42))
 # ---- cast: me on the roof, legs over the windscreen, holding the rack; kid behind waving; grandpa driving
 g = K.H['wagon_g']; me = K.me(); me.root.parent = g
 def sit(f, e=None, **ov): me.sit_at((-.35, -.95, 2.0), ov.pop('rz', 0), 'sit', f, e, **{**dict(la=(30, 38), ra=(30, 38), le=6, re=6, ll=(84, 4), rl=(84, 4), lk=72, rk=72), **ov})
@@ -89,5 +96,5 @@ for k, (x, y, z, sc) in enumerate([(-24, -2, -9, 1.5), (-30, 14, -3, 1.1), (-19,
     for f in range(1, FRAMES + 5, 6): K.key(j, 'location', f, p0 + Vector((.8 * math.sin(f * .16 + k), 0, .16 * (f - 24)))); q = 1 + .09 * math.sin(f * .9 + k); K.key(j, 'scale', f, (sc * q, sc * q, sc / q)); K.key(j, 'rotation_euler', f, (.14 * math.sin(f * .1 + k), .14 * math.cos(f * .1 + k), k))
 cam = T.camera((0, 0, 0), (0, 1, 0), 26)
 for f in range(1, FRAMES + 1, 2): l, t, le = path(f); T.cam_key(cam, f, l, t, lens=le)
-B.finish(); K.linear_all(cv); [K.linear_all(w) for w in K.H['wagon_wh']]
+K.lean(); B.finish(); K.linear_all(cv); [K.linear_all(w) for w in K.H['wagon_wh']]
 A.render_block(s, mode, KEYF, __file__)
