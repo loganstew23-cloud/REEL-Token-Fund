@@ -136,6 +136,7 @@ def gate(near=False, power=1.0):
         x0, x1 = -hw + i * 2 + .05, -hw + (i + 1) * 2 - .05; top = [(x1 - (x1 - x0) * k / 5, arc(x1 - (x1 - x0) * k / 5)) for k in range(6)]
         if 3 <= i <= 4: parts += [poly_solid('pk', [[(x0, 0), (x1, 0), (x1, kz0), (x0, kz0)]], Y - 2.0, Y - .8, Wd[i % 2], .10), poly_solid('pk', [[(x0, kz1), (x1, kz1)] + top], Y - 2.0, Y - .8, Wd[i % 2], .10)]
         else: parts.append(poly_solid('pk', [[(x0, 0), (x1, 0)] + top], Y - 2.0, Y - .8, Wd[i % 2], .10))
+    parts.append(poly_solid('pkb', [_arch(hw - .05, sp), [(-2.05, kz0 + .05), (2.05, kz0 + .05), (2.05, kz1 - .05), (-2.05, kz1 - .05)]], Y - .86, Y - .70, M('OakGap', '#4a2a1c', .9)))      # dark board behind the gaps
     for z in (11.5, 19.0, 26.5):                                         # gold bands with studs
         parts.append(B.rbox('bnd', (15.6, .5, 1.3), (0, Y - 2.1, z), M('GateBand', '#e0a83a', .35, .5), None, .15)); parts += [T.sphere('std', .46, (x, Y - 2.4, z), G, (1, .7, 1), 16, 10) for x in (-7, -5, -3, -1, 1, 3, 5, 7)]
     parts += [T.sphere('std', .34, (x, Y - 2.05, z), G, (1, .7, 1), 14, 8) for x in (-7, -5, -3, 3, 5, 7) for z in (3.4, 7.4, 15.2, 22.8)]
