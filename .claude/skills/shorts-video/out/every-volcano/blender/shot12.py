@@ -15,7 +15,7 @@ lerp = Q.lerp; U0 = Vector((.15, -.70, .70)).normalized(); AL = 8.6; C0 = U0 * (
 gd = lambda s_, l_: (U0 + FW * (s_ / R) + RT * (l_ / R)).normalized()                       # ground direction: s ahead of the lens, l to the right
 C1 = Vector((146, -540, 112)); L1 = 29
 def path(f):
-    v = Q.track([(1, 0), (6, .06), (12, .31), (18, .66), (24, .89), (30, .96), (39, 1.0)], f); al = AL * ((C1.length - R) / AL) ** v; w = (al - AL) / (C1.length - R - AL)
+    v = Q.track([(1, 0), (6, .11), (12, .33), (18, .57), (24, .79), (30, .93), (39, 1.0)], f); al = AL * ((C1.length - R) / AL) ** v; w = (al - AL) / (C1.length - R - AL)
     dr = U0.lerp(C1.normalized(), T.ease(v)).normalized(); T1 = Vector((lerp(0, 36, T.ease((f - 21) / 13)), 0, -4)); return dr * (R + al), T0.lerp(T1, T.ease(min(1, w * 2.6)) ** .7), lerp(L0, L1, v)
 c0, t0, l0 = path(1); Q.clear_globe(e, gd(0, 0), .26); Q.clear_globe(e, gd(26, 1), .27); Q.clear_globe(e, gd(48, 3), .24)
 HV = [(12.0, -4.4, 5.0, 0, 0), (17, 4.9, 6.6, 1, 1), (26, -7.0, 8.0, 2, 1), (33, 9.5, 9.5, 0, 1), (43, -2.5, 10.5, 1, 0), (52, 17, 12.0, 2, 0), (44, -23, 11.0, 0, 0), (33, 28, 9.5, 1, 0), (64, 5, 12.5, 0, 0)]

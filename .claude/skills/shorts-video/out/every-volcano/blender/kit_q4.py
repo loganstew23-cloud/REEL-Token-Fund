@@ -226,17 +226,17 @@ def night_eyes(c, f, blink=None, F=50):
     for s_ in (1, -1):
         x = s_ * .26 * U; y = -math.sqrt(hr * hr - x * x) + .035 * U; o = T.sphere(f'{c.name}nw{s_}', 1, (x, y, zc + .02 * U), W_, (1, 1, 1), seg=18, ring=12); o.parent = c.head; T.camera_only(o); full = (.215 * U, .06 * U, .325 * U)
         for t, k in [(1, 0), (f - 1, 0), (f + .5, 1)] + ([(blink - 1, 1), (blink, .08), (blink + 1.2, 1)] if blink else []) + [(F + 2, 1)]: A.key_obj(o, t, scale=(.001,) * 3 if k == 0 else (full[0], full[1] * (1 if k == 1 else .5), full[2] * k))
-def wisp(p, f, F, h=1.0, n=9, parent=None):
+def wisp(p, f, F, h=1.0, n=18, parent=None):
     """Thin curling smoke after a candle is blown out at frame f."""
     m = W.puff_mat('Wisp', '#6f7ac0', '#c3cdf8', None, .16); p = Vector(p)
     for k in range(n):
-        o = W.put(W.puff_mesh(k, m), p, (k, k * 2, 0), .001, parent, f'wsp{k}'); f0 = f + k * .75; T.camera_only(o)
+        o = W.put(W.puff_mesh(k, m), p, (k, k * 2, 0), .001, parent, f'wsp{k}'); f0 = f + k * .42; T.camera_only(o)
         A.key_obj(o, 1, p, None, .001); A.key_obj(o, max(2, f0 - .2), p, None, .001)
-        for t in range(0, 13, 2): u = t / 12; A.key_obj(o, f0 + t, p + Vector((.16 * math.sin(u * 6 + k * .7) * u + .10 * u, .05 * math.cos(u * 5 + k) * u, h * (.06 + u) * .9)), None, (.020 + .060 * u) * (.75 + .25 * math.sin(k * 2.3)) * (1 if t < 12 else .3))
+        for t in range(0, 13, 2): u = t / 12; A.key_obj(o, f0 + t, p + Vector((.16 * math.sin(u * 6 + k * .7) * u + .10 * u, .05 * math.cos(u * 5 + k) * u, h * (.06 + u) * .9)), None, (.026 + .075 * u) * (.75 + .25 * math.sin(k * 2.3)) * (1 if t < 12 else .3))
 def breath(p, d, f, n=7):
     """Little puff of air from a mouth."""
     m = W.puff_mat('Wisp', '#6f7ac0', '#c3cdf8', None, .16); p, d = Vector(p), Vector(d)
-    for k in range(n): o = W.put(W.puff_mesh(k, m), p, (k, k, 0), .001, None, f'br{p.x:.2f}{k}'); T.camera_only(o); q = Vector((math.sin(k * 2.1), math.cos(k * 1.7), math.sin(k * 3.3))) * .05; [A.key_obj(o, t, p + d * u + q * u, None, sc) for t, u, sc in ((1, 0, .001), (f - .5 + k * .12, 0, .001), (f + .6 + k * .12, .5, .035), (f + 2 + k * .12, .95, .03), (f + 3 + k * .12, 1.1, .001))]
+    for k in range(n): o = W.put(W.puff_mesh(k, m), p, (k, k, 0), .001, None, f'br{p.x:.2f}{k}'); T.camera_only(o); q = Vector((math.sin(k * 2.1), math.cos(k * 1.7), math.sin(k * 3.3))) * .05; [A.key_obj(o, t, p + d * u + q * u, None, sc) for t, u, sc in ((1, 0, .001), (f - .5 + k * .12, 0, .001), (f + .6 + k * .12, .5, .05), (f + 2 + k * .12, .95, .045), (f + 3 + k * .12, 1.1, .001))]
 def finger(c, side='R'):
     e = B.rbox(f'{c.name}fg', (.24 * c.U, .24 * c.U, .46 * c.U), (0, 0, -1.24 * c.U), bpy.data.objects[f'{c.name}.hand{side}'].data.materials[0], c.el[side], .08 * c.U); return e
 def solve_shh(c, side='L', head=(0, 0, 0)):
