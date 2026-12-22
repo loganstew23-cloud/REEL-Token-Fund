@@ -40,20 +40,22 @@ B.finish()                                                              # ease f
 Hq = {f / 2: K.hand_at(m, 'L', f / 2) for f in range(97, 119)}; g0 = Hq[48.5]; base = Vector((g0.x, g0.y, gz(g0.x, g0.y))); fw = Vector((math.sin(rad(RZ)), -math.cos(rad(RZ)), 0))
 def bkt(f):
     if f <= 48.5: return base, (0, 0, rad(RZ)), None
-    h = Hq[f]; tip = 165 * K.sm(50.3, 52.6, f) + (12 * math.sin((f - 53) * 2.6) if f > 53 else 0); up = Vector((0, 0, .39 * 1.15)); o = h - Vector((0, 0, .44)) * math.cos(rad(min(tip, 90))) + fw * (.12 * math.sin(rad(min(90, tip)))) if tip < 90 else h + Vector((0, 0, .06)) * 0 + Vector((0, 0, .44)) * math.sin(rad(tip - 90)) + fw * .12
+    h = Hq[f]; tip = 168 * K.sm(50.3, 52.6, f) + (9 * math.sin((f - 53) * 2.6) if f > 53 else 0); k = min(1, tip / 165)      # handle grip -> flipped, hand on the bucket's bottom
+    o = h - Vector((0, 0, K.lerp(.44, .15, k))) + fw * (.10 * math.sin(rad(min(tip, 180))))
     return o.lerp(base, max(0, 1 - (f - 48.5) / 1.5)), (rad(tip), 0, rad(RZ)), None
 K.follow(bk, bkt, 1, 48, 47); K.follow(bk, bkt, 48.5, 58.5, .5)
-sh = K.shell('sh1', .17, '#ff6fa5'); m0 = Hq[53.0] + Vector((0, 0, .16)) + fw * .12; zg = gz(m0.x, m0.y) + .02
+sh = K.shell('sh1', .17, '#ff6fa5'); m0 = Hq[53.0] + Vector((0, 0, -.36)) + fw * .06; zg = gz(m0.x, m0.y) + .02
 def shl(f):
     if f < 52.8: return (m0.x, m0.y, m0.z), (0, 0, .4), .0005
     t = (f - 52.8) / 12; z = m0.z - 14 * t * t; b = z < zg; t2 = max(0, t - math.sqrt(max(.001, (m0.z - zg) / 14))); z = z if not b else zg + max(0, 1.1 * t2 - 14 * t2 * t2)
-    return (m0.x, m0.y, z), ((0 if b else 5 * t), 0, .4 + 3 * min(t, .25)), .17
+    return (m0.x, m0.y, z), ((.75 if b else .75 + 6 * (math.sqrt((m0.z - zg) / 14) - t)), 0, rad(RZ) + (.5 if b else 0)), .2
 K.follow(sh, shl, 1, 52.5, 51.5); K.follow(sh, shl, 52.5, 58.5, .5); K.spurt('sp', (m0.x, m0.y, zg), 55.4, 6, .22, .08, .012, 4, '#f3d9a4', 4)
 print('cast', time.time() - t0)
 # ---- sets
 W.terrain(fx=(-10, 34), fy=(-26, 27), fine=.45); K.crisp_sand(16); W.beach(umbrellas=26)
 CL = K.lane(path, FRAMES, .75) + [(X0, y, .75) for y in range(-4, 6)] + [(X0 - .4, YB - .5, .9), (X0 - 1.5, YB - 1.0, 1.0), (X0 - 1.0, YB - .7, .9)]
 W.reef(420, (5, 60), (-60, -5), 1, CL, (.6, 1.4), big=.06); W.reef(120, (4, 24), (-9, -2.4), 5, CL, (.28, .7), 1.0, 0); W.reef(130, (5.2, 12), (-6.5, 1.5), 9, [(q[0], q[1], .5) for q in CL], (.10, .26), 1.0, 0)
+for kd, ci, dx, dy, sc in (('star', 0, -1.25, -1.05, .28), ('anemone', 2, -.72, -1.22, .17), ('star', 4, -1.75, -.55, .22), ('star', 6, -.98, -.66, .2), ('star', 3, -1.35, -.35, .16), ('fan', 1, -.45, -1.05, .16), ('star', 1, -.35, -1.55, .3)): W.put(W.coral_mesh(kd, ci), (X0 + dx, YB + dy, gz(X0 + dx, YB + dy)), (0, 0, dx * 4), sc)
 W.lean(W.fishing_boat('fbS', '#19a7ce', roof='#ff6b4a', s=.72), 17.6, -1.2, 62, 27, .12); W.lean(W.rowboat('rbS', '#ffd23f'), 12.4, 1.3, 48, 15, .05); W.lean(W.sailboat('sb4', '#19c8c0'), 47, -22, 20, 33, .4); W.lean(W.buoy('byS'), 13.6, -4.6, 20, 70, .45); W.chain('chS', (13.4, -4.0), (17.0, -1.6))
 W.umbrella('umL', (10.9, 4.3, gz(10.9, 4.3) - .05), '#ff5d8f', '#ffffff', (5, -6)); tw = W.towel('twL', (10.6, 2.9, gz(10.6, 2.9)), 12, '#2f7fe0'); tw.rotation_euler.x = W.slope(10.6, 2.9)[0]; W.castle('csL', (7.35, 1.0, gz(7.35, 1.0)), .42); W.ball('bbL', (11.6, -.6, gz(11.6, -.6) + .27))
 B.clouds((60, 60, 0), 14, (380, 1000), (90, 260), (45, 90), 6)
@@ -68,4 +70,5 @@ cam = T.camera((0, -6, 2), (0, 3, 1.5), 28); K.cam_keys(cam, path, FRAMES);
 B.finish(); A.linear([bk, sh])
 print('build', time.time() - t0)
 if os.environ.get('RTHREADS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ['RTHREADS'])
+A.lean_paths(s, 1)
 A.render_block(s, mode, KEYF, __file__); print('total', time.time() - t0)
