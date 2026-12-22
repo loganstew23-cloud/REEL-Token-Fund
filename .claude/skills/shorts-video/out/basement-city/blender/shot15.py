@@ -38,6 +38,14 @@ H0 = dict(ra=(22, 6), re=14, la=(8, 10), le=16)
 o(1, 322, 'flat', **H0, head=(6, -6, 0), body=(3, 0, 0)); o(9, 322, None, **H0, head=(3, -4, 2), body=(1, 0, 0)); o(17, 322, None, **H0, head=(2, -2, 0), body=(2, 0, 0))
 o(20.5, 312, None, **H0, head=(-2, -46, 0), body=(1, -8, 0)); o(23, 258, None, **{**H0, 'ra': (28, 8)}, head=(-2, -52, 0), body=(0, -6, 0), ll=(22, 0), lk=34, rl=(-6, 0), rk=6); o(25.5, 200, None, **{**H0, 'ra': (26, 6)}, head=(-2, -18, 0), body=(1, 0, 0), ll=(-4, 0), lk=6, rl=(16, 0), rk=24); o(27.5, 180, None, **{**H0, 'ra': (28, 4), 're': 20}, la=(20, 0), le=30, head=(0, 0, 0), body=(2, 0, 0)) if 0 else o(27.5, 180, None, ra=(28, 4), re=20, la=(22, 0), le=34, head=(2, 0, 0), body=(2, 0, 0))
 o(30, 180, None, ra=(62, -2), re=34, la=(58, -22), le=44, head=(2, 0, 0), body=(3, 0, 0)); o(33, 180, None, ra=(112, 0), re=26, la=(108, -22), le=34, head=(0, 0, 0), body=(-3, 0, 0)); o(36.5, 180, 'determined', ra=(152, 4), re=22, la=(146, -20), le=28, head=(-4, 0, 0), body=(-8, 0, 0)); o(40, 180, None, ra=(160, 4), re=28, la=(152, -20), le=32, head=(-7, 0, 0), body=(-11, 0, 0)); o(43, 180, None, **END); o(45, 180, None, **END)
+# the sledge leans over his hair as it goes up (from the front it would hide in line with the door frame), head turned broadside to us
+def aim_ham(d, roll):
+    d = W.Vector(d).normalized(); y = -d; x = W.Vector((1, 0, 0)); x = (x - y * x.dot(y)).normalized(); return W.Matrix((x, y, x.cross(y))).transposed().to_quaternion() @ W.Euler((0, W.rad(roll), 0)).to_quaternion()
+q0 = W.Euler((W.rad(45), 0, 0)).to_quaternion(); q1 = aim_ham((.42, -.30, -.85), 58)
+for f in range(1, F + 3): hm.rotation_euler = q0.slerp(q1, T.ease((f - 30.5) / 7.0)).to_euler('XYZ', hm.rotation_euler); hm.keyframe_insert('rotation_euler', frame=f)
+for nm, c, mt in (('HamS', '#8496c0', .35), ('HamF', '#d3dcf0', .35)): pr = B._M[nm].node_tree.nodes['Principled BSDF']; pr.inputs['Base Color'].default_value = (*B.lin(c), 1); pr.inputs['Metallic'].default_value = mt
+gl = W.light('HamGlint', (.75, -.45, 2.75), 0, '#ffd190', .12).data
+for f, v in ((1, 0), (28, 0), (34, 26), (45, 28)): gl.energy = v; gl.keyframe_insert('energy', frame=f)
 W.light('HimL', (.95, -.25, 2.2), 30, '#ffe0b8', .3)
 Q.camera([(1, (1.02, 4.05, 1.80), (.02, -1.5, 1.22), 25), (16, (.98, 3.15, 1.76), (.04, -1.5, 1.24), 25), (30, (.86, 1.95, 1.70), (.05, -1.5, 1.28), 25), (45, (.62, .92, 1.63), (.06, -1.5, 1.34), 25)], F)
 Q.done(s, mode, KEYF, __file__)
