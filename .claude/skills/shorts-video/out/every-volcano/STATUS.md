@@ -12,3 +12,4 @@ USER (2026-12-22 bedtime): "I approve everything so ... just fully build through
 - [ ] one merge to main; KNOWLEDGE.md; delete 6:40 reminder trig_015L91gyPz6QHRNzvwpL3UMK if done before
 
 - 09:58 UTC: shot06 camera swing slowed (frames from D before commit de2cd86 are OLD: replace them with D's redo). C also 15 (48-93), D also 14 (68-93) then 06 again.
+- shot06 redo split: G 2-55, F 56-109 (not D). 04, 08 in and checked. NEVER fetch shot06 from D's branch.
