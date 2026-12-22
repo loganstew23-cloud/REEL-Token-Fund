@@ -222,18 +222,18 @@ def brick_wall(x0=-4.5, x1=3.7, h=3.1, seed=1):
             a, b = x0 + i * s, j * s
             if not in_hole(a + s / 2, b + s / 2, 1.04): bm.faces.new((v(a, b), v(a + s, b), v(a + s, b + s), v(a, b + s)))
     o = T.mesh_obj('Mortar', bm, mo); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .19; m.offset = 0; w['mortar'] = o; bm = bmesh.new(); [bm.faces.new([bm.verts.new((HOLE[0] + math.cos(k * math.tau / 32) * 1.52, 0, max(.0, HOLE[1] + math.sin(k * math.tau / 32) * 1.48))) for k in range(32)])]; pl = T.mesh_obj('MortarPlug', bm, mo); m = pl.modifiers.new('s', 'SOLIDIFY'); m.thickness = .16; m.offset = 0; w['plug'] = pl; H['wall'] = w; return w
-def burst(w, f0, F=60, power=1.0, seed=2, floor=0.0, edge=5.0, hit=None, spread=1.0, crumbs=46):
+def burst(w, f0, F=60, power=1.0, seed=2, floor=0.055, edge=5.0, hit=None, spread=1.0, crumbs=46):
     """The hole bursts at f0: loose bricks fly to +Y from the hit point, bounce on `floor`, and fall into the deep past y = edge. crumbs = small chips."""
     r = random.Random(seed); hx, hz = hit or HOLE; B.show(w['plug'], 1, True); B.show(w['plug'], f0, False)
     if crumbs and not w.get('cr'):
         w['cr'] = 1
         for k in range(crumbs): a = r.uniform(0, 6.28); q = r.random() ** .5; o = put(brick(k), (0, 0, 0), s=r.uniform(.10, .30), name=f'crm{k}'); w['loose'].append((o, Vector((hx + math.cos(a) * q * 1.0, .02, hz + math.sin(a) * q * 1.0))))
     for i, (o, p) in enumerate(w['loose']):
-        d = Vector((p.x - hx, 0, p.z - hz)); q = 1 / (1 + .8 * d.length); v = Vector((d.x * .85 * spread + r.uniform(-.5, .5), (2.8 + 4.6 * q) * r.uniform(.75, 1.2), d.z * 1.1 + 1.6 + r.uniform(-.4, 1.4))) * power; w_ = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * 520; f1 = f0 + d.length * 1.0; A.key_obj(o, 1, p, (0, 0, 0)); A.key_obj(o, f1, p, (0, 0, 0)); pos, vel, rot = p.copy(), v.copy(), Vector(); f = f1
+        d = Vector((p.x - hx, 0, p.z - hz)); q = 1 / (1 + .8 * d.length); v = Vector((d.x * .85 * spread + r.uniform(-.5, .5), (2.8 + 4.6 * q) * r.uniform(.75, 1.2), d.z * 1.1 + 1.6 + r.uniform(-.4, 1.4))) * power; w_ = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * 520; f1 = f0 + d.length * 1.0; A.key_obj(o, 1, p, (0, 0, 0)); A.key_obj(o, f1, p, (0, 0, 0)); pos, vel, rot = p.copy(), v.copy(), Vector(); f = f1; hh = .125 * o.scale.x
         while f < min(F + 2, f1 + 34):
             for _ in range(4):
                 h_ = 1 / 48; vel.z -= 9.8 * h_; pos += vel * h_; rot += w_ * h_
-                if pos.z < floor + .12 and pos.y < edge and vel.z < 0: pos.z = floor + .12; vel = Vector((vel.x * .5, vel.y * .55, -vel.z * .28)); w_ *= .45; w_ = w_ if vel.length > .5 else w_ * 0
+                if pos.z < floor + hh and pos.y < edge and vel.z < 0: pos.z = floor + hh; vel = Vector((vel.x * .5, vel.y * .55, -vel.z * .28)); w_ *= .45; w_ = w_ if vel.length > .5 else w_ * 0; g1 = .45 if w_.length else 1.0; rot.x += (round(rot.x / 90) * 90 - rot.x) * g1; rot.y += (round(rot.y / 180) * 180 - rot.y) * g1   # lands flat, never sunk in
             f += 1; A.key_obj(o, f, pos, rot)
     A.linear([o for o, _ in w['loose']])
 def dust(f0, F=60, loc=None, n=16, c='#d9a47c', reach=2.6, size=.3, seed=4, up=.5):
@@ -274,7 +274,7 @@ def basement(bulb=190.0, detail=True):
 
 def ledge(w=9.0, d=4.6):
     """Stone balcony outside the hole (z 0, y 0..d), broken rock arch round the brick patch, two lamp posts. Sits on the level 0 ring."""
-    S = stone(); r = random.Random(3); o = [B.rbox('lg', (w, d, .5), (.4, d / 2 + .1, -.26), two('Edge', '#d9a05c', '#a86a48', .8, .8), None, .1)]; pc = [('#c98a5a', '#9c6248'), ('#d9a868', '#b07c50'), ('#a86a58', '#7f4c50'), ('#3f9c9a', '#2c7480')]
+    S = stone(); r = random.Random(3); o = [B.rbox('lg', (w, d, .5), (.4, d / 2 + .1, -.26), two('Edge', '#d9a05c', '#a86a48', .8, .8), None, .1)]; o.append(B.rbox('th', (3.6, .52, .10), (HOLE[0], .02, .0), two('Edge', '#d9a05c', '#a86a48', .8, .8), None, .02)); pc = [('#c98a5a', '#9c6248'), ('#d9a868', '#b07c50'), ('#a86a58', '#7f4c50'), ('#3f9c9a', '#2c7480')]
     for j in range(int(d / .62)):
         for i in range(int(w / .8)): o.append(B.rbox('pv', (.76, .58, .10), (.4 - w / 2 + .4 + i * .8 + (.2 if j % 2 else -.2), .42 + j * .62, .0 + r.uniform(-.006, .012)), two(f'Pav{(q := 3 if (i + j * 2) % 7 == 0 else r.randrange(3))}', *pc[q], 2.2, .8), None, .02))
     for x in (-3.6, 4.4): o += [T.cyl('lp', .09, .12, 3.0, (x, d - .5, 1.5), Ir(), seg=10), T.sphere('lb', .30, (x, d - .5, 3.2), B.glow('LampP', '#ffc45a', 1.9), seg=16, ring=12), T.cyl('lc', .34, .05, .22, (x, d - .5, 3.55), Ir(), seg=12)]

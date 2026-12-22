@@ -2,7 +2,8 @@
 USER 2026-12-22: picked idea 1; approved the script with "Good, make it look a little scary".
 - [x] script.md, voice.mp3 (57.65 s, Brian), shots.json (15), words.json, words_by_shot.txt
 - [x] blender/world.py (basement, brick wall + burst, round city, stone giant, stair, crystals, red door, lantern, hammer) + looktests
-- [x] shot01.py hook; 3 final-quality pictures sent to the user (renders/look/), waiting for the look OK
+- [x] shot01.py hook; 3 final-quality pictures sent to the user (renders/look/). USER: "Yes you don't need my permission" = NO more approval gates, build to delivery
 - [x] CONTRACT.md, prompts.md, AGENT_BRIEF.md
-- [ ] after OK: 4 build agents in worktrees (q1 = 2-4, q2 = 5-7, q3 = 8-10, q4 = 11-15) -> review -> merge
+- [~] launched 18:39 UTC: 4 build agents in worktrees (q1 = 2-4, q2 = 5-7, q3 = 8-10, q4 = 11-15) -> review -> merge
 - [ ] helpers + lead render (PCT=75 SPP=16), lead_pull.sh, sfx.json (about 1 soft sound per shot), assemble, captions (CRF=20 STYLE=word), verify, send + push alert, one merge to main
+- USER: if usage runs out, start back up at 3:20 pm Central (send_later set). Delete it if delivered before.
