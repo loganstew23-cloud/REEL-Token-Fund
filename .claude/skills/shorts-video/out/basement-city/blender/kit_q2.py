@@ -36,6 +36,13 @@ def ik(c, side, target):
     mx = lambda o: Matrix.LocRotScale(o.location, o.rotation_euler, o.scale); t = (mx(c.root) @ mx(c.pelvis)).inverted() @ Vector(target) - c.sh[side].location; sx = 1 if side == 'L' else -1; L1, L2 = .75 * c.U, .86 * c.U
     r2 = math.hypot(t.x, t.z); th, z = min(((math.atan2(t.x, t.z), r2), (math.atan2(-t.x, -t.z), -r2)), key=lambda q: abs(q[0])); d = min(math.hypot(t.y, z), (L1 + L2) * .999); b = math.acos(max(-1, min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))))
     return (math.degrees(math.atan2(-t.y, -z) - math.atan2(L2 * math.sin(b), L1 + L2 * math.cos(b))), -sx * math.degrees(th)), math.degrees(b)
+def act(c, f, loc, rz, pose='stand', R=None, L=None, expr=None, **ov):
+    """One key in the space of c.root's parent; R / L = points the hands must hold."""
+    c.root.location = loc; c.root.rotation_euler = (0, 0, rad(rz)); c.P(pose, **ov)
+    if R is not None: ov['ra'], ov['re'] = ik(c, 'R', R)
+    if L is not None: ov['la'], ov['le'] = ik(c, 'L', L)
+    c.P(pose, **ov); c.key(f)
+    if expr: c.face(f, expr)
 def chain(name, loc, parent, n, seg, r, m, tip=True):
     """Rope of n stiff links hanging along -Z from loc. Returns the empties: rotate each to bend it (keys: Q.bend)."""
     L = []; p = parent
@@ -196,3 +203,126 @@ def glow_worms(n, box, z, seed=3, cols=('#7ff0ff', '#8fffd0', '#c9a0ff'), thread
         if r.random() < strands:
             L = r.uniform(*thread); [o.append(T.sphere('w', q * .55, (x, y, zz - L * j / 6), m, seg=5, ring=4)) for j in range(1, 7)]
     w = put(join(o, 'Worms'), (0, 0, 0)); w.visible_shadow = False; w.visible_diffuse = False; return w
+
+# ============================================================================================ SEA
+def _caustic(g, P, scale, w, name='CauT', width=.16):
+    """Moving light web (bright thin lines). Animate node 'CauT' (W)."""
+    wn = g.N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = scale * .55; wn.inputs['Detail'].default_value = 1; g.L.new(P, wn.inputs['Vector']); wm = g.N.new('ShaderNodeVectorMath'); wm.operation = 'MULTIPLY_ADD'; g.L.new(wn.outputs['Color'], wm.inputs[0]); wm.inputs[1].default_value = (1.1 / scale,) * 3; g.L.new(P, wm.inputs[2])
+    v = g.N.new('ShaderNodeTexVoronoi'); v.voronoi_dimensions = '3D'; v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = scale; sh = g.N.new('ShaderNodeVectorMath'); sh.operation = 'ADD'; cz = g.N.new('ShaderNodeCombineXYZ'); g.L.new(g.math('DIVIDE', g.val(name, w), scale), cz.inputs[2]); g.L.new(wm.outputs[0], sh.inputs[0]); g.L.new(cz.outputs[0], sh.inputs[1]); g.L.new(sh.outputs[0], v.inputs['Vector']); return g.rng(v.outputs['Distance'], width, .0)
+def tick(m, F, speed=.075, name='CauT'):
+    for f in (1, F + 4): V.key_val(m, name, f, f * speed)
+    for fc in B._fcurves(m.node_tree.animation_data.action):
+        for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+def sea(size=420, depth=-9.0, glow_at=(0, 6), c=('#14c8b8', '#0a7c92', '#03364e')):
+    """Glowing turquoise sea at z 0: clear tinted skin with waves over a shining bed with a moving light web. Things between show as dark shapes. Tick materials SeaBed, SeaSkin."""
+    g = mk('SeaBed'); N, L = g.N, g.L; P = g.g.outputs['Position']; d = N.new('ShaderNodeVectorMath'); d.operation = 'DISTANCE'; L.new(P, d.inputs[0]); d.inputs[1].default_value = (*glow_at, depth); col = g.ramp(g.math('DIVIDE', d.outputs['Value'], 95.0), [(0, c[0]), (.22, c[1]), (.75, c[2]), (1, '#032b40')]); big = g.noise(P, .09, 3, .6); col = g.mix(g.rng(big, .38, .62, .55, 0), col, c[2]); ca = g.math('ADD', g.math('MULTIPLY', _caustic(g, P, .46, 0, width=.15), g.rng(g.noise(P, .16, 2), .36, .62, .10, .58)), g.math('MULTIPLY', _caustic(g, P, 1.1, 0, 'CauT2', .10), .16)); col = g.mix(ca, col, '#7ffbe6', 'SCREEN'); em = N.new('ShaderNodeEmission'); L.new(col, em.inputs['Color']); em.inputs['Strength'].default_value = T.gain() * .62; T.add_haze(N, L, em); b = T.box('SeaBed', (size, size, .1), (0, size * .3, depth), g.m); b.visible_shadow = False
+    g = mk('SeaSkin'); N, L, p = g.N, g.L, g.p; P = g.g.outputs['Position']; tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (*B.lin('#a8f4ea'), 1); mp = N.new('ShaderNodeVectorMath'); mp.operation = 'ADD'; L.new(P, mp.inputs[0]); cx = N.new('ShaderNodeCombineXYZ'); L.new(g.val('CauT', 0), cx.inputs[0]); L.new(cx.outputs[0], mp.inputs[1]); wv = g.math('ADD', g.noise(mp.outputs[0], .9, 3, .8), g.math('MULTIPLY', g.noise(mp.outputs[0], .23, 2), 1.4)); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = .22; L.new(wv, bp.inputs['Height'])
+    gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .06; gl.inputs[0].default_value = (*B.lin('#d8fff8'), 1); L.new(bp.outputs[0], gl.inputs['Normal']); fr = N.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.30; L.new(bp.outputs[0], fr.inputs['Normal']); ms = N.new('ShaderNodeMixShader'); L.new(g.math('MULTIPLY', fr.outputs[0], .92), ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(gl.outputs[0], ms.inputs[2])
+    e2 = N.new('ShaderNodeEmission'); e2.inputs['Color'].default_value = (*B.lin('#5ff0dc'), 1); ad = N.new('ShaderNodeAddShader'); L.new(g.math('MULTIPLY', g.rng(g.noise(mp.outputs[0], 2.6, 3, .6), .60, .74), T.gain() * .10), e2.inputs['Strength']); L.new(ms.outputs[0], ad.inputs[0]); L.new(e2.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], N['Material Output'].inputs['Surface'])
+    s = T.box('SeaSkin', (size, size, .001), (0, size * .3, 0), None); bm = bmesh.new(); [bm.faces.new([bm.verts.new((x * size / 2, y * size / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])]; bm.to_mesh(s.data); bm.free(); s.data.materials.append(g.m); s.visible_shadow = False; s.visible_diffuse = False; return s
+def sea_rock(name='SeaRock', up=9.0, amt=.9, roofz=None, scale=.55, width=.13, web=.38):
+    """Cave stone lit from below by the glowing water: bright moving web near z 0 (and on the roof when roofz is set)."""
+    if name in B._M: return B._M[name]
+    W.stone(); src = B._M['Stone'].copy(); src.name = name; B._M[name] = src; g = NT(src); N, L = g.N, g.L; p = g.p; P = g.g.outputs['Position']; z = g.xyz(P)['Z']; ca = _caustic(g, P, scale, 0, width=width); k = g.rng(z, up, 0, 0, 1)
+    if roofz: k = g.math('MAXIMUM', k, g.rng(z, roofz[0], roofz[1], 0, .55))
+    L.new(g.mix(ca, '#0c8a96', '#5ff0dc'), p.inputs['Emission Color']); L.new(g.math('MULTIPLY', g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', ca, web), .24), k), amt * T.gain()), p.inputs['Emission Strength']); return src
+def column(x, y, r, h, seed=0, m=None):
+    """Natural stone pillar from the sea bed to the roof, pinched in the middle, ringed."""
+    bm = bmesh.new(); n, k = 36, 26; R = []
+    for j in range(k + 1):
+        t = j / k; q = r * (.62 + .75 * (2 * t - 1) ** 4 + .55 * max(0, .16 - t) * 3) * (1 + .07 * math.sin(t * 46 + seed)); R.append([bm.verts.new((x + math.cos(i * math.tau / n) * q * (1 + .28 * noise.noise(Vector((math.cos(i * math.tau / n) * 1.3, math.sin(i * math.tau / n) * 1.3, t * 5 + seed * 9)))) + math.sin(t * 5 + seed) * r * .16, y + math.sin(i * math.tau / n) * q * (1 + .28 * noise.noise(Vector((math.cos(i * math.tau / n) * 1.3, math.sin(i * math.tau / n) * 1.3, t * 5 + seed * 9)))), -4 + (h + 4) * t)) for i in range(n)])
+    for j in range(k):
+        for i in range(n): bm.faces.new((R[j][i], R[j][(i + 1) % n], R[j + 1][(i + 1) % n], R[j + 1][i]))
+    return T.mesh_obj('col', bm, m or sea_rock(), smooth=True)
+
+def _fade(g, sh):
+    """Mix a shader with clear by value node 'Show' (0 = invisible)."""
+    tr = g.N.new('ShaderNodeBsdfTransparent'); ms = g.N.new('ShaderNodeMixShader'); g.L.new(g.val('Show', 1), ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(sh.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
+def cave_wall(r=126, c=(0, 12), h=46, m=None, a=(-100, 100), seed=2):
+    """Curved rock wall behind the far houses."""
+    bm = bmesh.new(); n, k = 70, 14; R = [[bm.verts.new((c[0] + math.sin(q := rad(a[0] + (a[1] - a[0]) * i / n)) * (d := r + 7 * noise.noise(Vector((i * .22, j * .5, seed))) + 2.5 * noise.noise(Vector((i * .7, j * 1.4, seed))) - .10 * j * j), c[1] + math.cos(q) * d, -2 + h * j / k)) for i in range(n + 1)] for j in range(k + 1)]
+    for j in range(k):
+        for i in range(n): bm.faces.new((R[j][i], R[j][i + 1], R[j + 1][i + 1], R[j + 1][i]))
+    return T.mesh_obj('CaveWall', bm, m, smooth=True)
+def whale(L=38.0, Wd=10.5, eye=(3.0, 6.4), er=1.75):
+    """Huge dark swimmer, head at -Y, back at z 0 of its root. Dark body, rows of soft glowing spots, one eye on its back side that opens (H 'lid1', 'lid2').  Returns root; key 'Pulse' of WhaleSpot."""
+    root = B.empty('Whale'); g = mk('WhaleSkin'); p = g.p; lw = g.N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; P = g.tc.outputs['Object']; nz = g.noise(P, .35, 4); c = g.mix(g.rng(nz, .35, .65), '#04222f', '#0a3a48'); g.L.new(c, p.inputs['Base Color']); p.inputs['Roughness'].default_value = .8; g.L.new(g.mix(g.rng(lw.outputs['Facing'], .35, .95), c, '#0f7f88'), p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .50 * T.gain(); _fade(g, p)
+    g2 = mk('WhaleSpot'); y = g2.xyz(g2.tc.outputs['Object'])['Y']; w = g2.math('SINE', g2.math('ADD', g2.math('MULTIPLY', y, .38), g2.val('Pulse', 0))); em = g2.N.new('ShaderNodeEmission'); g2.L.new(g2.mix(g2.rng(w, -.4, 1), '#4a8cff', '#b8fff4'), em.inputs['Color']); g2.L.new(g2.math('MULTIPLY', g2.rng(w, -1, 1, .30, 1.35), T.gain()), em.inputs['Strength']); _fade(g2, em)
+    hw = lambda t: Wd / 2 * (math.sin(min(1, t / .30) * math.pi / 2) ** .62 if t < .30 else (1 - .93 * ((t - .30) / .70) ** 1.5)); hh = lambda t: 3.6 * (math.sin(min(1, t / .26) * math.pi / 2) ** .7 if t < .26 else (1 - .90 * ((t - .26) / .74) ** 1.25)); n, k = 40, 48; bm = bmesh.new(); R = []; surf = lambda t, a: Vector((math.sin(a) * hw(t), t * L, -3.6 + math.cos(a) * hh(t) * (1.0 if math.cos(a) > 0 else .8)))
+    for j in range(k + 1): t = max(.004, j / k); R.append([bm.verts.new(surf(t, i * math.tau / n)) for i in range(n)])
+    for j in range(k):
+        for i in range(n): bm.faces.new((R[j][i], R[j][(i + 1) % n], R[j + 1][(i + 1) % n], R[j + 1][i]))
+    bm.faces.new(R[0]); o = [T.mesh_obj('w', bm, g.m, smooth=True)]
+    def fin(pts, z, th=.35):
+        b = bmesh.new(); u = [b.verts.new((x, y_, z + th * (1 - abs(x) / 14))) for x, y_ in pts]; d = [b.verts.new((x, y_, z - th * .4)) for x, y_ in pts]; m = len(pts); b.faces.new(u); b.faces.new(d[::-1]); [b.faces.new((u[i], d[i], d[(i + 1) % m], u[(i + 1) % m])) for i in range(m)]; bmesh.ops.recalc_face_normals(b, faces=b.faces); return T.mesh_obj('f', b, g.m)
+    for s in (-1, 1): e = fin([(s * 3.6, L * .27), (s * 6.8, L * .30), (s * 10.2, L * .38), (s * 12.2, L * .47), (s * 11.6, L * .485), (s * 8.4, L * .435), (s * 5.4, L * .40), (s * 3.4, L * .40)], -3.6); o.append(e)
+    tail = B.empty('WTail', (0, L * .97, -3.4), root); tm = join([fin([(0, -1.2), (2.2, .4), (5.6, 2.2), (8.2, 4.8), (6.0, 4.4), (2.6, 3.4), (0, 2.6), (-2.6, 3.4), (-6.0, 4.4), (-8.2, 4.8), (-5.6, 2.2), (-2.2, .4)], 0)], 'WTailM'); put(tm, (0, 0, 0), parent=tail); W.H['wtail'] = tail
+    put(join(o, 'WhaleM'), (0, 0, 0), parent=root, name='WhaleB'); q = []; r = random.Random(3)
+    for a, m_, s0 in ((.42, 26, .20), (.78, 30, .26), (1.12, 26, .17), (0.0, 20, .13)):
+        for sg in ((-1, 1) if a else (1,)):
+            for i in range(m_):
+                t = .10 + .80 * i / (m_ - 1); v = surf(t, sg * (a + .05 * math.sin(i * 1.3)))
+                if abs(v.x - eye[0]) < er * 1.6 and abs(v.y - eye[1]) < er * 1.5: continue
+                s = s0 * (1.25 - .7 * t) * r.uniform(.75, 1.3); q.append(T.sphere('sp', s, v + Vector((0, 0, .02)), g2.m, (1, 1.25, .35), 10, 7))
+    for sg in (-1, 1):
+        for i in range(7): q.append(T.sphere('sp', .16 - .012 * i, (sg * (5.2 + i * 1.0), L * (.335 + .021 * i), -3.15), g2.m, (1, 1, .4), 8, 6))
+    put(join(q, 'WhaleS'), (0, 0, 0), parent=root, name='WhaleSp').visible_diffuse = False
+    v = surf(eye[1] / L, math.asin(min(1, eye[0] / hw(eye[1] / L)))); e = B.empty('WEye', v + Vector((-.05, 0, -.42)), root, (0, rad(20), 0)); mi = lambda o_: setattr(o_, 'parent', e)
+    mi(T.sphere('WE0', er, (0, 0, 0), B.glow('WEyeW', '#ffb04a', 1.15), (1.12, .92, .60), 40, 24)); mi(T.cyl('WE1', er * .56, er * .56, .05, (0, 0, er * .585), B.glow('WEyeI', '#e8552a', 1.0), seg=40)); mi(T.cyl('WE2', er * .47, er * .47, .055, (0, 0, er * .592), B.glow('WEyeI2', '#ffd45a', 1.5), seg=40)); mi(T.sphere('WE3', 1, (0, 0, er * .60), M('MaskHole', '#07040f', .9), (er * .20, er * .43, .06), 24, 12)); mi(T.sphere('WE4', er * .10, (-er * .24, er * .22, er * .66), B.glow('WEyeG', '#ffffff', 1.5), (1, 1, .4), 12, 8)); W.H['weye_parts'] = [o_ for o_ in e.children]
+    for i, s in enumerate((-1, 1)):   # eyelids: half shells that roll apart round the long axis of the eye
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=er * 1.07, matrix=Matrix.Rotation(rad(90), 4, 'Y')); bmesh.ops.delete(bm, geom=[u for u in bm.verts if u.co.y * s < -.16], context='VERTS'); h0 = B.empty(f'WLidS{i}', (0, 0, 0), e); h0.scale = (1.14, .95, .66); h = B.empty(f'WLid{i}', (0, 0, 0), h0); l = T.mesh_obj(f'WLidM{i}', bm, g.m, smooth=True); l.parent = h; W.H[f'lid{i + 1}'] = h
+    rim = T.tube('WErim', [(math.cos(k_ * math.tau / 40) * er * 1.22, math.sin(k_ * math.tau / 40) * er * 1.0, -.02) for k_ in range(41)], .13, g.m, e); W.H['weye'] = e; return root
+def lids(f, a):
+    """Key the whale's eyelids: a = 0 shut .. 1 wide open."""
+    for i, s in ((1, -1), (2, 1)): A.key_obj(W.H[f'lid{i}'], f, rot=(-s * 78 * a, 0, 0))
+
+def rowboat(name='Boat', L=4.4, Wd=1.75, D=.66, c='#e8453c', c2='#fff0d0', c3='#17a398'):
+    """Open painted rowboat, bow at +Y, floor z .22, water line z .16. Returns (root, oars) - aim the oars with Q.oar."""
+    root = B.empty(name); Wd1, Wd2 = W.wood(), two('WoodD', '#7d4b30', '#5a3324', 2.0, .8); Ca, Cb, Cc = two(f'Bt{c}', c, '#b8302f', 3, .5), M(f'Bt{c2}', c2, .5), two(f'Bt{c3}', c3, '#127a74', 3, .5); n = 20; bm = bmesh.new(); R = []
+    for i in range(n + 1):
+        t = i / n; y = -L / 2 + L * t; w = Wd / 2 * ((.74 + .26 * W.sm(0, .35, t)) if t < .5 else max(.02, 1 - ((t - .5) / .5) ** 2.4)); z = D * (1 + .10 * (1 - t) ** 3 + .55 * max(0, t - .55) ** 1.6); k = .02 + .34 * max(0, (t - .72) / .28) ** 2; ov = .22 * max(0, t - .7) / .3
+        pr = [(0, k), (.62 * w, k + .04), (.88 * w, .20 + k * .5), (.96 * w, .40 + k * .3), (w, z - .07), (1.05 * w, z), (.94 * w, z + .005), (.86 * w, .42 + k * .3), (.70 * w, .22 + k * .4), (0, .22 + k * .4)]; R.append([[bm.verts.new((s * a, y + ov * (b / D) * .9, b)) for a, b in pr] for s in (1, -1)])
+    mi = [0, 0, 0, 1, 2, 3, 3, 3, 3]
+    for i in range(n):
+        for s in (0, 1):
+            for j in range(9): f = bm.faces.new((R[i][s][j], R[i + 1][s][j], R[i + 1][s][j + 1], R[i][s][j + 1])); f.material_index = mi[j]
+    for s in (0, 1): bm.faces.new([R[0][s][j] for j in range(7)] + [R[0][s][9]]).material_index = 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.002); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); h = T.mesh_obj('bh', bm); [h.data.materials.append(q) for q in (Ca, Cb, Cc, Wd1)]; o = [h]
+    o.append(T.box('tr', (Wd * .70, .06, .52), (0, -L / 2 + .03, .46), Cc))
+    for y, w in ((.62, 1.52), (-1.25, 1.42)): o += [T.box('se', (w, .34, .05), (0, y, .44), Wd1), T.box('se', (w * .8, .05, .2), (0, y, .32), Wd2)]
+    o += [T.box('fl', (.16, L * .62, .02), (x, -.15, .235), Wd2 if j % 2 else Wd1) for j, x in enumerate((-.40, -.23, -.06, .11, .28, .45))]
+    for s in (-1, 1): o += [T.box('ol', (.09, .22, .10), (s * .87, .15, .70), Wd2), T.tube('ol', [(s * .87, .15 + math.cos(q) * .055, .80 + math.sin(q) * .055) for q in [rad(-60 + 30 * j) for j in range(11)]], .014, W.Br())]
+    o += [T.cyl('bp', .035, .045, 1.35, (0, L / 2 - .32, 1.25), Wd2, seg=10), T.tube('ba', [(0, L / 2 - .32, 1.90), (0, L / 2 - .20, 2.02), (0, L / 2 + .02, 2.02), (0, L / 2 + .12, 1.95)], .022, W.Ir())] + [T.tube('rp', [(math.cos(j * .5) * (.17 + .02 * k), -1.72 + math.sin(j * .5) * (.17 + .02 * k), .26 + k * .035) for j in range(14)], .02, M('Rope', '#e8c890', .9)) for k in range(4)]
+    put(join(o, name + 'M'), (0, 0, 0), parent=root); OA = {}
+    for sd, s in (('L', 1), ('R', -1)):   # rower faces -Y, so his left is +X
+        q = [T.cyl('oa', .026, .032, 2.75, (0, 0, -.98), Wd1, seg=10), T.cyl('og', .034, .034, .16, (0, 0, .33), M('Grip', '#e5402f', .8), seg=10), T.cyl('oc', .042, .042, .14, (0, 0, -.52), M('Leath', '#5a3324', .8), seg=10), T.box('ob', (.20, .03, .62), (0, 0, -2.55), Cb), T.box('ob', (.205, .034, .16), (0, 0, -2.72), Ca)]; e = B.empty(f'{name}oar{sd}', (0, 0, 0), root); put(join(q, f'{name}oar{sd}M'), (0, 0, 0), parent=e); OA[sd] = (e, Vector((s * .87, .15, .80)))
+    return root, OA
+def oar(OA, sd, hand, f):
+    """Oar held at `hand` (boat space), resting in its lock."""
+    e, lk = OA[sd]; h = Vector(hand); d = (h - lk).normalized(); e.location = h - d * .30; q = d.to_track_quat('Z', 'Y').to_euler('XYZ', e.rotation_euler); e.rotation_euler = q; e.keyframe_insert('location', frame=f); e.keyframe_insert('rotation_euler', frame=f); return e.location - d * 2.55
+def ripple(loc, f, r1=2.4, life=11, c='#d8fff6', a=.75, name='rip', z=.02):
+    """Flat glowing ring spreading on the water."""
+    if 'Ripple' not in B._M:
+        g = mk('Ripple'); oi = g.N.new('ShaderNodeObjectInfo'); q = g.xyz(g.tc.outputs['Object']); rr = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', q['X'], q['X']), g.math('MULTIPLY', q['Y'], q['Y']))); k = g.math('MULTIPLY', g.rng(g.math('ABSOLUTE', g.math('SUBTRACT', rr, .90)), .10, .0), oi.outputs['Alpha']); k2 = g.math('MULTIPLY', g.math('MULTIPLY', g.rng(g.math('ABSOLUTE', g.math('SUBTRACT', rr, .58)), .08, .0), oi.outputs['Alpha']), .5); em = g.N.new('ShaderNodeEmission'); g.L.new(oi.outputs['Color'], em.inputs[0]); em.inputs[1].default_value = T.gain() * .95; tr = g.N.new('ShaderNodeBsdfTransparent'); ms = g.N.new('ShaderNodeMixShader'); g.L.new(g.math('ADD', k, k2), ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(em.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
+        bm = bmesh.new(); n = 48; R = [[bm.verts.new((math.cos(i * math.tau / n) * q_, math.sin(i * math.tau / n) * q_, 0)) for i in range(n)] for q_ in (.45, .72, 1.0)]; [bm.faces.new((R[j][i], R[j + 1][i], R[j + 1][(i + 1) % n], R[j][(i + 1) % n])) for j in range(2) for i in range(n)]; _P['P_rip'] = join([T.mesh_obj('ri', bm, g.m)], 'P_rip')
+    o = put(_P['P_rip'], (loc[0], loc[1], z), s=.001, name=name); o.visible_shadow = False; o.visible_diffuse = False
+    for q, s, al in ((f - .5, .001, 0), (f, .12, a), (f + life * .4, r1 * .62, a * .7), (f + life, r1, 0)): o.scale = (max(.001, s),) * 3; o.color = (*B.lin(c), al); o.keyframe_insert('scale', frame=q); o.keyframe_insert('color', frame=q)
+    return o
+def pool(name, loc, r, c='#ffb04a', a=.55, parent=None):
+    """Soft pool of lamp light lying on the water."""
+    if 'Pool' not in B._M:
+        g = mk('Pool'); oi = g.N.new('ShaderNodeObjectInfo'); q = g.xyz(g.tc.outputs['Object']); rr = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', q['X'], q['X']), g.math('MULTIPLY', q['Y'], q['Y']))); wv = g.noise(g.g.outputs['Position'], 2.2, 3, .8); k = g.math('MULTIPLY', g.math('POWER', g.rng(rr, 1.0, .0), 1.5), g.math('MULTIPLY', g.rng(wv, .30, .62, .45, 1.1), oi.outputs['Alpha'])); em = g.N.new('ShaderNodeEmission'); g.L.new(oi.outputs['Color'], em.inputs[0]); em.inputs[1].default_value = T.gain() * .9; tr = g.N.new('ShaderNodeBsdfTransparent'); ms = g.N.new('ShaderNodeMixShader'); g.L.new(k, ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(em.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
+        bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=1); _P['P_pool'] = join([T.mesh_obj('po', bm, g.m)], 'P_pool')
+    o = put(_P['P_pool'], loc, s=r, parent=parent, name=name); o.color = (*B.lin(c), a); o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False; return o
+def jetty(x=-2.0, y0=-14.0, y1=2.6, w=1.7, z=.62):
+    """Wooden landing stage along Y, lamp at the end, ropes, crates, buoys."""
+    r = random.Random(2); Wd, Wd2 = W.wood(), two('WoodD', '#7d4b30', '#5a3324', 2.0, .8); o = []; n = int((y1 - y0) / .30)
+    for k in range(n): o.append(T.box('p', (w + r.uniform(-.06, .06), .27, .07), (x + r.uniform(-.02, .02), y0 + (k + .5) * .30, z - .035 + r.uniform(-.006, .006)), Wd if r.random() < .7 else Wd2, rot=(0, 0, r.uniform(-.012, .012))))
+    for s in (-1, 1):
+        o.append(T.box('b', (.12, y1 - y0, .16), (x + s * w * .36, (y0 + y1) / 2, z - .15), Wd2))
+        for k, y in enumerate([y1 - .15 - j * 2.9 for j in range(6)]): top = z + (.75 if (k + (s > 0)) % 2 == 0 and not (s > 0 and k == 0) else .10); o += [T.cyl('q', .10, .12, top + 3.4, (x + s * (w / 2 + .02), y, (top - 3.4) / 2), Wd2, seg=12), T.cyl('qc', .115, .115, .05, (x + s * (w / 2 + .02), y, top + .02), Wd, seg=12)] + ([T.tube('qr', [(x + s * (w / 2 + .02) + math.cos(j * .7) * .125, y + math.sin(j * .7) * .125, top - .30 + j * .008) for j in range(22)], .020, M('Rope', '#e8c890', .9))] if top > 1 else [])
+    lx, ly = x - w * .5 - .02, y1 - .15; o += [T.cyl('lp', .05, .06, 2.6, (lx, ly, z + 1.3), W.Ir(), seg=10), T.tube('la', [(lx, ly, z + 2.55), (lx + .12, ly, z + 2.78), (lx + .40, ly, z + 2.80), (lx + .52, ly, z + 2.66)], .03, W.Ir()), T.sphere('lg', .17, (lx + .52, ly, z + 2.38), B.glow('LampP', '#ffc45a', 1.9), (1, 1, 1.2), 16, 12), T.cyl('lc', .20, .05, .12, (lx + .52, ly, z + 2.60), W.Ir(), seg=12), T.cyl('lc', .06, .13, .05, (lx + .52, ly, z + 2.17), W.Ir(), seg=12)]
+    for (a, b, s_, rz) in ((-.45, -3.4, .62, 8), (.30, -3.75, .5, -14), (-.42, -3.42, .42, 22)): zz = z + (.62 if s_ == .42 else 0); o += [B.rbox('cr', (s_, s_, s_), (x + a, b, zz + s_ / 2), W.wood('Card', '#d8a468', '#b98348'), None, .02, (0, 0, rad(rz)))] + [T.box('cb', (s_ * 1.03, s_ * 1.03, .06), (x + a, b, zz + q * s_), Wd2, rot=(0, 0, rad(rz))) for q in (.07, .93)]
+    o += [T.tube('co', [(x + .42 + math.cos(j * .5) * (.24 - .015 * k), y1 - .75 + math.sin(j * .5) * (.24 - .015 * k), z + .03 + k * .045) for j in range(14)], .026, M('Rope', '#e8c890', .9)) for k in range(5)]
+    o += [T.sphere('bu', .20, (x - .58, y1 - .62, z + .20), M('Bu', '#ff5a3c', .4), seg=16, ring=12), T.cyl('bu', .205, .205, .07, (x - .58, y1 - .62, z + .20), W.Wh(), seg=18)]
+    put(join(o, 'Jetty'), (0, 0, 0)); return (lx + .52, ly, z + 2.38)
