@@ -1,0 +1,137 @@
+[
+ {
+  "text": "If you broke your basement wall and found a whole city, how far down would you go?",
+  "start": 0.04,
+  "end": 4.12,
+  "cut_in": 0.0,
+  "cut_out": 4.32,
+  "len": 4.32,
+  "frames": 52
+ },
+ {
+  "text": "In 1963, a man in Turkey really found one. About 18 floors deep, with room for 20,000 people.",
+  "start": 4.52,
+  "end": 11.16,
+  "cut_in": 4.32,
+  "cut_out": 11.4,
+  "len": 7.08,
+  "frames": 85
+ },
+ {
+  "text": "So when my wall broke, I grabbed a lantern and went in.",
+  "start": 11.64,
+  "end": 14.44,
+  "cut_in": 11.4,
+  "cut_out": 14.62,
+  "len": 3.22,
+  "frames": 39
+ },
+ {
+  "text": "The first floor was all kitchens. Nobody was there, but the soup was still hot.",
+  "start": 14.8,
+  "end": 18.86,
+  "cut_in": 14.62,
+  "cut_out": 19.06,
+  "len": 4.44,
+  "frames": 53
+ },
+ {
+  "text": "Floor ten was a market, lit by giant glowing mushrooms.",
+  "start": 19.26,
+  "end": 22.5,
+  "cut_in": 19.06,
+  "cut_out": 22.75,
+  "len": 3.69,
+  "frames": 44
+ },
+ {
+  "text": "Floor thirty had its own ocean. So I borrowed a boat.",
+  "start": 23.0,
+  "end": 25.64,
+  "cut_in": 22.75,
+  "cut_out": 25.8,
+  "len": 3.05,
+  "frames": 37
+ },
+ {
+  "text": "On floor fifty, all the houses were on the ceiling. And then, so was I.",
+  "start": 25.96,
+  "end": 30.08,
+  "cut_in": 25.8,
+  "cut_out": 30.33,
+  "len": 4.53,
+  "frames": 54
+ },
+ {
+  "text": "Floor eighty was nothing but doors. Every single one was my front door.",
+  "start": 30.58,
+  "end": 34.56,
+  "cut_in": 30.33,
+  "cut_out": 34.77,
+  "len": 4.44,
+  "frames": 53
+ },
+ {
+  "text": "That's when I saw the footprints, coming up the stairs. Same boots as mine.",
+  "start": 34.98,
+  "end": 38.8,
+  "cut_in": 34.77,
+  "cut_out": 39.04,
+  "len": 4.27,
+  "frames": 51
+ },
+ {
+  "text": "After floor one hundred, the lamps turned on before I got there.",
+  "start": 39.28,
+  "end": 42.18,
+  "cut_in": 39.04,
+  "cut_out": 42.39,
+  "len": 3.35,
+  "frames": 40
+ },
+ {
+  "text": "Then the stairs just stopped, at one last brick wall.",
+  "start": 42.6,
+  "end": 45.3,
+  "cut_in": 42.39,
+  "cut_out": 45.5,
+  "len": 3.11,
+  "frames": 37
+ },
+ {
+  "text": "And somebody was hitting it, from the other side.",
+  "start": 45.7,
+  "end": 47.92,
+  "cut_in": 45.5,
+  "cut_out": 48.15,
+  "len": 2.65,
+  "frames": 32
+ },
+ {
+  "text": "One crack. Two cracks. Then a hammer came through.",
+  "start": 48.38,
+  "end": 51.4,
+  "cut_in": 48.15,
+  "cut_out": 51.63,
+  "len": 3.48,
+  "frames": 42
+ },
+ {
+  "text": "So I held up my light, and I looked in.",
+  "start": 51.86,
+  "end": 53.82,
+  "cut_in": 51.63,
+  "cut_out": 54.03,
+  "len": 2.4,
+  "frames": 29
+ },
+ {
+  "text": "It was my basement. And I was the one holding the hammer.",
+  "start": 54.24,
+  "end": 57.0,
+  "cut_in": 54.03,
+  "cut_out": 57.65,
+  "len": 3.62,
+  "frames": 43
+ }
+]

@@ -1,0 +1,11 @@
+# Contract: Basement City (Roblox style, a little scary)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup` first, `T.anim_setup(F)`, `W.finish()` (NOT B.finish), `A.render_block(...)` last. F per shot = prompts.md.
+- NO words on screen (the only number is the brass 7 on my door). Never a grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- SCARY, A LITTLE (user 2026-12-22): cold dark edges, warm small light on me, long shadows, things half seen at the back, nobody around, things that just moved. One quiet creepy detail per shot (named in prompts.md): never a jump-scare monster, no blood. Dark but READABLE on a phone: faces, me and the main shape always clearly visible.
+- Camera (user): ONE clear steady move per shot, easy to notice, never insanely fast. No spins, whip-pans, roll, shake.
+- Every action is really acted, on its word frame. Hands hold props. Feet on the ground.
+- CAST: only `W.me()` (red hoodie, YELLOW BOOTS, teal backpack with rope). From shot 3 on he carries `W.lantern(m, 'L')` (hangs upright: `W.upright(e, frames)` after all acting keys). Hammer only in 1 and 15 (and its head in 13).
+- CLUES (never explain, never point at them): yellow boots; my red front door with round window and brass 7; the stone giant is me; lamps already lit. Boot prints = same sole as mine (yellow-boot size, tread bars).
+- The city is EMPTY: food hot, toys spinning, doors just closing, but no person anywhere (shot 2 is the true story and has people).
+- LOOK PER SHOT (mode): 1 'shaft' | 2 'old' | 3 'shaft'/'stair' | 4 'gold' | 5 'market' | 6 'sea' | 7 'flip' | 8 'doors' | 9, 10 'stair' | 11-15 'deep'.
+- THE LAST WALL (11-15) = `W.brick_wall()` seen from the CITY side (camera at y > 0 looking -Y); behind it is `W.basement()`. Same room as shot 1.

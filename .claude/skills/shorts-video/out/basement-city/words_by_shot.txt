@@ -1,0 +1,15 @@
+01 F52 If@1 you@3 broke@5 your@8 basement@10 wall@16 and@19 found@21 a@23 whole@25 city,@29 how@37 far@39 down@42 would@45 you@46 go?@48
+02 F85 In@3 1963,@5 a@21 man@22 in@25 Turkey@26 really@32 found@35 one,@38 about@45 18@49 floors@55 deep@59 with@65 room@67 for@69 20,000@72 people.@80
+03 F39 So@4 when@6 my@8 wall@10 broke,@13 I@20 grabbed@21 a@24 lantern@25 and@31 went@33 in.@35
+04 F53 The@3 first@5 floor@8 was@11 all@13 kitchens.@15 Nobody@26 was@29 there,@32 but@38 the@40 soup@42 was@44 still@46 hot.@49
+05 F44 Floor@3 10@7 was@11 a@12 market@14 lit@22 by@24 giant@28 glowing@33 mushrooms.@37
+06 F37 Floor@4 30@8 had@12 its@13 own@15 ocean,@17 so@26 I@28 borrowed@29 a@31 boat.@32
+07 F54 On@3 floor@5 50,@9 all@17 the@19 houses@20 were@25 on@26 the@27 ceiling,@29 and@37 then@39 so@46 was@48 I.@51
+08 F53 Floor@4 80@9 was@11 nothing@15 but@18 doors.@21 Every@31 single@35 one@40 was@42 my@44 front@46 door.@49
+09 F51 That's@4 when@6 I@8 saw@9 the@11 footprints@12 coming@22 up@25 the@26 stairs,@28 same@38 boots@41 as@44 mine.@46
+10 F40 After@4 floor@7 100,@12 the@20 lamps@22 turned@25 on@28 before@30 I@33 got@34 there.@37
+11 F37 Then@4 the@5 stairs@7 just@11 stopped@14 at@22 one@24 last@27 brick@30 wall,@33
+12 F32 and@3 somebody@6 was@10 hitting@13 it@16 from@20 the@22 other@23 side.@26
+13 F42 One@4 crack,@6 two@15 cracks,@18 then@28 a@29 hammer@31 came@34 through.@37
+14 F29 So@4 I@6 held@7 up@9 my@10 light,@13 and@19 I@21 looked@22 in.@25
+15 F43 It@4 was@5 my@6 basement,@9 and@18 I@22 was@23 the@25 one@27 holding@29 the@32 hammer.@34
