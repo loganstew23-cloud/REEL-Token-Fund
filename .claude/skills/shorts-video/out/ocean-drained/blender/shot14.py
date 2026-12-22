@@ -15,7 +15,7 @@ s = K.lean(D.setup('storm', spp, pct)); rad = math.radians; K.sky_colors(s); gz 
 D.ground(y=(-160, 760)); D.walls(y=(-60, 1500)); D.town(); D.flora(150, x=(-190, 190), y=(-116, 240), clear=[(0, -90, 20), (0, -66, 14)])
 r = random.Random(7)
 for i in range(84):          # coral garden along our lane (never in it)
-    sx = r.choice((-1, 1)); x, y = sx * r.uniform(3.0, 17), r.uniform(-101, -56); W.put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if i % 5 else W.rock_mesh(i % 6), (x, y, gz(x, y) - .03), (0, 0, r.uniform(0, 6)), r.uniform(.45, 1.1))
+    sx = r.choice((-1, 1)); x, y = sx * r.uniform(3.0, 17), r.uniform(-101, -56); x += sx * (6 if y > -73 else 0); W.put(W.coral_mesh(r.choice(W.KINDS), r.randrange(8)) if i % 5 else W.rock_mesh(i % 6), (x, y, gz(x, y) - .03), (0, 0, r.uniform(0, 6)), r.uniform(.45, 1.1))
 for i in range(26): x, y = r.uniform(-2.6, 2.6), r.uniform(-98, -70); W.put(W.coral_mesh(['star', 'clam', 'star', 'brain'][i % 4], r.randrange(8)), (x, y, gz(x, y)), (0, 0, r.uniform(0, 6)), r.uniform(.12, .28))
 T.anim_setup(FRAMES)
 # ---- the giant: winds up, then lets go
@@ -42,7 +42,8 @@ for f, z in ((1, .001), (11.5, .001), (14, 1.12), (17, .95), (30, 1.0)): wv.scal
 def w_at(f): return next(a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]) for a, b in zip(WK, WK[1:]) if a[0] <= f <= b[0])
 for k in range(250):         # white water: on the lip and at the toe of the wave
     an = rad(r.uniform(-85, 85)); top = k % 3; ks = [(1, L0, 0), (12, L0 + Vector((math.sin(an) * R0, -math.cos(an) * R0, 0)), 0)]
-    for f in range(14, 31, 2): R = R0 + (R1 - R0) * w_at(f) + (r.uniform(2, 14) if top else r.uniform(4, 16)); ks.append((f, L0 + Vector((math.sin(an) * R, -math.cos(an) * R, r.uniform(46, 64) if top else r.uniform(0, 9))), r.uniform(3.0, 8.0)))
+    for f in range(14, 31, 2):
+        R = R0 + (R1 - R0) * w_at(f); p = E['lip'](an, R) + Vector((r.uniform(-2, 2), r.uniform(-4, 5), r.uniform(-3, 2))) if top else L0 + Vector((math.sin(an) * (R + r.uniform(4, 16)), -math.cos(an) * (R + r.uniform(4, 16)), r.uniform(0, 9))); ks.append((f, p, r.uniform(2.6, 6.5)))
     K.foam_ball(f'wf{k}', ks)
 for k in range(46):          # spray thrown off the mouth and the impact
     up = k < 16; an = r.uniform(0, 6.28); f0 = 5.5 + r.uniform(0, 14) if up else 12 + r.uniform(0, 12); p0 = MF if up else L0 + Vector((math.cos(an) * 100, math.sin(an) * 70, 20)); v = Vector((math.cos(an) * r.uniform(8, 16), -r.uniform(4, 14), r.uniform(4, 14))) if up else Vector((math.cos(an) * r.uniform(6, 13), math.sin(an) * 8 - 5, r.uniform(16, 30))); R = r.uniform(3, 7.5)
@@ -88,4 +89,4 @@ for f in range(1, FRAMES + 2, 2): T.cam_key(cam, f, *path_c(f)); A.key_obj(RN, f
 B.finish(); K.rain_linear()
 for o in bpy.data.objects:
     if o.name.startswith(('hf', 'wf')): A.linear([o])
-A.render_block(s, mode, KEYF, __file__)
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))

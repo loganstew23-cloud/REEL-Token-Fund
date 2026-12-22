@@ -11,15 +11,15 @@ import kit_q4 as K
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 FRAMES = 46; KEYF = dict(a=2, b=20, c=43)
 s = K.lean(D.setup('under', spp, pct)); rad = math.radians; gz = D.gz; W.T.HAZE[:] = [B.lin('#1d84cc'), 24, 420, .88]; K.sky_colors(s, '#66e6f7', '#2a9fdc', '#155cae')
-D.H['sun'].data.energy = 13.0; D.H['sun'].data.angle = rad(.5)
-D.ground(y=(-120, 420)); D.walls(y=(120, 700)); D.town(); D.flora(120, x=(-120, 120), y=(-100, 150), s=(1.0, 3.0))
-sf = D.surface(74); sf.visible_shadow = False; sf.visible_diffuse = False; K.gobo(cell=.30, lo=.10); K.key_value('Caus', [(1, 0), (FRAMES + 1, 5.0)])
+D.H['sun'].data.energy = 9.0; D.H['sun'].data.angle = rad(.12)
+D.ground(y=(-120, 420)); D.walls(y=(120, 700)); D.town(); ww = B._M['WinWarm'].node_tree.nodes['Principled BSDF']; ww.inputs['Emission Color'].default_value = (*B.lin('#ffc23f'), 1); ww.inputs['Emission Strength'].default_value = 1.25 * T.gain(); D.flora(120, x=(-120, 120), y=(-100, 150), s=(1.0, 3.0))
+sf = D.surface(74); sf.visible_shadow = False; sf.visible_diffuse = False; K.gobo(cell=.46, lo=.26); K.key_value('Caus', [(1, 0), (FRAMES + 1, 5.0)])
 r = random.Random(11); T.anim_setup(FRAMES)
 BX, BY, BZ = 1.8, -10.6, .12
 # ---- camera first (everything keeps out of its lane)
 P0, P1 = Vector((5.2, -45, 15.5)), Vector((BX + .10, BY - 3.55, 1.72)); L0, L1 = Vector((0.5, 6, 6.5)), Vector((BX + .16, BY, 1.56))
 def path(f):
-    t = min(1, (f - 1) / 33.0); u = .35 * t + .65 * T.ease(t); u = u + .0 * f; loc = P0.lerp(P1, u); loc.z += 3.4 * math.sin(math.pi * u); q = max(0, (f - 30) / 16.0); loc.y += .22 * T.ease(q); return loc, L0.lerp(L1, T.ease(min(1, u * 1.02))), 24 + 3 * u
+    t = min(1, (f - 1) / 33.0); u = .35 * t + .65 * T.ease(t); u = u + .0 * f; loc = P0.lerp(P1, u); loc.z += 3.4 * math.sin(math.pi * u); loc.x += 1.5 * math.sin(math.pi * u); q = max(0, (f - 30) / 16.0); loc.y += .22 * T.ease(q); return loc, L0.lerp(L1, T.ease(min(1, u * 1.02))), 24 + 3 * u
 LN = [path(1 + k * .5)[0] for k in range(92)]
 def free(p, d=2.2): p = Vector(p); return all((p - q).length > d for q in LN)
 # ---- bench + us
@@ -33,7 +33,9 @@ def clear_lens(c):
     for sx in (-1, 1):
         o = bpy.data.objects[f'{c.name}ml{sx}']; o.data.materials.clear(); o.data.materials.append(glass); f = bpy.data.objects[f'{c.name}mk{sx}']; bpy.data.objects.remove(f)       # frame becomes a ring so the eyes show
         U_ = c.U; T.tube(f'{c.name}mr{sx}', [(sx * .28 * U_ + .245 * U_ * math.copysign(abs(math.cos(q)) ** .6, math.cos(q)), -.79 * U_, .20 * U_ * math.copysign(abs(math.sin(q)) ** .6, math.sin(q))) for q in [k * math.tau / 24 for k in range(26)]], .055 * U_, W.M('MaskF', '#ffd23f', .35), c.mask); T.box(f'{c.name}ms{sx}', (.05 * U_, .22 * U_, .30 * U_), (sx * .53 * U_, -.68 * U_, 0), W.M('MaskF', '#ffd23f', .35)).parent = c.mask
-clear_lens(m)
+def glint(c):
+    for sx in (-1, 1): x = sx * .26 * c.U + .045 * c.U; T.sphere(f'{c.name}gl{sx}', .062 * c.U, (x, -math.sqrt(c.hr ** 2 - x * x) - .035 * c.U, .93 * c.U), W.B.glow('EyeGl', '#ffffff', 1.3), seg=10, ring=8).parent = c.head
+clear_lens(m); glint(m)
 arms = {}
 for key, z, x in (('up', 3.10, 1.02), ('dn', 2.86, 1.0)):
     for sd, sx in (('L', 1), ('R', -1)): arms[key + sd] = K.arm(m, sd, (sx * x, -.72, z))
@@ -45,7 +47,7 @@ for f, o in [(1, dict(head=(-14, 26, 0))), (12, dict(head=(-16, 20, 2), ll=(84, 
 sit(m, 34, seat, -2, **{**armk('up'), 'head': (0, 0, 0)}); sit(m, 35, seat, -2, **{**armk('up'), 'head': (-4, 0, 0)}); sit(m, 37, seat, -2, **{**armk('dn'), 'head': (2, 0, 0)}); sit(m, 38.5, seat, -2, **{**armk('dn'), 'head': (0, 0, 0)}); sit(m, 41, seat, -2, **{**rest, 'head': (0, 0, 4)}); sit(m, 47, seat, -2, **{**rest, 'head': (-1, 0, 6)})
 for f, z, rx in [(1, 1.02, -24), (34.8, 1.02, -24), (35.4, 1.06, -20), (37, .74, 0), (37.8, .775, 0), (38.5, .76, 0)]: A.key_obj(mk, f, (0, 0, z * U), (rx, 0, 0))
 for f, e in [(1, 'open'), (12, 'smile'), (24, 'smile'), (35, 'flat'), (38, 'smile')]: m.face(f, e)
-kid = W.beach_folk(2, 'kid'); W.mask(kid, up=False); clear_lens(kid); ks = (BX + .62, BY - .05, BZ + .50)
+kid = W.beach_folk(2, 'kid'); W.mask(kid, up=False); clear_lens(kid); glint(kid); ks = (BX + .62, BY - .05, BZ + .50)
 for f, o in [(1, dict(ra=(20, 10), la=(20, 140), le=30, head=(-14, -22, 0))), (6, dict(la=(20, 118), le=60, head=(-14, -20, 0))), (11, dict(la=(20, 142), le=30, head=(-12, -16, 0))), (16, dict(la=(20, 118), le=60, head=(-10, -10, 0))), (22, dict(la=(26, 8), le=40, head=(-6, 0, 0), ll=(80, 5), lk=60)), (29, dict(la=(26, 8), le=40, head=(0, 6, 0), ll=(96, 5), lk=98)), (35, dict(la=(26, 8), le=40, head=(0, 34, 0))), (39, dict(la=(26, 8), le=40, head=(0, 10, 0))), (42, dict(la=(20, 142), le=30, head=(0, 0, -6))), (45, dict(la=(20, 120), le=58, head=(0, 0, -6))), (48, dict(la=(20, 142), le=30, head=(0, 0, -6)))]: sit(kid, f, ks, 4, **{**dict(ra=(24, 6), re=40, le=40), **o})
 kid.face(1, 'grin')
 # ---- neighbours: on the roofs, swimming over the street
@@ -76,7 +78,7 @@ for k in range(60):
     an = r.uniform(0, 6.28); R = r.choice((r.uniform(17, 23), r.uniform(33, 50), r.uniform(44, 52))); x, y = math.cos(an) * R, math.sin(an) * R
     if free((x, y, 3), 3.4): K.weed(f'wd{k}', (x, y, .05), r.uniform(2.6, 6.5), k)
 for x, y, h_, k in [(BX - 1.9, BY + .8, 2.5, 0), (BX + 2.3, BY + .9, 2.8, 3), (BX - 1.55, BY - 1.5, .8, 1), (BX + 1.75, BY - 1.6, .7, 2)]: K.weed(f'wn{k}', (x, y, BZ), h_, k)
-for x, y, kd, ci, sc in [(BX - 1.45, BY - .7, 'anemone', 0, .5), (BX + 1.75, BY - .6, 'branch', 4, .55), (BX - .9, BY - 1.9, 'star', 3, .42), (BX + .75, BY - 2.1, 'clam', 5, .26), (BX + 1.3, BY - 2.3, 'star', 0, .34), (BX - 1.3, BY - 2.4, 'brain', 6, .22), (BX - 2.3, BY - .6, 'tubes', 3, .6), (BX + 2.5, BY - .9, 'brain', 2, .55)]: W.put(W.coral_mesh(kd, ci), (x, y, BZ), (0, 0, r.uniform(0, 6)), sc)
+for x, y, kd, ci, sc in [(BX - 1.45, BY - .7, 'anemone', 0, .5), (BX + 1.75, BY - .6, 'branch', 4, .55), (BX - .9, BY - 1.9, 'star', 3, .42), (BX + .75, BY - 2.1, 'clam', 5, .26), (BX + 1.3, BY - 2.3, 'star', 0, .34), (BX - 1.3, BY - 2.4, 'brain', 6, .22), (BX - .45, BY - 1.25, 'star', 1, .36), (BX + .42, BY - 1.45, 'clam', 0, .17), (BX + 1.0, BY - 1.15, 'anemone', 4, .30), (BX - .95, BY - 1.2, 'tubes', 5, .20), (BX + .05, BY - 1.75, 'star', 4, .22), (BX - 2.3, BY - .6, 'tubes', 3, .6), (BX + 2.5, BY - .9, 'brain', 2, .55)]: W.put(W.coral_mesh(kd, ci), (x, y, BZ), (0, 0, r.uniform(0, 6)), sc)
 for i, (x, y, z) in enumerate([(-10, -17, 6), (12, -30, 8.5), (-14, -34, 6), (7, 19, 8), (-3.2, -9.0, .4), (5.6, -9.4, .4), (22, -4, 6)]): K.bubbles(f'bb{i}', (x, y, z), 9, FRAMES, 3.0, (.06, .2) if i in (4, 5) else (.12, .4), .5, i + 9)
 for i, (x, y, w0, w1) in enumerate([(-20, -12, 5, 11), (-6, 4, 4, 9), (12, -2, 6, 12), (26, 14, 6, 14), (-34, 24, 8, 16), (3, 26, 5, 12), (44, 40, 9, 18)]): o = K.shaft(f'sh{i}', (x + 22, y - 12, 72), (x, y, 1), w0, w1); A.key_obj(o, 1, (0, 0, 0)); A.key_obj(o, 47, (2.2 if i % 2 else -1.8, 0, 0))
 # one bubble
@@ -88,4 +90,4 @@ for f in range(1, FRAMES + 2, 2): loc, tg, le = path(f); T.cam_key(cam, f, loc, 
 B.finish(); A.linear(D.H.get('bubq', []))
 if os.environ.get('DBG'):
     for f in (2, 20, 43): s.frame_set(f); print(f, 'cam', path(f)[0], 'me', K.ndc(cam, m.head.matrix_world.translation), 'mouth', m.head.matrix_world @ Vector((0, -m.hr, .42 * U)), 'whale', K.ndc(cam, w.location))
-A.render_block(s, mode, KEYF, __file__)
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))

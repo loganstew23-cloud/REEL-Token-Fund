@@ -63,4 +63,4 @@ for f in range(1, FRAMES + 2, 2): T.cam_key(cam, f, *path(f))
 B.finish(); K.rain_linear()
 if os.environ.get('DBG'):
     s.frame_set(37); bpy.context.view_layer.update(); print('SHIP', E['ship'].matrix_world.translation, K.ndc(cam, E['ship'].matrix_world.translation), [K.ndc(cam, o.matrix_world.translation) for o in (G.sh['L'], G.sh['R'], G.el['R'], G.head)], [K.ndc(cam, E['ship'].matrix_world @ Vector((0, y, 8))) for y in (-75, 75)]); sys.exit()
-A.render_block(s, mode, KEYF, __file__)
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT', round(time.time() - t0, 1))

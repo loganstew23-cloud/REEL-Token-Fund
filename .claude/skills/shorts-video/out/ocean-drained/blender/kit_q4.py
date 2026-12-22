@@ -243,6 +243,7 @@ def wave(C, R0, R1, h=58, a0=-100, a1=100, n=150, seed=3):
         return out
     fs = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(prof) - 1) for i in range(n)]; flow = [(i * .34, 0, -j * .30) for j in range(len(prof)) for i in range(w)]
     o, key = _keyed_mesh('floodwave', [st(R0), st((R0 + R1) / 2), st(R1)], fs, flow, sea_mat('SeaWave', ('#0a56c4', '#1590e0', '#4fd6f2', '#ffffff'), (.32, .46, .57, .66), .16, sc=(1, 1, 1)))
+    E['lip'] = lambda an, R: C + Vector((math.sin(an) * (R + 6), -math.cos(an) * (R + 6), 61 * h / 60 * (1 + .22 * n2(an * 60, 9, 9., seed))))
     return o, (lambda keys: key([(f, 2 * t) for f, t in keys]))
 def foam_mat():
     if 'FoamQ' in B._M: return B._M['FoamQ']
@@ -264,7 +265,7 @@ def foam_ball(name, keys):
 # ------------------------------------------------------------------ UNDER WATER (shot 15)
 def gobo(z=58, size=260, cell=.16, lo=.22):
     """Invisible sheet that turns the sun into moving caustic light nets (value 'Caus' moves them)."""
-    m = bpy.data.materials.new('Gobo'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; g = N.new('ShaderNodeNewGeometry'); ad = N.new('ShaderNodeVectorMath'); cb = N.new('ShaderNodeCombineXYZ'); L.new(use_value(N, 'Caus'), cb.inputs[2]); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .12; L.new(g.outputs['Position'], ns.inputs['Vector']); a2 = N.new('ShaderNodeVectorMath'); a2.operation = 'MULTIPLY_ADD'; L.new(ns.outputs['Color'], a2.inputs[0]); a2.inputs[1].default_value = (7, 7, 0); L.new(g.outputs['Position'], a2.inputs[2]); L.new(a2.outputs[0], ad.inputs[0]); L.new(cb.outputs[0], ad.inputs[1])
+    m = bpy.data.materials.new('Gobo'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; g = N.new('ShaderNodeNewGeometry'); ad = N.new('ShaderNodeVectorMath'); cb = N.new('ShaderNodeCombineXYZ'); L.new(use_value(N, 'Caus'), cb.inputs[2]); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .12; L.new(g.outputs['Position'], ns.inputs['Vector']); a2 = N.new('ShaderNodeVectorMath'); a2.operation = 'MULTIPLY_ADD'; L.new(ns.outputs['Color'], a2.inputs[0]); a2.inputs[1].default_value = (2.6, 2.6, 0); L.new(g.outputs['Position'], a2.inputs[2]); L.new(a2.outputs[0], ad.inputs[0]); L.new(cb.outputs[0], ad.inputs[1])
     v = N.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = cell; L.new(ad.outputs[0], v.inputs['Vector']); r = N.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; L.new(v.outputs['Distance'], r.inputs['Value']); r.inputs['From Min'].default_value = .02; r.inputs['From Max'].default_value = .16; r.inputs['To Min'].default_value = 1; r.inputs['To Max'].default_value = lo
     t = N.new('ShaderNodeBsdfTransparent'); L.new(r.outputs[0], t.inputs[0]); L.new(t.outputs[0], next(q for q in N if q.type == 'OUTPUT_MATERIAL').inputs['Surface']); o = T.box('Gobo', (size, size, .05), (0, 0, z), m); o.data.materials[0] = m
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission'): setattr(o, k, False)
