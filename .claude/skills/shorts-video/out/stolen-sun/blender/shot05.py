@@ -23,8 +23,9 @@ while f <= 12.6:                                                         # walk,
     t = (f - 1) / 11.6; u = U0 + (U1 - U0) * t; sg = [1, 0, -1, 0][i % 4]; look = 8 - 22 * T.ease(t * 1.2)
     Q.act(m, f, at(u, LAT), side, {0: 'open', 2: 'open'}.get(i), 'stand', la=(-sg * 26, 8), le=22, ll=(sg * 25, 0), rl=(-sg * 25, 0), lk=(12 if sg > 0 else 46 if sg < 0 else 32), rk=(12 if sg < 0 else 46 if sg > 0 else 32), body=(3, sg * 5, 0), head=(-6, look, 0), R=wall(u + .10 - .22 * (i % 2)), Rs=((30, 60, 0), 20)); Q.wave(m, f, 14, 10, 14, i * 1.4); f += 2.32; i += 1
 P0 = at(.35, 2.35); face_ = A.face_to(P0, (-1.2, -7)); sock_ = A.unwrap(A.face_to(P0, at(5, 0)), face_)
-Q.act(m, 15, P0, sock_ + 6, 'shock', 'stand', la=(20, 24), ra=(20, 24), le=40, re=40, body=(-9, 0, 0), head=(-20, 0, 0)); Q.wave(m, 15, 10, 0, 6)                  # wow: head back
-Q.act(m, 18, P0, sock_ + 4, None, 'stand', la=(24, 28), ra=(24, 28), le=44, re=44, body=(-10, 0, 0), head=(-24, 10, 0)); Q.wave(m, 18, 6, 0, 8, 1)
+Q.act(m, 14.3, at(.38, 2.28), side + (sock_ - side) * .48, 'open', 'stand', la=(16, 18), ra=(16, 18), le=30, re=30, head=(-8, 20, 0), ll=(14, 0), rl=(-10, 0), lk=20, rk=24); Q.wave(m, 14.3, 16, 20, 8)
+Q.act(m, 16.2, P0, sock_ + 6, 'shock', 'stand', la=(20, 24), ra=(20, 24), le=40, re=40, body=(-9, 0, 0), head=(-20, 0, 0)); Q.wave(m, 16.2, 10, 0, 6)                  # wow: head back
+Q.act(m, 18.6, P0, sock_ + 4, None, 'stand', la=(24, 28), ra=(24, 28), le=44, re=44, body=(-10, 0, 0), head=(-24, 10, 0)); Q.wave(m, 18.6, 6, 0, 8, 1)
 Q.act(m, 21, P0, face_, 'open', 'stand', la=(40, 20), ra=(40, 20), le=60, re=60, body=(5, 0, 0), head=(4, 0, 0)); Q.wave(m, 21, 20, 20, 8, 2)                      # 'it was THIS big'
 Q.act(m, 23.5, P0, face_, 'grin', 'stand', la=(14, 104), ra=(14, 104), le=2, re=2, body=(-6, 0, 0), head=(-8, 0, 0)); Q.wave(m, 23.5, 34, -12, 10, 3)
 Q.act(m, 26, P0, face_, None, 'stand', la=(14, 96), ra=(14, 96), le=6, re=6, body=(-3, 0, 3), head=(-5, 10, 4)); Q.wave(m, 26, 8, 6, 8, 4)
