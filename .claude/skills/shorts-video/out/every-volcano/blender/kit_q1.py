@@ -138,9 +138,18 @@ def far_field(f0s, F):
     return out
 
 # ============================================================================================= LAVA STREET (shot 03) + LIFT-OFF (shot 04)
-def lava_flood(F, xf, y=(-44, 6), L=230.0, top=1.25, scale=.34, name='Flood'):
+def calm_lava(name, scale, crust=.34, bright=1.0):
+    """W.lava_mat without the big white-yellow lakes: smaller plates, deeper gold."""
+    if name in B._M: return B._M[name]
+    m = W.lava_mat(name, scale, crust, bright)
+    for n in m.node_tree.nodes:
+        if n.type == 'VALTORGB':
+            for e, (p, c) in zip(n.color_ramp.elements, [(0.0, '#ffdf62'), (.05, '#ffb51c'), (.14, '#ff7410'), (.27, '#ea381b'), (.44, '#a41c34'), (.78, '#4a143e')]): e.position = p; e.color = (*B.lin(c), 1)
+    return m
+
+def lava_flood(F, xf, y=(-44, 6), L=230.0, top=1.25, scale=.46, name='Flood'):
     """A real moving lava front running toward +X. xf(f) = x of the front at frame f (linear). Lumpy glowing lip, dark crust plates ride on it. Returns the empty (keyed)."""
-    m = W.lava_mat('LavaStreet', scale, .55, 1.05); v = (xf(F + 1) - xf(1)); W.flow(m, F, (v, 0)); root = B.empty(name); us = [0, .02, .10, .25, .5, .85, 1.3, 1.8, 2.5, 3.3, 4.2, 5.2, 6.4, 7.8, 9.4, 11.2, 13.2, 15.5, 18, 21, 24, 28, 33, 39, 46, 55, 66, 80, 98, 120, 145, 175, L]; ny = 150; vs = []
+    m = calm_lava('LavaStreet', scale); v = (xf(F + 1) - xf(1)); W.flow(m, F, (v, 0)); root = B.empty(name); us = [0, .02, .10, .25, .5, .85, 1.3, 1.8, 2.5, 3.3, 4.2, 5.2, 6.4, 7.8, 9.4, 11.2, 13.2, 15.5, 18, 21, 24, 28, 33, 39, 46, 55, 66, 80, 98, 120, 145, 175, L]; ny = 150; vs = []
     e = lambda q: 2.6 * noise.noise(Vector((q / 6.5, 3.1, 0))) + 1.1 * noise.noise(Vector((q / 2.1, 7.7, 0))) + .35 * noise.noise(Vector((q / .8, 1.7, 0)))
     def z(u, q):
         t = min(1, u / 1.5); lump = .5 + .5 * noise.noise(Vector((u / 1.4, q / 1.3, 2.0))); far = W.sm(3, 14, u); return (top + .42 * (1 - far)) * math.sqrt(max(0, t * (2 - t))) + (.42 * lump - .16) * t * (1 - .55 * far) + .10 * noise.noise(Vector((u / 5.0, q / 4.0, 5.0))) * far
@@ -201,3 +210,46 @@ def ladder(L=4.4, w=.46):
     Wd = W.two('LadW', '#ffc93c', '#e8a52e', 2, .6); return W.join([rb((.06, .05, L), (s * w / 2, 0, L / 2), Wd, .012) for s in (-1, 1)] + [T.cyl('r', .022, .022, w, (0, 0, .25 + .32 * k), Wd, seg=8, rot=(0, rad(90), 0)) for k in range(int((L - .2) / .32))], 'LadderM')
 
 def porch_z(y): return 3.60 + .1584 * (y + 1.5)          # top of my porch roof
+
+class Rope:
+    """Rope as a chain of round segments; pts(f, points) keys it through a smooth curve, so it can sag, follow hands and go tight."""
+    def __init__(s, name, r=.055, n=9, parent=None, m=None):
+        m = m or M('Rope', '#e8c890', .9); k = f'P_seg{r}{m.name}'
+        if k not in W._P: W._P[k] = W.join([T.cyl('s', r, r, 1.0, (0, 0, 0), m, seg=8), T.sphere('b', r, (0, 0, .5), m, seg=8, ring=6)], k)
+        s.n = n; s.o = [W.put(W._P[k], (0, 0, 0), parent=parent, name=f'{name}{j}') for j in range(n)]
+    def pts(s, f, P):
+        P = [Vector(p) for p in P]; L = [0]
+        for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+        def at(d):
+            for i in range(len(P) - 1):
+                if d <= L[i + 1] or i == len(P) - 2: return P[i].lerp(P[i + 1], (d - L[i]) / max(1e-6, L[i + 1] - L[i]))
+        q = [at(L[-1] * j / s.n) for j in range(s.n + 1)]
+        for j, o in enumerate(s.o):
+            d = q[j + 1] - q[j]; o.location = (q[j] + q[j + 1]) / 2; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler('XYZ', o.rotation_euler); o.scale = (1, 1, max(.001, d.length))
+            for c in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(c, frame=f)
+def sag(a, b, s, n=8):
+    a, b = Vector(a), Vector(b); return [a.lerp(b, k / n) - Vector((0, 0, s * 4 * (k / n) * (1 - k / n))) for k in range(n + 1)]
+
+def fall(o, f0, p, v, F, spin=(20, 14, 0), size=1.0, floor=0.0, g=.034, step=1.5):
+    """Throw o from p at f0 (world), gravity g, hidden before f0 and once it is under the floor."""
+    p, v = Vector(p), Vector(v); A.key_obj(o, 1, p, (0, 0, 0), .001); A.key_obj(o, f0 - .3, p, (0, 0, 0), .001); t = 0
+    while f0 + t < F + 3:
+        q = p + v * t - Vector((0, 0, g * t * t)); A.key_obj(o, f0 + t, q, tuple(s * t for s in spin), size)
+        if q.z < floor - .6: A.key_obj(o, f0 + t + .5, q, None, .001); break
+        t += step
+
+def lava_plane(F, z=.45, x=(-260, 260), y=(-60, 90), scale=.36, move=(3.0, -1.2)):
+    m = calm_lava('LavaLake', scale, .34, 1.0); W.flow(m, F, move); xs = K._lines(x[0], x[1], -26, 30, 1.0, 1.14, 14); ys = K._lines(y[0], y[1], -22, 26, 1.0, 1.14, 14); w = len(xs)
+    me = bpy.data.meshes.new('Lake'); me.from_pydata([(a, b, z + .16 * noise.noise(Vector((a / 2.6, b / 2.6, 1))) + .10 * noise.noise(Vector((a / 1.1, b / 1.1, 4)))) for b in ys for a in xs], [], [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(ys) - 1) for i in range(w - 1)]); me.materials.append(m); me.shade_smooth(); o = bpy.data.objects.new('Lake', me); T.link(o)
+    r = random.Random(4)
+    for k in range(90): W.put(plate_mesh(k), (r.uniform(-24, 28), r.uniform(-15, 26), z + .02), (r.uniform(-.1, .1), r.uniform(-.1, .1), r.uniform(0, 6)), r.uniform(.25, .8), None, f'lp{k}')
+    return o
+
+def islet(name, loc, w=4.0, d=3.0, seed=0, z=.55):
+    """Small grass island left in the lava: turf top, charred dirt rim, tufts and flowers."""
+    root = B.empty(name, (loc[0], loc[1], 0)); bm = bmesh.new(); n = 30; g = []; r = random.Random(seed)
+    for s, zz in ((.0, .10), (.80, .08), (.95, 0), (1.05, -.16), (1.12, -.6)): g.append([bm.verts.new((math.cos(a) * w / 2 * s * (1 + .22 * noise.noise(Vector((math.cos(a) * 1.6 + seed * 3, math.sin(a) * 1.6, 0)))), math.sin(a) * d / 2 * s * (1 + .22 * noise.noise(Vector((math.cos(a) * 1.6 + seed * 3, math.sin(a) * 1.6, 0)))), z + zz)) for a in [j * math.tau / n for j in range(n)]])
+    for i in range(4):
+        for j in range(n): bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][(j + 1) % n], g[i][(j + 1) % n])).material_index = 0 if i < 2 else 1
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.001); o = T.mesh_obj(name + 'M', bm, W.two('TurfTop', '#5fb84c', '#93d455', .9, .9), smooth=True); o.data.materials.append(W.two('Char', '#7a4634', '#3a1c26', 1.4, .95)); o.parent = root
+    W.tufts(int(14 * w * d), (-w * .36, w * .36), (-d * .34, d * .34), seed, z + .08, root, 0); return root
