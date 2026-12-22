@@ -560,7 +560,9 @@ def black_snow(F=60, area=(-9, 9, -10, 14), z=(-3, 12), n=900, size=(.03, .075),
 def goggles(c, up=True):
     U = c.U; g = B.empty(f'{c.name}.gog', (0, 0, (1.04 if up else .74) * U), c.head, (rad(-22 if up else 0), 0, 0)); F = M('GogF', '#8a4a2a', .5); L_ = M('GogL', '#ffb84a', .08, .2)
     for s in (-1, 1): T.cyl(f'{c.name}gf{s}', .27 * U, .27 * U, .2 * U, (s * .30 * U, -.74 * U, 0), M('Gold2', '#ffd23f', .3), seg=18, rot=(rad(90), 0, 0)).parent = g; T.cyl(f'{c.name}gl{s}', .20 * U, .20 * U, .06 * U, (s * .30 * U, -.84 * U, 0), L_, seg=18, rot=(rad(90), 0, 0)).parent = g
-    T.tube(f'{c.name}gs', [(math.sin(a) * .735 * U, -math.cos(a) * .735 * U, 0) for a in [rad(x) for x in range(30, 331, 20)]], .07 * U, F, g); c.gog = g; return g
+    P = []; sq = lambda v, n: math.copysign(abs(v) ** n, v)   # strap hugs the SQUARE back hair (a round one sank in and showed as a brown "mouth" from behind)
+    for x in range(28, 333, 8): a = rad(x); b = max(0, min(1, (x - 28) / 40, (332 - x) / 40)); P.append((sq(math.sin(a), 1 - .55 * b) * (.70 + .02 * b) * U, -sq(math.cos(a), 1 - .55 * b) * (.735 + (.02 if 90 < x < 270 else 0) * b) * U, -.24 * math.cos(a) * U * b))
+    T.tube(f'{c.name}gs', P, .075 * U, F, g); c.gog = g; return g
 
 def scarf(c, col='#ffd23f'):
     U = c.U; m = two(f'Scarf{col}', col, '#ffb02e', 8, .9); T.tube(f'{c.name}sc', [(math.cos(k * math.tau / 20) * .60 * U, math.sin(k * math.tau / 20) * .58 * U, 2.02 * U) for k in range(21)], .17 * U, m, c.pelvis); e = B.empty(f'{c.name}.tail', (.42 * U, .45 * U, 2.0 * U), c.pelvis, (rad(-20), 0, 0)); c.tail = e
