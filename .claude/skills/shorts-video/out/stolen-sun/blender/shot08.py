@@ -26,7 +26,7 @@ fan = T.mesh_obj('KeyRays', bm, Q.additive('KeyRays_', '#ffc24a', .20, ray), smo
 for f in (-1, F + 4): n.default_value = f * .07; n.keyframe_insert('default_value', frame=f)
 for k, c in enumerate(('#ffd86a', '#ffd86a', '#ff9ad0', '#8fe8ff', '#fff3c0')):
     pts = []
-    for _ in range(46): d = r.uniform(.2, 2.6); a_ = r.uniform(0, 6.28); R = r.uniform(.1, 1.0) * (1 + d * .42); pts.append((math.sin(a_) * R, PY - d, KZ + 2.3 + math.cos(a_) * R * 1.4, r.uniform(.009, .024)))
+    for _ in range(46): d = r.uniform(.1, 1.1); a_ = r.uniform(0, 6.28); R = r.uniform(.1, 1.0) * (1 + d * .95); pts.append((math.sin(a_) * R, PY - d, KZ + 2.3 + math.cos(a_) * R * 1.4, r.uniform(.009, .024)))
     o = W.put(W.join([T.sphere('d', q[3], q[:3], B.glow('Dust' + c, c, 1.7), seg=12, ring=8) for q in pts], f'Dust{k}'), (0, 0, 0)); o.visible_shadow = False
     for f in range(-1, F + 5, 3): o.location = (.12 * math.sin(f * .25 + k), -.045 * f, .16 * math.sin(f * .18 + k * 2)); o.keyframe_insert('location', frame=f)
 for k, st in enumerate(Q.S['kstars']):
@@ -37,7 +37,7 @@ for f in range(1, F + 3): KL.energy = 480 * (1 + .10 * math.sin(f * 1.3)); KL.ke
 # ---- me
 m = Q.me(); U = m.U; LIP = lambda x, y=-.26, z=.10: (x, PY + y, KZ + z); UPA = ((165, 4, 0), 14)
 def pv(f, y, z, lean, ex=None, L=None, R=None, Ls=((70, 5, 0), 40), rz=180, x=0.0, wv=(0, 0, 6), **k): Q.act(m, f, (x, PY + y, KZ + z - 2.0 * U), rz, ex, 'stand', free=True, L=L, R=R, Ls=Ls, Rs=Ls, body=(lean, 0, 0), **k); Q.wave(m, f, wv[0], wv[1], wv[2], f)
-def gd(f, ex=None, two=True, rz=180, **k): Q.act(m, f, (0, PY - .84, G0 - .05), rz, ex, 'stand', L=LIP(-.44) if two else None, R=LIP(.44), Ls=UPA, Rs=UPA, **k); Q.wave(m, f, 6, 0, 6, f)
+def gd(f, ex=None, two=True, rz=180, **k): Q.act(m, f, (0, PY - .84, G0 - .10), rz, ex, 'stand', L=LIP(-.44) if two else None, R=LIP(.44), Ls=UPA, Rs=UPA, **k); Q.wave(m, f, 6, 0, 6, f)
 gd(1, 'smirk', False, rz=232, head=(2, 70, 0), body=(2, 0, 0), la=(70, -30), le=122); gd(2.5, None, False, rz=232, head=(6, 74, 6), body=(4, 0, 0), la=(76, -30), le=126); gd(3.9, 'determined', head=(-16, 10, 0), body=(4, 0, 0), ll=(26, 4), rl=(26, 4), lk=48, rk=48)
 pv(5.6, -.60, -.02, 6, L=LIP(-.44), R=LIP(.44), Ls=((100, 4, 0), 50), head=(-14, 10, 0), ll=(46, 4), rl=(-12, 4), lk=80, rk=30)
 pv(7, -.44, .13, 24, 'strain', L=LIP(-.44, -.10), R=LIP(.44, -.10), Ls=((40, 6, 0), 30), head=(-12, 14, 0), ll=(-10, 6), rl=(52, 6), lk=30, rk=84, wv=(30, 0, 8))

@@ -136,7 +136,7 @@ def gate(near=False, power=1.0):
         x0, x1 = -hw + i * 2 + .05, -hw + (i + 1) * 2 - .05; top = [(x1 - (x1 - x0) * k / 5, arc(x1 - (x1 - x0) * k / 5)) for k in range(6)]
         if 3 <= i <= 4: parts += [poly_solid('pk', [[(x0, 0), (x1, 0), (x1, kz0), (x0, kz0)]], Y - 2.0, Y - .8, Wd[i % 2], .10), poly_solid('pk', [[(x0, kz1), (x1, kz1)] + top], Y - 2.0, Y - .8, Wd[i % 2], .10)]
         else: parts.append(poly_solid('pk', [[(x0, 0), (x1, 0)] + top], Y - 2.0, Y - .8, Wd[i % 2], .10))
-    parts.append(poly_solid('pkb', [_arch(hw - .05, sp), [(-2.05, kz0 + .05), (2.05, kz0 + .05), (2.05, kz1 - .05), (-2.05, kz1 - .05)]], Y - .86, Y - .70, M('OakGap', '#4a2a1c', .9)))      # dark board behind the gaps
+    parts.append(poly_solid('pkb', [_arch(hw - .05, sp), [(-2.05, kz0 + .05), (2.05, kz0 + .05), (2.05, kz1 - .05), (-2.05, kz1 - .05)]], Y - .86, Y - .70, M('OakGap', '#7a4630', .9)))      # dark board behind the gaps
     for z in (11.5, 19.0, 26.5):                                         # gold bands with studs
         parts.append(B.rbox('bnd', (15.6, .5, 1.3), (0, Y - 2.1, z), M('GateBand', '#e0a83a', .35, .5), None, .15)); parts += [T.sphere('std', .46, (x, Y - 2.4, z), G, (1, .7, 1), 16, 10) for x in (-7, -5, -3, -1, 1, 3, 5, 7)]
     parts += [T.sphere('std', .34, (x, Y - 2.05, z), G, (1, .7, 1), 14, 8) for x in (-7, -5, -3, 3, 5, 7) for z in (3.4, 7.4, 15.2, 22.8)]
@@ -149,7 +149,7 @@ def gate(near=False, power=1.0):
     lp = [(2.0 * math.cos(t) , 2.05 + 2.62 * math.sin(t)) for t in [math.tau * k / 12 for k in range(12)]]
     for k, (x, z) in enumerate(((-1.85, -.15), (1.85, -.15), (-1.95, 4.1), (1.95, 4.1), (-2.02, 2.0), (2.02, 2.0))): T.sphere(f'riv{k}', .20, (x, PLATE_Y - .02, z + KZ), M('BrassRim', '#ffd76a', .22, .4), (1, .65, 1), 18, 12)
     # tunnel: gold walls that glow more the deeper they are
-    L = up(keyhole_loop(-.025)); bm = bmesh.new(); D = [0, .8, 1.8, 3.0, 4.4]; rows = [[bm.verts.new((x, PLATE_Y + .06 + d, z)) for x, z in L] for d in D]
+    L = up(keyhole_loop(-.025)); bm = bmesh.new(); D = [0, .8, 1.8, 3.0, 4.4]; rows = [[bm.verts.new((x, PLATE_Y + .01, z)) for x, z in up(keyhole_loop(.12))]] + [[bm.verts.new((x, PLATE_Y + .03 + d, z)) for x, z in L] for d in D]      # first ring is buried in the rim: no dark gap
     for a, b in zip(rows, rows[1:]):
         for i in range(len(L)): j = (i + 1) % len(L); bm.faces.new((a[i], a[j], b[j], b[i]))
     g = W.mk('KeyTunnel'); d = g.math('SUBTRACT', g.xyz(g.g.outputs['Position'])['Y'], PLATE_Y); g.p.inputs['Base Color'].default_value = (*B.lin('#e09a2a'), 1); g.L.new(g.ramp(g.math('DIVIDE', d, 4.4), [(0, '#c8701c'), (.4, '#ffa22e'), (1, '#ffe27a')]), g.p.inputs['Emission Color']); g.L.new(g.rng(d, 0, 4.4, .10 * T.gain(), 1.1 * T.gain()), g.p.inputs['Emission Strength']); T.mesh_obj('KeyTunnel', bm, g.m)
