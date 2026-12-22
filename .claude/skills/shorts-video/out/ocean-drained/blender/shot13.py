@@ -17,9 +17,9 @@ D.ground(y=(-160, 760)); D.walls(y=(-60, 1500)); D.town(); D.flora(170, x=(-190,
 RX, RY, RZ = 0.0, -127.0, 14.0
 K.pillar('look', RX, RY, RZ, 7.2, seed=3, corals=0, base=-3, flare=.5)
 r = random.Random(5)
-for x, y, kd, ci, sc in [(-3.5, -121.4, 'branch', 0, .9), (-4.0, -123.0, 'tubes', 3, .9), (3.6, -121.4, 'fan', 1, .85), (3.9, -123.0, 'anemone', 4, 1.0), (2.7, -120.8, 'brain', 2, .5), (-2.4, -120.7, 'table', 6, .45), (.75, -120.9, 'star', 3, .6), (-.75, -123.6, 'star', 1, .34), (.55, -122.7, 'clam', 5, .26), (.35, -124.4, 'star', 3, .30), (-1.75, -124.2, 'anemone', 0, .36), (1.95, -124.3, 'branch', 4, .34), (-2.35, -123.6, 'fan', 3, .5), (2.5, -123.5, 'tubes', 0, .42), (1.05, -124.9, 'brain', 6, .16), (-.95, -125.0, 'tubes', 7, .17)]: W.put(W.coral_mesh(kd, ci), (x, y, RZ - .02), (0, 0, r.uniform(0, 6)), sc)
+for x, y, kd, ci, sc in [(-3.5, -121.4, 'branch', 0, .9), (-4.0, -123.0, 'tubes', 3, .9), (3.6, -121.4, 'fan', 1, .85), (3.9, -123.0, 'anemone', 4, 1.0), (2.7, -120.8, 'brain', 2, .5), (-2.4, -120.7, 'table', 6, .45), (.75, -120.9, 'star', 3, .6), (-.75, -123.6, 'star', 1, .34), (1.9, -122.9, 'clam', 5, .24), (.35, -124.4, 'star', 3, .30), (-1.75, -124.2, 'anemone', 0, .36), (2.05, -124.3, 'branch', 4, .34), (-2.35, -123.6, 'fan', 3, .5), (2.5, -123.5, 'tubes', 0, .42), (1.05, -124.9, 'brain', 6, .16), (-.95, -125.0, 'tubes', 7, .17), (.25, -125.3, 'clam', 1, .11), (-.35, -125.45, 'star', 0, .13), (.85, -125.7, 'star', 4, .14), (-.75, -125.9, 'brain', 3, .07), (.15, -126.1, 'star', 6, .10), (.55, -125.0, 'branch', 1, .13)]: W.put(W.coral_mesh(kd, ci), (x, y, RZ - .02 - (.11 * sc if kd == 'clam' else 0)), (0, 0, r.uniform(0, 6)), sc)
 for x, y, sc, k in [(-2.6, -124.9, .5, 1), (2.45, -125.0, .45, 4), (-3.0, -122.4, .6, 2), (3.0, -122.5, .5, 0)]: W.put(W.rock_mesh(k), (x, y, RZ), (0, 0, k), sc)
-for k, (x, y, R) in enumerate([(-.45, -124.55, .42), (1.25, -123.4, .40), (-2.1, -122.6, .42), (.45, -121.6, .3)]): K.puddle(f'pud{k}', x, y, RZ + .012, R, k)
+for k, (x, y, R) in enumerate([(-.45, -124.55, .42), (1.25, -123.4, .40), (-2.1, -122.6, .42), (.45, -121.6, .3)]): K.puddle(f'pud{k}', x, y, 0, R, k, lambda q, w: RZ - .02 * W.sm(3.4, 6.8, math.hypot(q - RX, w - RY)), .012)
 # ---- cast on the rock
 P = {}
 def act(c, x, y, keys, faces):
@@ -42,10 +42,10 @@ K.key_scale(D.H['cheeks'], [(1, 1.18), (28, 1.18), (32, 1.32), (35, 1.24), (38, 
 K.key_value('Flash', [(1, 0), (13.0, 0), (13.5, .75), (14.5, .25), (15.0, .85), (17.5, .05), (19, 0), (29.5, 0), (30, .7), (31, .2), (31.5, .75), (34, .22), (38, .20)])
 K.key_sky(s, [(1, .62), (13.0, .62), (13.5, 1.7), (14.5, 1.0), (15.0, 1.75), (17.5, .75), (19, .62), (29.5, .62), (30, 1.6), (31, .9), (31.5, 1.6), (34, 1.0), (38, 1.0)])
 K.key_value('Veil', [(1, .985), (29.5, .95), (30, .35), (31, .55), (31.5, .15), (33, 0), (38, 0)]); K.key_value('VeilEye', [(1, .97), (25, .9), (25.5, 0), (38, 0)])
-K.sun_dir('gkey', (.45, 1, -.35), 4.0, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts'])
+K.sun_dir('gkey', (.45, 1, -.35), 4.8, (.72, 1.0, .95), 8, E['parts']); K.sun_dir('grim', (-.55, -1, -.55), 8.0, (.80, .62, 1.0), 6, E['parts']); K.sun_dir('gup', (0, 1, .9), .9, (1.0, .62, .34), 20, E['parts'])
 fl = K.sun_dir('fl', (.2, 1, -.7), 0, (.80, .84, 1.0), 6); K.key_energy(fl, [(1, 0), (13.0, 0), (13.5, 2.2), (14.5, .6), (15.0, 2.4), (18, 0), (29.5, 0), (30, 2.0), (31, .6), (31.5, 2.0), (34, .7), (38, .7)])
 # ---- clouds: a bank in front that parts, collars round the shoulders, a ceiling
-pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .16)
+pk = K.storm_mat('StormP', '#5a2a86', '#e08ae0', .21)
 def cl(n, loc, size, seed, to=None, f0=28, f1=35, k=11):
     e = K.storm_cloud(n, loc, size, seed, k, pk if n in ('c4', 'c5', 'd2', 'd3', 'd7', 'd8', 'd9') else None); d = Vector((8 if loc[0] >= 0 else -8, 0, 0)); A.key_obj(e, 1, loc=loc)
     if to: A.key_obj(e, f0, loc=Vector(loc) + d * .6); A.key_obj(e, f1, loc=to)
@@ -63,4 +63,4 @@ for f in range(1, FRAMES + 2, 2): T.cam_key(cam, f, *path(f))
 B.finish(); K.rain_linear()
 if os.environ.get('DBG'):
     s.frame_set(37); bpy.context.view_layer.update(); print('SHIP', E['ship'].matrix_world.translation, K.ndc(cam, E['ship'].matrix_world.translation), [K.ndc(cam, o.matrix_world.translation) for o in (G.sh['L'], G.sh['R'], G.el['R'], G.head)], [K.ndc(cam, E['ship'].matrix_world @ Vector((0, y, 8))) for y in (-75, 75)]); sys.exit()
-A.render_block(s, mode, KEYF, __file__)
+import time; t0 = time.time(); A.render_block(s, mode, KEYF, __file__); print('RT wall', round(time.time() - t0, 1), 'cpu', round(time.process_time(), 1))
