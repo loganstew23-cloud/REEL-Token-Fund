@@ -150,3 +150,27 @@ def fly(o, f0, p, v, spin, F, base=None, g=.068, s=1.0, rot0=(0, 0, 0)):
     """Ballistic keys (every frame) from f0: metres per frame, spin deg per frame."""
     p, v = Vector(p), Vector(v)
     for t in range(0, int(F + 2 - f0)): A.key_obj(o, f0 + t, p + v * t - Vector((0, 0, g * t * t / 2)), tuple(rot0[i] + spin[i] * t for i in range(3)), s)
+
+# ------------------------------------------------------------------ shot 11: nebula band, garden rail
+def nebula(parent=None, az=20, lean=.55, D=9400.0, w=17, c=('#2b2a8c', '#8a3fc4', '#ff6fae', '#5fd6e8')):
+    """Soft milky band across the sky (emission, only the camera sees it); parent it to the star dome so it slides with the stars."""
+    u = Vector((math.sin(rad(az)), math.cos(rad(az)), 0)); v = Vector((lean * u.y, -lean * u.x, 1.0)); v = (v - u * v.dot(u)).normalized(); n = u.cross(v); bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); rows = []
+    for i in range(49):
+        a = rad(-14 + i * 4); rows.append([(bm.verts.new((u * math.cos(a) + v * math.sin(a)) * math.cos(rad(b)) * D + n * math.sin(rad(b)) * D), (i / 48, j / 12)) for j, b in enumerate([-w + k * w / 6 for k in range(13)])])
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(12):
+            q = (r0[j], r0[j + 1], r1[j + 1], r1[j]); f = bm.faces.new([x[0] for x in q])
+            for l, x in zip(f.loops, q): l[uv].uv = x[1]
+    g = W.mk('Nebula'); P = g.tc.outputs['UV']; mp = g.N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (9, 1.9, 1); g.L.new(P, mp.inputs[0]); n1 = g.noise(mp.outputs[0], 1.6, 6, .6); n2 = g.noise(mp.outputs[0], 3.6, 5, 1.2); y = g.xyz(P)['Y']; k = g.math('ABSOLUTE', g.math('SUBTRACT', y, .5))
+    core = g.rng(g.math('ADD', k, g.math('MULTIPLY', g.math('SUBTRACT', n1, .5), .55)), .42, .02); dust = g.rng(n2, .60, .44, .25, 1); al = g.math('MULTIPLY', g.math('MULTIPLY', core, dust), g.rng(k, .5, .30)); co = g.ramp(g.math('ADD', g.math('MULTIPLY', n1, .9), g.math('MULTIPLY', g.math('SUBTRACT', .5, k), .35)), [(.30, c[0]), (.50, c[1]), (.66, c[2]), (.82, c[3])], 'LINEAR')
+    em = g.N.new('ShaderNodeEmission'); g.L.new(co, em.inputs[0]); em.inputs[1].default_value = T.gain() * .95; tr = g.N.new('ShaderNodeBsdfTransparent'); ms = g.N.new('ShaderNodeMixShader'); g.L.new(g.math('MULTIPLY', al, .85), ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(em.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
+    o = T.mesh_obj('NebulaBand', bm, g.m, smooth=True); T.camera_only(o)
+    if parent: o.parent = parent
+    return o
+def edge_rail(pts, h=.78, parent=None):
+    """Low white rail along a line of ground points, like the porch rail; gold knobs."""
+    o = []; pts = [Vector(p) for p in pts]
+    for a, b in zip(pts, pts[1:]):
+        d = b - a; rz = math.atan2(d.y, d.x); n = max(1, int(d.length / .24)); mid = (a + b) / 2; o += [rb((d.length + .04, .12, .07), mid + Vector((0, 0, h)), Wt(), .02, (0, 0, rz)), T.box('r', (d.length, .06, .06), mid + Vector((0, 0, .16)), Wt(), rot=(0, 0, rz))] + [T.box('b', (.05, .05, h - .16), a + d * ((j + .5) / n) + Vector((0, 0, h / 2 + .08)), Wt(), rot=(0, 0, rz)) for j in range(n)]
+    for p in pts: o += [rb((.15, .15, h + .20), p + Vector((0, 0, h / 2 + .02)), Wt(), .02), T.sphere('k', .10, p + Vector((0, 0, h + .20)), Gold(), seg=12, ring=8)]
+    return merge('EdgeRail', o, parent=parent)
