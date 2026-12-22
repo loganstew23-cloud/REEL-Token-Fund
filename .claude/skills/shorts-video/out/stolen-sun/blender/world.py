@@ -441,7 +441,7 @@ def star_lamp(c=None, where='belt', power=26.0, name='StarLamp', s=1.0):
     """MY night light: a palm-size warm star with a brass ring. where = 'belt' (left hip) | 'L' / 'R' (in the fist) | None (free empty)."""
     e = B.empty(name); star((0, 0, 0), .15 * s, '#ffd04a', parent=e); q = T.tube(name + 'r', [(math.cos(k * math.tau / 14) * .05 * s, 0, .20 * s + math.sin(k * math.tau / 14) * .05 * s) for k in range(15)], .011 * s, Br()); q.parent = e; H['lamp'] = light(name + 'L', (0, -.16 * s, 0), power, '#ffc65a', .10, e)
     if c and where == 'belt': e.parent = c.pelvis; e.location = (.62 * c.U, -.66 * c.U, .06 * c.U); e.scale = (.85,) * 3
-    elif c and where: BT.hold(c, e, where, (0, -.06, -1.05 * c.U))
+    elif c and where: BT.hold(c, e, where, (0, -.10, -1.50))
     return e
 def scarf(c, col='#ff3f55', tail=True):
     U = c.U; m = two('Scarf' + col, col, col, 9, .9); q = B.rbox(c.name + 'sc', (1.55 * U, 1.35 * U, .34 * U), (0, 0, 2.03 * U), m, c.pelvis, .15 * U)
