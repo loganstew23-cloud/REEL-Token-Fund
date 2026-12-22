@@ -34,9 +34,8 @@ def gz(x, y):
     for d in _near(x, y): t = sm(1.2, -3.4, d); z = z * (1 - t) - 17.0 * t + 4.8 * sm(-.6, 2.6, d) * (1 - sm(3.6, 15.0, d)) * sm(40, 50, math.hypot(x, y))
     return z + sm(0, 90, abs(x) - 210) * 26
 def pt(x, y):
-    for d in _near(x, y):
-        if d < 17: return sm(.8, -2.4, d) - sm(-.4, 2.2, d) * (1 - sm(4.5, 14.0, d))
-    return 0.0
+    ds = list(_near(x, y)); d = min(ds) if ds else 99.          # nearest print wins (first-in-list left a hard colour seam between two close rims)
+    return sm(.8, -2.4, d) - sm(-.4, 2.2, d) * (1 - sm(4.5, 14.0, d)) if d < 17 else 0.0
 def prints(): D.gz, D.pt = gz, pt
 
 # ------------------------------------------------------------------------------------ TRENCH
@@ -52,7 +51,9 @@ def rock():
 
 def _out(h, sd): return .045 * h + _terr(h + 6 * n2(sd, h, 50., 1.), 135, 13)
 def north(u, h): e = D.edge(u); return (u, e - (_out(h, 7) + sm(0, 40, h) * (30 * abs(n2(u, h * .25, 60., 4.)) + 9 * n2(u, h, 22., 6.) + 3 * n2(u, h, 8., 3.))), gz(u, e) - h)
-def south(u, h): return (u, TR_Y - TW + (_out(h, 9) + sm(0, 40, h) * (34 * abs(n2(u, h * .25, 70., 14.)) + 9 * n2(u, h, 22., 16.))) - 24 * n2(u, 0, 90., 9.), 6 - h)
+def south(u, h):
+    if h == 0: return (u, TR_Y - TW - 90, 5.9)              # lip strip that joins the far floor (no floating slab)
+    h -= .9; return (u, TR_Y - TW + (_out(h, 9) + sm(0, 40, h) * (34 * abs(n2(u, h * .25, 70., 14.)) + 9 * n2(u, h, 22., 16.))) - 24 * n2(u, 0, 90., 9.), 6 - h)
 def trench(dots=300, corals=110, near=None):
     """near = x: extra fine wall mesh around that x (when the camera looks at the wall close up)."""
     m = rock(); us = [-330 + 5 * k for k in range(133)] if near is None else W._lines(-330, 330, near - 48, near + 48, 1.3, 1.1, 7); hs = ([0, 1, 2.5, 5] + [9 + 5.5 * k for k in range(110)] if near is None else [0, .6, 1.4, 2.4] + [3.6 + 1.6 * k for k in range(95)] + [156 + 7 * k for k in range(66)]) + [620 + 18 * k for k in range(61)]
@@ -60,7 +61,7 @@ def trench(dots=300, corals=110, near=None):
     for s in (-1, 1):
         def e(u, h, s=s): return (s * (D.WX + 34 - .35 * _out(h, 3 + s) - 24 * abs(n2(u, h * .25, 60., s + 20)) - 6 * n2(u, h, 20., s)), u, 12 - h)
         vs_ = [TR_Y - TW - 60 + 9 * k for k in range(int((TW + 130) / 9))]; _wall(f'TrE{s}', e, vs_[::-1] if s > 0 else vs_, hs, m)
-    T.box('TrFloor', (1400, 1500, 2), (0, TR_Y - 400, -TD), m); T.box('FarFloor', (900, 900, 2), (0, TR_Y - TW - 445, 5), D.mud_mat()); r = random.Random(3)
+    T.box('TrFloor', (1400, 1500, 2), (0, TR_Y - 400, -TD), m); T.box('FarFloor', (900, 900, 2), (0, TR_Y - TW - 505, 4.8), D.mud_mat()); r = random.Random(3)
     for k in range(dots):
         c = ['#5ff5ff', '#ff6bd6', '#9dff7a', '#ffd76b'][k % 4]; h = 70 + 1350 * r.random() ** .8; q = (north if k % 3 == 0 else south)(r.uniform(-280, 280), h)
         if k % 5 == 0: s = r.choice((-1, 1)); q = (s * (D.WX - 10 - .35 * _out(h, 3 + s)), TR_Y - TW * r.random(), 12 - h)
@@ -128,7 +129,7 @@ def puddle(name, x, y, z, r, seed=0):
     bm.faces.new(vs); o = T.mesh_obj(name, bm, m); o.location = (x, y, z); return o
 
 def lamp(name, loc, col, e, r=.4):
-    d = bpy.data.lights.new(name, 'POINT'); d.energy = e; d.color = B.lin(col); d.shadow_soft_size = r; o = bpy.data.objects.new(name, d); T.link(o); o.location = loc; return o
+    d = bpy.data.lights.new(name, 'POINT'); d.energy = e; d.color = B.lin(col); d.shadow_soft_size = r; o = bpy.data.objects.new(name, d); T.link(o); o.location = loc; o.visible_glossy = False; return o      # hidden from mirrors: puddles would show a white disc
 
 def pace(F, up, slow, end, floor=.1):
     """Camera progress table u(f), 0 -> 1: speeds up over `up` frames, slows from `slow` to `end`, never fully stops (floor)."""
@@ -175,19 +176,21 @@ def everest(h=1350.0, R=335.0, flag=True):
 
 def snow_burst(ev, f_land, h=1350.0, base=-TD, n=150, seed=5):
     """Loose snow lagging behind the falling mountain, then a white cloud ring rolling out at its foot."""
-    r = random.Random(seed); m = _fog(M('SnowPuff', '#f4f9ff', .8, emit=.12), -700, -1700, .72, '#2f47c0', .7); x0, y0 = ev.location.x, ev.location.y
+    r = random.Random(seed); m = _fog(M('SnowPuff', '#f4f9ff', .8, emit=.12), -900, -1750, .42, '#3f5ad0', .7); x0, y0 = ev.location.x, ev.location.y
     for k in range(n):
         a = r.uniform(0, 6.28); d = r.uniform(20, 260); o = T.sphere(f'sn{k}', r.uniform(1.8, 7) * r.uniform(.6, 1), (0, 0, 0), m, (1, r.uniform(.7, 1), r.uniform(.8, 2.4)), seg=8, ring=6); z = r.uniform(.15, 1.15) * h; lag = r.uniform(1.5, 6)
         for f, zz in ((1, 2700), (f_land - 11 + lag, 700 + z), (f_land + lag, base + z), (f_land + 9 + lag, base + z * .4)): A.key_obj(o, f, (x0 + math.cos(a) * d * (1.1 if f > f_land else 1), y0 + math.sin(a) * d * (1.1 if f > f_land else 1), zz))
         A.linear([o])
-    for k in range(44):
-        a = k * math.tau / 44 + r.uniform(-.05, .05); s = r.uniform(55, 105); o = T.sphere(f'sb{k}', 1, (0, 0, 0), m, seg=12, ring=8)
-        for f, q, dd, z in ((1, .001, 200, 0), (f_land, .001, 230, 0), (f_land + 2, .8, 300, 120), (f_land + 5, 1.1, 330, 300), (f_land + 11, 1.25, 350, 440)): A.key_obj(o, f, (x0 + math.cos(a) * dd, y0 + math.sin(a) * dd, base + z), None, s * q)
+    for k in range(130):
+        a = k * 2.399; s = r.uniform(16, 46); up = r.uniform(0, 1) ** 1.5; o = T.sphere(f'sb{k}', 1, (0, 0, 0), m, seg=12, ring=8)
+        for f, q, dd, z in ((1, .001, 200, 0), (f_land, .001, 230, 0), (f_land + 2, .8, 315, 60 + 160 * up), (f_land + 5, 1.1, 335 - 50 * up, 120 + 430 * up), (f_land + 11, 1.25, 350 - 60 * up, 150 + 560 * up)): A.key_obj(o, f, (x0 + math.cos(a) * dd, y0 + math.sin(a) * dd, base + z), None, s * q)
 
 def lantern(name, c, side='R', e=60, col='#ffd98a'):
     """Hand lantern with a real warm light, held by Blocky c."""
     g = B.empty(name); K_ = M('LhDark', '#2b3a5a', .5); T.cyl(name + 'b', .13, .13, .05, (0, 0, -.34), K_, seg=12).parent = g; T.cyl(name + 'g', .10, .10, .24, (0, 0, -.2), B.glow('LanternG', col, 2.6), seg=12).parent = g; T.cyl(name + 't', .14, .04, .09, (0, 0, -.04), K_, seg=12).parent = g
-    d = bpy.data.lights.new(name + 'L', 'POINT'); d.energy = e; d.color = (1, .74, .42); d.shadow_soft_size = .2; o = bpy.data.objects.new(name + 'L', d); T.link(o); o.parent = g; o.location = (0, -.05, -.62); BT.hold(c, g, side, (0, 0, -1.02)); return g
+    d = bpy.data.lights.new(name + 'L', 'POINT'); d.energy = e; d.color = (1, .74, .42); d.shadow_soft_size = .2; o = bpy.data.objects.new(name + 'L', d); T.link(o); o.parent = g; o.location = (0, 0, -.2); o.visible_glossy = False
+    for q in g.children: q.visible_shadow = False
+    BT.hold(c, g, side, (0, 0, -1.02)); return g
 
 # ------------------------------------------------------------------------------------ RAIN (D.rain stops after 1 of its 6 groups, and its wrap keys ease / jump)
 def rain(cam, look, n=3200, f_start=7, F=40, spread=34, dmin=3.4, dmax=46, v=.78, seed=3):

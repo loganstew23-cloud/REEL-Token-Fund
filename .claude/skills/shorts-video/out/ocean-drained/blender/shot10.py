@@ -27,10 +27,10 @@ R = Vector((V.y, -V.x, 0)); near = lambda d, sx: (C0.x + V.x * d + R.x * sx, C0.
 CL = [near(-k * .6, 0) for k in range(0, 34)]                 # camera lane (low part of the rise)
 LANE = [(*q, .75 + .13 * k) for k, q in enumerate(CL)]
 FEET = [(*near(q, k), .5) for q in (-.6, .2, 1., 2., 3., 4.2, 5.4) for k in (-1.7, -.9, -.3, .4, 1.0, 1.8)]
-K.garden(150, lambda r: (lambda d: near(d, r.choice((-1, 1)) * (.8 + abs(r.gauss(0, 2.2 + .35 * abs(d))))))(max(-4.2, r.gauss(4, 7))), gz, 5, (.2, .6), .5, LANE + FEET)
+K.garden(150, lambda r: (lambda d: near(d, r.choice((-1, 1)) * (.8 + abs(r.gauss(0, 2.2 + .35 * abs(d))))))((lambda g: g if g > -4.2 else r.uniform(-4, 22))(r.gauss(5, 7))), gz, 5, (.2, .6), .5, LANE + FEET)
 K.garden(240, lambda r: (PX + r.uniform(-30, 30), PY + r.uniform(-54, 56)), gz, 8, (.5, 1.9), .5, [(C0.x, C0.y, 9)] + [(q[0], q[1], q[2] + 1.2) for q in LANE])
 r = random.Random(11)
-K.lamp('fgw', (*near(-3.6, 1.7), -14.0), '#ffb070', 170, .6); K.lamp('fgc', (*near(-3.0, -2.2), -14.6), '#58e0ff', 90, .5)
+K.lamp('fgw', (*near(-3.6, 1.7), -14.0), '#ffb878', 480, .6); K.lamp('fgc', (*near(-3.0, -2.2), -14.6), '#58e0ff', 90, .5)
 K.garden(60, lambda r: near(r.uniform(-4.0, -.6), r.choice((-1, 1)) * r.uniform(.62, 2.6)), gz, 21, (.10, .30), .45)
 for k in range(230):                                         # tiny shells and stars everywhere on the mud, also under the lens
     x, y = near(r.uniform(-9, 8), r.uniform(-5, 5)); W.put(W.coral_mesh(r.choice(['star', 'star', 'clam', 'brain']), r.randrange(8)), (x, y, gz(x, y)), (0, 0, r.uniform(0, 6)), r.uniform(.06, .19))
