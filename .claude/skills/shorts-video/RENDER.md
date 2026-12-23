@@ -1,15 +1,13 @@
-# Render standard: 4 build agents + 1 render queue (updated 2026-12-11)
+# Render standard: 6 build agents + 1 render queue (updated 2026-12-11)
 
 Applies to every Short once the narration (Step 3), the shot prompts (Step 6) and the voice timing (`scripts/eleven.py align` → `shots.json`) are set. The format, look and toolkit are in `blender/BLENDER.md`; the worked example is `out/the-mirror-that-gave-a-village-sunlight/`.
 
-## The split (always 4 agents)
-Split the shots into 4 contiguous quarters, as evenly as possible; earlier quarters take the extra shot when it does not divide evenly.
-- 12 shots: 1-3, 4-6, 7-9, 10-12
-- 11 shots: 1-3, 4-6, 7-9, 10-11
-- 8 shots: 1-2, 3-4, 5-6, 7-8
-- 15 shots: 1-4, 5-8, 9-12, 13-15
+## The split (always 6 agents)
+Split the shots into 6 contiguous parts, as evenly as possible; earlier parts take the extra shot when it does not divide evenly.
+- 12 shots: 1-2, 3-4, 5-6, 7-8, 9-10, 11-12
+- 15 shots, lead makes 01: 2-4, 5-7, 8-9, 10-11, 12-13, 14-15
 
-Launch the `shorts-render` agent (`.claude/agents/`) 4 times in parallel, once per quarter q1..q4, each with `isolation: "worktree"` (own branch; the lead merges accepted ones: `HELPERS.md`). Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
+Launch the `shorts-render` agent (`.claude/agents/`) 6 times in parallel, once per sixth q1..q6, each with `isolation: "worktree"` (own branch; the lead merges accepted ones: `HELPERS.md`). Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
 
 ## Before the split
 Write `out/<slug>/CONTRACT.md` (world height field and layout, sun, cast with one detail + one colour each, recurring sets and props, continuity) and `AGENT_BRIEF.md`. Put the video's shared world in `out/<slug>/blender/world.py` (built from `blender/toolkit.py`) and render shot 1's first frame yourself: that look is the one user gate.
