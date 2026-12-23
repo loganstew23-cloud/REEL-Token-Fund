@@ -41,7 +41,7 @@ for f, dz, hd, la, ra in ((45, -.05, (10, 0, 0), (60, 40), (60, 40)), (47, 0, (-
 for f, e in ((-4, 'open'), (12, 'flat'), (34, 'open'), (43, 'sleep'), (45.5, 'flat'), (47, 'smile')): m.face(f, e)
 Q.note(m, -4, F + 4, F=F)
 Q.splash((sx, sy, WZ), 42.5, .80, 44, up=6.0, far=4.2, floor=WZ, seed=5); Q.drip(lambda f: [m.root.location + Vector((0, 0, -.1))] if 0 else [hold(20) - Vector((.1, .1, 2.0)), hold(20) - Vector((-.2, .1, 2.0))], 2, 30, 14, floor=WZ, size=.03)
-W.face_light((P0.x + 2.4, P0.y - 4.4, P0.z + .4), 60); W.light('PailL', (BC.x, BC.y - 1, BC.z + 11.5), 4200, '#ffe6c0', 2.5); W.light('GiantL', (7, -13, 50), 5200, '#ffe0c0', 3.0)
+W.face_light((P0.x + 2.4, P0.y - 4.4, P0.z + .4), 60); W.light('PailL', (BC.x - 5.2, BC.y - 4.4, BC.z + 13.5), 4600, '#ffe6c0', 2.5); W.light('GiantL', (7, -13, 50), 5200, '#ffe0c0', 3.0)
 # ---- camera: quiet push back, then it tips over the rim and follows me down
 L0, L1, L2 = P0 + Vector((.75, -4.6, 1.2)), P0 + Vector((.7, -5.5, 1.9)), Vector((BC.x + .5, BC.y - 6.6, 46.0)); T0, T1, T2 = P0 + Vector((.35, 9, 1.45)), P0 + Vector((.3, 9, 1.5)), Vector((BC.x, BC.y + .9, WZ))
 def ang(l, t): d = (t - l).normalized(); return math.atan2(d.x, d.y), math.asin(d.z)
