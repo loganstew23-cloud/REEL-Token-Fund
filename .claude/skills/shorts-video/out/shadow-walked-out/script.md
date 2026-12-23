@@ -1,6 +1,6 @@
 # What Would You Do If Your Shadow Got Up and Left?
 
-Roblox-style short, first person, calm and dry, light emotion. STATUS: DRAFT 2026-12-23, first script on the new human-writing standard (`ROBLOX.md`, "Script"). Waiting for the user's yes. No voice made yet.
+Roblox-style short, first person, calm and dry, light emotion. STATUS: APPROVED 2026-12-23 ("it looks good, and you can build the video"). First script on the human-writing standard (`ROBLOX.md`, "Script").
 What I want: my shadow back. Why it is hard: it goes everywhere I'm too scared or lazy to go. Choice: climb the bridge.
 New place: a warm neon city at night after rain (small bathroom, elevated train, dance hall, noodle bar, giant lit bridge). The shadow = a flat, jet-black blocky figure with a hat and a thin bright rim, always readable against light walls.
 

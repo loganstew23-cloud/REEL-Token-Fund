@@ -3,11 +3,10 @@
 **State 2026-12-23: all four parts done** (clean-up, 250k cap, characters, script standard). On `main`, which is now the default branch.
 
 ## Next step
-The user reads `out/shadow-walked-out/script.md` (first script on the new standard; no voice made). On "Build it": voice, hook picture, then the full build (`ROBLOX.md`). If they want another idea: 3 question-style ideas, they pick.
+The user approved `out/shadow-walked-out/script.md` ("it looks good, and you can build the video", 2026-12-23). Build to the end without asking: see its `STATUS.md`.
 
-## Waiting on the user (delete NOTHING here without a clear yes to that item)
-- (a) the "Free Claude Code" Python app in the repo root (`src tests smoke e2e scripts assets pyproject.toml uv.lock README.md LICENSE CONTRIBUTING.md MAINTAINERS.md .github`), not used by videos; (b) the old three.js engine (`engine example styles LEGACY-THREEJS.md PROMPTS.md levels.md notes.md` + .mjs scripts); (c) about 70 old `claude/*-frames-*` branches. They cost disk only.
-- Account plugins only the user can switch off (claude.ai/customize/plugins): Obsidian, GIA Chief of Staff, Caveman, cartoon-audio-short. Suggested: make the repo private.
+## Waiting on the user
+Nothing. Optional, theirs only: switch off unused account plugins, make the repo private.
 
 ## Checked
 - 196 old shot scripts build with the new characters (Giant's Hand shot 12 needs ~60 s to build, old look too). Render time about the same (54 s old, 58 s new, one shot-01 frame).

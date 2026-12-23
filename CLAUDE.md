@@ -10,4 +10,3 @@
 ## Shorts videos
 Use the `shorts-video` skill. ROBLOX style: read its `ROBLOX.md` first.
 Always split the build: 4 `shorts-render` agents write the shots (one quarter each), then cloud render helpers + this session render the frames (`RENDER.md`, `HELPERS.md`).
-The old three.js pipeline (`LEGACY-THREEJS.md`, `notes.md`, `levels.md`) is used only when the user asks for it by name.
