@@ -1,0 +1,11 @@
+# Contract: Shadow Walked Out (Roblox style, dry and warm, a little eerie at the end)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup(look, spp, pct)` first, then sets, `T.anim_setup(F)`, keys, camera, `W.finish()` (NOT B.finish), `A.render_block(...)`. F per shot = prompts.md.
+- NO words or letters on screen (numbers only). No grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- Camera (user): ONE clear steady move per shot, easy to notice, never fast. No spins, whip-pans, roll, shake.
+- Every action really acted, on its word frame. Hands hold props, feet on the ground (`A.walk` / `B.walk`, never slide).
+- ME: `W.me()` = striped sky-blue pyjamas, dark curly hair, PINK BUNNY SLIPPERS in every shot; yellow raincoat outdoors and in the hall (`coat=True`: 1, 4-14), pyjamas only at home (`coat=False`: 2, 3, 15). Timid, lazy, polite. Faces must be lit: `W.face_light`.
+- THE SHADOW: `W.shade()` = jet black, thin bright rim, no face, fedora with RED band. No hat in shot 1 and before hat@52 in shot 2; hat on from there to 12. In 13 the hat comes off as it lies down (it keeps none in 14, 15). All its feeling = body language: relaxed, elegant, happy, kind. It is my size (1.64) except in shot 1. Always a light or colourful area behind it.
+- I HAVE NO SHADOW in shots 2 (from hat@52) to 12: `W.no_shadow(me)` always. Everybody and everything else does. My attached shadow (1 start, 2 start, 13 end, 14, 15) = a `W.shade(hat=None, hair='#101011')` laid flat with `W.lay(tilt=90, thick=.01)` / `W.wall_shadow`, rim 0.
+- PLACES: 1 street evening | 2, 15 `W.bathroom()` with `W.BATH_CAM` as start frame of BOTH | 3 kitchen (q1 builds) | 4 sunny crossing `W.street(cross=16, wet=0)` look 'day' | 5 station high over the street, 6 train, 8 noodle bar (q2 builds) look 'night' | 7, 14 `W.hall()` look 'club' | 9-12 `W.bridge()` look 'bridge' | 13 same bridge, look 'sunrise' (`W.state` night 1 -> 0).
+- The bridge: tower top seat `W.TOP`, cable walk = `W.cable(y, side)`. In 9-12 the shadow sits on the near tower top (y = -150); I hug a post at the deck foot of the cable. Same side (+X cable) in all of 9-12.
+- It rains only in 8 (light); 5 has just rained. 9-13 dry.

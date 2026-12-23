@@ -12,3 +12,4 @@
 - Me: new narrator look, own colours and one unique item, NOT the stolen-sun mint hoodie boy. Shoulders and knees shake in 12; dance is stiff in 7, awful but happy in 14 while the floor shadow dances perfectly.
 - Last picture: the reflection in the mirror folds clothes into a suitcase while real me stands still with the toothbrush. Reflection = a second Blocky behind the "glass", not a real mirror.
 - 2026-12-23 voice (Brian, 60.5 s), shots.json, words.json, words_by_shot.txt done. NEXT: world.py + hook shot 01.
+- 2026-12-23 05:35 UTC world.py, CONTRACT, AGENT_BRIEF, prompts.md, hook shot 01 done. NEXT: 4 build agents (02-04, 05-08, 09-12, 13-15) in worktrees, then helpers.
