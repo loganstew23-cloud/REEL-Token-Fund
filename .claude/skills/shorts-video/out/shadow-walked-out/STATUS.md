@@ -24,3 +24,4 @@
 - 06:45 UTC q3 done + merged (09-12 final, pat in 11 checked close: reads as touching). Watch in 12: fast knee shake was only checked in stills, look at its motion after rendering. Only q2's final report is missing (06, 08 stills).
 - 06:35 UTC q2 done + merged. ALL 15 shots final, build test ok. W.finish now sets steady speed for rain/cars/ball. Handed over to part 4: .claude/HANDOFF.md.
 - 06:38 UTC part 4 (session_01CmyU1moYePDrVghZHJmLJy) leads. In: 01, 02 (2-58), 05 (53-103), 07 (2-75). Given out: B 08 (2-51), A 08 (52-101), this machine 12 (2-53). NEXT in the queue: 09 (2-63). Never use list_events on a helper (30k tokens); get_session is enough.
+- 06:40 UTC C 09 (2-63). NEXT in the queue: 09 (64-125).
