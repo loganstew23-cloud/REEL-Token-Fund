@@ -12,6 +12,6 @@ if k == 'cast':
 if k in ('lake', 'lakeset'): W.lake(40, keep=lambda x, y: abs(x) > 60 or y > 60); f = W.fisher(rz=28); cam = ((-6, -190, 26), (6, 0, 34), 24)
 if k == 'lakeset': W.state(None, night=1); W.sun(None, 14, -34)
 if k == 'face': W.lake(40, towers=True, pads=False); f = W.fisher(rz=20, rod_=False); W.hand(f.g, None, 'R', .2, 1); f.g.pose(ll=(90, 6), rl=(90, 6), lk=78, rk=78, ra=(95, 0), re=60, la=(24, 14), le=40); cam = ((10, -75, 78), (0, 0, 62), 26)
-if k == 'bucket': W.bucket(40); W.camp(); m = W.me(); m.at(1, (.3, -8, .02), 160, 'stand'); W.crowd([(x, y, .02, z) for x, y, z in ((-3, 1, 10), (-5, 3, 30), (4, 2, -20), (6, 5, -30), (0, 6, 0), (-2, 9, 5), (3, 10, -10), (-8, 7, 40), (8, 9, -40), (1.5, 3, -5))]); cam = ((1.0, -13, 1.7), (0, 4, 6.4), 20)
+if k == 'bucket': W.bucket(40); W.camp(); m = W.me(); m.at(1, (.3, -8, .02), 160, 'stand'); W.crowd([(x, y, .02, z) for x, y, z in ((-3, 1, 10), (-5, 3, 30), (4, 2, -20), (6, 5, -30), (0, 6, 0), (-2, 9, 5), (3, 10, -10), (-8, 7, 40), (8, 9, -40), (1.5, 3, -5), (-1.6, -4.5, 20), (2.6, -5, -30), (3.9, -3, -10), (-3.6, -3.2, 35))]); cam = ((1.0, -13, 1.7), (0, 4, 5.4), 20)
 if k == 'far': W.farland(40); m = W.me(); m.root.location = (0, 0, 520); cam = ((1.5, -4, 523.5), (0, 3, 519), 22)
 s.camera = T.camera(Vector(cam[0]), Vector(cam[1]), lens=cam[2]); t1 = time.time(); W.finish(); A.lean_paths(s); s.frame_set(1); T.render(out); print(f'{k}: build {t1 - t0:.0f} s, render {time.time() - t1:.0f} s')

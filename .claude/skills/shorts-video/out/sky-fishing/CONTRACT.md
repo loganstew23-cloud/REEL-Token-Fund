@@ -1,0 +1,15 @@
+# Contract: Sky Fishing (Roblox style, bright and warm, funny, emotion kept SIMPLE)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup(look, spp, pct)` first, then sets, `T.anim_setup(F)`, keys, camera, `W.finish()` (NOT B.finish), `A.render_block(...)`. F per shot = prompts.md.
+- NO words or letters on screen (numbers only: "100", "50%"). No grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- Camera (user): ONE clear steady move per shot, easy to notice, never fast. No spins, whip-pans, roll, shake.
+- Every action really acted, on its word frame. Hands hold props, feet on the ground (`A.walk` / `A.plant`, never slide).
+- EMOTION SIMPLE (user): small faces and gestures. smile, flat, open, a slow blink, a small nod. No screaming, no giant shock mouths, no flailing.
+- ME: `W.me()` purple hoodie, cream trousers, orange shoes, LIME belt bag, in every shot (no party hat except shot 3). Nobody else wears purple. Faces lit: `W.face_light`.
+- THE HOOK CATCHES ONLY THE HOODIE: `W.snag(c, f, 1)` and the hook bend sits at `c.hood`; never skin, no pain. Hood snagged in 4, 5, 6 until drop@34. After that the hood is down.
+- THE 100 NOTE (`W.bill`): on the hook in 1, 2, 4 (I hold it from grab on); in my LEFT fist (`c.sh['L']` side, screen right when I face the camera) in 5 to 11, sticking out clearly from shot 10 on, just a corner before; back on the hook from 12@13.
+- GIANT = `W.giant` / `W.fisher`: about 60 m, calm, kind, a bit short-sighted. Never angry. MAILMAN `W.mailman()`: bag, sandwich eaten at 9@35. LADY `W.lady()` on her `W.couch()` with the 50% tag, on it in every shot she is in (7, 9, 10, 12, 13, 14 if visible).
+- CROWD in the bucket: about 25, all different: near ones `W.folk(i)` (each other i, moving, blinking), far ones `W.crowd` with `kinds=12` or more and calm poses ('stand', 'idle', 'point'). In 12 to 14 they ride on the line: a chain below the hook, holding on calmly.
+- PLACES / LOOKS: 1, 2, 4 `W.field` 'field' | 3 night street 'street' (q1 builds) | 5, 6 `W.lake` 'lake' | 7-11 `W.bucket` + `W.camp` 'bucket' (11: `W.state` night 0 -> 1) | 12, 13 `W.farland` 'sunset' | 14 sunset sky, lake edge / giant far above | 15 `W.lake` 'lake' (bright day, so it loops into 1).
+- BUCKET LAYOUT (7-11 the same): me at (0.3, -5, .02) facing the crowd (+Y side), mailman at (-3, -1), lady + couch at (4, 0) facing -Y, folk around, middle free. Hook and line come down in the centre (0, 0).
+- HAND-OVERS: 10 last frame = 11 first frame (same camera on my fist): use `kit_q3.FIST_CAM` in both. 11 ends with the hand open, the note on the palm. 12 starts with the note going on the hook.
+- SHOT 15 = SHOT 01 x 36.6. Shot 01: me at (-.16, 1.75, 0) facing -Y, hook eye at (-.12, 1.15, 4.95), size 2.4, camera `path(f)` in shot01.py. Shot 15: giant (in his boat, `rz=0`, bow to the camera) at the same place x 36.6, hook size 88, eye z 181, bait = red `W.boat(new=True)` where the bill was. Camera = path01 backwards x 36.6: starts at path01(47), ends exactly at path01(1) (loc and target x 36.6, lens the same).

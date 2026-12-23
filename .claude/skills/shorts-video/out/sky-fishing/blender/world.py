@@ -26,6 +26,12 @@ import blocky_town as BT
 import blocky_act as A
 _sp = importlib.util.spec_from_file_location('shadowkit', os.path.join(HERE, '..', '..', 'shadow-walked-out', 'blender', 'world.py')); P = importlib.util.module_from_spec(_sp); sys.modules['shadowkit'] = P; _sp.loader.exec_module(P)
 S, V, K = P.S, P.V, P.K; rad = math.radians; M = B.mat; two, join, put, sm, n2 = K.two, K.join, K.put, K.sm, K.n2; NT, mk, light, st, state, boxes = V.NT, V.mk, V.light, S.st, S.state, S._boxes
+_person0 = B.person
+def _person(i, name=None, h=None, **kw):
+    """Nobody but me wears purple."""
+    if ['#e8505a', '#3f8fe8', '#ffb52e', '#2fb58a', '#8a5cf0', '#ff7ab0', '#f4efe2', '#2f4a7f', '#ff8a3d'][(i * 4 + i // 7) % 9] == '#8a5cf0': c = ('#1fa8b8', '#e86a3a', '#6fbf4a')[i % 3]; kw = dict(dict(shirt=c, **({} if i % 7 in (0, 2, 4) else dict(sleeves=c))), **kw)
+    return _person0(i, name, h, **kw)
+B.person = _person
 H, _P = V.H, V._P; face_light, folk, crowd, finish = P.face_light, P.folk, P.crowd, P.finish
 
 # ==================================================================================== SKY
@@ -34,8 +40,9 @@ _SET = ('#4650b8', '#d8749c', '#ffb45e', '#ff9460', '#c2a0dc', .70, (5.2, (1.0, 
 P.PAL.update(
     field=('#1b78dc', '#5cb4f4', '#d2edfc', '#cfe9fb', '#a6c8f2', .82, (5.8, (1.0, .92, .74)), 44, -34, ('#cfe6fb', 160, 3400, .50), 0, '#ffffff', .95),
     lake=('#2272d6', '#74c4f2', '#ffe4c4', '#ffcaa2', '#bccbf4', .84, (5.2, (1.0, .90, .72)), 40, -34, ('#ffe2c8', 260, 3200, .55), 0, '#fff2e0', .9),
-    skyset=_SET)
-P.LOOKS.update(field=('field', 'skyset'), lake=('lake', 'skyset'), bucket=('lake', 'skyset'), sunset=('skyset', 'skyset'), street=('night', 'night'))
+    skyset=_SET,
+    farset=('#4a5cc4', '#e08a9c', '#ffc474', '#ffa468', '#b4b4e8', .78, (5.0, (1.0, .78, .54)), 20, -34, ('#ffc49c', 500, 5200, .42), .06, '#ffe0bc', 1.0))
+P.LOOKS.update(field=('field', 'skyset'), lake=('lake', 'skyset'), bucket=('lake', 'skyset'), sunset=('farset', 'farset'), street=('night', 'night'))
 def setup(look='field', spp=16, pct=100):
     s = P.setup(look, spp, pct); H['F'] = 60
     if look == 'street': state(None, 1.0, 0.0, 1.0)
@@ -77,13 +84,14 @@ def inst(col, loc, rz=0.0, s=1.0, parent=None):
 # ==================================================================================== WHEAT FIELD
 def fz(x, y): return 0.0 if y < 70 and abs(x) < 90 else sm(70, 260, max(y, abs(x) * .8)) * (7 + 15 * n2(x, y, 150.0, 2.0) + 5 * n2(x, y, 52.0, 5.0)) + 46 * sm(500, 2600, y) * (1 + n2(x, y, 420.0, 7.0))
 FIELDS = [(0, '#efb83c'), (.2, '#8ccf4c'), (.36, '#f6cf5a'), (.52, '#5cb24e'), (.66, '#e8a636'), (.80, '#b7dc62'), (.92, '#f0c848')]
+GREENS = [(0, '#5cb84e'), (.2, '#8fd24c'), (.36, '#f2cc50'), (.50, '#3fa050'), (.66, '#b4dc58'), (.80, '#4fb45e'), (.92, '#eebc48')]
 def patch_mat(name='Patch', cell=150.0, path=True, river=False):
     """Fields seen from above or far away: big cells in gold and green with furrows and dark hedges; near x = 0 the dirt path."""
     if name in B._M: return B._M[name]
     g = mk(name); Q = g.g.outputs['Position']; q = g.xyz(Q); wn = g.noise(Q, 1.6 / cell, 2)
     def vor(feat):
         v = g.N.new('ShaderNodeTexVoronoi'); v.feature = feat; v.voronoi_dimensions = '2D'; v.distance = 'EUCLIDEAN'; v.inputs['Scale'].default_value = 1 / cell; v.inputs['Randomness'].default_value = .8; g.L.new(Q, v.inputs['Vector']); return v
-    c1, ed = vor('F1'), vor('DISTANCE_TO_EDGE'); r = g.xyz(c1.outputs['Color']); c = g.ramp(r['X'], FIELDS, 'CONSTANT'); an = g.math('MULTIPLY', r['Y'], 6.28)
+    c1, ed = vor('F1'), vor('DISTANCE_TO_EDGE'); r = g.xyz(c1.outputs['Color']); c = g.ramp(r['X'], GREENS if river else FIELDS, 'CONSTANT'); an = g.math('MULTIPLY', r['Y'], 6.28)
     fu = g.math('SINE', g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', q['X'], g.math('COSINE', an)), g.math('MULTIPLY', q['Y'], g.math('SINE', an))), 62.0 / cell)); c = g.mix(g.rng(fu, -.2, .9, 0, .26), c, '#a8742a'); c = g.mix(g.rng(g.noise(Q, 3.2 / cell, 4), .35, .7, 0, .30), c, '#fff0a0')
     c = g.mix(g.rng(g.math('ADD', ed.outputs['Distance'], g.math('MULTIPLY', wn, .02)), .040, .022), c, '#2f8a48')
     if river: d = g.math('ABSOLUTE', g.math('ADD', q['X'], g.math('ADD', g.math('MULTIPLY', g.math('SINE', g.math('DIVIDE', q['Y'], 310.0)), 190.0), g.math('MULTIPLY', g.math('SUBTRACT', wn, .5), 300.0)))); k = g.rng(d, 34, 27); c = g.mix(g.rng(d, 52, 44), c, '#f2dfa6'); c = g.mix(k, c, '#2fb6dc'); g.L.new(g.rng(k, 0, 1, .9, .12), g.p.inputs['Roughness'])
@@ -147,8 +155,12 @@ def field(F=60, near=(-15, 15, -7, 46), clear=lambda x, y: abs(x) < 1.45, sunf=T
         if k % 4 == 0: put(V.cottage(r.randrange(8), 1), (x, y, z - .3), (0, 0, r.uniform(-.7, .7)), 1 + y / 900)
         else: put(V.tree_mesh(r.choice((0, 2))), (x, y, z), (0, 0, r.uniform(0, 6)), r.uniform(1.4, 2.4) * (1 + y / 700))
     if sunf: [put(sunflower(), (x, y, 0), (rad(r.uniform(-4, 4)), 0, rad(r.uniform(-35, 35))), s_) for x, y, s_ in ((-1.75, -2.6, .92), (-2.15, -1.9, 1.05), (-2.6, -2.9, .85), (1.9, -1.5, .95), (2.4, -2.3, 1.05), (-1.8, 1.3, 1.0), (2.0, 2.6, 1.1), (2.6, 1.2, .95), (-2.3, 4.6, 1.1), (2.1, 6.5, 1.1), (-2.0, 9.5, 1.1), (1.9, 12, 1.1))]
-    V.PAL = getattr(V, 'PAL', None); [put(_poppy(), (sx * r.uniform(1.4, 5), r.uniform(-4, 16), 0), (0, 0, k), r.uniform(.8, 1.15)) for k, sx in enumerate([-1, 1] * 24)]; [put(K.rock_mesh(k), (r.choice((-1, 1)) * r.uniform(.9, 1.4), -4 + k * 1.3, .0), (0, 0, k), .10) for k in range(12)]
+    V.PAL = getattr(V, 'PAL', None); [put(_poppy(), (sx * r.uniform(1.4, 5), r.uniform(-4, 16), 0), (0, 0, k), r.uniform(.8, 1.15)) for k, sx in enumerate([-1, 1] * 24)]; [put(_stone(k), (r.choice((-1, 1)) * r.uniform(.9, 1.4), -4 + k * 1.3, .0), (0, 0, k), .10) for k in range(12)]
     for k, (x, y, z, s_) in enumerate(((-260, 900, 210, 70), (180, 1100, 300, 90), (-60, 1500, 420, 100), (420, 1000, 180, 70), (-520, 1300, 300, 110), (60, 760, 150, 38))): cloud((x, y, z), s_, k, white=True)
+def _stone(k):
+    k %= 3; key = f'P_stone{k}'
+    if key not in _P: m = K.rock_mesh(k).copy(); m.materials.clear(); m.materials.append(M(f'Stone{k}', ('#c9b79c', '#b39f86', '#dccbb0')[k], .9)); _P[key] = m
+    return _P[key]
 def _poppy():
     if 'P_poppy' not in _P: R = M('Poppy', '#ff4a3c', .6); _P['P_poppy'] = join([T.cyl('s', .010, .010, .8, (0, 0, .4), M('SunfG', '#4f9f3f', .8), seg=5)] + [T.sphere('p', .075, (math.cos(a) * .055, math.sin(a) * .055, .83), R, (1, 1, .55), 9, 6) for a in (0, 1.57, 3.14, 4.71)] + [T.sphere('c', .032, (0, 0, .87), M('PopC', '#2a1a28', .6), seg=8, ring=6)], 'P_poppy')
     return _P['P_poppy']
@@ -223,9 +235,9 @@ def bill(w=1.0, name='Bill', mode='wave'):
         bm = bmesh.new(); nx, nz = max(2, int(a * 26)), max(2, int(b * 26)); vs = [[bm.verts.new((x - a / 2 + a * i / nx, y, z - b / 2 + b * j / nz)) for i in range(nx + 1)] for j in range(nz + 1)]; [bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i])) for j in range(nz) for i in range(nx)]; o.append(T.mesh_obj('s', bm, m, smooth=True))
     for sd in (-1, 1):
         y = lambda k: sd * (.003 + .003 * k); slab(0, 0, 1.0, h, G, y(0)); slab(0, 0, .93, h - .07, D, y(1)); slab(0, 0, .90, h - .10, L_, y(2)); k0 = len(o)
-        for s_, m, k in ((.150, D, 3), (.128, C, 4)): bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=40, radius=s_); q = T.mesh_obj('c', bm, m); q.rotation_euler = (rad(90), 0, 0); q.scale = (.86, 1, 1); q.location = (0, y(k), 0); o.append(q)
-        for x, z, s_ in ((-.300 * -sd, .0, .165), (.300 * -sd, .0, .165)): t = BT.text('t', '100', (x, y(4), z), (90, 0, 0 if sd < 0 else 180), s_, D, extrude=0); q = bpy.data.objects.new('tm', bpy.data.meshes.new_from_object(t)); q.data.materials.clear(); q.data.materials.append(D); T.link(q); q.location, q.rotation_euler = t.location, t.rotation_euler; bpy.data.objects.remove(t); o.append(q)
-        o += [T.box('hd', (.095, .002, .10), (0, y(6), .035), D), T.box('bd', (.15, .002, .06), (0, y(6), -.055), D)]
+        for s_, m, k in ((.140, D, 3), (.120, C, 4)): bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=40, radius=s_); q = T.mesh_obj('c', bm, m); q.rotation_euler = (rad(90), 0, 0); q.scale = (.86, 1, 1); q.location = (sd * .315, y(k), 0); o.append(q)
+        for x, z, s_ in ((-sd * .135, .0, .335),): t = BT.text('t', '100', (x, y(4), z), (90, 0, 0 if sd < 0 else 180), s_, D, extrude=0); q = bpy.data.objects.new('tm', bpy.data.meshes.new_from_object(t)); q.data.materials.clear(); q.data.materials.append(D); T.link(q); q.location, q.rotation_euler = t.location, t.rotation_euler; bpy.data.objects.remove(t); o.append(q)
+        o += [T.box('hd', (.095, .002, .10), (sd * .315, y(6), .033), D), T.box('bd', (.15, .002, .06), (sd * .315, y(6), -.055), D)]
     me = join(o, name); q = bpy.data.objects.new(name, me); T.link(q); q.scale = (w,) * 3; bs = q.shape_key_add(name='Basis'); keys = [q.shape_key_add(name=f'w{k}') for k in (1, 2)]; base = [v.co.copy() for v in me.vertices]
     for d, c in zip(bs.data, base): d.co = c + Vector((0, _bend_bill(c.x, c.z, 0) * .35, 0))
     for k, kk in enumerate(keys):
@@ -242,7 +254,7 @@ def hook(size=2.4, line_=400.0, bill_=True, name='Hook', lr=None, m=None):
     q = sweep(name + 'eye', [(math.sin(a) * .042 * k, 0, (-.022 + math.cos(a) * .042) * k) for a in [rad(j * 15) for j in range(25)]], .017 * k, m, 14, root)
     c = M('HookWrap', '#ff4f5e', .6); [sweep(f'{name}w{j}', [(0, 0, (-.095 - j * .026) * k), (0, 0, (-.115 - j * .026) * k)], .036 * k, c if j % 2 == 0 else M('HookWrap2', '#fff2d8', .6), 20, root) for j in range(3)]
     ln = line((0, 0, .01 * k), (0, 0, line_), lr or max(.012, .0065 * k), root, name + 'ln'); h = types.SimpleNamespace(root=root, line=ln, tip=Vector((2 * R, 0, -.40)) * k, bend=Vector((R, 0, -.83)) * k, k=k, bill=None)
-    if bill_: h.bill = bill(.36 * k, name + 'Bill'); h.bill.parent = root; h.bill.location = Vector((2 * R + .02, -.004, -.575)) * k; h.bill.rotation_euler = (0, rad(9), rad(-6))
+    if bill_: h.bill = bill(.56 * k, name + 'Bill'); h.bill.parent = root; h.bill.location = Vector((2 * R + .155, -.062, -.60)) * k; h.bill.rotation_euler = (0, rad(9), rad(-6))
     return h
 def boat(name='Boat', L=140.0, Wd=62.0, Hh=19.0, top='#ff7a4a', low='#2f8fae', stripe='#fff3d8', wood=('#c98a4c', '#a86c38'), benches=(-.24, .10, .32), n=28, new=False, oars=True):
     """Open rowboat, bow at -Y, keel z 0. root.seat = local middle of the main bench top, root.floor = inner floor z."""
@@ -286,6 +298,8 @@ def giant(h=60.0, name='Giant'):
     q = T.cyl(name + 'crown', .76 * U, .62 * U, .62 * U, (0, 0, 1.40 * U), St, seg=40); q.parent = c.head; T.cyl(name + 'hband', .79 * U, .77 * U, .17 * U, (0, 0, 1.20 * U), S2, seg=40).parent = c.head
     for k, (a, col) in enumerate(((-52, '#ff4f8a'), (-20, '#ffd23f'), (24, '#7ee05a'), (56, '#ff8a3d'))):        # fishing flies
         f_ = B.empty(f'{name}fly{k}', (math.sin(rad(a)) * .80 * U, -math.cos(rad(a)) * .80 * U, 1.24 * U), c.head, (0, rad(20 * (-1) ** k), rad(a))); [setattr(T.sphere('ft', 1, (j * .05 * U, -.02 * U, .13 * U), M('Fly' + cc, cc, .7), (.032 * U, .018 * U, .13 * U), 12, 8), 'parent', f_) or setattr(f_.children[-1], 'rotation_euler', (0, rad(j * 24), 0)) for j, cc in ((-1, col), (0, '#ffffff'), (1, col))]; T.sphere('fb', .05 * U, (0, -.03 * U, 0), M('Nail', '#8a93a8', .3, .7), seg=12, ring=8).parent = f_
+    ht = c.hat = B.empty(name + 'hat', (0, .06 * U, 1.12 * U), c.head, (rad(-17), 0, 0))                                                     # hat tilted back: his eyes stay free
+    for o in [o for o in c.head.children if any(o.name.startswith(name + k) for k in ('brim', 'crown', 'hband', 'fly'))]: o.parent = ht; o.location.z -= 1.05 * U
     r = random.Random(3)
     for row, (z, w, s_, n_) in enumerate(((.24, 74, .17, 9), (.06, 66, .21, 8), (-.16, 48, .23, 6), (-.38, 28, .22, 4), (-.56, 8, .17, 2))):   # beard: rows of soft locks
         for j in range(n_): a = rad((-1 + 2 * j / (n_ - 1)) * w); R_ = .60 + .05 * row; q = put(S.puff(j, Wh), (math.sin(a) * R_ * U, (-math.cos(a) * R_ - .02 * row) * U, z * U), (0, 0, a), 1, c.head); q.scale = Vector((1, .72, 1.30)) * s_ * U * .92
@@ -303,7 +317,7 @@ def hand(c, f, sd='R', curl=.25, pinch=0.0):
         first = j == (2 if sd == 'R' else 1); k = curl * (1 - pinch) + pinch * (.30 if first else .55); a.rotation_euler = (rad(-72 * k - (6 if first else 0) * pinch), 0, 0); b.rotation_euler = (rad(-88 * k), 0, 0); [o.keyframe_insert('rotation_euler', frame=f) for o in (a, b) if f is not None]
     t = c.thumb[sd]; t.rotation_euler = (rad(-22 + 40 * pinch + 34 * curl * (1 - pinch)), 0, 0)
     if f is not None: t.keyframe_insert('rotation_euler', frame=f)
-def rod(c, sd='R', L=92.0, tilt=62, rz=0):
+def rod(c, sd='R', L=92.0, tilt=96, rz=0):
     """Fishing rod in the fist, up and forward: .root .tip .line (line hangs 400 m from the tip; delete or key it)."""
     U = c.U; e = B.empty('Rod', (0, -.05 * U, -.92 * U), c.el[sd], (rad(tilt), 0, rad(rz))); pts = [(0, -.16 * L * (t ** 2.4), (-.14 + 1.06 * t) * L) for t in [k / 16 for k in range(17)]]; sweep('RodS', pts, [lerp(1.0, .16, k / 16) for k in range(17)], two('RodW', '#b5442e', '#8f3324', .4, .4), 14, e); G = M('GoldBt', '#ffcf4a', .3, .5)
     sweep('RodG', [(0, 0, -.15 * L), (0, 0, -.02 * L)], 1.5, two('Cork', '#e2b27a', '#c08a52', .8, .9), 16, e); [setattr(T.cyl(f'RodR{k}', 1.35 - .07 * k, 1.35 - .07 * k, .8, pts[k], G, seg=16), 'parent', e) for k in (3, 6, 9, 12)]; [setattr(T.cyl('Reel', r_, r_, w_, (0, -3.0, .06 * L), m_, seg=28, rot=(0, rad(90), 0)), 'parent', e) for r_, w_, m_ in ((3.0, .6, G), (2.0, 3.2, M('FishLine', '#ffffff', .35, emit=.35, haze=False)), (.5, 5.2, G))]
@@ -328,7 +342,7 @@ def bucket(F=60, fill=True):
         bm = bmesh.new(); rg = [[bm.verts.new((math.cos(k * math.tau / n) * r, math.sin(k * math.tau / n) * r, z)) for k in range(n)] for r, z in prof]; [bm.faces.new((a[k], b[k], b[(k + 1) % n], a[(k + 1) % n])) for a, b in zip(rg, rg[1:]) for k in range(n)]; o = T.mesh_obj(name, bm, m, smooth=True); o.data.set_sharp_from_angle(angle=rad(40)); return o
     ring('BWall', [(r_(0), 0), (r_(BH), BH), (r_(BH) + 1.5, BH), (r_(0) + 1.5, 0)], Wd); [ring(f'BHoop{k}', [(r_(z), z), (r_(z) - .28, z + .1), (r_(z + 2.2) - .28, z + 2.1), (r_(z + 2.2), z + 2.2)], G) for k, z in enumerate((12.5, 38.5))]
     [T.sphere(f'BRiv{k}', .30, (math.cos(a) * (r_(z) - .30), math.sin(a) * (r_(z) - .30), z + 1.1), G, seg=12, ring=8) for z in (12.5, 38.5) for k, a in enumerate([j * math.tau / 20 for j in range(20)])]; T.cyl('BWater', r_(.1), r_(.1), .10, (0, 0, .05), bucket_water(), seg=96, smooth=False)
-    sweep('BHandle', [(math.cos(a) * 23.5, 4 + 9 * math.sin(a), BH - 1 + math.sin(a) * 26) for a in [math.pi * k / 24 for k in range(25)]], .8, M('RopeW', '#fff2d8', .9), 14); BT.area('BucketL', (0, 0, 40), 2600 if fill else .001, 26, (1.0, .92, .80))
+    sweep('BHandle', [(math.cos(a) * 23.5, 4 + 9 * math.sin(a), BH - 1 + math.sin(a) * 26) for a in [math.pi * k / 24 for k in range(25)]], .8, M('RopeW', '#fff2d8', .9), 14); BT.area('BucketL', (0, 0, 40), 9000 if fill else .001, 26, (1.0, .92, .80)); light('BucketW', (-7, -9, 9), 2600 if fill else .001, '#ffd2a0', 3.0)
 def couch(tag=True, name='Couch', c='#ff6f91'):
     """Pink half-price couch 2.3 m wide, faces -Y, seat top z .48. Price tag shows numbers only."""
     e = B.empty(name); m, m2, Wo = two(name + 'm', c, '#f0557c', 2, .9), M(name + 'c', '#ff8fa8', .9), M('CouchLeg', '#8a5530', .5); parts = (((2.3, .95, .30), (0, 0, .25), m), ((2.3, .28, .75), (0, .42, .62), m), ((.30, .95, .42), (-1.05, 0, .52), m), ((.30, .95, .42), (1.05, 0, .52), m), ((.88, .70, .17), (-.45, -.08, .42), m2), ((.88, .70, .17), (.45, -.08, .42), m2), ((.86, .18, .48), (-.45, .24, .72), m2), ((.86, .18, .48), (.45, .24, .72), m2)); [B.rbox(f'{name}{k}', s_, l, mm, e, .08) for k, (s_, l, mm) in enumerate(parts)]; [B.rbox(f'{name}l{x}{y}', (.09, .09, .14), (x, y, .06), Wo, e, .02) for x in (-1, 1) for y in (-.36, .36)]
@@ -349,11 +363,14 @@ def camp(seed=2):
 # ==================================================================================== LAND FAR BELOW
 def farland(F=60, clouds=True, seed=8):
     H['F'] = F; h = lambda x, y: 14 * n2(x, y, 420.0, 3.0) + 260 * sm(3200, 7000, math.hypot(x, y)) * (.6 + n2(x, y, 900.0, 1.0)); v = K._lines(-7500, 7500, -900, 900, 60.0, 1.09, 240.0); _grid('Far', v, v, h, patch_mat('PatchFar', 260.0, False, True)); r = random.Random(seed)
-    for k in range(900):
-        a, d = r.uniform(0, math.tau), 2600 * r.random() ** .6; x, y = math.cos(a) * d, math.sin(a) * d; z = h(x, y); g_ = n2(x, y, 260.0, 9.0)
-        if g_ > .22: put(V.cottage(r.randrange(8), 1), (x, y, z - .3), (0, 0, r.uniform(0, 6)), 1.8)
-        elif g_ < .10: put(V.tree_mesh(r.choice((0, 2))), (x, y, z), (0, 0, r.uniform(0, 6)), r.uniform(3, 5))
-    if clouds: [cloud((math.cos(a) * d, math.sin(a) * d, r.uniform(170, 330)), r.uniform(45, 110), 80 + k, white=False) for k, (a, d) in enumerate([(r.uniform(0, math.tau), r.uniform(260, 2600)) for _ in range(26)])]
+    for k in range(620):
+        a, d = r.uniform(0, math.tau), 2600 * r.random() ** .6; x, y = math.cos(a) * d, math.sin(a) * d
+        if n2(x, y, 260.0, 9.0) < .10: put(V.tree_mesh(r.choice((0, 2))), (x, y, h(x, y)), (0, 0, r.uniform(0, 6)), r.uniform(3, 5))
+    vil = [(150, 210), (-250, 330), (70, -190), (-190, -120)] + [(math.cos(a) * d, math.sin(a) * d) for a, d in [(r.uniform(0, math.tau), r.uniform(450, 2500)) for _ in range(24)]]
+    for vx, vy in vil:                                                                                   # villages: rings of houses round a green, trees between
+        for ring_, (n_, R_) in enumerate(((6, 26), (11, 52))):
+            for j in range(n_): a = j * math.tau / n_ + ring_ * .3 + r.uniform(-.1, .1); x, y = vx + math.cos(a) * R_, vy + math.sin(a) * R_; put(V.cottage(r.choice((0, 3, 7, 1, 3, 0)), 1), (x, y, h(x, y) - .3), (0, 0, a - math.pi / 2 + (0 if ring_ else math.pi)), 1.7); a += .5 * math.tau / n_; x, y = vx + math.cos(a) * R_ * 1.12, vy + math.sin(a) * R_ * 1.12; put(V.tree_mesh(0 if j % 2 else 2), (x, y, h(x, y)), (0, 0, j), r.uniform(1.8, 2.8))
+    if clouds: [cloud((math.cos(a) * d, math.sin(a) * d, r.uniform(170, 330)), r.uniform(45, 110), 80 + k, white=False) for k, (a, d) in enumerate([(r.uniform(0, math.tau), r.uniform(260, 2600)) for _ in range(44)])]
 
 # ==================================================================================== CAST
 def me(name='me', party=False):
