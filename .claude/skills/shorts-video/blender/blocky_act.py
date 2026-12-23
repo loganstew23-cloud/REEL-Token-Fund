@@ -41,6 +41,7 @@ def plant(c, f, loc, rot_z, pose='stand', expr=None, ground=None, post=None, **o
 
 def walk(c, f0, f1, a, b, period=10, rot_z=None, over=None, up=0.03, sw=26, expr=None, kn=45):
     """Walk cycle like B.walk but with per-key pose overrides (a function of the frame, or a dict)."""
+    if c.look >= 2: return B.LK.gait(c, f0, f1, a, b, 'walk', period, rot_z, expr, min(1.5, sw / 26), min(1.5, up / 0.03), over)
     a, b = Vector(a), Vector(b)
     if rot_z is None:
         d = b - a; rot_z = math.degrees(math.atan2(d.x, -d.y))

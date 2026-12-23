@@ -11,13 +11,16 @@ lk=bend, rk=bend, head=(nod, turn, tilt), body=(lean, twist, side), lift=metres)
 Expressions: smile, grin, open, scream, frown, flat, worried, angry, sleep, smirk. Presets: B.POSES; cycles: B.run / B.walk.
 Keys in 12 fps units (T.anim_setup). Call B.finish() last (eases limbs, snaps faces).
 """
-import bpy, bmesh, math, random
+import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Euler
 import toolkit as T
+import blocky_look as LK
 
 rad = math.radians
 _M = {}
 FACE = set()          # objects whose keys snap (expression toggles)
+LOOK = int(os.environ.get('BLOCKY_LOOK', '2'))   # 2 = human faces, stitched outfits, planted walk (blocky_look.py); 1 = the look of all videos before 2026-12-23
+CAST = []             # every Blocky of this scene (blinks + breathing are added in finish())
 NO_FACE = False       # True = blank Roblox heads: no eyes, mouth or brows (expressions become no-ops)
 
 def lin(c):
@@ -60,7 +63,7 @@ def reset(spp=16, pct=100, blur=True, exposure=-1.0):
     s.render.use_motion_blur = blur; s.render.motion_blur_shutter = 0.5
     try: s.view_settings.look = 'Medium High Contrast'
     except Exception: pass
-    _M.clear(); FACE.clear()
+    _M.clear(); FACE.clear(); CAST.clear()
     T.HAZE[:] = [(0.70, 0.82, 0.95), 400.0, 9000.0, 0.75]
     return s
 
@@ -187,9 +190,11 @@ class Blocky:
     """A Roblox-style block person. Height h (m) to the top of the head. All parts are children of joint empties."""
     def __init__(self, name, h=1.8, shirt='#d33f3f', pants='#3e5aa8', skin='#f2d3a8', shoes='#2b2b2b', sleeves=None,
                  hair=None, hair_style='short', hat=None, glasses=None, bandana=None, soot=0.0, chain=None, tie=None,
-                 straps=None, belly=0.0, apron=None):
-        self.name = name; U = h / 5.15; self.U = U; self.h = h
+                 straps=None, belly=0.0, apron=None, outfit='tee', accent=None, eyes=None):
+        self.name = name; U = h / 5.15; self.U = U; self.h = h; self.look = LOOK; self.B = sys.modules[__name__]; self._log = []; CAST.append(self)
+        new = LOOK >= 2; self.show_ears = hair_style != 'long' or not hair; self.long_lash = bool(hair) and hair_style in ('long', 'bun')
         S = lambda k, c, **kw: mat(f'{name}_{k}', c, **kw)
+        if new: S = lambda k, c, **kw: LK.cloth(self.B, f'{name}_{k}', c, U) if c != skin else mat(f'skin{skin}', skin)
         Msh, Mp, Msk, Mshoe = S('shirt', shirt), S('pants', pants), mat(f'skin{skin}', skin), mat(f'shoe{shoes}', shoes)
         Msl = S('sleeve', sleeves) if sleeves else Msk
         self.root = empty(name, (0, 0, 0))
@@ -199,13 +204,13 @@ class Blocky:
         # neck / head (classic cylinder head with rounded rims)
         self.neck = empty(f'{name}.neck', (0, 0, 2.0 * U), self.pelvis)
         hr = 0.66 * U; hh = 1.2 * U; self.hr, self.hh = hr, hh
-        hd = T.cyl(f'{name}.head', hr, hr, hh, (0, 0, 0), Msk, seg=28)
+        hd = T.cyl(f'{name}.head', hr, hr, hh, (0, 0, 0), Msk, seg=56 if new else 28)
         for v in hd.data.vertices: v.co.z += hh / 2 + 0.04 * U     # origin AT THE NECK: face/hair/hats/glasses are placed in neck space
         b = hd.modifiers.new('bev', 'BEVEL'); b.width = 0.22 * U; b.segments = 4; b.limit_method = 'ANGLE'; b.angle_limit = rad(50)
         for f in hd.data.polygons: f.use_smooth = True
         hd.parent = self.neck; self.head = hd
         self.parts = [self.torso, hd]
-        self._face(Msk)
+        LK.face(self, self.B, skin, hair, eyes) if new else self._face(Msk)
         # arms: shoulder pivot 0.25U below torso top; upper 1.0U, lower 1.0U (hand 0.3U of skin)
         self.sh, self.el = {}, {}
         for sd, sx in (('L', 1), ('R', -1)):
@@ -224,6 +229,7 @@ class Blocky:
             lo = rbox(f'{name}.lleg{sd}', (0.96 * U, 0.96 * U, 0.8 * U), (0, 0, -0.4 * U), Mp, k, 0.07 * U)
             sh = rbox(f'{name}.shoe{sd}', (0.98 * U, 1.12 * U, 0.26 * U), (0, -0.06 * U, -0.87 * U), Mshoe, k, 0.08 * U)
             self.hip[sd], self.kn[sd] = p, k; self.parts += [up, lo, sh]
+        if new: LK.outfit(self, self.B, outfit, shirt, pants, skin, shoes, sleeves, belly, accent); self.set_face('smile', 'eyes', None, key=False)
         # looks
         if hair: self._hair(hair, hair_style, under_hat=bool(hat))
         if hat: self._hat(*hat) if isinstance(hat, tuple) else self._hat(hat)
@@ -302,6 +308,10 @@ class Blocky:
                 strain=('flat', 'eyes_shut', 'brow_angry'))
 
     def set_face(self, mouth, eyes, brow, f=None, key=True):
+        if self.look >= 2:
+            if eyes == 'eyes_shut' and mouth == 'grin': eyes = 'eyes_happy'
+            brow = ('brow_smirk' if (mouth, eyes, brow) == ('smirk', 'eyes', 'brow_angry') else brow) or ('brow_high' if eyes in ('eyes_wide', 'eyes_happy') else 'brow_neutral')
+            if key and f is not None: self._log.append((f, eyes))
         on = set() if NO_FACE else ({mouth, eyes} | ({brow} if brow else set()))
         for k, g in self.faces.items():
             g.scale = (1, 1, 1) if k in on else (0.001, 0.001, 0.001)
@@ -311,9 +321,12 @@ class Blocky:
         """Key an expression at frame f (snaps; see EXPR)."""
         self.expr = expr; self.set_face(*self.EXPR[expr], f=f)
 
+    def gaze(self, f, x=0.0, z=0.0): return LK.gaze(self, f, x, z)
+    def act(self, f, pose='stand', expr=None, **kw): return LK.act(self, f, pose, expr, **kw)
+
     # ---------------------------------------------------------------- looks
     def _hair(self, c, style, under_hat=False):
-        U, hr, hh = self.U, self.hr, self.hh; M = mat(f'hair{c}', c, rough=0.7); z = hh + 0.04 * U
+        U, hr, hh = self.U, self.hr, self.hh; new = self.look >= 2; M = LK.hair_mat(self.B, c, U) if new else mat(f'hair{c}', c, rough=0.7); z = hh + (0.10 if new else 0.04) * U
         if style == 'bald': return
         if under_hat:      # only what shows below a hat: the back, plus long hair (a full cap pokes through the crown)
             rbox(f'{self.name}.hairb', (2.06 * hr, 0.8 * U, 0.85 * U), (0, 0.32 * U, z - 0.5 * U), M, self.head, 0.15 * U)
@@ -327,7 +340,12 @@ class Blocky:
                 x = r.uniform(-0.8, 0.8) * hr; y = r.uniform(-0.7, 0.6) * hr
                 o = rbox(f'{self.name}.tuft{i}', (0.36 * U, 0.36 * U, 0.42 * U), (x, y, z + 0.12 * U), M, self.head, 0.1 * U,
                          rot=(r.uniform(-.5, .5), r.uniform(-.5, .5), r.uniform(0, 3)))
-            rbox(f'{self.name}.fringe', (1.5 * hr, 0.3 * U, 0.3 * U), (0.1 * U, -0.85 * hr, z - 0.12 * U), M, self.head, 0.1 * U, rot=(0, rad(-8), 0))
+            rbox(f'{self.name}.fringe', (1.5 * hr, 0.3 * U, 0.3 * U), (0.1 * U, -0.85 * hr, z - (0.07 if new else 0.12) * U), M, self.head, 0.1 * U, rot=(0, rad(-5 if new else -8), 0))
+        elif new and style in ('short', 'long', 'bun'):      # a swept fringe: two locks with a parting
+            sd = 1 if LK.seed_of(self.name) % 2 else -1
+            rbox(f'{self.name}.lock0', (1.30 * hr, 0.34 * U, 0.27 * U), (-sd * 0.20 * U, -0.86 * hr, z - 0.13 * U), M, self.head, 0.11 * U, rot=(0, rad(sd * 7), 0))
+            rbox(f'{self.name}.lock1', (0.74 * hr, 0.32 * U, 0.25 * U), (sd * 0.42 * U, -0.76 * hr, z - 0.13 * U), M, self.head, 0.11 * U, rot=(0, rad(-sd * 9), rad(sd * 22)))
+        if style in ('messy', 'spiky'): pass
         elif style == 'long':
             rbox(f'{self.name}.hairl', (2.1 * hr, 0.7 * U, 1.6 * U), (0, 0.35 * U, z - 0.85 * U), M, self.head, 0.18 * U)
         elif style == 'bun':
@@ -510,6 +528,7 @@ POSES = {
 
 def cycle(c, f0, f1, a, b, kind='run', period=8, rot_z=None, expr=None, arms=True, bob=None):
     """Walk/run from point a to b (feet z from a/b) over frames f0..f1 (12 fps units). period = frames per full stride."""
+    if c.look >= 2: return LK.gait(c, f0, f1, a, b, kind, period, rot_z, expr, 1.0 if arms else 0.2, 1.0 if bob is None else min(1.5, bob / (0.08 if kind == 'run' else 0.04)))
     a, b = Vector(a), Vector(b)
     if rot_z is None:
         d = b - a; rot_z = math.degrees(math.atan2(d.x, -d.y)) if d.length > 1e-6 else 0.0
@@ -532,7 +551,12 @@ def run(c, f0, f1, a, b, **kw): return cycle(c, f0, f1, a, b, 'run', **kw)
 def walk(c, f0, f1, a, b, **kw): kw.setdefault('period', 12); return cycle(c, f0, f1, a, b, 'walk', **kw)
 
 def finish():
-    """Ease every key (auto-clamped Bezier) and snap expression toggles."""
+    """Ease every key (auto-clamped Bezier) and snap expression toggles. Look 2: adds blinks, breathing and head drift first."""
+    for c in CAST:
+        if c.look >= 2 and not getattr(c, '_alive', False):
+            c._alive = True
+            try: LK.shorts_fix(c); LK.alive(c, bpy.context.scene.frame_end)
+            except ReferenceError: pass                              # the script deleted this one
     for o in bpy.data.objects:
         ad = o.animation_data
         if not ad or not ad.action: continue
@@ -549,6 +573,8 @@ def _fcurves(a):
         for st in layer.strips:
             for cb in getattr(st, 'channelbags', []): fcs += list(cb.fcurves)
     return fcs
+
+def person(i, name=None, h=None, **kw): return LK.person(sys.modules[__name__], i, name, h, **kw)
 
 def show(o, f, on=True):
     """Key visibility (render) of an object and its children at frame f."""

@@ -5,8 +5,21 @@ Before building, look at stolen-sun's `renders/shot*-?.jpg` stills. Copy its `CO
 
 ## Story
 1. Ideas as questions, crazy and little heard of; no true fact needed. The user picks, reads the script, says "Build it"; then a hook picture. After that build to the end without asking, unless told otherwise.
-2. About 60 s, 15 shots, 170-185 words. Dry, calm, one small joke every few lines, light emotion, deep male voice (Brian). A warm or eerie twist, clues planted early, last shot loops into the first.
+2. About 60 s, 15 shots, 170-185 words. Dry, calm, one small joke every few lines, light emotion, deep male voice (Brian). Wording: see "Script" below. A warm or eerie twist, clues planted early, last shot loops into the first.
 3. NEW PLACE every video. Check older `out/*/script.md`: no set a viewer could recognise.
+
+## Script: write it like a person talks
+The test: could you say it to a friend at a table, without them thinking you are reading? Old scripts failed it with lists of places ("Floor ten... Floor thirty..."), rows of same-length short sentences, and a narrator who wants nothing.
+1. **Someone wants something.** By line 3 we know what I want, by the middle why it is hard for ME (a fear, a habit, a thing I keep putting off). I make one real choice, and it costs me a little.
+2. **So / but, never "and then".** Every line happens because of the line before it, or gets in its way. If two lines can swap places, one of them is dead.
+3. **Everyday words.** Say "got up and left", not "departed". Contractions always (it's, didn't, I'd). Cut: suddenly, realized, mysterious, ancient, little did I know, "not X, but Y", "something was...", three-item lists that only sound nice.
+4. **Mixed lengths.** One long, slightly rambling sentence next to a three-word one. Never three short ones in a row, never two lines that open the same way.
+5. **Small true details beat big adjectives.** "On a Tuesday, while I was brushing my teeth" is better than "one strange day".
+6. **Jokes come from who I am** (lazy, scared of heights, too polite), not from a comment on the side.
+7. **A feeling nobody names.** Show it with an action ("it moved over and patted the spot next to it"), never "I felt less alone".
+8. **The last line** pays back an early detail, surprises, and leads into line 1.
+Then: read it aloud once per line. Stumble, or would nobody say it? Rewrite it. Read only the first words of all lines: they must differ. Take out any line: if the story still works, leave it out.
+Model script: `out/shadow-walked-out/script.md`.
 
 ## Picture (every frame)
 - Near + middle + far detail, 4 or more strong colours, sharp, never grey, muddy or black (night = northern lights, lit windows, glowing ice).
