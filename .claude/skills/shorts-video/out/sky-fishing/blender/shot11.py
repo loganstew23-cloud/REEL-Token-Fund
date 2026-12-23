@@ -11,7 +11,9 @@ F = 29; KEYF = dict(a=2, b=12, c=28)
 s = W.setup('bucket', spp, pct); T.anim_setup(F); fist = Vector((-.35, -5.1, 1.1)); c = Q.camp_cast(F, target=Q.MAIL); sp = Q.sunpool()
 # ---- everybody already looks at me (end of 10); at sunset some heads sink, at open@22 they are awake again
 for j, p in enumerate(c.near): Q.turn(p, -9, fist, ('smile', 'flat', 'smile')[j % 3], dur=4.5)
-Q.turn(c.mail, -9, fist, 'smile', dur=4.5); Q.head_look(c.lady, -9, fist, 4.5, 'smile'); Q.far_turn(c, -9, fist)
+Q.turn(c.mail, -9, fist, 'smile', dur=4.5)
+for j, p in enumerate(c.near + [c.mail]): Q.hold(p, 1); p.face(1, ('smile', 'flat', 'smile')[j % 3] if p is not c.mail else 'smile')      # camp_cast keys frame 1 looking at the mailman: overwrite, or heads jump at the cut from 10
+Q.head_look(c.lady, -9, fist, 4.5, 'smile'); Q.far_turn(c, -9, fist)
 for j, p in enumerate(c.near + [c.mail]):
     k = j * .5; yaw = p.hd[1]
     if j % 2 == 0: Q.hold(p, 9 + k, head=(0, yaw, 0)); Q.hold(p, 13 + k * .5, head=(20, yaw * .8, 8)); p.face(12 + k * .5, 'sleep'); Q.hold(p, 18.5 + k * .3, head=(20, yaw * .8, 8)); p.face(20 + k * .3, 'smile'); Q.hold(p, 21.5 + k * .3, head=(-3, yaw, 0))
@@ -23,7 +25,7 @@ from mathutils import Euler
 r0, r1 = [Euler([math.radians(v) for v in q]).to_quaternion() for q in (Q.NOTE_ROT, Q.NOTE_FLAT)]
 for f in [x / 2 for x in range(2, 2 * F + 7)]:
     o = W.sm(17.5, 22.5, f); p = Q.fist_me(m, f, 1 + .10 * o, head=(16 - 2 * o, 34 + 6 * o, 0), roll=1 - 1.5 * o, flex=40 * o, curl=1 - W.sm(18, 22.5, f), thumb=1 - .55 * W.sm(18, 22.5, f)); q = Q.palm_frame(m)[0]
-    n.root.rotation_mode = 'QUATERNION'; n.root.rotation_quaternion = r0.slerp(r1, o); n.root.keyframe_insert('rotation_quaternion', frame=f); q = q + Vector(Q.NOTE_OFF)
+    n.root.rotation_mode = 'QUATERNION'; n.root.rotation_quaternion = r0.slerp(r1, o); n.root.keyframe_insert('rotation_quaternion', frame=f); q = q + Vector(Q.NOTE_OFF) + Vector((0, .035, .10))      # up on the fingers, palm shows under it
     Q.nkey(n, f, p.lerp(q, o) + Vector((-.02, -.13, .07)) * math.sin(math.pi * W.sm(17.5, 23.5, f)) ** .7, None, 1 - W.sm(17.5, 23, f), .27 * (1 - o)); W.fkey(n.root, f, scale=(1 - .22 * o,) * 3)
 m.face(1, 'flat'); m.face(6, 'meh'); m.face(18, 'flat'); m.face(24, 'smile'); m.gaze(1, .3, -.7); m.gaze(F + 3, .3, -.7)
 Q.fist_lights()

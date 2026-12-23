@@ -7,7 +7,7 @@
 - User 2026-12-23: 6 build agents + 8 helpers from the NEXT video on (written into the skill); this video stays as it is.
 - Shot 01 frames in and checked (98, good).
 - DONE and merged: 05-08 (q2), key frames looked at by the lead, good.
-- 09-12 (q3): scripts + kit_q3.py + stills are in the branch, NOT reviewed by the lead, NOT rendering yet. Shot 12's stills may be missing or old.
+- DONE and reviewed: 09-12 (11 fixed: heads at the cut from 10, note lies in the hand). Helper c also got 12, 10; the lead renders 11, 09 on its own machine (new lead session_01CmyU1rJYWtuDNyjHB4gctY). Frames in and checked: 01, 02.
 - RENDERING, 5 cloud helpers (branch claude/frames-<x>): a = 04, then 05 (session_01CmyU1nJatU6CTF2Ah7bFys) | b = 15, then 06 (session_01CmyU1nt5HQAtsDaVDHP4KZ) | c = 13, 14, then free (session_01CmyU1nzcgX1xLWewqxuoPr) | d = 02, then 07 (session_01CmyU1rDh4pcjQosZ7rt1BR) | e = 03, then 08 (session_01CmyU1og7ibcXDpvBJARUTa).
 - NEXT: review + merge, helpers + lead render (`HELPERS.md`), sfx, assemble, captions `CRF=20 STYLE=word`, checks, send, one merge to main.
 ## Look
