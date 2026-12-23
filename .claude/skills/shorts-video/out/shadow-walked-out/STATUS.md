@@ -13,4 +13,4 @@
 - Last picture: the reflection in the mirror folds clothes into a suitcase while real me stands still with the toothbrush. Reflection = a second Blocky behind the "glass", not a real mirror.
 - 2026-12-23 voice (Brian, 60.5 s), shots.json, words.json, words_by_shot.txt done. NEXT: world.py + hook shot 01.
 - 2026-12-23 05:35 UTC world.py, CONTRACT, AGENT_BRIEF, prompts.md, hook shot 01 done. NEXT: 4 build agents (02-04, 05-08, 09-12, 13-15) in worktrees, then helpers.
-- 05:45 UTC 17 sounds + sfx.json + mix.wav recipe done (sfx/make.txt = prompts). 4 build agents running (q1 02-04, q2 05-08, q3 09-12, q4 13-15). Helper A renders shot 01 -> branch claude/shadow-walked-out-frames-a. TODO lead: fit sfx times to the final acting (click in 15, cheer in 07).
+- 05:45 UTC 17 sounds + sfx.json + mix.wav recipe done (sfx/make.txt = prompts). 4 build agents running (q1 02-04, q2 05-08, q3 09-12, q4 13-15). Helper A renders shot 01 -> branch claude/frames-a. TODO lead: fit sfx times to the final acting (click in 15, cheer in 07).

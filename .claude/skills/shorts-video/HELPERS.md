@@ -24,14 +24,14 @@ asking; one merge to main at delivery (user: "I just want the final results to a
 ## 2. Cloud render helpers (render the frames): 3 extra machines
 Each helper is a separate cloud session with its own CPUs (~3x faster than this container). Commit + push the shot scripts first,
 then call `mcp__claude-code-remote__create_session` once per helper with:
-- `source_url` = this repo, `source_revision` = the session branch, `outcome_branch` = `claude/<slug>-frames-<a|b|c>`
+- `source_url` = this repo, `source_revision` = the session branch, `outcome_branch` = `claude/frames-<a..i>` (9 fixed branches, reused by every video: a cloud session cannot delete branches, so never make new names)
 - `model` = `sonnet` (it only runs commands), `tags` = `["<slug>-render"]`
 - `prompt` = the template below with SHOTS / COUNTS / BRANCH filled in.
 Split the shots so every machine (3 helpers + this session) gets about the same number of frames (frames = round(len*12)*2).
 A heavy shot can be split across machines with `FRANGE=lo-hi` (see the template's slice variant).
 
-Collect: when a helper reports (or `git ls-remote origin 'refs/heads/claude/<slug>-frames-*'` shows its branch),
-`bash scripts/fetch_frames.sh out/<slug> claude/<slug>-frames-a` (copies only missing frames, leaves them untracked).
+Collect: when a helper reports (or `git ls-remote origin 'refs/heads/claude/frames-*'` shows its branch),
+`bash scripts/fetch_frames.sh out/<slug> claude/frames-a` (copies only missing frames, leaves them untracked).
 `bash scripts/lead_pull.sh <slug>` does this for every helper branch with a new commit, checks each full shot (count, size, flashes, camera jumps) and makes a contact sheet per shot in `renders/tmp/chk/`: read every sheet. Its header says how to redo a shot.
 Then `python3 blender/assemble.py out/<slug>` once every shot dir is full.
 
@@ -43,7 +43,7 @@ You are a render helper for the "<TITLE>" short. Only render frames and push the
    `RTHREADS=2 WORKERS=2 PCT=75 SPP=16 bash blender/render_queue.sh out/<slug> <SHOTS>`. Wait for it to finish (resumable; rerun if it
    stops early or a wait times out). Do not poll with short sleeps.
 3. Check each out/<slug>/renders/tmp/shotNN/ holds its full count of non-empty f_*.jpg (<COUNTS>). If fewer, rerun step 2.
-4. `git add -f` ONLY those frame files, commit "<slug>: shots <SHOTS> frames", push: `git push -u origin HEAD:<BRANCH>` (retry on network errors).
+4. `git add -f` ONLY those frame files, commit "<slug>: shots <SHOTS> frames". If the branch already exists on origin (an older video): `git fetch origin <BRANCH> && git merge -s ours --allow-unrelated-histories --no-edit FETCH_HEAD` (never force). Then push: `git push -u origin HEAD:<BRANCH>` (retry on network errors).
 5. Reply with the frame counts and the commit hash. No pull request.
 ```
 Slice variant (one part of a heavy shot): step 2 runs `bash scripts/render_slice.sh out/<slug> <NN> <lo> <hi>` instead.
