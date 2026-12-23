@@ -70,7 +70,7 @@ def spaghetti(loc, seed=1, s=1.0):
     W.put(W.join(o, f'spag{seed}'), (0, 0, 0), parent=e, s=s); return e
 def fork(loc, rz=0, parent=None):
     C = M('Chrome', '#dfe6ee', .2, .8); o = [B.rbox('fh', (.014, .13, .006), (0, -.045, 0), C, None, .002), B.rbox('fn', (.034, .03, .006), (0, .032, 0), C, None, .002)] + [T.box('ft', (.005, .042, .005), (q * .0095, .064, 0), C) for q in (-1.5, -.5, .5, 1.5)]
-    e = B.empty('fork', loc, parent, (0, 0, rad(rz))); W.put(W.join(o, 'forkm'), (0, 0, 0), parent=e, s=1.25); return e
+    e = B.empty('fork', loc, parent, (0, 0, rad(rz))); W.put(W.join(o, 'forkm'), (0, 0, 0), parent=e, s=1.6); return e
 
 # ------------------------------------------------------------------ KITCHEN (shot 03)
 TB_Z, TB_R = .78, .54
@@ -111,10 +111,11 @@ def kitchen(F):
     bm.faces.new(rows[0]); [bm.faces.new((a[k], b[k], b[(k + 1) % nn], a[(k + 1) % nn])) for a, b in zip(rows, rows[1:]) for k in range(nn)]; T.mesh_obj('cloth', bm, g.m, True); T.cyl('tl', .05, .05, TB_Z - .05, (0, 0, .37), Dk, seg=16); T.cyl('tf', .26, .22, .05, (0, 0, .03), Dk, seg=30)
     # rug, pendant lamp
     T.cyl('rug', 1.32, 1.32, .02, (0, -.05, .010), W.two('Rug1', '#2f7fb8', '#3a90c8', 9, .95), seg=60); T.cyl('rug2', 1.16, 1.16, .02, (0, -.05, .014), W.two('Rug2', '#ffe2a8', '#ffd890', 9, .95), seg=60); T.cyl('rug3', 1.02, 1.02, .02, (0, -.05, .018), W.two('Rug3', '#e8586a', '#f06a7a', 9, .95), seg=60)
-    P_ = B.empty('pend', (0, .1, 2.9)); T.cyl('pw', .010, .010, .72, (0, 0, -.36), M('Wire', '#2a2038', .7), seg=8).parent = P_; T.cyl('ps', .30, .09, .24, (0, 0, -.80), M('PendShade', '#ff6a3c', .35), seg=40).parent = P_; T.cyl('psi', .285, .08, .22, (0, 0, -.812), M('PendIn', '#fff0c8', .6, emit=.5), seg=40).parent = P_; T.sphere('pb', .085, (0, 0, -.90), B.glow('PendBulb', '#ffe6a0', 2.4), seg=20, ring=14).parent = P_
+    W.put(W.boxes('rugd', [((.10, .10, .006), (.86 * math.cos(k * math.tau / 20), -.05 + .86 * math.sin(k * math.tau / 20), .029), B._M['Rug2']) for k in range(20)] + [((.05, .05, .006), (.70 * math.cos(k * math.tau / 20 + .157), -.05 + .70 * math.sin(k * math.tau / 20 + .157), .029), B._M['Rug1']) for k in range(20)]), (0, 0, 0))
+    P_ = B.empty('pend', (0, .1, 3.02)); T.cyl('pw', .010, .010, .72, (0, 0, -.36), M('Wire', '#2a2038', .7), seg=8).parent = P_; T.cyl('ps', .30, .09, .24, (0, 0, -.80), M('PendShade', '#ff6a3c', .35), seg=40).parent = P_; T.cyl('psi', .285, .08, .22, (0, 0, -.812), M('PendIn', '#fff0c8', .6, emit=.5), seg=40).parent = P_; T.sphere('pb', .085, (0, 0, -.90), B.glow('PendBulb', '#ffe6a0', 2.4), seg=20, ring=14).parent = P_
     for f in range(-2, F + 8, 3): P_.rotation_euler = (0, rad(1.6 * math.sin(f / 30 * math.tau)), 0); P_.keyframe_insert('rotation_euler', frame=f)
-    lamp = W.light('PendL', (0, .1, 1.90), 10, '#ffc070', .16); win = BT.area('WinL', (.1, Yb - .12, 1.75), 60, 1.2, (.80, .90, 1.0), (rad(-72), 0, 0)); fill = BT.area('KiF', (-.3, -3.1, 2.5), 60, 1.8, (1.0, .90, .78), (rad(58), 0, 0))
-    W.hill((-100, 100), (62, 430), 300, 3, -33, ground='#4a8a5a')
+    lamp = W.light('PendL', (0, .1, 2.0), 10, '#ffc070', .16); win = BT.area('WinL', (.1, Yb - .12, 1.75), 60, 1.2, (.80, .90, 1.0), (rad(-72), 0, 0)); fill = BT.area('KiF', (-.3, -3.1, 2.5), 60, 1.8, (1.0, .90, .78), (rad(58), 0, 0))
+    W.hill((-100, 100), (62, 430), 330, 3, -21, lambda x, y: .42 * W.hz(x, y), ground='#4a8a5a')
     return dict(hh=hands[0], mh=hands[1], lamp=lamp, win=win, fill=fill)
 def chair(loc, rz, cushion='#ffc23a'):
     """Wooden chair, seat top z .47, faces -Y at rz 0."""
