@@ -1,0 +1,17 @@
+peel|1.6|A big sheet of paper slowly peeled off a wet street, then a soft cloth whoosh, close, clean, no music
+brush|3.5|Brushing teeth with a manual toothbrush, close, light quick scrubbing, small bathroom
+hat|0.6|A felt hat placed on a head, one soft pat
+clock|2.6|A kitchen wall clock ticking very fast, light midrange ticks
+scream|1.4|A small child gives one short funny surprised scream, outdoors, cartoon style
+train|2.6|An old city train rolls into a station and stops, soft brakes, no announcement
+clack|4.6|Inside an old city train, gentle rhythmic track clacking, calm
+paper|0.9|A newspaper quickly opened, crisp rustle
+beat|6.0|Soft muffled disco drum beat heard through a wall, 120 bpm, kick and hi-hat only, no melody
+cheer|2.0|A small dance hall crowd cheers and claps happily
+noodles|4.4|Steady soft rain on a small tin roof, continuous, with quiet friendly cafe chatter without words
+wind|5.0|High airy wind on top of a tall bridge at night, soft whistle
+pats|1.0|A hand pats a hollow steel beam twice, light and friendly
+rattle|1.8|Two wooden blocks rattling together quickly, trembling, comic
+gulls|2.8|Two seagulls far away on a calm morning by the water
+laugh|1.6|A small friendly crowd laughs warmly
+click|0.8|Two small suitcase latches click shut one after the other
