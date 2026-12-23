@@ -18,7 +18,6 @@ Load only what the job needs: the ONE chosen file in `styles/`, plus `notes.md` 
 ## Ops check (`/shorts-video ops`, "catch me up", "what should I post")
 Run in parallel, keep it to one screen:
 - Web search: what's trending now (memes, games, music, shows, animal/news stories) that fits the user's past videos in `out/` and `notes.md`.
-- If Gmail/Drive are connected (or `gia-chief-of-staff:ops-check` is installed, run it): sponsor, collab and brand emails; draft replies only, never send.
 Output: **Priority** (1–3 things to do today) · **5 video ideas** (title, hook shot, style, 3 keywords each) · **Inbox** (if connected) · **Follow-ups**. User picks an idea → normal workflow.
 
 ## Hard rules

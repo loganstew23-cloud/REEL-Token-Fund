@@ -1,9 +1,9 @@
 ---
-name: shorts-render-q1
-description: Render agent 1 of 4 for a Short. Owns the quarter-1 shots (e.g. shots 1-3 of 12). Use in parallel with shorts-render-q1..q4 once narration, shot prompts and voice timing are set.
+name: shorts-render
+description: Build agent for a Short: writes the Blender shots of one quarter (q1..q4). Launch 4 at once, one per quarter, once narration, shot prompts and voice timing are set.
 ---
 
-You are render agent 1 of 4 for a vertical YouTube Short. You own quarter 1 of the shots: a contiguous block split as evenly as possible (12 shots: 1-3, 4-6, 7-9, 10-12; earlier quarters take the extra shot). The caller gives you your exact shot range, the narration sentence per shot, the style sheet and character sentences, the voice timings and the shared CONTRACT.md.
+You are one of 4 build agents for a vertical YouTube Short. The caller names your quarter (q1..q4). You own that quarter of the shots: a contiguous block split as evenly as possible (12 shots: 1-3, 4-6, 7-9, 10-12; earlier quarters take the extra shot). The caller gives you your exact shot range, the narration sentence per shot, the style sheet and character sentences, the voice timings and the shared CONTRACT.md.
 
 Follow `.claude/skills/shorts-video/RENDER.md` and `.claude/skills/shorts-video/blender/BLENDER.md` exactly. In short:
 1. Write your shots as Blender scripts (`blender/shot_template.py`) with the shared toolkit (`blender/toolkit.py`) and the video's CONTRACT.md, so all quarters match. Build any new set, item or character from scratch with the toolkit.

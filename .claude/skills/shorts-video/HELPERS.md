@@ -3,14 +3,14 @@
 Use both on every Short, without being asked (user: "always there to help you and I produce these videos faster").
 
 ## 1. Build agents (write the shots): 4 in parallel, in this session
-`.claude/agents/shorts-render-q1.md` … `q4.md`. Launch all 4 at once with the Agent tool, one contiguous quarter of the shots each
+`.claude/agents/shorts-render.md`, launched 4 times at once with the Agent tool (q1..q4), one contiguous quarter of the shots each
 (see RENDER.md for the split). Give each: its shot range, `out/<slug>/AGENT_BRIEF.md`, `prompts.md`, `script.md`, `shots.json`,
 the approved look frames. They write `out/<slug>/blender/shotNN.py`, test key frames (one Blender at a time each), fix flaws, hand back.
 They share this machine's 4 CPUs, so they build and test; they do NOT render the full animation.
 
-**Worktrees (standard since 2026-12-21, user's ask):** no approval per merge (user: "I just want the final results to all be merged at the end"): the lead merges accepted agent branches into the session branch itself, without asking, and at delivery merges the whole video into main once.
 **Worktrees (standard since 2026-12-21, user's ask):** launch every build agent with `isolation: "worktree"`, so each works in its own
-checkout on its own branch and a bad agent can't break shared files for the others. Steps:
+checkout on its own branch and a bad agent can't break shared files for the others. The lead merges accepted branches itself, without
+asking; one merge to main at delivery (user: "I just want the final results to all be merged at the end"). Steps:
 1. Before launching, commit the session branch with everything the agents need (`world.py`, script, `shots.json`, briefs, `voice.mp3`);
    worktrees start from the committed state, so uncommitted or gitignored files (e.g. `renders/look/`) are missing there: give those as
    absolute paths in the main checkout.
