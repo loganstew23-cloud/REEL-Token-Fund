@@ -63,6 +63,9 @@ def finish():
             if not e.inputs['Color'].is_linked and abs(e.inputs['Strength'].default_value - T.gain() * .9) < 1e-3: L.new(st(m.node_tree)['Haze'], e.inputs['Color'])
         m.cycles.emission_sampling = 'NONE'
     A.lean_paths(bpy.context.scene); B.finish()
+    for o in H.get('linear', []):                                        # rain, cars, mirror ball: steady speed
+        try: A.linear([o])
+        except ReferenceError: pass                                      # the shot deleted this one
 
 # ==================================================================================== MATERIALS
 def wall_mat():
