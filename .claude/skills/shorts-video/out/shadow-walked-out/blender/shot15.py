@@ -80,18 +80,20 @@ for k, t0 in enumerate((45, 47.5, 50, 52)):
     o = T.sphere('drip', .016 + .003 * (k % 2), (0, 0, 0), Q.M('Foam', '#ffffff'), (1, 1, 1.5), 10, 7); s.frame_set(int(t0)); bpy.context.view_layer.update(); q = me.neck.matrix_world @ Vector((.05 * me.U, -.70 * me.U, .12 * me.U))
     ks(o, 1, HIDE); ks(o, t0 - .5, HIDE); kl(o, t0, q); ks(o, t0 + 1.2, (1, 1, 1.4)); kl(o, t0 + 1.2, q - Vector((0, 0, .03))); kl(o, t0 + 3, q - Vector((0, 0, .55))); kl(o, t0 + 4, q - Vector((0, 0, 1.25)))
 # ---- my shadow on the tiles: the same keys, flat; hat on its hook
-SZ = 264; c = W.shade(hat=None, hair='#101011'); W.rim(c, 1, 0); Q.joints(c)
+SZ, SX = -42, -.82; c = W.shade(hat=None, hair='#101011'); W.rim(c, 1, 0)
 def sh_key(f_, thumb=0.0, **k):
-    L = None if not thumb else (Q.Matrix.Rotation(Q.rad(-SZ), 3, 'Z') @ Vector((-2.35 * thumb - .9 * (1 - thumb), 0, 1.75 * thumb + .5 * (1 - thumb))))
+    L = None if not thumb else (Q.Matrix.Rotation(Q.rad(-SZ), 3, 'Z') @ Vector((2.12 * thumb + 1.7 * (1 - thumb), -.35, 1.62 * thumb + .55 * (1 - thumb))))
     k = dict(k); k['L'] = tuple(L) if L else None
-    d = k.pop('dx'), k.pop('dz'); Q.kp(c, f_, (0, 0, 0), SZ, 'stand', R=(HB[0] + d[0], HB[1], HB[2] + d[1]), pr=(-1.2, .1, -.35), pl=(.6, .3, -1), **k)
-sh_key(1, **pose_b(1)); Q.brush(c, ink=True, back=1.5); f = 1.0
+    k.update(ll=(-10, 10), rl=(10, 10), head=(k['head'][0], 10, k['head'][2]), la=(-4, 30 - 24 * W.sm(21, 31, f_)), le=10)
+    d = k.pop('dx'), k.pop('dz'); Q.kp(c, f_, (0, 0, 0), SZ, 'stand', R=(HB[0] + d[0], HB[1], HB[2] + d[1]), pr=(-1.2, .1, -.35), pl=(1, .3, -1), **k)
+sh_key(1, **pose_b(1)); Q.brush(c, ink=True, back=1.0); f = 1.0
 while f <= 55: q = 1 if 13 <= f <= 17.5 else 0; sh_key(f, q, **pose_b(f)); f += 1.5
-th = T.box('thumb', (.34 * c.U, .5 * c.U, .62 * c.U), (0, 0, 0), W._ink()); th.parent = c.el['L']; bpy.context.view_layer.update()
+th = T.box('thumb', (.38 * c.U, .5 * c.U, .74 * c.U), (0, 0, 0), W._ink()); th.parent = c.el['L']; bpy.context.view_layer.update()
 s.frame_set(15); bpy.context.view_layer.update(); up = (c.pelvis.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1))).normalized(); R_ = (c.pelvis.matrix_world.inverted() @ c.el['L'].matrix_world).to_3x3().normalized(); ul = R_.inverted() @ up
 th.rotation_euler = ul.to_track_quat('Z', 'Y').to_euler(); th.location = Vector((0, 0, -.92 * c.U)) + ul * .62 * c.U
 for f_, v in ((1, HIDE), (11.5, HIDE), (13, 1), (17.5, 1), (19, HIDE)): ks(th, f_, v)
-W.wall_shadow(c, 1); W.wall_shadow(c, 56)
+[W.wall_shadow(c, f_, x) for f_, x in ((1, SX), (21, SX), (33, SX - .16), (56, SX - .16))]      # glides out of the last frames
+jb = T.box('hipfill', (.7 * c.U, .7 * c.U, .7 * c.U), (0, 0, -.05 * c.U), W._ink()); jb.parent = c.pelvis
 HX, HZ, G_ = -.30, 1.79, B._M['MirFrame']                                 # the hat's little shelf, same place as in shot 2
 B.rbox('hshelf', (.36, .20, .03), (HX, Y - .10, HZ - .035), W.wood(), None, .01); [T.tube('hbr', [(HX + q * .12, Y - .01, HZ - .17), (HX + q * .12, Y - .06, HZ - .10), (HX + q * .12, Y - .16, HZ - .05)], .011, G_) for q in (-1, 1)]; h2 = Q.hat('ShelfHat', c.hr); h2.location = (HX, Y - .15, HZ); h2.scale.y = .5
 W.face_light((-.75, .55, 1.75), 5, '#ffe2c0', .3); W.face_light((.50, 1.62, 1.30), 13, '#fff0d8', .2, 'FaceR')
