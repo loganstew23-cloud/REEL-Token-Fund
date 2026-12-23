@@ -9,7 +9,7 @@ from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 F = 46; KEYF = dict(a=13, b=29, c=46)
-s = W.setup('sunrise', spp, pct); T.anim_setup(F); Q.bridge(F); Q.dress_top(F); Z = W.TOP.z
+s = W.setup('sunrise', spp, pct); T.anim_setup(F); Q.bridge(F); print('dry road slots', Q.dry_road()); Q.dress_top(F); Z = W.TOP.z
 for o in list(bpy.data.objects):                                         # one chain span is gone: my shadow will lie there
     if (o.name.split('.')[0] == 'ch' and .9 < o.data.splines[0].points[0].co.x < 3.1) or (o.name.startswith('Q3_stump') and 2.9 < o.location.x < 3.1): bpy.data.objects.remove(o)
 for f, n, l in ((1, .96, 1), (4, .85, 1), (12, .32, .9), (20, 0, .7), (F + 2, 0, .5)): W.state(f, night=n, lit=l)

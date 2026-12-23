@@ -271,3 +271,11 @@ def joints(c, f0=None, f1=None):
     for o in q:
         o.parent = c.pelvis; o.visible_shadow = False; b = tuple(o.scale)
         if f0 is not None: [ks(o, f, tuple(v * m for v in b)) for f, m in ((1, .001), (f0, .001), (f1, 1))]
+
+def dry_road(col='#8f7199'):
+    """Bridge road: plain rough mauve instead of wet stone (the low sun made it glitter and flicker). Cars stay. Call after bridge()."""
+    wet = W.wet_road(1.0); dry = M('RoadDry', col, .95); dry.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .05; n = 0
+    for me_ in bpy.data.meshes:
+        for i, m in enumerate(me_.materials):
+            if m == wet: me_.materials[i] = dry; n += 1
+    return n
