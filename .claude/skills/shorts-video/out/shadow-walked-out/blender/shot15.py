@@ -26,7 +26,7 @@ HT = 34
 def pose_b(f, amp=1.0, stop=False):                                       # the brushing acting: strokes + a happy little hum-sway
     i = int(round(f / 1.5)); st = 0 if stop else (1 if i % 2 else -1) * amp; sw = math.sin(f * .42)
     return dict(dx=.13 * st, dz=.05 * st, head=(-2 + 3.0 * math.sin(f * .84), HT + 1.5 * st, 5 * sw), body=(1, 1.5 * st, 2.2 * sw), la=(6 + 4 * sw, 9), le=16, L=None)
-both(1, (me, rf), **pose_b(1)); [Q.brush(c) for c in (me, rf)]; fo = [Q.foam(c) for c in (me, rf)]
+both(1, (me, rf), **pose_b(1)); [Q.brush(c, col='#ff5a3c') for c in (me, rf)]; fo = [Q.foam(c) for c in (me, rf)]
 f = 1.0
 while f <= 43.5: both(f, (me, rf) if f <= 22 else (me,), **pose_b(f)); f += 1.5
 for c in (me, rf):
@@ -34,7 +34,7 @@ for c in (me, rf):
 me.set_face('grin', 'eyes_shut', None, f=22); me.set_face('smile', 'eyes', None, f=33)
 # I notice: the brush stops, eyes slide to the glass, then huge
 both(44, (me,), **pose_b(43, 0, True)); P = pose_b(43, 0, True)
-s.frame_set(44); mb = Q.brush(me, side='R', back=-.30); mb.name = 'MouthBrush'; bpy.context.view_layer.update(); mw = mb.matrix_world.copy(); mb.parent = me.head; mb.matrix_parent_inverse = me.head.matrix_world.inverted() @ mw   # it stays between my teeth when the fist lets go
+s.frame_set(44); mb = Q.brush(me, side='R', back=-.30, col='#ff5a3c'); mb.name = 'MouthBrush'; bpy.context.view_layer.update(); mw = mb.matrix_world.copy(); mb.parent = me.head; mb.matrix_parent_inverse = me.head.matrix_world.inverted() @ mw   # it stays between my teeth when the fist lets go
 both(45.5, (me,), **P)
 for ff, hd, bd, la, le, rp in ((47.2, (-8, HT - 6, 0), (-5, 0, 0), (4, 10), 26, (-1.45, -1.15, 1.35)), (49, (-5, HT + 8, 0), (-4, 0, 0), (2, 9), 20, (-1.75, -.75, .75)), (51.5, (-4, HT + 12, -2), (-3, 0, 0), (3, 9), 22, (-1.75, -.70, .72)), (55, (-4, HT + 13, -3), (-3, 0, 0), (2, 9), 20, (-1.75, -.72, .74))):
     Q.kp(me, ff, (X0, Y0, G), RZ, 'stand', R=rp, pr=(-1.2, .3, -.5), ground=G, head=hd, body=bd, la=la, le=le)
@@ -42,7 +42,7 @@ Q.ks(mb, 1, .001); Q.ks(mb, 45, .001); Q.ks(mb, 45.5, 1); m0 = bpy.data.objects[
 me.gaze(42, 0, 0); me.gaze(43.5, -1, 0); me.gaze(48, -1, 0); me.gaze(55, -1, 0); me.set_face('flat', 'eyes', None, f=43.5); me.set_face('open', 'eyes_wide', 'brow_high', f=45)
 # ---- the reflection's own life (its keyed L arm = screen left, R arm = screen right)
 RX, RY = .74, 2.30; CX_, CY_, CZ = .36, 1.77, .925
-case, lid = Q.suitcase(); lid.rotation_euler.y = Q.rad(122); sh, shl = Q.shirt(); dk = Q.duck(1.15); ht = Q.hat('RHat', rf.hr * 1.0, '#e0483a', '#ffd23f')
+case, lid = Q.suitcase(); lid.rotation_euler.y = Q.rad(122); sh, shl = Q.shirt(); dk = Q.duck(1.15); ht = Q.hat('RHat', rf.hr * 1.13, '#e0483a', '#ffd23f')
 w = lambda f, rz=0, **k: Q.kp(rf, f, (RX, RY, G), rz, 'stand', space='w', ground=G, pl=(1, .5, -.6), pr=(-1, .5, -.6), **k)
 P = pose_b(22.5, 0, True)
 both(23, (rf,), **P); P.update(head=(0, HT, 0)); both(24.5, (rf,), **P)
@@ -80,7 +80,7 @@ for k, t0 in enumerate((45, 47.5, 50, 52)):
     o = T.sphere('drip', .016 + .003 * (k % 2), (0, 0, 0), Q.M('Foam', '#ffffff'), (1, 1, 1.5), 10, 7); s.frame_set(int(t0)); bpy.context.view_layer.update(); q = me.neck.matrix_world @ Vector((.05 * me.U, -.70 * me.U, .12 * me.U))
     ks(o, 1, HIDE); ks(o, t0 - .5, HIDE); kl(o, t0, q); ks(o, t0 + 1.2, (1, 1, 1.4)); kl(o, t0 + 1.2, q - Vector((0, 0, .03))); kl(o, t0 + 3, q - Vector((0, 0, .55))); kl(o, t0 + 4, q - Vector((0, 0, 1.25)))
 # ---- my shadow on the tiles: the same keys, flat; hat on its hook
-SZ = 264; c = W.shade(hat=None, hair='#101011'); W.rim(c, 1, 0)
+SZ = 264; c = W.shade(hat=None, hair='#101011'); W.rim(c, 1, 0); Q.joints(c)
 def sh_key(f_, thumb=0.0, **k):
     L = None if not thumb else (Q.Matrix.Rotation(Q.rad(-SZ), 3, 'Z') @ Vector((-2.35 * thumb - .9 * (1 - thumb), 0, 1.75 * thumb + .5 * (1 - thumb))))
     k = dict(k); k['L'] = tuple(L) if L else None
@@ -92,7 +92,8 @@ s.frame_set(15); bpy.context.view_layer.update(); up = (c.pelvis.matrix_world.to
 th.rotation_euler = ul.to_track_quat('Z', 'Y').to_euler(); th.location = Vector((0, 0, -.92 * c.U)) + ul * .62 * c.U
 for f_, v in ((1, HIDE), (11.5, HIDE), (13, 1), (17.5, 1), (19, HIDE)): ks(th, f_, v)
 W.wall_shadow(c, 1); W.wall_shadow(c, 56)
-h2 = Q.hat('HookHat', .175); h2.location = (-.38, 1.40, 2.12); h2.rotation_euler = (Q.rad(68), Q.rad(-8), 0); T.cyl('hook', .012, .012, .14, (-.38, 1.44, 2.23), Q.M('Chrome', '#dfe6ee'), seg=8, rot=(Q.rad(90), 0, 0))
+HX, HZ, G_ = -.30, 1.79, B._M['MirFrame']                                 # the hat's little shelf, same place as in shot 2
+B.rbox('hshelf', (.36, .20, .03), (HX, Y - .10, HZ - .035), W.wood(), None, .01); [T.tube('hbr', [(HX + q * .12, Y - .01, HZ - .17), (HX + q * .12, Y - .06, HZ - .10), (HX + q * .12, Y - .16, HZ - .05)], .011, G_) for q in (-1, 1)]; h2 = Q.hat('ShelfHat', c.hr); h2.location = (HX, Y - .15, HZ); h2.scale.y = .5
 W.face_light((-.75, .55, 1.75), 5, '#ffe2c0', .3); W.face_light((.50, 1.62, 1.30), 13, '#fff0d8', .2, 'FaceR')
 for n in ('me_shirt', 'me_sleeve'):                                       # my white top burns out close to the lens
     q = B._M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; q.default_value = (*[v * k for v, k in zip(q.default_value[:3], (.66, .70, .78))], 1)
