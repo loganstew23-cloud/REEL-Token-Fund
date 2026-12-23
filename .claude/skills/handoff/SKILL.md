@@ -36,6 +36,11 @@ Read it once as if you know nothing. Can you answer: What do I do first? With wh
 3. Check it: `get_session`, then `list_events` (kinds `["assistant"]`) about a minute later. It must have read the file and named the right next step. If not, send the missing part with `send_message`.
 4. Move what is tied to this chat: make its scheduled reminders again for the new session (`persistent_session_id`), then delete the old reminders. Tell running helpers the new session id. Unsubscribe from PRs here; the new chat subscribes.
 
+## User asleep or away
+- Never wait for the user to open the link: the new chat starts and carries on by itself. Only a question that truly blocks the work may stop it; do everything else first.
+- A usage limit may hit: the working chat sets ONE `send_later` to itself for the reset time ("Carry on from `.claude/HANDOFF.md`"). At a handoff the new chat gets its own reminder and the old one is deleted.
+- The push notification names the new chat's title, so the user finds it in the morning.
+
 ## 5. Tell the user (never skip)
 Send a push notification if that tool exists, and end with this as the whole last message:
 
