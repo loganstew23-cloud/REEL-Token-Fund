@@ -32,3 +32,4 @@
 - 07:01 UTC 09 full. E 11 (2-52). NEXT in the queue: 11 (53-103).
 - 07:02 UTC 12 full. This machine 10 (2-73).
 - 07:03 UTC 08 full. A 11 (53-103). NEXT in the queue: 13 (2-47).
+- 07:04 UTC 04 full. H 13 (2-47). NEXT in the queue: 13 (48-93), then 03 (2-79).
