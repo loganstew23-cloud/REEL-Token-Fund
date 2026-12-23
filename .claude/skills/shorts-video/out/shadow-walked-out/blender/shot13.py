@@ -64,4 +64,6 @@ q0 = hp(23)[0]; Q.follow(h, 22, 27, hp); Q.kl(h, 48, HATP, (0, 0, 0))
 W.face_light((1.1, -147.4, Z + 2.2), 300, '#ffd8b0', .6)
 cam = T.camera(*path(1)[:2], 25)
 for f in range(1, F + 3, 2): l, t, le = path(f); T.cam_key(cam, f, l, t, lens=le)
+for m_ in W.bpy.data.materials:                                       # low sun made white glare patches on hair and roofs
+    if m_.name.startswith(('hair', 'Tile')) and m_.node_tree.nodes.get('Principled BSDF'): p_ = m_.node_tree.nodes['Principled BSDF']; p_.inputs['Roughness'].default_value = .95; p_.inputs['Specular IOR Level'].default_value = .08
 W.finish(); A.render_block(s, mode, KEYF, __file__)
