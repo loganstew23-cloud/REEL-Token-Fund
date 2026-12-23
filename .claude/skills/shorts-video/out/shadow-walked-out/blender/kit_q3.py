@@ -105,7 +105,7 @@ def climb(c, f0, f1, d0, d1, dx=0.0, per=9.0, ph0=.1, over=None, sc=1.0, duty=.6
         p = ph0 + (f - f0) / per; C = math.cos(math.tau * 2 * (p - .30)); H = 1.68 + .05 * C; d = d0 + v * (f - f0); s = math.sin(math.tau * p); pose = dict(body=(9, 5 * math.cos(math.tau * p), 2.5 * s), head=(-10, 0, -2 * s))
         for i, (a, b) in enumerate((('ll', 'lk'), ('rl', 'rk'))): x, z = foot(p + .5 * i); h, k = leg(x, z, H); pose[a] = (h + 9, 0); pose[b] = k
         if over: pose.update(over(f) if callable(over) else over)
-        c.root.location = ctop(d, dx); c.root.rotation_euler = (0, 0, rad(180)); c.pose(lift=(H - 2) * c.U, **pose); c.key(f); f += .5
+        c.root.location = ctop(d, dx) + Vector((0, 0, .13)); c.root.rotation_euler = (0, 0, rad(180)); c.pose(lift=(H - 2) * c.U, **pose); c.key(f); f += .5
     return c
 def hug(c, f, post=POST, rz=0, z=.0, expr=None, shake=0.0, head=(0, 28, 0), up=0.0, s=1.0, **over):
     """Cling to a thin post: it stands .30 m in front of my chest; arms cross behind it, legs wrapped round it, feet off the ground by z."""
