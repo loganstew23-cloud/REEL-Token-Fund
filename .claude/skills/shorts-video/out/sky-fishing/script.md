@@ -23,7 +23,7 @@ Clues planted: the quarter (3) comes back in 13; the leaky rowboat (5) is why th
 15. Framed like shot 1: a colossal hook with a shiny red boat on it, the giant tiny below, reaching up | VO 15
 
 ## Narration
-If you saw a fishing hook hanging from the sky, would you grab it? I'd like to say no, but this one had a hundred dollars on it. And I'm the guy who missed his own birthday dinner digging a quarter out of a drain. So I grabbed it, and it grabbed me back. Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat. He held me up, squinted, and dropped me in his bucket. It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch. They already had a plan: wait till he casts, then slide down the line. But he won't cast without bait, and the mailman had eaten the sandwich. Everybody looked at my hand. It took me until sunset to open it. My hundred went back on the hook, and down we all went, couch included. Halfway home, the mailman handed me a quarter. When I looked up to wave, there was another hook, hanging right behind the giant. This one was as big as a church, and it had a brand new boat on it.
+If you saw a fishing hook hanging from the sky, would you grab it? I'd like to say no, but this one had a hundred dollars on it. And I'm the guy who missed his own birthday dinner digging a quarter out of a drain. So I grabbed it, and it grabbed me back. Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat. He held me up, squinted, and dropped me in his bucket. It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch. They had a plan: wait till he casts, then slide down the line. But he won't cast without bait, and the mailman ate his. Everybody looked at my hand. It took me until sunset to open it. My hundred went back on the hook, and down we went, couch included. Halfway home, the mailman handed me a quarter. When I looked up to wave, another hook was hanging behind the giant. This one was as big as a church, with a brand new boat on it.
 
 ## Voice script
 [calm, curious] If you saw a fishing hook hanging from the sky, would you grab it?
@@ -33,14 +33,14 @@ If you saw a fishing hook hanging from the sky, would you grab it? I'd like to s
 [calm, a little amazed] Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat.
 [quiet] He held me up, squinted, and dropped me in his bucket.
 [dry] It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch.
-[calm] They already had a plan: wait till he casts, then slide down the line.
-[dry] But he won't cast without bait, and the mailman had eaten the sandwich.
+[calm] They had a plan: wait till he casts, then slide down the line.
+[dry] But he won't cast without bait, and the mailman ate his.
 [quiet] Everybody looked at my hand.
 [dry] It took me until sunset to open it.
-[casual, a little happy] My hundred went back on the hook, and down we all went, couch included.
+[casual, a little happy] My hundred went back on the hook, and down we went, couch included.
 [soft] Halfway home, the mailman handed me a quarter.
-[calm] When I looked up to wave, there was another hook, hanging right behind the giant.
-[quiet, slightly uneasy] This one was as big as a church, and it had a brand new boat on it.
+[calm] When I looked up to wave, another hook was hanging behind the giant.
+[quiet, slightly uneasy] This one was as big as a church, with a brand new boat on it.
 
 ## Upload
 Title: If You Saw a Hook Hanging From the Sky, Would You Grab It?
