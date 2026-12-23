@@ -38,7 +38,7 @@ Then `python3 blender/assemble.py out/<slug>` once every shot dir is full.
 ### Helper prompt template
 ```
 You are a render helper for the "<TITLE>" short. Only render frames and push them; do not change any code or files.
-1. In the repo (branch <SESSION_BRANCH>): if /opt/bpy/bin/python is missing, run `bash .claude/skills/shorts-video/scripts/setup_blender.sh`.
+1. Your checkout may be OLD. In the repo: `git fetch origin <SESSION_BRANCH>` (can take 3 minutes: run it in the background, only once), then `git checkout -B work FETCH_HEAD`; check that <NEWEST SHOT FILE> exists. If /opt/bpy/bin/python is missing, run `bash .claude/skills/shorts-video/scripts/setup_blender.sh`.
 2. `cd .claude/skills/shorts-video` and run, in the background with a 2-hour timeout:
    `RTHREADS=2 WORKERS=2 PCT=75 SPP=16 bash blender/render_queue.sh out/<slug> <SHOTS>`. Wait for it to finish (resumable; rerun if it
    stops early or a wait times out). Do not poll with short sleeps.
