@@ -21,12 +21,19 @@ The test: could you say it to a friend at a table, without them thinking you are
 Then: read it aloud once per line. Stumble, or would nobody say it? Rewrite it. Read only the first words of all lines: they must differ. Take out any line: if the story still works, leave it out.
 Model script: `out/shadow-walked-out/script.md`.
 
+## Characters (since 2026-12-23)
+- People come from `blender/blocky.py`; faces, clothes and motion from `blender/blocky_look.py` (read its docstring). Test any change: `/opt/bpy/bin/python blender/charsheet.py -- <outdir> front,q34,f:shock,shut,people,w20 50 16`.
+- Townspeople: `B.person(i)`: 7 outfits, all different. Main character: own colours + `outfit=` + one thing nobody else wears (scarf, lamp, hat).
+- Walk and run only with `A.walk` / `B.walk` / `B.run` (feet planted, stride follows the speed). Never slide a standing figure.
+- Key acting with `c.act(f, 'point', 'open')` (small wind-up, lands on f, settles). Eyes move before the head: `c.gaze(f, x, z)`. Blinks and breathing come by themselves from `B.finish()`.
+- Something in the hand or a hand on a target: use `c.at` / `A.plant` / `A.reach` instead of `act`, so nothing overshoots.
+
 ## Picture (every frame)
 - Near + middle + far detail, 4 or more strong colours, sharp, never grey, muddy or black (night = northern lights, lit windows, glowing ice).
 - One big "wow" size contrast per shot: tiny me against something huge.
 - ONE clear steady camera move per shot: easy to notice, never fast.
 - Every action in the script is really acted on its word. Hands touch what they hold, feet on the ground.
-- Faces readable on a phone. Fear/surprise = 'open' or wide eyes ("worried" brows read as angry on me). Look at one frame with eyes SHUT.
+- Faces readable on a phone. Fear/surprise = 'open' or wide eyes ("worried" brows can hide under the narrator's fringe). Look at one frame with eyes SHUT.
 - No words in the picture, numbers only. Motion blur OFF, no depth of field, PCT=75 SPP=16 at least, 24 fps. Never send a draft-quality video.
 
 ## Build

@@ -1,6 +1,6 @@
 """Character test sheet: look at the blocky people without building a shot.
 usage: /opt/bpy/bin/python charsheet.py -- <outdir> <views, comma list> [pct] [spp] [look]     look = 1 old | 2 new (default)
-views: front q34 side back shut f:<expr> (faces, e.g. f:smile) w<frame> (walk) r<frame> (run) | walkvid runvid idlevid (24 fps frames)
+views: front q34 side back shut f:<expr> (faces, e.g. f:smile) w<frame> (walk) r<frame> (run) | walkvid runvid i<frame> idlevid (24 fps frames) | people people2 peopleback
 cast: narrator (stolen-sun me()) + 2 townspeople."""
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'out', 'stolen-sun', 'blender')); sys.path.insert(0, HERE)
@@ -44,10 +44,14 @@ for v in views:
         kind = v[0]; s = scene(1280, 720); T.anim_setup(48); cs = cast()
         for k, c in enumerate(cs):
             y = k * 1.3 - 1.0; x0 = -3.6 + 1.35 * k
-            if v == 'idlevid' or v[0] == 'i': c.at(1, (k * 1.3 - 1.3, 0, 0), 0, 'idle', 'smile'); (getattr(A, 'idle', None) or (lambda c, a, b: c.at(b)))(c, 1, 48)
+            if kind == 'i':      # acting: idle, then poses with wind-up + settle
+                c.place((k * 1.45 - 1.45, 0, 0), 8 - 8 * k); c.P('idle'); c.key(1); c.face(1, 'smile'); q = [('wave_a', 'wave_b', 'grin'), ('point', 'idle', 'open'), ('shrug', 'cool', 'smirk')][k]
+                if look >= 2: c.act(12 + 2 * k, q[0], q[2]); c.act(22 + 2 * k, q[1]); c.act(30 + 2 * k, q[0]); c.act(41 + k, 'idle', 'smile'); c.gaze(1, 0, 0); c.gaze(24, 0, 0); c.gaze(26, (-1, 0, 1)[k], 0); c.gaze(36, (-1, 0, 1)[k], 0); c.gaze(38, 0, 0)
+                else: [c.at(f, None, None, p, e) for f, p, e in ((12, q[0], q[2]), (22, q[1], None), (30, q[0], None), (41, 'idle', 'smile'))]
             elif kind == 'w': A.walk(c, 1, 48, (x0, y, 0), (x0 + 4.6, y, 0), period=12, expr='smile')
             else: B.run(c, 1, 48, (x0 - 3.4, y, 0), (x0 + 8, y, 0), period=8, expr='grin')
-        B.finish(); cam = (3.2, -9.0, 1.9), (0, 0, .85), 50
+        for m in bpy.data.materials: m.cycles.emission_sampling = 'NONE'
+        A.lean_paths(s); B.finish(); cam = ((0, -7.6, 1.45), (0, 0, .95), 52) if kind == 'i' else ((3.2, -9.0, 1.9), (0, 0, .85), 50)
         if v.endswith('vid'):
             s.camera = T.camera(Vector(cam[0]), Vector(cam[1]), lens=cam[2]); T.render_anim(os.path.join(out, v))
         else: shot(s, v, *cam, f=int(v[1:]))

@@ -23,18 +23,18 @@ New place: a warm neon city at night after rain (small bathroom, elevated train,
 
 ## Voice script
 [calm, curious] What would you do if your shadow got up and left?
-[casual] Mine did it on a Tuesday. I was brushing my teeth, and it put on a hat.
-[dry] I figured it'd be home by dinner, so I made enough for two.
-[casual] But you don't really miss a shadow until some kid points at your feet and screams.
-[calm] That night I went out looking, and there it was, waiting for a train.
-[quiet] I nearly yelled at it. It just looked so happy that I got on behind it instead.
+[casual] Mine did, on a Tuesday. I was brushing my teeth, and it put on a hat.
+[dry] I figured it'd be home by dinner, so I cooked for two.
+[casual] But you don't miss a shadow until some kid points at your feet and screams.
+[calm] That night I went looking, and there it was, waiting for a train.
+[quiet] I nearly yelled. It just looked so happy that I got on behind it.
 [dry] First stop, dancing. I don't dance. My shadow, it turns out, is incredible.
-[calm] Then it had noodles with friends, at a place I've been meaning to try for two years.
-[slightly uneasy] After that it climbed the big bridge, right to the top, and that's where it lost me. I can't do heights.
-[quiet] So I stood there holding a pole, until it looked down.
+[calm] Then noodles with friends, at a place I've been meaning to try for years.
+[slightly uneasy] After that it climbed a bridge, and that's where it lost me. I can't do heights.
+[quiet] So I hugged a pole, until it looked down.
 [soft] It didn't run. It moved over, and patted the spot next to it.
 [a little shaky] My knees shook the whole way up.
-[soft] We didn't talk or anything. The sun came up, and there it was, back at my feet.
+[soft] The sun came up, and there it was, back at my feet.
 [casual, a little happy] Now I go dancing every Tuesday, and I'm awful.
 [dry] My shadow doesn't mind. It's my reflection that's started packing.
 

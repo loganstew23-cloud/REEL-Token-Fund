@@ -117,7 +117,7 @@ def face(c, B, skin, hair, eyes=None):
     def grp(key): g = B.empty(f'{n}.f_{key}', (0, 0, 0), c.head); B.FACE.add(g.name); c.faces[key] = g; return g
     def eye(g, a, b, dz=0.0, lid=None, low=None, ir=1.0):
         """Both eyes. lid = how far down the upper lid sits (1 = open to the rim, 0 = half shut), in half eye heights."""
-        q = Part(B, f'{g.name}.e', g, U); p = Part(B, f'{g.name}.iris', g, U)
+        q = Part(B, f'{g.name}_e', g, U); p = Part(B, f'{g.name}.iris', g, U)
         for s in (1, -1):
             ex, ez = s * EX, EZ + dz; dome = lambda x, z, ex=ex, ez=ez: .05 * math.sqrt(max(0.0, 1 - ((x - ex) / a) ** 2 - ((z - ez) / b) ** 2)); yy = lambda l: (lambda x, z: surf(x, z) - dome(x, z) - l)
             q.pad(oval(ex, ez, a, b), W, yy(.006)); ix, iz = ex - s * .012, ez - .008
@@ -135,7 +135,7 @@ def face(c, B, skin, hair, eyes=None):
     eye(grp('eyes_wide'), .152, .196, .012, ir=.88)
     eye(grp('eyes_chill'), .135, .150, -.01, lid=.10, low=.80)
     for key, up in (('eyes_shut', -1), ('eyes_happy', 1)):
-        g = grp(key); q = Part(B, f'{g.name}.e', g, U)
+        g = grp(key); q = Part(B, f'{g.name}_e', g, U)
         for s in (1, -1):
             ex, ez = s * EX, EZ - (.035 if up < 0 else .045)
             if up < 0: q.pad(oval(ex, EZ, .146, .160), Lid, lambda x, z, ex=ex: surf(x, z) - .012 - .042 * math.sqrt(max(0, 1 - ((x - ex) / .146) ** 2 - ((z - EZ) / .160) ** 2)))
@@ -242,16 +242,25 @@ def gait(c, f0, f1, a, b, kind='walk', period=12, rot_z=None, expr=None, arms=1.
         ph %= 1.0
         if ph < duty: return X * (1 - 2 * ph / duty) + off, None
         u = (ph - duty) / (1 - duty); u2, u3 = u * u, u ** 3; x = -X * (2 * u3 - 3 * u2 + 1) + mv * (u3 - 2 * u2 + u) + X * (3 * u2 - 2 * u3) + mv * (u3 - u2); return x + off, (.42 * math.sin(math.pi * u ** .85) if run else .13 * math.sin(math.pi * u ** .9)) * (.4 + .6 * amp)
+    def extra(f):
+        """The script's own pose at f. Its function is only asked for whole frames (old scripts use f as an index); half frames are blended."""
+        if not callable(over): return dict(over or {})
+        i = int(f + 1e-6); p = dict(over(i)); u = f - i
+        if u < 1e-3 or i + 1 > f1: return p
+        q = over(i + 1); mix = lambda x, y: tuple(mix(a, b) for a, b in zip(x, y)) if isinstance(x, (tuple, list)) else x + (y - x) * u
+        return {k: mix(v, q[k]) if k in q else v for k, v in p.items()}
     C = lambda p, k=1: math.cos(math.tau * k * p); f = f0; ph = p0
     while f <= f1 + 1e-6:
         t = (f - f0) / n; ph = p0 + (f - f0) / per; tw = (8 if run else 5) * amp * C(ph - .03); lean = (11 if run else 2.5) * (.5 + .5 * amp) * sg; roll = (1.2 if run else 1.8) * amp * math.sin(math.tau * (ph - .05)); dx = -.045 * amp * math.sin(math.tau * (ph - .05)) * (0 if run else -1)
+        ex = extra(f)
+        if 'body' in ex: bd_ = tuple(ex['body']) + (0, 0, 0); lean, tw, roll = bd_[:3]
         H = 1.74 + .17 * bob * (1 - C(ph - duty / 2, 2)) / 2 if run else (Hc + Hm) / 2 + (Hm - Hc) / 2 * bob * C(ph - .33, 2); pose = {}
         for i, (key, kk) in enumerate((('ll', 'lk'), ('rl', 'rk'))):
             x, z = foot(ph + .5 * i); sx = 1 - 2 * i; x = x * sg + sx * .5 * math.sin(rad(tw)); hp, kn = _leg(x, H - sx * .5 * math.sin(rad(roll)), z); pose[key] = (deg(hp) + lean, sx * (roll - deg(dx / 2))); pose[kk] = deg(kn)
         for i, (key, ek) in enumerate((('la', 'le'), ('ra', 're'))):
             q = ph + .5 * (1 - i); sw = C(q - .035); lag = C(q - .11); pose[key] = ((50 if run else 27) * amp * arms * sw * (1 if sw < 0 else .85) + (6 if run else 2), 7 + 2 * amp * (1 - sw) / 2, 6 * amp * arms * max(0, sw)); pose[ek] = (82 + 16 * lag if run else 17 + 13 * amp * lag) if arms > .3 else 20
         pose.update(body=(lean, tw, roll), head=(-lean * .75 + 1.3 * amp * C(ph - .42, 2), -tw * .85, -roll * .7), lift=(H - 2) * c.U)
-        if over: pose.update(over(f) if callable(over) else over)
+        pose.update(ex)
         c.root.location = a.lerp(b, t); c.root.rotation_euler = (0, 0, rad(rot_z)); c.pose(**pose); c.pelvis.location.x = dx * c.U; c.key(f)
         if expr and f == f0: c.face(f, expr)
         f += step
