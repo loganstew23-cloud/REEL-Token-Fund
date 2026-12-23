@@ -39,3 +39,4 @@
 - 07:13 UTC 13 (48-93) in. F 10 (44-73).
 - 07:18 UTC 11 (53-103) in. A idle (queue empty). Still out: B 15 (2-55), G 15 (56-109), E 11 (2-52), H 13 (2-47), D 03 (2-40), C 03 (41-79), F 10 (44-73), this machine 10. Sound fit: suitcase shuts at f48.7 = 60.0 s.
 - 07:21 UTC in and looked at, good: all but 03, 10, 15. sfx.json fitted, mix.wav recipe final. Still out: G 15 (56-109), D 03 (2-40), C 03 (41-79), F 10 (44-73). A B E H idle. THEN: read sheets 03 10 15, assemble, captions, checks, send, merge to main, archive helpers, delete trig_01ERdXKbSJQB9ShTZArz7LKy.
+- 07:45 UTC FINISHED: all 15 shots, sound, captions, checks good (60.5 s, 1080x1920, 24 fps, -16 LUFS). short_phone_subs.mp4 sent to the user. mix_sfx "db" is the average level: check the PEAK of short clicks in sfx_only.wav too (the click hit -3.5 dB).

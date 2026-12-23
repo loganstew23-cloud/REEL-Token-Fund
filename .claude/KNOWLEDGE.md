@@ -68,6 +68,7 @@ A short index of what past sessions learned. Each line says where the full detai
 
 ## Sound and finish
 - About 1 effect per shot, only for things on screen, 13-20 dB under the voice (`blender/mix_sfx.py`). High-pass bassy clips at 140 Hz; "deep/low" prompts are silent on phones; wind = `scripts/soft_wind.py`.
+- Short clicks: "db" in sfx.json is an average, so the peak can beat the voice. Check peaks in sfx_only.wav (2026-12-23).
 - `CRF=20 STYLE=word python3 scripts/subtitles.py out/<slug>` = ~75 MB, still sharp. mp4s are gitignored: the file sent to the user is the copy that lasts.
 - Voice: `eleven.py voice ... --voice ID --pitch semitones`.
 
