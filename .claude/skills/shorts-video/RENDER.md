@@ -4,10 +4,8 @@ Applies to every Short once the narration (Step 3), the shot prompts (Step 6) an
 
 ## The split (always 6 agents)
 Split the shots into 6 contiguous parts, as evenly as possible; earlier parts take the extra shot when it does not divide evenly.
-- 12 shots: 1-3, 4-6, 7-9, 10-12
-- 11 shots: 1-3, 4-6, 7-9, 10-11
-- 8 shots: 1-2, 3-4, 5-6, 7-8
-- 15 shots: 1-4, 5-8, 9-12, 13-15
+- 12 shots: 1-2, 3-4, 5-6, 7-8, 9-10, 11-12
+- 15 shots, lead makes 01: 2-4, 5-7, 8-9, 10-11, 12-13, 14-15
 
 Launch the `shorts-render` agent (`.claude/agents/`) 6 times in parallel, once per sixth q1..q6, each with `isolation: "worktree"` (own branch; the lead merges accepted ones: `HELPERS.md`). Give every agent: its shot range, the narration sentence per shot, the style sheet and character sentences word for word, the shot timings and frame counts (round(len × 12)), `CONTRACT.md` and `AGENT_BRIEF.md`.
 
