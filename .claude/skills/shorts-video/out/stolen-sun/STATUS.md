@@ -9,3 +9,4 @@
 - 23:28 UTC received + checked: 01, 02, 10, 09 (2-86). Running: A 13, B 04, C 09 (87-171), D 12 (2-60), E 11 (61-123), F 03, G 05 (old turn: redo frames ~26-38 after), H 06, I 14, lead 11 (2-60). To give out: 07 (2-97), 12 (61-119), 08 (2-43), 15 (64-87).
 - 23:35 UTC 4 build agents done, all merged (423894e0). Upload text written. Shot 05 redo frames 22-41 (smoother turn). Running/queue as above.
 - 23:56 UTC done + checked: 01 02 03 09 10 11 14 15; 05 all but the redo of 22-41 (lead, running). Running: A 13, B 04 (2-65), G 04 (66-85), C 07 (2-55), I 07 (56-76), F 07 (77-97), D 12 (61-119), E 08, H 06.
+- **DELIVERED 2026-12-23 00:35 UTC**: short_phone_subs.mp4 (59.2 s, 1080x1920, 24 fps, STYLE=word captions, -16.2 LUFS, no black/frozen/silent parts), sent to the user, merged to main. Upload text in script.md. Restart task deleted, helpers archived.
