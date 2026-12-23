@@ -38,7 +38,7 @@ Model script: `out/shadow-walked-out/script.md`.
 
 ## Build
 1. Lead: `script.md`, voice, `shots.json`, `world.py` (all sets + states), `CONTRACT.md`, `prompts.md`, hook shot. Commit + push.
-2. 4 build agents in worktrees (`HELPERS.md`): `shotNN.py` + `kit_qN.py`, 3 stills per shot. The lead looks at every still at full size, sends faults back, merges.
+2. 6 build agents in worktrees (`HELPERS.md`): `shotNN.py` + `kit_qN.py`, 3 stills per shot. The lead looks at every still at full size, sends faults back, merges.
 3. Up to 9 cloud helpers + this session render. Split any shot over ~60 frames from the start. Hook first, slowest shots early. When a helper frees up, split the slowest running shot.
 4. `scripts/lead_pull.sh <slug>` after every report; read EVERY contact sheet, crop faces. Found a flaw: fix it and redo only those frames (old ones go to `renders/tmp/old/shotNN/`, only after the helper's full shot is in).
 5. Sound: about 1 soft effect per shot, 13-20 dB under the voice (`blender/mix_sfx.py`), whole mix about -16 LUFS.
