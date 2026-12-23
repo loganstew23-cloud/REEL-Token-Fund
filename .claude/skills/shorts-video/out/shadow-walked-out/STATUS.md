@@ -37,3 +37,4 @@
 - 07:10 UTC 06 (2-55) in. D 03 (2-40). NEXT in the queue: 03 (41-79).
 - 07:12 UTC 06 full. C 03 (41-79). Queue empty: next free helper takes the tail of 10 (50-73).
 - 07:13 UTC 13 (48-93) in. F 10 (44-73).
+- 07:18 UTC 11 (53-103) in. A idle (queue empty). Still out: B 15 (2-55), G 15 (56-109), E 11 (2-52), H 13 (2-47), D 03 (2-40), C 03 (41-79), F 10 (44-73), this machine 10. Sound fit: suitcase shuts at f48.7 = 60.0 s.
