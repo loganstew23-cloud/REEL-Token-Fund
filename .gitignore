@@ -2,6 +2,8 @@ __pycache__
 # .claude: keep shared skills and settings in git, ignore local/session files
 .claude/*
 !.claude/skills/
+!.claude/hooks/
+!.claude/HANDOFF.md
 !.claude/settings.json
 !.claude/agents/
 .claude/settings.local.json
@@ -27,3 +29,5 @@ llama_cache
 !.claude/
 .claude/*
 !.claude/skills/
+!.claude/hooks/
+!.claude/HANDOFF.md
