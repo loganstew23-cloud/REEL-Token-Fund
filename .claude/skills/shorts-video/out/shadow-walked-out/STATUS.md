@@ -1,0 +1,13 @@
+# Shadow Walked Out: status
+- 2026-12-23 script APPROVED by the user: "it looks good, and you can build the video". Build to the end without asking again. Nothing built yet: no voice, no world, no shots.
+
+## Order (recipe = `ROBLOX.md` "Build"; copy the shape of `out/stolen-sun/`)
+1. Voice: `python3 scripts/eleven.py voice out/shadow-walked-out/script.md out/shadow-walked-out/voice.mp3 --target 60 --voice nPczCjzI2devNBz1zQrb` (Brian, the voice of the last videos; pitch 0). script.md has only `## Voice script`: add a `## Narration` section with the same words, no tags, before `align`. Then `align`, `merge_shots.py` (one shot per Voice-script line = 15), `words.py`. Listen by numbers: length ~55-60 s, no long gaps.
+2. `blender/world.py`, `CONTRACT.md`, `AGENT_BRIEF.md`, `prompts.md`, hook shot 01. Send the user the hook picture as news, do not wait.
+3. 4 `shorts-render` agents in worktrees, then cloud helpers (max 9) + lead, `lead_pull.sh`, sfx, assemble, captions STYLE=word, checks, send `short_phone_subs.mp4` + upload text, one merge to main, archive helpers.
+
+## Look
+- New place: warm neon city at night after rain. Not the stolen-sun tower city, not a beach. Small bathroom (2, 15 = same camera frame), kitchen (3), sunny crossing (4), elevated station + train (5, 6), dance hall with a glowing floor (7, 14), noodle bar in the rain (8), giant lit suspension bridge (9-13, sunrise in 13), evening street (1).
+- The shadow = a Blocky, flat jet black, no face, with a hat and a thin bright rim so it always reads; always put it against a light or neon background. In 1 it peels off the pavement and stands as tall as a house (hook "wow"). When attached it is a real-looking floor shadow; from shot 2 to 12 ME has NO shadow (turn off `visible_shadow` on every part of me).
+- Me: new narrator look, own colours and one unique item, NOT the stolen-sun mint hoodie boy. Shoulders and knees shake in 12; dance is stiff in 7, awful but happy in 14 while the floor shadow dances perfectly.
+- Last picture: the reflection in the mirror folds clothes into a suitcase while real me stands still with the toothbrush. Reflection = a second Blocky behind the "glass", not a real mirror.

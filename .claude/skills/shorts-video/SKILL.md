@@ -6,7 +6,7 @@ argument-hint: "[topic]"
 
 # Shorts Video (standard process, 2026-12-11)
 
-This is the user's standard Shorts process. The prompt below is the user's Google Doc "12/10/2026 CLAUDE PROMPT" (https://docs.google.com/document/d/12-W1PjHlCC8VxjrVFZxxZ-T8gqZ2n_qt5JcdTxxN3J8/edit), kept word for word. Follow it exactly. The old three.js pipeline is in `LEGACY-THREEJS.md`; use it only if the user asks for it by name.
+This is the user's standard Shorts process. The prompt below is the user's Google Doc "12/10/2026 CLAUDE PROMPT" (https://docs.google.com/document/d/12-W1PjHlCC8VxjrVFZxxZ-T8gqZ2n_qt5JcdTxxN3J8/edit), kept word for word. Follow it exactly.
 
 ## User rules (always)
 - **DEFAULT means the doc explanation + the 4 screenshots + the reference video's build** (user, 2026-12-11): the doc's DEFAULT style explanation (the Step 5 sentence below) AND the 4 screenshots in `reference/default-look-1.png` … `default-look-4.png` AND the look, structure and pipeline of the reference video `out/the-mirror-that-gave-a-village-sunlight/` (Blender toolkit: `blender/BLENDER.md`, `blender/toolkit.py`). When the user types DEFAULT, write the style sheet from that sentence, take the look from those 4 screenshots, attach all 4 to every shot prompt, and build the video the way the reference video was built (only the story changes; any new world, town, item or character is built from scratch with the toolkit). Never use one without the others, and never ask for screenshots again after DEFAULT.
