@@ -1,0 +1,15 @@
+01 F49 If@1 you@3 saw@6 a@8 fishing@11 hook@16 hanging@19 from@23 the@25 sky,@27 would@38 you@40 grab@42 it?@45
+02 F51 I'd@5 like@8 to@10 say@12 no,@16 but@25 this@28 one@30 had@32 100@36 dollars@40 on@46 it,@48
+03 F52 and@4 I'm@5 the@7 guy@9 who@11 missed@14 his@16 own@18 birthday@21 dinner@27 digging@31 a@35 quarter@37 out@41 of@43 a@44 drain.@46
+04 F34 So@4 I@7 grabbed@8 it,@13 and@19 it@20 grabbed@22 me@26 back.@28
+05 F73 Turns@4 out@9 there's@12 a@15 lake@17 on@20 top@22 of@25 the@26 clouds@27 where@38 an@40 old@43 giant@47 fishes@53 from@58 a@60 leaky@62 rowboat.@66
+06 F49 He@3 held@6 me@9 up,@12 squinted,@20 and@32 dropped@34 me@38 in@39 his@40 bucket.@43
+07 F70 It@4 was@5 packed.@9 The@20 mailman@22 had@28 gone@30 for@33 a@35 sandwich,@37 and@45 one@49 lady@51 for@54 a@56 half-price@57 couch.@64
+08 F56 They@4 had@6 a@8 plan:@9 wait@21 till@24 he@26 casts,@28 then@38 slide@42 down@46 the@48 line.@50
+09 F43 But@4 he@5 won't@7 cast@10 without@14 bait,@19 and@26 the@27 mailman@29 ate@35 his.@37
+10 F23 Everybody@4 looked@10 at@13 my@14 hand.@17
+11 F29 It@4 took@6 me@8 until@9 sunset@14 to@20 open@22 it.@25
+12 F53 My@4 100@6 went@11 back@13 on@16 the@18 hook,@19 and@25 down@28 we@31 went,@33 couch@41 included.@45
+13 F38 Halfway@4 home,@10 the@18 mailman@20 handed@26 me@29 a@31 quarter.@32
+14 F51 When@4 I@6 looked@7 up@10 to@12 wave,@14 another@24 hook@30 was@33 hanging@35 behind@39 the@42 giant.@44
+15 F55 This@4 one@7 was@9 as@11 big@14 as@16 a@18 church,@20 with@30 a@32 brand-new@34 boat@40 on@43 it.@45

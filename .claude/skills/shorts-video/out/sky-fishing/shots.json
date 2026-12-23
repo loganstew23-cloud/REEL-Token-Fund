@@ -1,0 +1,137 @@
+[
+ {
+  "text": "If you saw a fishing hook hanging from the sky, would you grab it?",
+  "start": 0.04,
+  "end": 3.78,
+  "cut_in": 0.0,
+  "cut_out": 4.09,
+  "len": 4.09,
+  "frames": 49
+ },
+ {
+  "text": "I'd like to say no, but this one had a hundred dollars on it.",
+  "start": 4.4,
+  "end": 8.14,
+  "cut_in": 4.09,
+  "cut_out": 8.35,
+  "len": 4.26,
+  "frames": 51
+ },
+ {
+  "text": "And I'm the guy who missed his own birthday dinner digging a quarter out of a drain.",
+  "start": 8.56,
+  "end": 12.44,
+  "cut_in": 8.35,
+  "cut_out": 12.72,
+  "len": 4.37,
+  "frames": 52
+ },
+ {
+  "text": "So I grabbed it, and it grabbed me back.",
+  "start": 13.0,
+  "end": 15.3,
+  "cut_in": 12.72,
+  "cut_out": 15.57,
+  "len": 2.85,
+  "frames": 34
+ },
+ {
+  "text": "Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat.",
+  "start": 15.84,
+  "end": 21.46,
+  "cut_in": 15.57,
+  "cut_out": 21.66,
+  "len": 6.09,
+  "frames": 73
+ },
+ {
+  "text": "He held me up, squinted, and dropped me in his bucket.",
+  "start": 21.86,
+  "end": 25.52,
+  "cut_in": 21.66,
+  "cut_out": 25.74,
+  "len": 4.08,
+  "frames": 49
+ },
+ {
+  "text": "It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch.",
+  "start": 25.96,
+  "end": 31.34,
+  "cut_in": 25.74,
+  "cut_out": 31.59,
+  "len": 5.85,
+  "frames": 70
+ },
+ {
+  "text": "They had a plan: wait till he casts, then slide down the line.",
+  "start": 31.84,
+  "end": 36.04,
+  "cut_in": 31.59,
+  "cut_out": 36.25,
+  "len": 4.66,
+  "frames": 56
+ },
+ {
+  "text": "But he won't cast without bait, and the mailman ate his.",
+  "start": 36.46,
+  "end": 39.56,
+  "cut_in": 36.25,
+  "cut_out": 39.84,
+  "len": 3.59,
+  "frames": 43
+ },
+ {
+  "text": "Everybody looked at my hand.",
+  "start": 40.12,
+  "end": 41.52,
+  "cut_in": 39.84,
+  "cut_out": 41.76,
+  "len": 1.92,
+  "frames": 23
+ },
+ {
+  "text": "It took me until sunset to open it.",
+  "start": 42.0,
+  "end": 43.94,
+  "cut_in": 41.76,
+  "cut_out": 44.16,
+  "len": 2.4,
+  "frames": 29
+ },
+ {
+  "text": "My hundred went back on the hook, and down we went, couch included.",
+  "start": 44.38,
+  "end": 48.38,
+  "cut_in": 44.16,
+  "cut_out": 48.61,
+  "len": 4.45,
+  "frames": 53
+ },
+ {
+  "text": "Halfway home, the mailman handed me a quarter.",
+  "start": 48.84,
+  "end": 51.52,
+  "cut_in": 48.61,
+  "cut_out": 51.76,
+  "len": 3.15,
+  "frames": 38
+ },
+ {
+  "text": "When I looked up to wave, another hook was hanging behind the giant.",
+  "start": 52.0,
+  "end": 55.76,
+  "cut_in": 51.76,
+  "cut_out": 55.97,
+  "len": 4.21,
+  "frames": 51
+ },
+ {
+  "text": "This one was as big as a church, with a brand new boat on it.",
+  "start": 56.18,
+  "end": 59.82,
+  "cut_in": 55.97,
+  "cut_out": 60.53,
+  "len": 4.56,
+  "frames": 55
+ }
+]

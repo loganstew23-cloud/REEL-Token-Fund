@@ -1,6 +1,6 @@
 # If You Saw a Fishing Hook Hanging From the Sky, Would You Grab It?
 
-Roblox-style short (`ROBLOX.md`), first person, calm and dry, light emotion. User's pick 2026-12-23. STATUS: script waiting for the user's OK.
+Roblox-style short (`ROBLOX.md`), first person, calm and dry, light emotion. User's pick 2026-12-23. STATUS: APPROVED 2026-12-23 ("Keep the emotion simple, not too much, then your good to build"): only calm / casual / quiet tags, small faces and gestures too.
 What I want: free money, then the way home. Why it is hard: I can't let go of money. Choice: put the hundred back on the hook.
 New place: a golden wheat field with a red barn, then a warm turquoise lake lying on top of peach-coloured clouds (open water, reeds, lily pads; NOT the frozen cloud land of stolen-sun). The hook only ever snags my hoodie, never skin.
 Clues planted: the quarter (3) comes back in 13; the leaky rowboat (5) is why the new boat works as bait in 15. Shot 15 uses the same framing as shot 1, so it loops.
@@ -26,21 +26,21 @@ Clues planted: the quarter (3) comes back in 13; the leaky rowboat (5) is why th
 If you saw a fishing hook hanging from the sky, would you grab it? I'd like to say no, but this one had a hundred dollars on it. And I'm the guy who missed his own birthday dinner digging a quarter out of a drain. So I grabbed it, and it grabbed me back. Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat. He held me up, squinted, and dropped me in his bucket. It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch. They had a plan: wait till he casts, then slide down the line. But he won't cast without bait, and the mailman ate his. Everybody looked at my hand. It took me until sunset to open it. My hundred went back on the hook, and down we went, couch included. Halfway home, the mailman handed me a quarter. When I looked up to wave, another hook was hanging behind the giant. This one was as big as a church, with a brand new boat on it.
 
 ## Voice script
-[calm, curious] If you saw a fishing hook hanging from the sky, would you grab it?
+[calm] If you saw a fishing hook hanging from the sky, would you grab it?
 [casual] I'd like to say no, but this one had a hundred dollars on it.
-[dry] And I'm the guy who missed his own birthday dinner digging a quarter out of a drain.
+[casual] And I'm the guy who missed his own birthday dinner digging a quarter out of a drain.
 [casual] So I grabbed it, and it grabbed me back.
-[calm, a little amazed] Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat.
+[calm] Turns out there's a lake on top of the clouds, where an old giant fishes from a leaky rowboat.
 [quiet] He held me up, squinted, and dropped me in his bucket.
-[dry] It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch.
+[casual] It was packed. The mailman had gone for a sandwich, and one lady for a half-price couch.
 [calm] They had a plan: wait till he casts, then slide down the line.
-[dry] But he won't cast without bait, and the mailman ate his.
+[casual] But he won't cast without bait, and the mailman ate his.
 [quiet] Everybody looked at my hand.
-[dry] It took me until sunset to open it.
-[casual, a little happy] My hundred went back on the hook, and down we went, couch included.
-[soft] Halfway home, the mailman handed me a quarter.
+[casual] It took me until sunset to open it.
+[casual] My hundred went back on the hook, and down we went, couch included.
+[calm] Halfway home, the mailman handed me a quarter.
 [calm] When I looked up to wave, another hook was hanging behind the giant.
-[quiet, slightly uneasy] This one was as big as a church, with a brand new boat on it.
+[quiet] This one was as big as a church, with a brand new boat on it.
 
 ## Upload
 Title: If You Saw a Hook Hanging From the Sky, Would You Grab It?
