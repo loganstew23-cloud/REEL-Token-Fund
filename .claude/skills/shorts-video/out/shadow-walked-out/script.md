@@ -21,6 +21,9 @@ New place: a warm neon city at night after rain (small bathroom, elevated train,
 14. Dance hall: me dance terribly, my shadow on the floor does it perfectly | VO 14
 15. Bathroom again, same frame as shot 2: my shadow is there, but my reflection is putting clothes in a suitcase | VO 15
 
+## Narration
+What would you do if your shadow got up and left? Mine did, on a Tuesday. I was brushing my teeth, and it put on a hat. I figured it'd be home by dinner, so I cooked for two. But you don't miss a shadow until some kid points at your feet and screams. That night I went looking, and there it was, waiting for a train. I nearly yelled. It just looked so happy that I got on behind it. First stop, dancing. I don't dance. My shadow, it turns out, is incredible. Then noodles with friends, at a place I've been meaning to try for years. After that it climbed a bridge, and that's where it lost me. I can't do heights. So I hugged a pole, until it looked down. It didn't run. It moved over, and patted the spot next to it. My knees shook the whole way up. The sun came up, and there it was, back at my feet. Now I go dancing every Tuesday, and I'm awful. My shadow doesn't mind. It's my reflection that's started packing.
+
 ## Voice script
 [calm, curious] What would you do if your shadow got up and left?
 [casual] Mine did, on a Tuesday. I was brushing my teeth, and it put on a hat.

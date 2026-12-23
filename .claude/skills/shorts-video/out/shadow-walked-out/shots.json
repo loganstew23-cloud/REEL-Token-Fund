@@ -1,0 +1,137 @@
+[
+ {
+  "text": "What would you do if your shadow got up and left?",
+  "start": 0.12,
+  "end": 2.68,
+  "cut_in": 0.0,
+  "cut_out": 2.97,
+  "len": 2.97,
+  "frames": 36
+ },
+ {
+  "text": "Mine did, on a Tuesday. I was brushing my teeth, and it put on a hat.",
+  "start": 3.26,
+  "end": 7.5,
+  "cut_in": 2.97,
+  "cut_out": 7.75,
+  "len": 4.78,
+  "frames": 57
+ },
+ {
+  "text": "I figured it'd be home by dinner, so I cooked for two.",
+  "start": 8.0,
+  "end": 10.74,
+  "cut_in": 7.75,
+  "cut_out": 10.97,
+  "len": 3.22,
+  "frames": 39
+ },
+ {
+  "text": "But you don't miss a shadow until some kid points at your feet and screams.",
+  "start": 11.2,
+  "end": 15.02,
+  "cut_in": 10.97,
+  "cut_out": 15.32,
+  "len": 4.35,
+  "frames": 52
+ },
+ {
+  "text": "That night I went looking, and there it was, waiting for a train.",
+  "start": 15.62,
+  "end": 19.28,
+  "cut_in": 15.32,
+  "cut_out": 19.55,
+  "len": 4.23,
+  "frames": 51
+ },
+ {
+  "text": "I nearly yelled. It just looked so happy that I got on behind it.",
+  "start": 19.82,
+  "end": 23.78,
+  "cut_in": 19.55,
+  "cut_out": 24.01,
+  "len": 4.46,
+  "frames": 54
+ },
+ {
+  "text": "First stop, dancing. I don't dance. My shadow, it turns out, is incredible.",
+  "start": 24.24,
+  "end": 29.88,
+  "cut_in": 24.01,
+  "cut_out": 30.13,
+  "len": 6.12,
+  "frames": 73
+ },
+ {
+  "text": "Then noodles with friends, at a place I've been meaning to try for years.",
+  "start": 30.38,
+  "end": 33.98,
+  "cut_in": 30.13,
+  "cut_out": 34.29,
+  "len": 4.16,
+  "frames": 50
+ },
+ {
+  "text": "After that it climbed a bridge, and that's where it lost me. I can't do heights.",
+  "start": 34.6,
+  "end": 39.16,
+  "cut_in": 34.29,
+  "cut_out": 39.47,
+  "len": 5.18,
+  "frames": 62
+ },
+ {
+  "text": "So I hugged a pole, until it looked down.",
+  "start": 39.78,
+  "end": 42.18,
+  "cut_in": 39.47,
+  "cut_out": 42.43,
+  "len": 2.96,
+  "frames": 36
+ },
+ {
+  "text": "It didn't run. It moved over, and patted the spot next to it.",
+  "start": 42.68,
+  "end": 46.46,
+  "cut_in": 42.43,
+  "cut_out": 46.67,
+  "len": 4.24,
+  "frames": 51
+ },
+ {
+  "text": "My knees shook the whole way up.",
+  "start": 46.88,
+  "end": 48.62,
+  "cut_in": 46.67,
+  "cut_out": 48.85,
+  "len": 2.18,
+  "frames": 26
+ },
+ {
+  "text": "The sun came up, and there it was, back at my feet.",
+  "start": 49.08,
+  "end": 52.4,
+  "cut_in": 48.85,
+  "cut_out": 52.66,
+  "len": 3.81,
+  "frames": 46
+ },
+ {
+  "text": "Now I go dancing every Tuesday, and I'm awful.",
+  "start": 52.92,
+  "end": 55.82,
+  "cut_in": 52.66,
+  "cut_out": 56.06,
+  "len": 3.4,
+  "frames": 41
+ },
+ {
+  "text": "My shadow doesn't mind. It's my reflection that's started packing.",
+  "start": 56.3,
+  "end": 59.82,
+  "cut_in": 56.06,
+  "cut_out": 60.53,
+  "len": 4.47,
+  "frames": 54
+ }
+]

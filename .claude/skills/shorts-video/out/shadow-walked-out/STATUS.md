@@ -11,3 +11,4 @@
 - The shadow = a Blocky, flat jet black, no face, with a hat and a thin bright rim so it always reads; always put it against a light or neon background. In 1 it peels off the pavement and stands as tall as a house (hook "wow"). When attached it is a real-looking floor shadow; from shot 2 to 12 ME has NO shadow (turn off `visible_shadow` on every part of me).
 - Me: new narrator look, own colours and one unique item, NOT the stolen-sun mint hoodie boy. Shoulders and knees shake in 12; dance is stiff in 7, awful but happy in 14 while the floor shadow dances perfectly.
 - Last picture: the reflection in the mirror folds clothes into a suitcase while real me stands still with the toothbrush. Reflection = a second Blocky behind the "glass", not a real mirror.
+- 2026-12-23 voice (Brian, 60.5 s), shots.json, words.json, words_by_shot.txt done. NEXT: world.py + hook shot 01.

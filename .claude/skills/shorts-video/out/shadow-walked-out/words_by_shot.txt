@@ -1,0 +1,15 @@
+01 F36 What@2 would@4 you@7 do@10 if@13 your@15 shadow@18 got@23 up@25 and@27 left?@29
+02 F57 Mine@4 did,@8 on@13 a@15 Tuesday.@16 I@28 was@28 brushing@31 my@35 teeth,@38 and@44 it@45 put@47 on@49 a@51 hat.@52
+03 F39 I@4 figured@6 it'd@10 be@11 home@13 by@16 dinner,@19 so@26 I@28 cooked@29 for@32 two.@34
+04 F52 But@4 you@6 don't@7 miss@10 a@13 shadow@15 until@20 some@24 kid@28 points@31 at@34 your@36 feet@38 and@40 screams.@43
+05 F51 That@5 night,@7 I@10 went@12 looking,@14 and@23 there@25 it@27 was,@29 waiting@37 for@41 a@43 train.@44
+06 F54 I@4 nearly@6 yelled.@12 It@22 just@24 looked@27 so@30 happy@34 that@39 I@40 got@42 on@44 behind@46 it.@50
+07 F73 First@4 stop,@7 dancing.@15 I@27 don't@28 dance.@31 My@42 shadow,@45 it@51 turns@52 out,@56 is@61 incredible.@63
+08 F50 Then@4 noodles@7 with@11 friends@13 at@22 a@23 place@25 I've@28 been@29 meaning@32 to@35 try@37 for@40 years.@42
+09 F62 After@5 that,@9 it@11 climbed@13 a@17 bridge,@19 and@28 that's@30 where@33 it@34 lost@36 me.@40 I@48 can't@50 do@53 heights,@55
+10 F36 so@5 I@7 hugged@9 a@12 pole@13 until@22 it@25 looked@27 down.@30
+11 F51 It@4 didn't@6 run.@10 It@19 moved@22 over@26 and@31 patted@34 the@37 spot@39 next@43 to@46 it.@47
+12 F26 My@4 knees@6 shook@10 the@14 whole@16 way@19 up.@22
+13 F46 The@4 sun@6 came@10 up,@13 and@20 there@21 it@23 was,@25 back@34 at@36 my@38 feet.@40
+14 F41 Now@4 I@7 go@8 dancing@11 every@16 Tuesday,@19 and@28 I'm@30 awful.@35
+15 F54 My@4 shadow@6 doesn't@10 mind.@14 It's@22 my@24 reflection@26 that@34 started@37 packing.@41
