@@ -17,7 +17,7 @@ def arm(c, side, target, pole=(0, 0, -1), grip=.88):
 
 def quarter(r=.15, name='Quarter'):
     """Big shiny silver quarter: '25' on both faces, reeded edge, round rim. Faces -Y."""
-    e = B.empty(name); Sv, D, R_ = M('QuarS', '#dfe8f6', .22, .75), M('QuarD', '#4a5f8c', .4, .3), M('QuarR', '#f8fbff', .15, .8); T.cyl(name + 'c', r, r, r * .20, (0, 0, 0), Sv, seg=64, rot=(rad(90), 0, 0)).parent = e
+    e = B.empty(name); Sv, D, R_ = M('QuarS', '#d3e0f5', .28, .55, emit=.03), M('QuarD', '#4a5f8c', .4, .3), M('QuarR', '#f8fbff', .15, .8); T.cyl(name + 'c', r, r, r * .20, (0, 0, 0), Sv, seg=64, rot=(rad(90), 0, 0)).parent = e
     for sd in (-1, 1):
         bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=False, segments=8, radius1=1, radius2=1, depth=1); bm.free()
         pts = [(math.cos(a) * r * .93, sd * r * .105, math.sin(a) * r * .93) for a in [k * math.tau / 48 for k in range(49)]]; W.sweep(name + 'r', pts, r * .055, R_, 8, e)
@@ -31,6 +31,11 @@ def float_step(z, name='Step', r=.26, parent=None, c='#ff3f4a'):
     for sg, m in ((1, M('BobR' + c, c, .2)), (-1, M('BobW', '#fffaf0', .15))):
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z * sg < -.01], context='VERTS'); T.mesh_obj(f'{name}{sg}', bm, m, smooth=True).parent = e
     T.cyl(name + 'b', 1.02, 1.02, .16, (0, 0, 0), M('BobB', '#2a2a48', .3), seg=40).parent = e; T.cyl(name + 'k', .14, .10, .5, (0, 0, 1.1), M('BobW', '#fffaf0', .15), seg=14).parent = e; return e
+
+def step(p, sx, c='#ff3f4a', w=.78):
+    """A rider's foot plank: sticks out from the line at p to side sx, top z = p.z, on a brace and a small float."""
+    p = Vector(p); Wd = W.two('StepW', '#d99a56', '#b97a3c', 6, .7); B.rbox('Step', (w, .56, .06), p + Vector((sx * (w / 2 - .07), 0, -.03)), Wd, None, .02); B.rbox('StepE', (.05, .57, .07), p + Vector((sx * (w - .07), 0, -.03)), M('StepC' + c, c, .5), None, .02)
+    W.sweep('Brace', [p + Vector((sx * (w - .20), 0, -.05)), p + Vector((0, 0, -.42))], .024, Wd, 8); f = float_step(0, 'Fl', .15, None, c); f.location = p + Vector((0, 0, -.40)); return f
 
 def gull(name, F, path, s=1.0, per=7.0, ph=0.0):
     """White gull that really flaps. path(f) -> (x, y, z); it looks along its way. s = 1 -> 1.6 m wing span."""
