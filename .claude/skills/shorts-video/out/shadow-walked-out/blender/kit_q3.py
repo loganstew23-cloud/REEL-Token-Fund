@@ -11,7 +11,7 @@ EDGE = -W.TY - 1.8                                         # front (-Y) edge of 
 SEAT_SHADE = Vector((.95, EDGE + .17, W.TOP.z))            # where the shadow sits at the end of shot 11
 SEAT_ME = Vector((2.10, EDGE + .17, W.TOP.z))              # the free, warm place next to it (+X side)
 SEAT_OLD = Vector((1.85, EDGE + .17, W.TOP.z))              # shadow in shot 10 and at the start of 11, before it moves over
-GULL_TOP = Vector((3.55, -W.TY - .55, W.TOP.z))           # the sleeping gull
+GULL_TOP = Vector((3.25, -W.TY - .55, W.TOP.z))           # the sleeping gull
 
 def own(objs, e):
     for o in objs: o.parent = e
@@ -40,7 +40,9 @@ def dress_top(F=60, lamps=True, sleeping=True):
     for x in (-7.8, -4.4, 4.4, 7.8): L.append(((.9, 3.64, .05), (x, -W.TY, z + .02), Dk))           # splice plates over the top
     for x in (-7.8, -4.4, 4.4, 7.8): L.append(((.9, .05, 2.2), (x, y0 - .02, z - 1.2), Dk))
     L += [((19.0, .16, .10), (0, y1 - .08, z + .05), Tm), ((19.0, .06, .14), (0, y0 - .02, z - .26), Tm), ((19.0, .06, .14), (0, y0 - .02, z - 2.1), Tm)]
-    W.put(W.boxes('Q3Plates', L), (0, 0, 0))
+    L += [((.14, .10, 1.72), (-9.1 + k * 1.3, y0 - .04, z - 1.18), R) for k in range(15)]             # ribs on the front face, warm bulbs under the lower trim
+    W.put(W.boxes('Q3Plates', L), (0, 0, 0)); bb = W._once('Q3_beambulb', lambda: [T.sphere('b', .07, (0, -.06, -.09), B.glow('BrBulb', '#ffd070', 2.4), seg=12, ring=8), T.cyl('c', .045, .045, .08, (0, -.06, 0), Dk, seg=8)])
+    for k in range(15): W.put(bb, (-9.1 + k * 1.3 + .65, y0 - .05, z - 2.2))
     rv = W._once('Q3_rivet', lambda: [T.sphere('r', .045, (0, 0, 0), Rv, (1, 1, .55), 8, 5)])
     for x in (-7.8, -4.4, 4.4, 7.8):
         for q in (-.34, .34):
@@ -61,7 +63,7 @@ def dress_top(F=60, lamps=True, sleeping=True):
 # ==================================================================================== THE BRIDGE WITH A NEAR FOOT
 FOOT_Y = -312.5                                           # here the cable's upper side meets the deck
 SL = math.atan(.80); DIR = Vector((0, math.cos(SL), math.sin(SL)))     # up the side-span cable
-POST = Vector((7.35, -314.6, W.DECK))                     # the lamp post I hug in 9 and 10
+POST = Vector((7.62, -314.25, W.DECK))                     # the lamp post I hug in 9 and 10
 def ctop(d, dx=0.0, side=1):
     """Point ON TOP of the +X side-span cable, d metres (along Y) up from its foot."""
     return Vector((side * W.CX + dx, FOOT_Y + d, W.DECK + .80 * d - .04))
@@ -75,11 +77,11 @@ def bridge(F=60, bulbs=True, cars=True, shore=True):
         for s_ in (-1, 1): P_.append(T.box('pier', (3, 5, D + 4), (s_ * 7, y, (D - 6) / 2 - 1), R))
         P_.append(T.box('pc', (19, 5.4, 3), (0, y, D - 3.6), Tm))
     W.put(W.join(P_, 'Q3Deck'), (0, 0, 0))
-    for s_ in (-1, 1): T.tube('mcf', [W.cable(y, s_) for y in (-299.5, -306, -312.6)], .62, W.two('BrCable', '#e85a3c', '#ff7a4a', 1.4, .45)); W.put(W._once('Q3_anchor', lambda: [B.rbox('a', (1.62, 2.6, .55), (0, 0, .2), Tm, None, .10), B.rbox('b', (1.50, .34, 1.62), (0, .95, .62), Dk, None, .10), B.rbox('b2', (1.56, .10, 1.68), (0, .72, .62), Tm, None, .04)]), (s_ * W.CX, FOOT_Y + .45, D - .28))
+    for s_ in (-1, 1): T.tube('mcf', [W.cable(y, s_) for y in (-299.5, -306, -310, -314.5)], .62, W.two('BrCable', '#e85a3c', '#ff7a4a', 1.4, .45)); W.put(W._once('Q3_anchor', lambda: [B.rbox('a', (1.62, 2.6, .55), (0, 0, .2), Tm, None, .10), B.rbox('b', (1.50, .34, 1.62), (0, .95, .62), Dk, None, .10), B.rbox('b2', (1.56, .10, 1.68), (0, .72, .62), Tm, None, .04)]), (s_ * W.CX, FOOT_Y + .45, D - .28))
     pm = post_mesh()
     for k in range(9): [W.put(pm, (s_ * POST.x, POST.y - 24 * k, D), (0, 0, rad(90 if s_ > 0 else -90)), 1.0) for s_ in (-1, 1)]
     bl = bpy.data.meshes.get('P_bulb')
-    if bl: [W.put(bl, (s_ * 8.8, -310 - k * 8, D + .6), (0, 0, 0), 1.0) for k in range(28) for s_ in (-1, 1)]
+    if bl: [W.put(bl, (s_ * 8.8, -307.6 - (k > 0) * 2.4 - k * 8, D + .6), (0, 0, 0), 1.0) for k in range(28) for s_ in (-1, 1)]
     if cars:
         r = random.Random(9)
         for k in range(12): y = -330 - k * 24 + r.uniform(-6, 6); s_ = r.choice((-1, 1)); c = W.car(s_ * 3.2, y, 0 if s_ < 0 else 180, k + 3, D + .1); [(setattr(c, 'location', (s_ * 3.2, y + s_ * .55 * f, D + .1)), c.keyframe_insert('location', frame=f)) for f in (-1, F + 4)]; W.H.setdefault('linear', []).append(c)
@@ -107,8 +109,8 @@ def climb(c, f0, f1, d0, d1, dx=0.0, per=9.0, ph0=.1, over=None, sc=1.0, duty=.6
     return c
 def hug(c, f, post=POST, rz=0, z=.0, expr=None, shake=0.0, head=(0, 28, 0), up=0.0, s=1.0, **over):
     """Cling to a thin post: it stands .30 m in front of my chest; arms cross behind it, legs wrapped round it, feet off the ground by z."""
-    q = Vector((math.sin(rad(rz)), -math.cos(rad(rz)), 0)) * (.86 * c.U * s); c.root.location = Vector((post.x, post.y, post.z + z)) - q; c.root.rotation_euler = (0, 0, rad(rz))
-    p = dict(la=(74 + shake, -14, 0), ra=(66 - shake, -14, 0), le=44, re=44, ll=(58, 14), rl=(50, 14), lk=66, rk=60, head=head, body=(4 + shake * .4, shake, 0), lift=up); p.update(over); c.pose(**p); c.key(f)
+    q = Vector((math.sin(rad(rz)), -math.cos(rad(rz)), 0)) * (.78 * c.U * s); c.root.location = Vector((post.x, post.y, post.z + z)) - q; c.root.rotation_euler = (0, 0, rad(rz))
+    p = dict(la=(82 + shake, 0, -40), ra=(68 - shake, 0, -40), le=26, re=26, ll=(74, 16), rl=(62, 16), lk=86, rk=74, head=head, body=(4 + shake * .4, shake, 0), lift=up); p.update(over); c.pose(**p); c.key(f)
     if expr: c.face(f, expr)
     return c
 def one_eye(c):
@@ -129,3 +131,20 @@ def dust(loc, f, n=6, s=.09, seed=1, c='#ffd9b0'):
     for k in range(n):
         a = r.uniform(0, math.tau); o = W.put(D_, loc); d = Vector((math.cos(a), math.sin(a) * .6, .35)) * r.uniform(.16, .34); q = s * r.uniform(.5, 1); o.visible_shadow = False
         for ff, t, z in ((-1, 0, .0001), (f - .2, 0, .0001), (f + .6, .45, q), (f + 2.6, .85, q * .8), (f + 5.5, 1, .0001)): o.location = Vector(loc) + d * t; o.scale = (z,) * 3; o.keyframe_insert('location', frame=ff); o.keyframe_insert('scale', frame=ff)
+def lone_arm(c, side='R'):
+    """Only one arm of a shadow person (reaching in from outside the frame) + a thumb so the hand reads as open. key(f, shoulder, hand, roll) aims it: world points."""
+    keep = set(c.sh[side].children_recursive); U = c.U; ink = W._ink(); sx = 1 if side == 'L' else -1
+    for o in c.root.children_recursive:
+        if o.type in ('MESH', 'CURVE') and o not in keep: o.hide_render = True
+    B.rbox('q3up', (.94 * U, .94 * U, 3.0 * U), (0, 0, 1.45 * U), ink, c.sh[side], .08 * U); B.rbox('q3upr', (.94 * U + .034, .94 * U + .034, 3.0 * U), (0, 0, 1.45 * U), c.rimmat, c.sh[side], .10 * U)
+    for nm, (w, d, h), lc, ry in (('th', (.34, .36, .62), (sx * -.60, 0, -.88), 34), ('f1', (.25, .34, .60), (-.31, 0, -1.28), 7), ('f2', (.25, .34, .70), (0, 0, -1.32), 0), ('f3', (.25, .34, .60), (.31, 0, -1.28), -7)):
+        for k, m in ((0, ink), (.036, c.rimmat)):
+            o = B.rbox('q3' + nm, (w * U + k, d * U + k, h * U + k), tuple(x * U for x in lc), m, c.el[side], .09 * U, (0, rad(ry * (-sx if nm == 'th' else 1)), 0))
+            if k: o.visible_shadow = False
+    for o in bpy.data.objects:
+        if o.name.startswith('q3upr'): o.visible_shadow = False
+    def key(f, sh, to, roll=0, bend=6):
+        c.root.location = (0, 0, 0); c.pose(**({'re': bend} if side == 'R' else {'le': bend})); c.rig.matrix_world = Matrix(); bpy.context.view_layer.update(); p = c.sh[side].matrix_world.translation.copy()
+        v = (Vector(to) - Vector(sh)).normalized(); R = v.to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(rad(roll), 4, 'Z'); mw = Matrix.Translation(sh) @ R @ Matrix.Translation(-p)
+        prev = c.rig.rotation_euler.copy(); c.rig.location = mw.translation; c.rig.rotation_euler = mw.to_euler('XYZ', prev); c.key(f); [c.rig.keyframe_insert(q, frame=f) for q in ('location', 'rotation_euler')]
+    return key
