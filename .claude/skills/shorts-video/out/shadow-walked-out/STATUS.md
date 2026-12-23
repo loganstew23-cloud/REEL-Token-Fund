@@ -22,3 +22,4 @@
 - 06:33 UTC q4 done: 13 (hair + roof glare fixed by lead), 14, 15 final and merged. Helpers G session_01CmyU1mrVkK1azfy4ReXzZH, H session_01CmyU1pjHVdfwGoaPQ78qti, I session_01CmyU1qLvNA2RVzXsRbgdQd. Still building: q1 (finishing), q2 06, q3 09.
 - 06:40 UTC q1 done + merged (02-04 final; no change after they were handed out). 09 merged, looks great. 06 looks good (code merged; q2 has not handed back yet). Left: q2 + q3 final reports, then handoff.
 - 06:45 UTC q3 done + merged (09-12 final, pat in 11 checked close: reads as touching). Watch in 12: fast knee shake was only checked in stills, look at its motion after rendering. Only q2's final report is missing (06, 08 stills).
+- 06:35 UTC q2 done + merged. ALL 15 shots final, build test ok. W.finish now sets steady speed for rain/cars/ball. Handed over to part 4: .claude/HANDOFF.md.
