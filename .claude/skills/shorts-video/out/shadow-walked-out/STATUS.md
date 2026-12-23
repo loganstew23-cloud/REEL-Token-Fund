@@ -36,3 +36,4 @@
 - 07:05 UTC 14 full. F 13 (48-93). NEXT in the queue: 03 (2-40), 03 (41-79).
 - 07:10 UTC 06 (2-55) in. D 03 (2-40). NEXT in the queue: 03 (41-79).
 - 07:12 UTC 06 full. C 03 (41-79). Queue empty: next free helper takes the tail of 10 (50-73).
+- 07:13 UTC 13 (48-93) in. F 10 (44-73).
