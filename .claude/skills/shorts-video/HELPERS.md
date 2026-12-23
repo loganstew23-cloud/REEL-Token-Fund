@@ -2,8 +2,8 @@
 
 Use both on every Short, without being asked (user: "always there to help you and I produce these videos faster").
 
-## 1. Build agents (write the shots): 4 in parallel, in this session
-`.claude/agents/shorts-render.md`, launched 4 times at once with the Agent tool (q1..q4), one contiguous quarter of the shots each
+## 1. Build agents (write the shots): 6 in parallel (user 2026-12-23; was 4), in this session
+`.claude/agents/shorts-render.md`, launched 6 times at once with the Agent tool (q1..q6), one contiguous sixth of the shots each
 (see RENDER.md for the split). Give each: its shot range, `out/<slug>/AGENT_BRIEF.md`, `prompts.md`, `script.md`, `shots.json`,
 the approved look frames. They write `out/<slug>/blender/shotNN.py`, test key frames (one Blender at a time each), fix flaws, hand back.
 They share this machine's 4 CPUs, so they build and test; they do NOT render the full animation.
@@ -21,13 +21,13 @@ asking; one merge to main at delivery (user: "I just want the final results to a
 5. After the merge, push the session branch (render helpers clone it), then `git worktree remove <path>` and `git branch -d <agent branch>`.
    Each worktree is a full checkout of the tracked files (repo ~1.6 GB with history): remove them promptly to save disk.
 
-## 2. Cloud render helpers (render the frames): 3 extra machines
+## 2. Cloud render helpers (render the frames): 8 extra machines (user 2026-12-23; was 3)
 Each helper is a separate cloud session with its own CPUs (~3x faster than this container). Commit + push the shot scripts first,
 then call `mcp__claude-code-remote__create_session` once per helper with:
 - `source_url` = this repo, `source_revision` = the session branch, `outcome_branch` = `claude/frames-<a..i>` (9 fixed branches, reused by every video: a cloud session cannot delete branches, so never make new names)
 - `model` = `sonnet` (it only runs commands), `tags` = `["<slug>-render"]`
 - `prompt` = the template below with SHOTS / COUNTS / BRANCH filled in.
-Split the shots so every machine (3 helpers + this session) gets about the same number of frames (frames = round(len*12)*2).
+Start rendering each shot as soon as the lead has approved it, do not wait for the rest. Split the shots so every machine (8 helpers + this session) gets about the same number of frames (frames = round(len*12)*2).
 A heavy shot can be split across machines with `FRANGE=lo-hi` (see the template's slice variant).
 
 Collect: when a helper reports (or `git ls-remote origin 'refs/heads/claude/frames-*'` shows its branch),

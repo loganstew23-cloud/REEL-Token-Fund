@@ -9,4 +9,4 @@
 
 ## Shorts videos
 Use the `shorts-video` skill. ROBLOX style: read its `ROBLOX.md` first.
-Always split the build: 4 `shorts-render` agents write the shots (one quarter each), then cloud render helpers + this session render the frames (`RENDER.md`, `HELPERS.md`).
+Always split the build: 6 `shorts-render` agents write the shots (one sixth each), then 8 cloud render helpers + this session render the frames (`RENDER.md`, `HELPERS.md`).
