@@ -19,6 +19,7 @@ for j, p in enumerate(c.near + [c.mail]):
     if j % 2 == 0: Q.hold(p, 9 + k, head=(0, yaw, 0)); Q.hold(p, 13 + k * .5, head=(20, yaw * .8, 8)); p.face(12 + k * .5, 'sleep'); Q.hold(p, 18.5 + k * .3, head=(20, yaw * .8, 8)); p.face(20 + k * .3, 'smile'); Q.hold(p, 21.5 + k * .3, head=(-3, yaw, 0))
     else: Q.hold(p, 10 + k, head=(0, yaw, 0)); Q.hold(p, 14 + k, head=(2, yaw * .9, -9)); p.face(12 + k, 'meh'); Q.hold(p, 20 + k * .3, head=(-2, yaw, 0)); p.face(20.5 + k * .3, 'smile')
 for f in range(1, F + 4): v = W.sm(4, 15, f); W.state(f, night=v); W.sun(f, 44 - 30 * v, -34); Q.dusk(c, f, v); Q.lamp(c.lamps, f, W.sm(10, 15, f)); Q.pool(sp, f, (0 + 15 * W.sm(3, 14.5, f), -1 + 17 * W.sm(3, 14.5, f)), 10.5)
+for f, v in ((-2, .06), (1, .06), (4.5, .6), (F + 4, .6)): sp.data.spot_blend = v; sp.data.keyframe_insert('spot_blend', frame=f)      # soft edge while it moves: a hard one crosses me in one frame = a light switch
 # ---- me
 m = W.me(); Q.fingers(m, 'L'); n = Q.note(.60, F=F, amp=.12)
 from mathutils import Euler

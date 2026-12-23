@@ -7,7 +7,7 @@
 - User 2026-12-23: 6 build agents + 8 helpers from the NEXT video on (written into the skill); this video stays as it is.
 - Shot 01 frames in and checked (98, good).
 - DONE and merged: 05-08 (q2), key frames looked at by the lead, good.
-- DONE and reviewed: 09-12 (11 fixed: heads at the cut from 10, note lies in the hand). Helper c also got 12, 10; the lead renders 11, 09 on its own machine (new lead session_01CmyU1rJYWtuDNyjHB4gctY). Frames in and checked: 01-04, 13, 14. Helper e also got 09 frames 45-87 (after 08).
+- DONE and reviewed: 09-12 (11 fixed: heads at the cut from 10, note lies in the hand). Helper c also got 12, 10; the lead renders 11, 09 on its own machine (new lead session_01CmyU1rJYWtuDNyjHB4gctY). Frames in and checked: 01-05, 13-15. 11 re-renders on helper a (rim shadow made soft; old frames in tmp/old). 09: lead does 2-44, helper e 45-66, helper a 67-87.
 - RENDERING, 5 cloud helpers (branch claude/frames-<x>): a = 04, then 05 (session_01CmyU1nJatU6CTF2Ah7bFys) | b = 15, then 06 (session_01CmyU1nt5HQAtsDaVDHP4KZ) | c = 13, 14, then free (session_01CmyU1nzcgX1xLWewqxuoPr) | d = 02, then 07 (session_01CmyU1rDh4pcjQosZ7rt1BR) | e = 03, then 08 (session_01CmyU1og7ibcXDpvBJARUTa).
 - NEXT: review + merge, helpers + lead render (`HELPERS.md`), sfx, assemble, captions `CRF=20 STYLE=word`, checks, send, one merge to main.
 ## Look
