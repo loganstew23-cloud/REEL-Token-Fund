@@ -5,13 +5,19 @@
 # and a shallow fetch in the main clone would harm later merges.
 set -e
 V=$1; BR=$2; SK=$(cd "$(dirname "$0")/.." && pwd); ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
-REL=$(realpath --relative-to="$ROOT" "$SK/$V"); C=${FRAMES_CLONE:-$HOME/.cache/frames-clone}
-[ -d "$C/.git" ] || git clone -q --filter=blob:none --depth=1 --no-checkout --single-branch --branch "$BR" "$(git remote get-url origin)" "$C"
+REL=$(realpath --relative-to="$ROOT" "$SK/$V"); C=$HOME/.cache/frames-clone/${BR##*/}; mkdir -p "$(dirname "$C")"   # one clone per branch: lead_pull fetches them side by side with FETCH_ONLY=1
+[ -d "$C/.git" ] || git clone -q -c gc.auto=0 -c maintenance.auto=false --filter=blob:none --depth=1 --no-checkout --single-branch --branch "$BR" "$(git remote get-url origin)" "$C"
 git -C "$C" -c gc.auto=0 -c maintenance.auto=false fetch -q --depth=1 --filter=blob:none origin "$BR"
-n=0; rm -rf "$C/.claude"
-if git -C "$C" ls-tree -r --name-only FETCH_HEAD "$REL/renders/tmp/" | grep -q '/f_[0-9]*\.jpg$'; then
-  git -C "$C" checkout -q FETCH_HEAD -- "$REL/renders/tmp"
-  for f in $(cd "$C" && find "$REL/renders/tmp" -name 'f_*.jpg' -size +0); do
+P="$REL/renders/tmp"; H=$(git -C "$C" rev-parse FETCH_HEAD)
+if [ "$(cat "$C/.git/out" 2>/dev/null)" != "$H" ]; then
+  rm -rf "$C/.claude"
+  git -C "$C" ls-tree -r --name-only "$H" "$P/" | grep -q '/f_[0-9]*\.jpg$' && git -C "$C" checkout -q "$H" -- "$P"
+  echo "$H" > "$C/.git/out"
+fi
+[ -n "$FETCH_ONLY" ] && exit 0
+n=0
+if [ -d "$C/$P" ]; then
+  for f in $(cd "$C" && find "$P" -name 'f_*.jpg' -size +0); do
     if [ ! -s "$f" ]; then mkdir -p "$(dirname "$f")"; cp "$C/$f" "$f"; n=$((n+1)); fi
   done
 fi
