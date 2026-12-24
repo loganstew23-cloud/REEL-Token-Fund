@@ -31,3 +31,7 @@ llama_cache
 !.claude/skills/
 !.claude/hooks/
 !.claude/HANDOFF.md
+
+# made again in 3 s by blender/mix_sfx.py
+.claude/skills/shorts-video/out/*/mix.wav
+.claude/skills/shorts-video/out/*/sfx_only.wav
