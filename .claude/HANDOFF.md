@@ -1,48 +1,54 @@
-# Handoff: Sky Fishing short (part 3 -> part 4), 2026-12-23
+# Handoff: Cow King short (part 1 -> part 2), 2026-12-24
 
 ## 1. Goal
-A Roblox-style Short (9:16, 60.5 s, 15 shots): "If You Saw a Fishing Hook Hanging From the Sky, Would You Grab It?". Slug `sky-fishing`.
-User's last request for the video, word for word: "Keep the emotion simple, not too much, then your good to build". Later, in render chat a: "Okay do 6 for the build and 8 for the render in the future, they don't need to work on this current video".
+A Roblox-style Short (9:16, 61.8 s, 15 shots, Jamaican voice): "If a Cow Was Elected King of the Sky, Would You Bow?". Slug `cow-king`.
+User, word for word: "10. Have it in a jamaican voice" (picked idea 10 from a list), "Just do uncle rio", then after script + voice: **"Yes build"**.
 
 ## 2. Where it stands
-`D` = `.claude/skills/shorts-video/out/sky-fishing/`. Branch `claude/nifty-archimedes-8i8tny`, pushed, not merged to main.
-- Shot 01: built, all 98 final frames checked, good (on claude/frames-a; pull them again on a new machine).
-- Shots 02-08, 13-15: built, stills looked at by the lead, merged, rendering on helpers.
-- Shots 09-12: built by agent q3, copied into the branch, NOT reviewed, NOT rendering. The agent was on its last stills (shot 12) when this chat ended.
-- Sounds: `D/sfx.json` + `D/sfx/*.mp3` done; checked by numbers only, nobody has listened to them or to `voice.mp3`. `mix.wav` is gitignored: make it again.
-- User has seen one picture (shot 01), no reaction yet.
+`S` = `.claude/skills/shorts-video/`, `D` = `S/out/cow-king/`. Branch `claude/nifty-archimedes-8i8tny` (session branch, pushed; last video already merged to main).
+- Done and approved: `D/script.md`, `D/voice.mp3` (Uncle Rio, matches the script). Done: `D/shots.json` (merged, 15 shots), `D/words.json`, `D/words_by_shot.txt`.
+- Not started: `prompts.md`, `blender/world.py`, `CONTRACT.md`, `AGENT_BRIEF.md`, shot 01, sounds, everything after. No code written yet.
+- Previous video `sky-fishing` is finished and sent; no feedback from the user yet. If they ask for a change, `out/sky-fishing/STATUS.md`.
 
 ## 3. Next step
-1. If `/opt/bpy/bin/python` is missing: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`.
-2. Review 09-12: look at `D/renders/shot{09,10,11,12}-{a,b,c}.jpg`. Render missing or old ones: `cd D/blender && RTHREADS=2 /opt/bpy/bin/python shot12.py -- c 50 10`. Also test 2 in-between frames of shot 12. Check: word timing (`D/prompts.md`), `D/CONTRACT.md` layout, 10's last frame = 11's first frame, 12's riders match `shot13-a.jpg` (planks, floats, couch sling, same order and sides), simple faces. Fix faults yourself, commit, push.
-3. Send 09-12 to helpers with `send_message` (fetch + merge the session branch, same steps, push to the same branch): c gets 12 (106 frames) and 10 (46); the next free ones get 09 (86) and 11 (58).
-4. Every time a helper reports: `cd .claude/skills/shorts-video && bash scripts/lead_pull.sh sky-fishing`, then look at each `D/renders/tmp/chk/chk_shotNN.jpg`.
-5. When all 15 are full: `python3 blender/mix_sfx.py out/sky-fishing`, `python3 blender/assemble.py out/sky-fishing`, `CRF=20 STYLE=word python3 scripts/subtitles.py out/sky-fishing`, check, send `short_phone_subs.mp4` + the upload text from `D/script.md`, one merge to main, archive the helpers.
+1. Read `S/ROBLOX.md`, `S/HELPERS.md`, `D/script.md`, `D/words_by_shot.txt`; templates: `S/out/sky-fishing/{CONTRACT,AGENT_BRIEF,prompts}.md` and its `blender/world.py` docstring + `shot01.py` (structure). `/opt/bpy/bin/python` missing on a new machine: `bash S/scripts/setup_blender.sh`.
+2. Write `D/blender/world.py`. Load sky-fishing's `world.py` as a module (same importlib trick it uses for the older kits) and reuse its CODE (`sweep`, `cloud`, `_swayers`, `sunflower`, `fkey`, `inst`, `face_light`, `crowd`, `_grid`, sky PAL/LOOKS), never its places. Planned contents (my design, free to improve):
+   - `town(F)`: pastel seaside town, street along Y, palms, green hills, turquoise sea, no letters on anything. `meadow(loc, s)`: hanging grass island where a cloud was (white puffy underside, grass and flowers on top), and a key for cloud -> grass.
+   - `cow(h)`: colossal brown cow, sitting, gold crown, calm: root, neck, jaw (moo), eyelids, ears, one front hoof that can lower a plane. The eye alone must look good filling a window (10).
+   - `goat()` (tie, clipboard, ice cream), `chicken()` (tie, clipboard, chocolate cake); both walk or hop, hold, look, wave.
+   - `plane()` outside; `cabin()` inside: seats, aisle, windows, passengers (used by 8, 9, 10, 11).
+   - `granny_yard()`: porch, table with chicken dinner, one empty chair, fence for the goat (used by 6, 12, 13, 14). `shopfront()` for 3. `milk rain` for 5.
+   - Cast: ME (new look, own colours, one unique item, untied laces / shoes to step out of in 2; not the purple hoodie boy), GRANNY, NEIGHBOUR (robe, cereal bowl), PILOT, OLD LADY with handbag, BABY. People of a Jamaican town: warm, dignified, varied; no costume cliches.
+3. Look sheet of all sets; then `prompts.md`, `CONTRACT.md`, `AGENT_BRIEF.md`, shot 01 (hook) with stills. Send the hook picture as news (do not wait for an answer).
+4. Launch 6 `shorts-render` build agents in worktrees. Split idea: q1 = 2, 3, 15 | q2 = 4, 5 | q3 = 6, 7 | q4 = 8, 9 | q5 = 10, 11 | q6 = 12, 13, 14. Lead does 1.
+5. Review stills at full size, merge, 8 helpers render (`HELPERS.md`; tell each helper YOUR session id), sounds, assemble, captions, checks, send, one merge to main, archive helpers.
 
 ## 4. Waiting on the user
-Nothing, carry on.
+Nothing, carry on. The user approved the build ("Yes build").
 
 ## 5. Decisions
-- This video keeps 5 helpers (user: extra ones "don't need to work on this current video"). From the next video: 6 build agents + 8 helpers.
-- Shot 15's giant stands further back than the contract (y 104, not 64) so he matches my size in shot 01; its hook hangs mid-frame at the loop cut ("a new hook drops in"). Accepted.
-- Shot 08 plays at the back wall (drawing on the wood), laundry line swapped for small flags. Shot 06 has its own bucket (`Q.pail`). Accepted.
-- Note in the fist: `W.bill(1.06)` in 04-06, .62 (just a corner) in 07-08.
+- Voice: ElevenLabs shared voice `RwxnXycZivqX0ua10Yoh` (Uncle Rio), no target, no pitch. Denzel was dropped by the user.
+- Plain, light Jamaican English in the words; the voice carries the accent.
+- Twist: the goat's paper (3) was the vote; one vote decided it (13); the chicken with cake (15) starts it again. Shot 15 is framed like shot 1.
+- Emotion simple and small was asked for sky-fishing only; ROBLOX.md bar applies here (faces change with the beat, funny).
 
 ## 6. User rules said in this chat
-6 build agents + 8 render helpers from the next video on: already saved in CLAUDE.md, SKILL.md, HELPERS.md, RENDER.md, ROBLOX.md, agents/shorts-render.md.
+None new. (6 build agents + 8 helpers and "reply like a caveman" are already saved.)
 
 ## 7. Files that matter
-`D/STATUS.md` state + helper list. `D/CONTRACT.md` rules. `D/prompts.md` shot plan. `D/words_by_shot.txt` word@frame. `D/blender/kit_q*.py`, `shotNN.py`. `.claude/skills/shorts-video/HELPERS.md` helper prompt.
+`D/script.md` shots + narration + why. `D/words_by_shot.txt` word@frame (12 fps units). `D/STATUS.md` state. `S/ROBLOX.md` quality bar. `S/HELPERS.md` agents + helpers. `S/out/sky-fishing/blender/world.py` code to reuse. `.claude/KNOWLEDGE.md` traps.
 
 ## 8. Still running
-Five helper sessions, ids and jobs in `D/STATUS.md`. They may report to the old chat (session_01CmyU1qxCQn3sT112Awh7Vz): check the branches yourself with lead_pull. Agent q3 dies with the old machine; its work is copied. No scheduled tasks, no PRs.
+Nothing. No helpers, no scheduled tasks, no PRs. The old helpers are archived; make new ones (`claude/frames-a..h`, fixed branches with old frames on them: see HELPERS.md step 4).
 
 ## 9. Traps
-- Do not read whole kits or a helper's `list_events` (huge output): both eat the context.
-- `W.face_light` glares on water and metal: `.visible_glossy = False` on the lamp.
-- mix_sfx: "db" is an average, clicky sounds peak higher; levels were already lowered (reel -35, coin -27).
-- `W.pad` low on the water sinks at the rim: z .15 in the bucket.
+- Context: this chat went over the cap because the watcher hook is not loaded when a session starts in `/home/user`. Call `get_session` without an id now and then and read `context_usage.used_tokens`: hand off at 230k. Every helper message costs a turn; keep outputs short.
+- `merge_shots.py` prints fine but `words.py`/greps over whole kits are huge: always `| cut` and `| head`.
+- This machine renders about 1 frame a minute with 2 workers; helpers about 1.5-2.5. Split shots over 60 frames from the start (`render_slice.sh`).
+- A hard-edged moving light that crosses a person in one frame = a light switch: key `spot_blend` up while it moves.
+- At a cut that must match (10 -> 11 style), check that frame 1 is not overwritten by the cast's own first key.
 
 ## 10. How to check it works
-- lead_pull prints `shotNN <count> ... glitch [] jump [] still 0` for a good shot. Frames wanted: 02 102, 03 104, 04 68, 05 146, 06 98, 07 140, 08 112, 09 86, 10 46, 11 58, 12 106, 13 76, 14 102, 15 110.
-- Final file: 1080x1920, 24 fps, 60.5 s, about -16 LUFS, captions on.
+- `python3 S/scripts/merge_shots.py S/out/cow-king` says "already merged". Frames (12 fps units, x2 for 24 fps): 42 42 63 78 50 49 46 50 45 30 67 25 50 29 76 = 742, so 1484 rendered frames.
+- `lead_pull.sh cow-king` prints `shotNN <count> ... glitch [] jump []` for a good shot (a planned cut inside a shot shows as a jump).
+- Final file: 1080x1920, 24 fps, about 61.8 s, about -16 LUFS, captions on, narration heard right by speech-to-text through the sounds.

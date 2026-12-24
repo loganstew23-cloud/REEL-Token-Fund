@@ -1,0 +1,15 @@
+01 F42 If@1 a@3 cow@5 was@9 elected@11 king@17 of@19 the@21 sky,@24 would@31 you@34 bow?@36
+02 F42 Not@4 me.@8 I@16 don't@17 even@19 bend@22 down@25 to@28 tie@29 my@32 shoes.@35
+03 F63 Saturday,@3 a@12 goat@14 gave@17 me@20 free@23 ice@26 cream@28 for@31 signing@33 a@37 paper,@38 and@46 I@48 didn't@49 ask@52 questions.@55
+04 F78 Sunday,@3 I@8 step@10 outside@13 and@21 every@26 cloud@30 has@34 turned@36 to@39 grass@41 with@49 a@50 big@53 brown@56 cow@60 on@64 top@66 in@69 a@70 crown.@71
+05 F50 By@4 lunch,@7 it's@12 raining@14 milk,@19 and@25 my@27 neighbor's@29 in@34 the@35 road@37 with@39 his@40 cereal.@43
+06 F49 But@4 I@8 had@9 to@11 fly@13 home@17 because@22 Granny@26 doesn't@29 hold@33 dinner@35 for@38 anybody.@42
+07 F46 Problem@3 is,@8 no@16 plane@19 can@22 land@25 until@28 everybody@33 moos.@39
+08 F50 So@4 round@7 and@12 round@14 we@17 go,@19 the@25 whole@28 plane@32 mooing@36 except@40 me.@47
+09 F45 Even@4 the@6 baby@8 mooed.@13 One@22 old@24 lady@27 hit@31 me@33 with@34 her@36 handbag.@38
+10 F30 Then@3 a@5 big@8 brown@11 eye@16 filled@19 my@22 window.@24
+11 F67 I@3 could@4 smell@7 Granny's@10 chicken@15 from@19 up@21 there,@23 so@31 I@33 bowed@34 down@38 low@41 and@46 gave@49 him@51 my@53 smallest@56 moo.@63
+12 F25 He@3 put@5 us@7 down@9 right@13 in@16 her@17 yard.@19
+13 F50 Granny@4 said@8 he@10 won@12 by@14 one@18 vote,@21 and@26 she'd@28 love@32 to@35 know@36 which@38 fool@42 did@45 it.@47
+14 F29 Over@3 the@6 fence,@8 the@16 goat@18 waved@21 at@24 me.@26
+15 F76 This@3 morning,@6 a@10 chicken@12 knocked@16 with@22 a@23 clipboard@25 and@31 a@33 chocolate@34 cake.@40 The@47 pen@49 was@52 already@55 in@60 my@62 hand.@64
