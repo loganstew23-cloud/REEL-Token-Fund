@@ -1,0 +1,16 @@
+# PIGEON style (user, 2026-12-24)
+A pigeon watches humans do weird things and explains them the way a bird would. Every video has this shape.
+Picture: a REAL-looking 3D world (photo square, scanned props, real sun) with half-flat (2.5D) low-poly characters in it. No shawarma, no food kiosk: the user only named that game to describe a feeling.
+
+## Always
+- Hero = the same pigeon (`cast.pigeon`), approved by the user: half-shut orange eye, messy head feathers, green and violet neck. He tells the story as "I".
+- Humans and animals = `folk.py`, drawn like the pigeon (soft outlines, fine facets, natural colours). Style `real` is the approved one. Faces: detailed but flat on the skin (`decal=True`), never thick blocks (user: "creepy"). Never `cast.human` (blocky, bug eyes: turned down), no stick men, no blocky.py, no sets from older videos. New place every video.
+- He never understands. Each human thing gets a wrong but sensible BIRD reason (food, flock, nest, who is in charge). He never jokes on purpose.
+- Shape: hook (odd human) -> who he is -> 3-4 weird humans, each odder -> one who is really wrong -> he follows -> twist -> last line loops into the hook. Plant the twist in shot 1.
+- Bird acting: head moves in snaps (about .12 s), body still, head bobs on each step.
+
+## Build (`pigeon2d/`)
+- `lp2d.py` triangle shapes · `cast.py` pigeon · `folk.py` people + dog · `relief.py` turns the drawing into thick figures in Blender, plus `world()` (Poly Haven photo world, its own pavement as ground with shadows), `model()` scans, `aim()` camera. Model scene: `out/pigeon-01/look.py`.
+- Setup: `/opt/bpy/bin/python -m pip install shapely scipy`; 8k photo world: file `piazza_bologni` -> `~/.cache/ph/hdri/piazza_bologni_8k.hdr` (Poly Haven API, `hdri.8k.hdr`); props with `scripts/ph_raw.py`.
+- Keep the camera within about 1 m of the origin, 1.6 m high: the photo ground is only true from there. Turn the photo (YAW) so no shop words show.
+- `clip.py` + `lp2d.Canvas` = pure 2D version; not the current look.
