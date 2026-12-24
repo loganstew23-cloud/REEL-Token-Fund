@@ -3,7 +3,8 @@ Top flat (z 3.55): he builds a robot. Bottom flat (z 0): he scrolls. x = left/ri
 import world as W; s = W.scene(); up = W.flat(1); down = W.flat(0); bot = W.robot(up, built=17); man = W.Stick('A'); man.key(f, pose)"""
 import bpy, os, math, random, sys
 from mathutils import Vector, Matrix
-R = os.path.expanduser('~/.cache/ph'); WID, DEP, HGT, SLAB = 4.3, 3.6, 3.15, .28; FZ = {0: 0.0, 1: HGT + SLAB}
+R = os.path.expanduser('~/.cache/ph'); WID, DEP, HGT, SLAB = 4.3, 3.6, 2.75, .62; FZ = {0: 0.0, 1: HGT + SLAB}
+DOOR = (-2.0, -1.2, 2.05); CAL = {1: .27, 2: .24, 3: .19, 4: .145, 5: .118}   # door hole (x0, x1, top); calendar digits size by length
 D = bpy.data; _m = {}
 def link(o, p=None):
     bpy.context.scene.collection.objects.link(o)
@@ -22,8 +23,8 @@ def scene(samples=64, pct=100, sky=.45, expo=0.0):
     tc = N.new('ShaderNodeTexCoord'); sx = N.new('ShaderNodeSeparateXYZ'); cr = N.new('ShaderNodeValToRGB'); mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = -.25, .4
     E = cr.color_ramp.elements; E[0].color = (.004, .008, .02, 1); E[1].color = (.006, .014, .045, 1); [setattr(E.new(x), 'color', (*c, 1)) for x, c in ((.383, (.008, .018, .05)), (.388, (.06, .12, .28)), (.6, (.02, .045, .13)))]
     L.new(tc.outputs['Generated'], sx.inputs[0]); L.new(sx.outputs[2], mr.inputs[0]); L.new(mr.outputs[0], cr.inputs[0]); L.new(cr.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = sky
-    cd = D.cameras.new('Cam'); cam = link(D.objects.new('Cam', cd)); s.camera = cam; cam.location = (0, -13.0, 4.7); cam.rotation_euler = (math.pi / 2, 0, 0)
-    cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36; cd.lens = 36 * 13.0 / 4.55; cd.shift_y = (3.62 - 4.7) / 4.55; cd.clip_start = .1; cd.clip_end = 500
+    cd = D.cameras.new('Cam'); cam = link(D.objects.new('Cam', cd)); s.camera = cam; cam.location = (0, -13.0, 4.45); cam.rotation_euler = (math.pi / 2, 0, 0)
+    cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36; cd.lens = 36 * 13.0 / 4.55; cd.shift_y = (3.50 - 4.45) / 4.55; cd.clip_start = .1; cd.clip_end = 500
     return s
 def mat(name, tex=None, rgb=(.8, .8, .8), size=1.0, rough=None, metal=0, tint=None, bump=1.0, emit=0, coat=0, sss=0):
     if name in _m: return _m[name]
@@ -77,7 +78,7 @@ def blueprint(name='blueprint', minor=.1, major=.5, base=(.009, .036, .15)):
 def line(pts, r=.0035, emit=1.6, p=None, name='line'):
     """White blueprint line: on a wall, or hanging in the air for a part that is not built yet."""
     c = D.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; sp = c.splines.new('POLY'); sp.points.add(len(pts) - 1); [setattr(sp.points[k], 'co', (*q, 1)) for k, q in enumerate(pts)]; c.materials.append(mat(f'line{emit}', rgb=(.55, .78, 1), emit=emit)); return link(D.objects.new(name, c), p)
-def drawing(p, x=-1.32, z=.98, k=.78):
+def drawing(p, x=-.52, z=.62, k=.76):
     """The robot plan on the wall: front view, side view, measure lines with numbers."""
     y = DEP - .006; ln = lambda q, r=.003: line([(x + a * k, y, z + b * k) for a, b in q], r, .8, p)
     for q in PARTS:
@@ -106,21 +107,21 @@ def lamp(name, loc, energy, rgb, size=.1, kind='POINT', p=None, look=None, spot=
     return o
 def number(n, loc, size, m, p=None):
     c = D.curves.new('num', 'FONT'); c.body = str(n); c.size = size; c.align_x = c.align_y = 'CENTER'; c.extrude = .0005; o = link(D.objects.new('num', c), p); o.location = loc; o.rotation_euler = (math.pi / 2, 0, 0); c.materials.append(m); return o
-def flat(i, day=100):
+def flat(i, day=100, wallmat=None, floormat=None):
     """Empty room shell with a sea window, radiator, skirting and the day calendar. i: 1 = top, 0 = bottom. Children use room coordinates (floor z = 0)."""
     r = link(D.objects.new(f'flat{i}', None)); r.location.z = FZ[i]; w, d, h = WID / 2, DEP, HGT; T = .14
-    wall = blueprint() if i else mat('wall0', 'grey_plaster_03', size=2.2, tint=(.10, .115, .15), bump=.7); con = mat('slab', 'concrete_wall_006', size=2.5, tint=(.05, .06, .085)); wh = mat(f'paint{i}', rgb=(.10, .16, .30) if i else (.07, .08, .11), rough=.45)
-    fl = blueprint() if i else mat('floor0', 'dark_wood', size=2.0, tint=(.22, .26, .36))
-    x0, x1, z0, z1 = -.05, 1.75, .95, 2.45
+    wall = wallmat or blueprint() if i or wallmat else mat('wall0', 'grey_plaster_03', size=2.2, tint=(.085, .12, .20), bump=.7); con = mat('slab', 'concrete_wall_006', size=2.5, tint=(.05, .06, .085)); wh = mat(f'paint{i}', rgb=(.10, .16, .30) if i else (.07, .08, .11), rough=.45)
+    fl = floormat or blueprint() if i or floormat else mat('floor0', 'dark_wood', size=2.0, tint=(.15, .235, .42))
+    x0, x1, z0, z1 = .60, 1.62, .95, 2.2; da, db, dz = DOOR
     box('floor', (-w - .5, 0, -.02), (w + .5, d, 0), fl, r, 0); box('slab', (-w - .5, 0, -SLAB), (w + .5, d + .3, -.02), con, r); box('ceil', (-w - .5, .0, h), (w + .5, d + .3, h + .02), mat(f'ceil{i}', 'beige_wall_002', size=3, tint=(.03, .06, .15) if i else (.03, .035, .05), bump=.3), r, 0)
-    if i: box('roof', (-w - .5, 0, h + .02), (w + .5, d + .3, h + .5), con, r)
+    if i: box('roof', (-w - .5, 0, h + .02), (w + .5, d + .3, h + .14), con, r)
     for a in (-1, 1): box('side', (min(a * w, a * (w + .5)), 0, 0), (max(a * w, a * (w + .5)), d, h), wall, r, 0)
-    for a, b in (((-w, d, 0), (x0, d + .2, h)), ((x1, d, 0), (w, d + .2, h)), ((x0, d, 0), (x1, d + .2, z0)), ((x0, d, z1), (x1, d + .2, h))): box('back', a, b, wall, r, 0)
-    for a, b in (((-w, d - .02, 0), (w, d, .1)), ((-w, 0, 0), (-w + .02, d, .1)), ((w - .02, 0, 0), (w, d, .1)), ((x0 - .06, d - .05, z0 - .05), (x1 + .06, d + .2, z0)), ((x0, d + .08, z1 - .06), (x1, d + .14, z1)), ((x0, d + .08, z0), (x1, d + .14, z0 + .06)),
+    for a, b in (((-w, d, 0), (da, d + .2, h)), ((da, d, dz), (db, d + .2, h)), ((db, d, 0), (x0, d + .2, h)), ((x1, d, 0), (w, d + .2, h)), ((x0, d, 0), (x1, d + .2, z0)), ((x0, d, z1), (x1, d + .2, h))): box('back', a, b, wall, r, 0)
+    for a, b in (((-w, d - .02, 0), (da - .07, d, .1)), ((db + .07, d - .02, 0), (w, d, .1)), ((da - .07, d - .03, 0), (da, d + .1, dz + .07)), ((db, d - .03, 0), (db + .07, d + .1, dz + .07)), ((da, d - .03, dz), (db, d + .1, dz + .07)), ((-w, 0, 0), (-w + .02, d, .1)), ((w - .02, 0, 0), (w, d, .1)), ((x0 - .06, d - .05, z0 - .05), (x1 + .06, d + .2, z0)), ((x0, d + .08, z1 - .06), (x1, d + .14, z1)), ((x0, d + .08, z0), (x1, d + .14, z0 + .06)),
                  ((x0, d + .08, z0), (x0 + .06, d + .14, z1)), ((x1 - .06, d + .08, z0), (x1, d + .14, z1)), (((x0 + x1) / 2 - .03, d + .08, z0), ((x0 + x1) / 2 + .03, d + .14, z1))): box('trim', a, b, wh, r, .006)
-    for k in range(11): box('rad', (x0 + .3 + k * .11, d - .13, .16), (x0 + .39 + k * .11, d - .04, .72), wh, r, .02)
-    box('cal', (1.86, d - .012, 1.95), (2.12, d, 2.27), mat('paper', rgb=(.62, .7, .84), rough=.8), r, 0); box('calbar', (1.86, d - .02, 2.23), (2.12, d, 2.29), mat('navy', rgb=(.01, .03, .11), rough=.5), r)
-    r['num'] = number(day, (1.99, d - .014, 2.085), .135, mat('ink', rgb=(.03, .03, .035), rough=.7), r).name; return r
+    for k in range(9): box('rad', (x0 + .02 + k * .11, d - .13, .16), (x0 + .11 + k * .11, d - .04, .72), wh, r, .02)
+    box('cal', (1.74, d - .012, 1.62), (2.10, d, 2.04), mat('paper', rgb=(.62, .7, .84), rough=.8), r, 0); box('calbar', (1.74, d - .02, 1.99), (2.10, d, 2.07), mat('navy', rgb=(.01, .03, .11), rough=.5), r)
+    r['num'] = number(day, (1.92, d - .014, 1.80), CAL.get(len(str(day)), .1), mat('ink', rgb=(.03, .03, .035), rough=.7), r).name; return r
 # ---------------------------------------------------------------- the robot
 def _parts():
     """(name, kind, z0, z1, x, y, (w, d) bottom, (w, d) top) in build order; kind B = tapered shell, J = round joint across x (r, length), N = upright post."""
@@ -163,10 +164,11 @@ def cylinder(name, a, b, r, m, p=None, seg=20):
 class Stick:
     """Smooth pale figure, 1.74 m: no face, no clothes. pose = dict of points in room coordinates: hip, chest, head, lh, rh (hands), lf, rf (feet), optional le/re/lk/rk bend hints."""
     B = dict(spine=.047, lua=.036, lfa=.033, rua=.036, rfa=.033, lth=.041, lsh=.036, rth=.041, rsh=.036, neck=.036); UA, FA, TH, SH = .30, .29, .43, .43
-    def __init__(s, name, p=None):
-        s.m = mat('skin', rgb=(.78, .80, .84), rough=.42, sss=.25, coat=.15); s.p = p; s.o = {}
+    def __init__(s, name, p=None, k=1.0, rgb=(.78, .80, .84)):
+        s.k = k; s.B = {a: b * k for a, b in s.B.items()}; s.UA, s.FA, s.TH, s.SH = (v * k for v in (s.UA, s.FA, s.TH, s.SH))
+        s.m = mat(f'skin{rgb[0]}', rgb=rgb, rough=.42, sss=.25, coat=.15); s.p = p; s.o = {}
         for k, r in s.B.items(): s.o[k] = s.cap(name + k, r)
-        me = D.meshes.new('head'); import bmesh; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=.15); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); s.o['head'] = link(D.objects.new(name + 'head', me), p); me.materials.append(s.m)
+        me = D.meshes.new('head'); import bmesh; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=.15 * s.k); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); s.o['head'] = link(D.objects.new(name + 'head', me), p); me.materials.append(s.m)
         for k in ('lhand', 'rhand', 'lfoot', 'rfoot'): o = link(D.objects.new(name + k, me.copy()), p); q = .30 if 'hand' in k else .30; o.scale = (q, q, q) if 'hand' in k else (.62, .33, .27); s.o[k] = o
     def cap(s, n, r):   # capsule along +Z; ends are two half balls, the middle stretches by shape key
         vs, fs, S = [], [], 20
@@ -184,9 +186,9 @@ class Stick:
         V = Vector; hip, ch, hd = V(P['hip']), V(P['chest']), V(P['head']); sd = V(P.get('side', (0, 1, 0))).normalized(); J = {}   # side = towards his left shoulder
         J['spine'] = (hip, ch); J['neck'] = (ch, hd)
         for q, a in (('l', 1), ('r', -1)):
-            sh = ch + sd * a * .055 - (ch - hip).normalized() * .03; hp = hip + sd * a * .05
+            sh = ch + sd * a * .055 * s.k - (ch - hip).normalized() * .03 * s.k; hp = hip + sd * a * .05 * s.k
             e, h = s.ik(sh, P[q + 'h'], s.UA, s.FA, P.get(q + 'e', (0, 0, -1))); k, t = s.ik(hp, P[q + 'f'], s.TH, s.SH, P.get(q + 'k', (1, 0, .2)))
-            J[q + 'ua'], J[q + 'fa'], J[q + 'th'], J[q + 'sh'] = (sh, e), (e, h), (hp, k), (k, t); s.o[q + 'hand'].location = h; o = s.o[q + 'foot']; w = V(P.get('face', (1, 0, 0))); o.location = t + w * .055 + V((0, 0, -.0)); o.rotation_euler = (0, P.get(q + 'toe', 0), math.atan2(w.y, w.x))
+            J[q + 'ua'], J[q + 'fa'], J[q + 'th'], J[q + 'sh'] = (sh, e), (e, h), (hp, k), (k, t); s.o[q + 'hand'].location = h; o = s.o[q + 'foot']; w = V(P.get('face', (1, 0, 0))); o.location = t + w * .055 * s.k + V((0, 0, -.0)); o.rotation_euler = (0, P.get(q + 'toe', 0), math.atan2(w.y, w.x))
         for k, (a, b) in J.items():
             o = s.o[k]; o.location = a; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (b - a).to_track_quat('Z', 'Y'); K = o.data.shape_keys.key_blocks['len']; K.value = (b - a).length
             if f is not None: K.keyframe_insert('value', frame=f)
