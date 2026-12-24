@@ -5,3 +5,4 @@
 - DONE 2026-12-24: all 15 shot scripts + stills, sound effects (`make_sfx.py`, `sfx.json`).
 - DONE 2026-12-24: all 15 shots rendered (1484 frames) and checked, sounds mixed (loud clicks and small moos turned down), assembled, captions. Upload text: `upload.md`.
 - Remake the video: `lead_pull.sh cow-king` (frames live on `claude/frames-*`), `mix_sfx.py`, `assemble.py`, `subtitles.py`.
+- 2026-12-24 user: "The voice sounds kinda puffy". `voice.mp3` cleared from `voice_raw.mp3` with `scripts/voice_clear.py ... --lufs -15.5` (same timing); video being rebuilt, then send it.

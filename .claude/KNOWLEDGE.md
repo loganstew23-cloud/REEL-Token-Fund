@@ -71,6 +71,7 @@ A short index of what past sessions learned. Each line says where the full detai
 - Short clicks: "db" in sfx.json is an average, so the peak can beat the voice. Check peaks in sfx_only.wav (2026-12-23).
 - `CRF=20 STYLE=word python3 scripts/subtitles.py out/<slug>` = ~75 MB, still sharp. mp4s are gitignored: the file sent to the user is the copy that lasts.
 - Voice: `eleven.py voice ... --voice ID --pitch semitones`.
+- New voice sounds "puffy" / muffled? The cloned voice was recorded dull (Uncle Rio: +4 dB at 250-600 Hz, nothing above 8 kHz). Run `python3 scripts/voice_clear.py voice_raw.mp3 voice.mp3 --lufs -15.5` right after making it; timing stays the same (2026-12-24).
 
 ## 2D (stick2d = MOTIVATION style)
 - Renders ~40 fps here: no helpers needed. Minimal: `S.PLAIN=True`, dark rooms, body language, warm against cold light, no music, one CAM for all beats, snap turns, life meters on top (`motiv.py`, `motiv_run.py`; `house.py` = cutaway house).
