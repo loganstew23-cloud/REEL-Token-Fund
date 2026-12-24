@@ -16,7 +16,7 @@ B.pose(.55, p=(.62, 2.12), h=.50, lean=10); B.pose(.95, p=(.60, 1.90), h=.60, le
 B.walk(1.45, 2.65, (-.52, 1.62), yaw=180 + 80); B.walk(2.6, 3.35, (-.60, 3.02), yaw=180)
 B.pose(1.8, lean=12, nod=8); B.pose(3.2, lean=6, nod=0, rhl=PEN); f = s.draw(0, [(-.98, 3.592, 1.12), (-.20, 3.592, 1.12)], 3.62, 4.45); s.follow(B, 'rh', f, 3.58, 4.45, off=(0, -.13, 0)); B.pose(3.6, p=(-.60, 3.02)); B.pose(4.45, p=(-.26, 3.0), lean=5, yaw=180); B.pose(4.8, rhl=(-.2, .2, .1), lean=0, nod=-8); B.pose(5.0, yaw=180, p=(-.26, 3.0)); B.pose(5.55, yaw=375, p=(-.24, 2.9), nod=-24)
 s.bloom_at(3.75, (-.98, 3.6, 1.12), 2.6)
-pc = s.pencil(0); pc.hold(-1, 99, B, 'rh', off=(0, .02, .02), rot=(-70, 0, 0), blend=0)
+pc = s.pencil(0); pc.hold(-1, 99, B, 'rh', off=(0, .02, .02), rot=(78, 0, 0), blend=0)
 # the lamp comes back with the line
 m = s.lamps[(0, 'main')][0][0]; s.on(lambda t: setattr(m.data, 'energy', 95 * L.smooth(3.9, 4.6, t) * (.55 + .45 * ((int(t * 24) * 7) % 5 > 0) if t < 4.35 else 1)))
 # calendar: a loose page with 10000 swings off and falls, 1 is under it

@@ -5,7 +5,7 @@ A finished vertical Short (1080x1920, 24 fps, 44.5 s, silent), slug `the-phone`.
 
 ## 2. Where it stands
 `V` = `.claude/skills/shorts-video/out/the-phone/`, branch `claude/nifty-archimedes-8i8tny`. Story: `V/CONTRACT.md` (9 shots). Kit: `V/blender/life.py` + `world.py`.
-- Built and looked at by the lead: shots 01, 03, 04, 09 (good). Built, NOT looked at by the lead: 05, and 02, 06, 07, 08 (see section 8 for what was merged).
+- Built and looked at by the lead: shots 01, 03, 04, 09 (good). Built and merged, NOT looked at by the lead: 02, 05, 06. Shots 07, 08: see below.
 - Header "Same 2 hours. Every night." + day counter in the wider gap: `V/finish.py`, tested on one still.
 - Frames: being rendered by helper sessions, section 8. Quality 100% / 20 samples.
 
@@ -42,6 +42,7 @@ They end their own chat with counts; they do not message the lead. Check with `g
 Helper prompt: "You are a render helper for "The Phone" short. Only render frames and push them; do not change code. 1. `git fetch origin claude/nifty-archimedes-8i8tny`, `git checkout -B work FETCH_HEAD`; check that blender/shotNN.py exists. 2. In the background (2-hour timeout), once: `bash .claude/skills/shorts-video/out/the-phone/render.sh "NN 1 COUNT"`; it must print DONE, else run again. 3. `git add -f` only `.../the-phone/renders/tmp/shot*/f_*.jpg`, commit; `git fetch origin BRANCH && git merge -s ours --allow-unrelated-histories --no-edit FETCH_HEAD` (never force); `git push -u origin HEAD:BRANCH`. 4. End with count, minutes, hash. No pull request."
 
 ## 9. Traps
+- PENCIL FIX: shots 01 and 09 had the pencil pointing backwards (hold rot x -70, right is +78). Fixed in the code after helpers a and b had started. Check two stills (01 at 4.2 s, 09 at 4.0 s), then render 01 frames 58-132 and 09 frames 1-144 again: move the old ones away first (delete them in the helper's own folder too, or render.sh skips them; fetch_frames.sh never overwrites a frame that is here).
 - Limb skin glows orange on thin limbs when lit from behind (subsurface): shot 05 sets it to 0 for the visitor; check shot 08 and 09 at the open door.
 - `eyes=0` on a robot still glows a little; about -.021 is off. `Man` ignores `turn`.
 - Always `cd` with the full path first: the shell folder changes by itself.
