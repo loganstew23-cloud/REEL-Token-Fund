@@ -1,36 +1,39 @@
-# Handoff, 2026-12-24: PIGEON video 1 (part 3)
+# Handoff, 2026-12-24: PIGEON video 2 (part 1)
 ## Goal
-A funny Short, about 58 s, 9:16: a pigeon on a town square explains odd humans with bird logic. Real photo world, 2.5D low-poly cast, Black narrator with hood talk. Last requests, word for word: "See like why are all the characters just standing there doing nothing watchin him", then "Perfect, figure it out, make it something worth watching", then "Also subtitles, slight but noticable".
+A second PIGEON Short, different from the first. Last request, word for word: "This good, make a different video about the pigeon now" ("This good" = video 1, sent and approved).
 ## Where it stands
-- Done and checked: look of pigeon, faces, outfits; pole hug; script draft 4 (`script.md`); voice take 58.3 s, `out/pigeon-01/pics/voice_test_jamal.mp3` (transcript matches the script; plain listening check for tone not possible).
-- Done, NOT checked: new staging in `out/pigeon-01/look.py` `cast_at()` (no still has been seen; the renders died with the old machine).
-- Not started: other shots, shots.json, sound effects, subtitles. Branch `claude/trusting-babbage-rgtu8k`.
+- Video 1 (`out/pigeon-01`): finished, approved, merged to main. It is the quality bar and the code base.
+- Video 2 (`out/pigeon-02`): only `script.md` draft 1 (a wedding, seen by the pigeon) and `STATUS.md`. Not started: voice, place, shots, sound. Branch `claude/trusting-babbage-rgtu8k`.
 ## Next step
-All in `.claude/skills/shorts-video/` unless said.
-1. Machine setup: `/opt/bpy/bin/python -m pip install shapely scipy`; `python3 scripts/ph_raw.py --res 1k model:street_lamp_01 model:utility_box_01`; photo world: `https://api.polyhaven.com/files/piazza_bologni` -> `hdri.8k.hdr.url` -> `~/.cache/ph/hdri/piazza_bologni_8k.hdr` (103 MB).
-2. Stills of the new staging, in `out/pigeon-01`, 3 at a time: `/opt/bpy/bin/python look.py -- /tmp/k/1.png 40 8 1.8` (last number = seconds; look at .1 .55 1.8 2.7 4.1). Look for: nobody lined up or facing the pole except the hugger; no overlap; leash in her hand and on the collar with the flipped dog; tall man's peck not folding strangely; walker behind the hugger, feet on the ground (y 9.4). Fix. This becomes shot 1.
-3. Add `## Narration` (same words as the voice script, no tags) to `script.md`, then `cp pics/voice_test_jamal.mp3 voice.mp3` and `python3 scripts/eleven.py align out/pigeon-01/voice.mp3 out/pigeon-01/script.md` -> `shots.json`.
-4. Plan and build one shot per line. Not one fixed wide picture: close-ups, low angles, the pigeon's own view, him reacting. Ideas: 1 hug wide, 2 close on cheek and pole, 3 pigeon portrait on his box, 4 flame man close, screaming at the phone, 5-6 dog drags lady, pigeon bows to the dog, 7 couple stuck at the mouth (new pair; keep it a mild cartoon kiss) + chick memory, 8 tall man stuffing loaves in his coat, 9 alley, one button, coat falls open, 10 Kevin + ten pigeons in the coat, 11 pigeon left out, 12 back at the pole, he checks the hugger's feet = loop into shot 1. Hands, overlap and faces checked in stills of every shot BEFORE the full render.
-5. CLAUDE.md asks for 6 `shorts-render` agents for the shots and cloud helpers for the frames (`RENDER.md`, `HELPERS.md`); final PCT=75 SPP=16, motion blur off.
-6. Sound (about 1 effect per shot, quiet), subtitles with `scripts/subtitles.py`: small, clean, clear; look at a frame on phone size. Watch the whole thing, send it.
+All in `.claude/skills/shorts-video/`. The user said "make": go to the end without asking, show pictures on the way.
+1. `git pull` the branch first (a new checkout can be old). `bash scripts/pigeon_setup.sh` (about 1 min).
+2. Read the script once with fresh eyes, sharpen jokes. Add `## Narration` = the same lines without the [tags].
+3. Voice: `python3 scripts/eleven.py voice out/pigeon-02/script.md out/pigeon-02/voice.mp3 --voice gEbPipggTRT0KI7IMYvs --target 58` ("Jamal - Deep & Goofy"). Then word times with `E.client().speech_to_text.convert(model_id='scribe_v1', ..., timestamps_granularity='word')`, compare the transcript with the script, pick cuts by hand on the words: `python3 scripts/shots_from_cuts.py out/pigeon-02 0 2.8 ... <end>`. About 20 to 22 shots.
+4. Place: a sunny Poly Haven photo world that fits a wedding (church front, garden, old courtyard; list: `https://api.polyhaven.com/assets?type=hdris&categories=urban`, also `outdoor`). Preview the 1k .hdr from dl.polyhaven.org before the 8k. No shop words in view.
+5. `mkdir out/pigeon-02/blender`, copy `out/pigeon-01/blender/world.py`, change `PLACE`, add the new cast to `WHO` (bride, groom, crying auntie, friends, loud 2026 looks but wedding clothes; tall hats and prints as in `folk.py`). Copy the kits you reuse. Test stills. Write `AGENT_BRIEF.md` like the one of video 1 (rules + shot table with words and times), commit, push.
+6. 6 build agents (Agent tool, general-purpose, `isolation: worktree`), one sixth of the shots each. Look at 6 stills of every shot yourself, fix, merge.
+7. 8 render helpers + this machine (prompt text: `HELPERS.md`; add the line `bash scripts/pigeon_setup.sh <hdri names>`). Collect with `bash scripts/lead_pull.sh pigeon-02`, read every sheet, and rows of 10 frames in a row for flicker.
+8. Sounds with `eleven.py sfx` + `sfx.json` + `blender/mix_sfx.py` (levels like video 1), `blender/assemble.py`, `STYLE=slight CRF=20 python3 scripts/subtitles.py out/pigeon-02`, watch it, send it with SendUserFile.
+9. After the user's OK: merge to main, archive the helpers.
 ## Waiting on the user
-Nothing, carry on: they gave the go for the full build. Show progress pictures on the way.
+Nothing, carry on. Offered, not answered: a quiet music beat; video 1 has no music, so keep none.
 ## Decisions
-- Hook: "Bro been hugging that pole for eleven minutes. Pole ain't hugged him back ONE time." ("Aight, so boom" was cut: slow start.)
-- Voice "Jamal - Deep & Goofy" `gEbPipggTRT0KI7IMYvs` at `--target 55`; user has not objected and said go.
-- Outfits liked: "That's smooth, bro. I love that." Tall man's green to purple coat = pigeon-neck colours, the twist clue.
-- Turned down: quiet outfits, people in a row, the older list in `STATUS.md`.
+- Kevin (brown-pink, purple bucket hat) returns in every video as the twist.
+- New place and new people every video (PIGEON.md); the pigeon looks the same.
+- Turned down before: quiet outfits, people standing in a row, blocky people, slab faces, a slow first line.
 ## User rules said in this chat
-Saved in `PIGEON.md`.
+None new; all in `PIGEON.md`. The user likes short replies, asks for an ETA (say it early: about 2.5 hours from start to video).
 ## Files that matter
-`PIGEON.md` rules, `pigeon2d/{folk,cast,relief,lp2d}.py` kit, `out/pigeon-01/{look.py,script.md,STATUS.md}`, `pics/`.
+`PIGEON.md` rules · `out/pigeon-01/AGENT_BRIEF.md` model brief · `out/pigeon-01/blender/world.py` + `kit_q1..q6.py` · `out/pigeon-01/sfx.json` · `out/pigeon-02/script.md` · `.claude/KNOWLEDGE.md` last lines (PIGEON lessons)
 ## Still running
-none
+none (video 1 helpers A-H archived)
 ## Traps
-- cdn.polyhaven.com is blocked; dl.polyhaven.org works.
-- Part names in `M(i + name)` must be unique per person: two parts called `tee` gave a flying white chip.
-- Face and print pieces: `decal=True`, else thick blocks. Blush above .3 mix looks like clown paint.
-- Hugger: x = LX - .285, elbow -112 and wrist +38 make the hand wrap the pole; closer = face inside the pole.
-- ffmpeg afade wants `d=0.2`, not `.2`.
+- Extras behind the hands or face of the main person: move them away in the FIRST build, it cost a redo.
+- Frame n shows time (n-2)/24: when half a shot is redone, take one frame more at the cut.
+- Turned heads: use `kit_q1.hero(turn=)` or `kit_q2.bird3(turn=)`. A figure turned more than 10 degrees shows its flat back parts.
+- New drawn parts in a figure mid-shot need a new `key`. Face pieces need `decal=True`.
+- Shots with prints on people take 2-3 s a frame to draw: split them over two helpers from the start.
+- `assemble.py` re-encodes all (4 min): for one late shot encode only its clip and join `renders/tmp/clips.txt`.
+- The lead cannot hear: check the voice by transcript and levels, say so to the user.
 ## How to check it works
-102 frames at 50% / 12 spp: `for o in 0 1 2; do /opt/bpy/bin/python look.py -- /tmp/mv 50 12 0 anim $o 102 3 & done` = 10 min; contact sheet with ffmpeg `tile`; good = no overlap, no flicker, everyone busy with their own thing.
+`cd out/pigeon-02/blender && RTHREADS=2 /opt/bpy/bin/python shotNN.py -- still 40 8 0.1,0.8,1.6` writes `renders/tmp/still/shotNN_*.png` in about 30 s. Good = looks like video 1: big clear subject, no overlap, something funny happening.
