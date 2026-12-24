@@ -21,7 +21,7 @@ def draw(t):
     lk = snap(t, 2.5, .12); on = snap(t, ON + .06, .1); us = snap(t, 3.62, .12); lo = snap(t, 3.78, .12)
     hd = w.pop('head') + lk * 46 - 8 * pop(t, 2.86, .1, .1, .1) + on * 8 - us * 62
     fowl(x, 4.80, 0, head=hd, lid=.32 - .27 * on + .32 * lo, gaze=(1 - us, .45 * lk * (1 - us)), turn=1 - .30 * us, puff=1 + .05 * pop(t, ON + .05, .08, .1, .25), tail=8 * pop(t, ON + .05, .08, .1, .2), **w)
-    if t < CUT: wx = 3.05 - .5 * t; q = step(-wx / (4 * 9 * .0174), 9, 4); q['head'] = 6 + 6 * abs(wave(t, 1.0)); person('walker', wx, 9.0, 1.74, 0, flip=True, mouth=.1, smile=.7, **q)
+    if t < CUT: wx = 1.55 - .5 * t; q = step(-wx / (4 * 9 * .0174), 9, 4); q['head'] = 6 + 6 * abs(wave(t, 1.0)); person('walker', wx, 9.0, 1.74, 0, flip=True, mouth=.1, smile=.7, **q)
 _draw = draw
 def draw(t):
     if t == 0: _draw(ON + .3); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(('bm', 'shoe', 'pigeon', 'hugger'))]
