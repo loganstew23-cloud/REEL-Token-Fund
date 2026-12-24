@@ -15,8 +15,8 @@ def _tune(name, base=None, emit=None):
             for l in list(i.links): m.node_tree.links.remove(l)
             i.default_value = (*B.lin(base), 1); p.inputs['Emission Color'].default_value = (*B.lin(base), 1)
 
-def cabin(F, azim=(-104, -74), elev=(11, 13), turn=26, lamps=170, sun=9.0):
-    """W.cabin with less white fill, a blue ceiling, orange stripe, sun patches that slide over the seats and the sky turning past the windows (the plane flies circles)."""
+def dress(F):
+    """The plane cabin look of shots 8-11: warm walls, blue ceiling, patterned runner (no sun keys)."""
     W.cabin(F)
     _tune('CabW', '#ffe2ae', .34); _tune('CabC', '#ffc07a', .24); _tune('TrimW', '#ffedc4', .34); _tune('SeatC', None, .10); _tune('CabF', None, .13); _tune('CabA', None, .10); _tune('CabT', None, .14)
     y1 = W.ROW0 + W.PITCH * 8 + .8; L = y1 + 4.2; o = []
@@ -30,6 +30,10 @@ def cabin(F, azim=(-104, -74), elev=(11, 13), turn=26, lamps=170, sun=9.0):
     Gl = B.mat('CeilGlow', '#fff0c8', .5, emit=1.0, haze=False)
     for k in range(7): o.append(T.box('cl', (.9, .34, .03), (0, -3.0 + 2.6 * k, 3.462), Gl))
     W.put(W.join(o, 'CeilM'), (0, 0, 0))
+def cabin(F, azim=(-104, -74), elev=(11, 13), turn=26, lamps=170, sun=9.0):
+    """W.cabin with less white fill, a blue ceiling, orange stripe, sun patches that slide over the seats and the sky turning past the windows (the plane flies circles)."""
+    dress(F)
+    y1 = W.ROW0 + W.PITCH * 8 + .8; L = y1 + 4.2
     for l in [q for q in bpy.data.objects if q.type == 'LIGHT' and q.name.startswith('CabL')]: l.data.energy = lamps; l.location.z = 2.55; l.data.color = B.lin('#ffe0b0')
     for f, e, a in ((-1, elev[0], azim[0]), (F + 4, elev[1], azim[1])): W.sun(f, e, a)
     A.linear([W.H['sun']]); W.H['sun'].data.energy = sun

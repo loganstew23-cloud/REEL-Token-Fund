@@ -3,7 +3,7 @@ I sulk in the window seat. A gold crown and brown fur rise past the window (7-13
 usage: /opt/bpy/bin/python shot10.py -- a|b|c|anim|<frame> [pct] [spp]"""
 import sys, os, math, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import world as W, kit_q5 as Q5
+import world as W, kit_q4 as K4, kit_q5 as Q5
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A
 F = 30; KEYF = dict(a=3, b=17, c=29); KH = 60; WIN = W.window_c(1, 1)
@@ -11,7 +11,7 @@ def path(f):
     t = W.sm(-5, F + 5, f); return Vector((-.30, .10, 1.86)).lerp(Vector((.38, .52, 1.80)), t), Vector((3.0, 2.66, 1.28)).lerp(Vector((3.0, 2.62, 1.42)), t), 31 + 2 * t
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
-    s = W.setup('air', spp, pct); T.anim_setup(F); W.cabin(F); W.meadows([(150, 60, -34, 46), (260, 170, 10, 60), (300, -40, -60, 70)]); W.sea(F, -300, False)
+    s = W.setup('air', spp, pct); T.anim_setup(F); K4.dress(F); W.meadows([(150, 60, -34, 46), (260, 170, 10, 60), (300, -40, -60, 70)]); W.sea(F, -300, False)
     Q5.unseat([(0, 2), (0, 3)])
     # ---- king
     k = W.cow(KH, (0, 0, 0)); C = path(26)[0]; E1 = Q5.beyond(C, WIN + Vector((0, .02, -.02)), 22.5); rz = A.face_to(E1, C) - 14 * -1
