@@ -72,7 +72,7 @@ A short index of what past sessions learned. Each line says where the full detai
 - `CRF=20 STYLE=word python3 scripts/subtitles.py out/<slug>` = ~75 MB, still sharp. mp4s are gitignored: the file sent to the user is the copy that lasts.
 - Voice: `eleven.py voice ... --voice ID --pitch semitones`.
 - New voice sounds "puffy" / muffled? The cloned voice was recorded dull (Uncle Rio: +4 dB at 250-600 Hz, nothing above 8 kHz). Run `python3 scripts/voice_clear.py voice_raw.mp3 voice.mp3 --lufs -15.5` right after making it; timing stays the same (2026-12-24).
-- Background music: ElevenLabs `client().music.compose(prompt, music_length_ms, force_instrumental=True)`, stretch to the video length, save as `out/<slug>/bed.mp3`; `mix_sfx.py` lays it steady at -28 LUFS (`BED=-31` = softer). Then swap only the sound in the mp4s (`-c:v copy`), no re-assemble (2026-12-24).
+- Background music: ElevenLabs `client().music.compose(prompt, music_length_ms, force_instrumental=True)`, ask for 10 s more than the video (its own ending fades early) and trim, save as `out/<slug>/bed.mp3`; `mix_sfx.py` lays it steady at -28 LUFS (`BED=-31` = softer). Then swap only the sound in the mp4s (`-c:v copy`), no re-assemble (2026-12-24).
 
 ## 2D (stick2d = MOTIVATION style)
 - Renders ~40 fps here: no helpers needed. Minimal: `S.PLAIN=True`, dark rooms, body language, warm against cold light, no music, one CAM for all beats, snap turns, life meters on top (`motiv.py`, `motiv_run.py`; `house.py` = cutaway house).
