@@ -3,7 +3,7 @@ Same table. Behind me the goat pops up over the white fence with an ice cream, l
 usage: /opt/bpy/bin/python shot14.py -- a|b|c|anim|<frame> [pct] [spp]"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import world as W, kit_q6 as J, bpy
+import world as W, kit_q6 as J, kit_q3 as Z, bpy
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_town as BT, blocky_act as A
 F = 29; KEYF = dict(a=3, b=21, c=27); KING = (250, 158, 40); KH = 100; G = (J.FX + .60, .38, 0)
@@ -13,7 +13,7 @@ def path(f):
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
     s = W.setup('gold', spp, pct); T.anim_setup(F); J.yard(F, near=True); W.sun(None, 34, -48); J.my_plate()
-    k, m_ = W.king_seat(KING, KH, 64); k.root.rotation_euler = (0, 0, math.radians(-58)); W.meadows([(420, 30, 95, 50), (700, 420, 150, 90)]); k.live(F, blinks=(12,)); k.head_to(-2, 12, 0, 0); k.head_to(F + 4, 16, 4, 3); k.look(1, 0, -.6)
+    k, m_ = W.king_seat(KING, KH, 64); k.root.rotation_euler = (0, 0, math.radians(-58)); W.meadows([(420, 30, 95, 50), (700, 420, 150, 90)]); Z.glints(k); k.live(F, blinks=(12,)); k.head_to(-2, 12, 0, 0); k.head_to(F + 4, 16, 4, 3); k.look(1, 0, -.6)
     for o in bpy.data.objects:
         if 'palm' in o.name.lower() and abs(o.location.x - 9.6) < .1: [setattr(q, 'hide_render', True) for q in [o, *o.children_recursive]]
     # ---- the goat: up over the fence @8, lick @13, wave 18-24, points at me + wink @25
