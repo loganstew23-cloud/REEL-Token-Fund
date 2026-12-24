@@ -24,9 +24,10 @@ def blink(t, *at): return max([0] + [1 - abs(t - a) / .09 for a in at])
 # ---- figures
 class Fig(Q.Fig):
     """Q.Fig with a colour cast (cousins). key: unique name per figure; use a NEW key when the drawn parts change, or depths go to the wrong part."""
-    def __init__(s, key=None, cast=(1, 1, 1)): super().__init__(key); s.cast = np.array(cast, float)
+    def __init__(s, key=None, cast=(1, 1, 1)): super().__init__(key); s.lid = 0; s.cast = np.array(cast, float)
     def draw(s, m, mat=None, tint=None, **k):
         if 'phead' in FK_c and m is FK_c['phead']: s.head = mat                              # pigeon head matrix, for hats and things in the beak
+        if s.lid > .55 and m is FK_c.get('pspk'): mat = mat @ S(.01)                         # the eye glint must not poke through a shut lid
         super().draw(m, mat, s.cast * (1 if tint is None else rgb(tint)), **k)
 def at(p, x, y, k, d=.1): return (x + p[0] * k, y - d, -p[1] * k)                              # figure point (units) -> world point; k = height / 100
 def person(who, x, y, h, yaw=0, push=0, extra=None, flip=False, key=None, z=0, over=None, **pose):
@@ -40,7 +41,7 @@ def bird(x, y, z, s=.42, yaw=0, key='pigeon', cast=(1, 1, 1), over=None, tilt=0,
     """the hero (s = .42 in every shot). pose = cast.pigeon: head, gaze, lid, step, bob, flap, tail, flip, beak, puff, rot. Over(F) draws on top (a hat)."""
     if key not in PRIMED: PRIMED.add(key); _pigeon(Fig(key), 0, 0, 1, lid=.95)                # freeze the lid depth from a shut eye, or a lid that sinks later hides behind the iris
     pose['lid'] = max(.05, min(.95, pose.get('lid', .32)))                                   # below .02 the lid part vanishes and shifts all later parts
-    F = Fig(key, cast); _pigeon(F, 0, 0, 1, **pose)
+    F = Fig(key, cast); F.lid = pose['lid']; _pigeon(F, 0, 0, 1, **pose)
     if over: over(F)
     return F.build(key, (x, y, z), s, yaw, tilt=tilt)
 def phone(F, H, m='#20242e'): F.draw(M('phone' + m, [(-1.8, -3.6), (1.8, -3.6), (1.8, 3.6), (-1.8, 3.6)], m, puff=.6, rings=1), H @ Rot(-25))
