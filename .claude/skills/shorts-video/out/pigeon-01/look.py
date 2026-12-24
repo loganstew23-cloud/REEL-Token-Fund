@@ -3,7 +3,7 @@ import sys, os, math
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, '../../pigeon2d'))
 import relief as Q, bpy
 from cast import *
-from folk import folk, terrier
+from folk import folk, terrier, step, foot
 ST = os.environ.get('ST', 'real')
 from lp2d import R as Rot, ease
 a = sys.argv[sys.argv.index('--') + 1:]; pct = int(a[1]) if len(a) > 1 else 50; spp = int(a[2]) if len(a) > 2 else 24; t = float(a[3]) if len(a) > 3 else 1.0
@@ -17,16 +17,27 @@ def phone(F, H): F.draw(M('phone', [(-1.8, -3.6), (1.8, -3.6), (1.8, 3.6), (-1.8
 LX = 1.84; Q.model('street_lamp_01', (LX, 5.0, 0), 0, 4.4)
 PX, PY, PZ = -.29, 1.18, .80; Q.model('utility_box_01', (PX + .06, PY + .06, 0), 180, PZ)
 sn = lambda f, o=0: math.sin(2 * math.pi * (f * t + o)); snap = lambda a, d=.12: ease((t - a) / d)
+def pop(a, up=.12, hold=.3, dn=.25): return ease((t - a) / up) * (1 - ease((t - a - up - hold) / dn))         # quick up, hold, back
+def blend(A, B, k): return {n: A.get(n, 0) * (1 - k) + B.get(n, 0) * k for n in {*A, *B}}
 def cast_at():
     """Everyone at time t (seconds)."""
-    talk = .55 + .45 * abs(sn(1.7)) * (1 if t % 2.6 < 2 else .1)
-    person('shouter', -.62, 4.9, 1.80, -6, extra=phone, lean=8 + 2 * sn(.85), head=6 + 5 * sn(1.7, .1), mouth=max(.2, talk), brow=-1, gaze=(1, .2), armF=64 + 4 * sn(1.7), elbF=-52 + 5 * sn(1.7, .2), armB=-20 + 34 * sn(.85, .1), elbB=-60 + 25 * sn(.85, .3), legF=20, legB=-18)
-    person('hugger', LX - .26, 5.06, 1.76, push=4, lean=5 + 1.6 * sn(.25), head=12 + 3 * sn(.25, .1), lid=1, mouth=.1, brow=1, armF=76 + 5 * max(0, sn(1.2)), elbF=-20, armB=94, elbB=0, legF=-4, legB=9)
-    pull = (t * 1.25) % 1; n = int(t * 1.25); lx, ly = -.02 + .10 * (n + ease(pull / .35)), 6.0; jerk = math.exp(-pull * 5)     # the dog pulls in jerks, her heels skid
-    hd = person('lady', lx, ly, 1.68, lean=-20 + 9 * jerk, head=14 - 14 * jerk, armF=66 + 6 * jerk, elbF=-6, armB=-44 - 30 * jerk, elbB=-70, legF=32, kneeF=4, legB=8, kneeB=12, brow=1, mouth=.35 + .6 * jerk)
-    F = Q.Fig('dog'); c = terrier(F, 0, 0, t * 3.2); F.build('dog', (lx + 1.0 + .04 * jerk, ly - .05, 0), 1.7)
-    Q.rod('leash', at((hd @ [0, 0, 1])[:2], lx, ly, .0168, .13), at(c, lx + 1.0 + .04 * jerk, ly - .05, .017, .08), .007, (.6, .04, .05))
-    person('tall', -1.95, 7.0, 2.0, 6, lean=2 + 2.5 * sn(.4), head=4 + 14 * (snap(1.2) - snap(2.4)), bob=.5 * sn(.8))
+    # shouter: storms in, stops, leans back for air, then lets the phone have it
+    U = 1.8 / 100; W = 1.2; go = min(t, W); v = .26; st = 4 * 10 * U; ph = go * v / st; k = ease((t - W + .1) / .3); syl = abs(sn(2.6)); yell = pop(1.95, .1, 1.5, .3); air = pop(1.5, .22, .12, .12)
+    w = step(ph, 10, 8); stand = dict(foot('F', 11, 0, 3), **foot('B', -10, 0, 3, 0), bob=3 - 1.0 * yell * syl, lean=6, head=0)
+    P = blend(w, stand, k); P.update(lean=P['lean'] + 3 * sn(1.3) * (1 - k) - 12 * air + 8 * yell + 2 * yell * syl, head=4 * sn(2.6) + 10 * air * -1 + 7 * yell, armF=56 - 6 * yell + 4 * sn(2.6), elbF=-62 + 4 * yell, armB=(1 - k) * P['armB'] + k * (34 + 30 * yell * sn(2.6)), elbB=-30 - 50 * k)
+    person('shouter', -1.06 + v * go, 4.9, 1.80, -6, extra=phone, mouth=max(.22, min(1, .25 + .45 * syl + .5 * yell - .2 * air)), smile=-.8, brow=-1.5, eye=1.05 + .28 * yell, gaze=(1, .3), blush=.45 + .55 * yell, breath=1.4 * air - .4 * yell, **P)
+    # hugger: rocks with the pole, rubs his cheek on it, pats it, one foot pops up; one eye checks who is looking
+    ro = sn(.42); pk = pop(1.7, .08, .7, .2); fp = pop(2.9, .3, .9, .4); sq = pop(.5, .25, .3, .3)
+    pat = max(0, sn(2.2)) * pop(1.1, .15, 1.3)
+    person('hugger', LX - .285, 5.06, 1.76, push=4, lean=7 + 1.6 * ro + 1.2 * sq, head=9 + 4 * sn(.84, .15) * (1 - pk) - 9 * pk, lid=1 - pk, gaze=(-1.3, 0), mouth=.1, smile=1, brow=.9 + .5 * pk, blush=1, breath=.8 * sq, armF=13 - 2 * ro - 5 * sq, elbF=-112 + 12 * pat, wrF=38 - 30 * pat, armB=2 - 2 * ro, elbB=-92, wrB=-28, bob=2, **foot('F', -5, 0, 2), **foot('B', -10 - 7 * fp, 16 * fp, 2, 50 * fp))
+    # lady: each pull of the dog yanks her forward, she digs the heels in and hops
+    pu = (t * 1.1) % 1; n = int(t * 1.1); e = ease(pu / .3); lx, ly = .31 + .05 * (n + e), 6.0; j = math.exp(-pu * 5.5) * ease(pu / .06); hop = math.sin(math.pi * min(1, pu / .3)); bb = 5 - 2.5 * hop
+    hd = person('lady', lx, ly, 1.68, lean=-25 + 27 * j, head=20 - 34 * j + 3 * sn(2.2), bob=bb, armF=70 + 12 * j, elbF=-22 + 20 * j, armB=64 + 14 * j, elbB=-20 + 18 * j, **foot('F', 18 - 3 * hop, 3 * hop, bb, -16), **foot('B', -1 + 5 * hop, 5 * hop, bb, 4), brow=1.5, eye=1.08 + .3 * j, mouth=.3 + .7 * j, smile=-.6, blush=.5, gaze=(1.2, .8), breath=.6 * j)
+    F = Q.Fig('dog'); dx = lx + .88 + .05 * j; c = terrier(F, 0, 0, t * 3.4); F.build('dog', (dx, ly - .05, .012 * abs(sn(3.4))), 1.7, tilt=-5 * j)
+    Q.rod('leash', at((hd @ [0, 0, 1])[:2], lx, ly, .0168, .13), at(c, dx, ly - .05, .017, .08), .007, (.6, .04, .05))
+    # tall: the coat is full of birds: every roll moves alone, the head turns in snaps
+    hs = snap(.6, .1) - snap(1.5, .1) * 1.6 + snap(2.6, .1) * 1.2 - snap(3.5, .1) * .6
+    person('tall', -2.14, 7.0, 2.0, 6, lean=1 + 2.2 * sn(.55), head=2 + 13 * hs, bob=.7 * abs(sn(1.1)), wob=1.0 + 1.3 * pop(1.5, .15, .5, .5), ph=t * 7, armF=6 + 5 * sn(.9), armB=-6 + 5 * sn(.7), gaze=(1, 0))
     F = Q.Fig('pigeon'); blink = max(0, 1 - abs(t - 1.9) / .09) + max(0, 1 - abs(t - 3.4) / .09)
     pigeon(F, 0, 0, 1, head=-14 + 26 * snap(.7) - 34 * snap(1.7) + 20 * snap(2.9), gaze=(1, -.35), lid=min(.95, .34 + .6 * blink), tail=2 * sn(.5), puff=1 + .015 * sn(.45)); F.build('pigeon', (PX, PY, PZ), .42, -8)
 Q.aim((0, 0, 1.62), (0, 5, 1.12), 36, 2.3, 9)
@@ -43,5 +54,5 @@ if 'anim' in a:                                                       # out dir,
         t = n / 24; cast_at(); cam(); s.render.filepath = fp; bpy.ops.render.render(write_still=True); clear()
     sys.exit()
 cast_at(); cam()
-if os.environ.get('FACE'): x, y, z = map(float, os.environ['FACE'].split(',')); Q.aim((x * .72, y - 1.5, z + .02), (x, y, z), 75)
+if os.environ.get('FACE'): x, y, z = map(float, os.environ['FACE'].split(',')); Q.aim((x * .72, y - 1.5, z + .02), (x, y, z), float(os.environ.get('LENS', 75)))
 s.render.filepath = os.path.abspath(a[0]); bpy.ops.render.render(write_still=True)

@@ -14,10 +14,10 @@ def _h(tri, p):
 class Fig:
     def __init__(s, key=None):
         """key: same name every frame = parts keep the depth they got in the first frame (no flicker). Keep the part count equal."""
-        s.t, s.c, s.push, s.key = [], [], 0.0, key
+        s.t, s.c, s.push, s.key, s.n = [], [], 0.0, key, 0      # n counts the solid parts only: painted ones (decal) may come and go
     def draw(s, m, mat=None, tint=None, **k):
         M = np.eye(3) if mat is None else mat; sc = math.sqrt(abs(np.linalg.det(M[:2, :2]))); f = min(1, 2.6 / max(2.6, m.tri[..., 2].max())) ** .35
-        t = np.concatenate([m.tri[..., :2] @ M[:2, :2].T + M[:2, 2], m.tri[..., 2:] * sc * FLAT * f], -1); off = 0.0; n = (s.key, len(s.t))
+        t = np.concatenate([m.tri[..., :2] @ M[:2, :2].T + M[:2, 2], m.tri[..., 2:] * sc * FLAT * f], -1); off = 0.0; n = (s.key, s.n); s.n += not k.get('decal')
         if s.key and n in DEPTH: off = DEPTH[n]
         elif s.t:
             p = np.concatenate([t.reshape(-1, 3), t.mean(1)]); g = _h(np.concatenate(s.t), p[:, :2]) - p[:, 2]; g = g[np.isfinite(g)]

@@ -2,8 +2,8 @@
 Draft 3 (user, 2026-12-24: "make him explain things with bird iq but have the voice be black and have him talk black and make hood references and stuff, be funny"). About 55 s. Place: a sunny town square. Clue in shot 1: the tall man has pink bird feet.
 
 ## Voice script
-[amused] Aight, so boom. That man been hugging that lamp post for eleven minutes.
-[deadpan] Pole ain't hugged him back one time. That's a one-sided relationship, bro.
+[amused] Bro been hugging that pole for eleven minutes.
+[deadpan] Pole ain't hugged him back ONE time. That's a one-sided relationship, bro.
 [casual] I'm a pigeon. Six years on this block, born and raised, second gutter on the left. And I still can't figure out who running it.
 [amused] Unc right here? Been cussing out his own hand since breakfast. And the hand talking back! I heard it!
 [casual] Shorty tied herself to a wolf. A little one. Wolf use the bathroom, she pick it up, and take it home.
