@@ -7,3 +7,4 @@
 - 4 s movement clip v1 sent. User: "why are all the characters just standing there doing nothing watchin him". New staging is in `look.py`: shouter paces away, lady dragged left by the dog, tall man pecks crumbs, a new `walker` passes behind. NOT looked at yet.
 - User then: "Perfect, figure it out, make it something worth watching" = go, build the whole video; and "Also subtitles, slight but noticable".
 Next: `.claude/HANDOFF.md`.
+2026-12-24 (chat 3): square staging seen; alley = Poly Haven `stone_alley_02` 8k, yaw 270. Shared set `blender/world.py`, 22 shots cut by hand (`shots.json`, `scripts/shots_from_cuts.py`), plan in `AGENT_BRIEF.md`. 6 build agents write shotNN.py, then render helpers.
