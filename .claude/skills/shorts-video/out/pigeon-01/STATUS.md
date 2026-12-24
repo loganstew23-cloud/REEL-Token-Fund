@@ -8,3 +8,4 @@
 - User then: "Perfect, figure it out, make it something worth watching" = go, build the whole video; and "Also subtitles, slight but noticable".
 Next: `.claude/HANDOFF.md`.
 2026-12-24 (chat 3): square staging seen; alley = Poly Haven `stone_alley_02` 8k, yaw 270. Shared set `blender/world.py`, 22 shots cut by hand (`shots.json`, `scripts/shots_from_cuts.py`), plan in `AGENT_BRIEF.md`. 6 build agents write shotNN.py, then render helpers.
+2026-12-24: shots 01-11, 16-18 approved from stills and rendering on helpers: A 16 · B 17 18 · C 01 02 · D 03 04 · E 09 10 11 · F 05-08 (branches claude/frames-a..f, `bash scripts/lead_pull.sh pigeon-01` collects). Waiting for build agents: 12-15, 19-22. Then `blender/mix_sfx.py`, `blender/assemble.py`, `STYLE=slight scripts/subtitles.py`.
