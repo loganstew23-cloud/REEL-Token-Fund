@@ -1,4 +1,5 @@
 # Sky Fishing: status
+- **DONE 2026-12-24: `short_phone_subs.mp4` sent to the user (60.5 s, 1452 frames, -15.8 LUFS, all 15 shots checked, voice clear through the sounds). Waiting for feedback. Frames live on claude/frames-a..e (the first shot 11 on no branch); the mp4 is gitignored.**
 - 2026-12-23 script APPROVED: "Keep the emotion simple, not too much, then your good to build". Build to the end without asking; send the hook picture as news.
 - DONE: voice.mp3 (Brian, 60.5 s, matches the script; align's only DIFF is "a hundred" -> "100", harmless), shots.json (15 shots), words.json, words_by_shot.txt, prompts.md. Blender is installed on the old chat's machine; a new one needs `scripts/setup_blender.sh`.
 - Session branch: claude/nifty-archimedes-8i8tny (already on top of main 579d854).
