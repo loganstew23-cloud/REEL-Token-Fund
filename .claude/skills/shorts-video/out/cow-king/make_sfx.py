@@ -26,5 +26,5 @@ def go(k):
 with cf.ThreadPoolExecutor(4) as e: print(list(e.map(go,P)))
 S=json.load(open(D+'shots.json'))
 def t(s,f): return round(S[s-1]['cut_in']+(f-1)/12,2)
-E=[('kneel',1,9,-28,1.9),('shoe',2,31,-26,1.1),('pen',3,33,-26,1.1),('grass',4,27,-27,2.4),('land',4,60,-24,1.5),('milk',5,1,-33,4.1),('spoon',5,43,-27,1.0),('jet',6,9,-31,2.6),('bigmoo',7,36,-26,1.2),('planemoo',8,29,-28,1.9),('babymoo',9,13,-22,.9),('bag',9,31,-23,.9),('slide',10,8,-29,1.8),('tinymoo',11,63,-20,.6),('touch',12,12,-24,1.3),('paper',13,8,-28,1.1),('goat',14,19,-26,1.0),('knock',15,13,-24,1.1),('click',15,64,-23,.6)]
+E=[('kneel',1,9,-28,1.9),('shoe',2,31,-32,1.1),('pen',3,33,-26,1.1),('grass',4,27,-27,2.4),('land',4,60,-24,1.5),('milk',5,1,-33,4.1),('spoon',5,43,-33,1.0),('jet',6,9,-31,2.6),('bigmoo',7,36,-26,1.2),('planemoo',8,29,-28,1.9),('babymoo',9,13,-27,.9),('bag',9,31,-23,.9),('slide',10,8,-29,1.8),('tinymoo',11,63,-24,.6),('touch',12,12,-24,1.3),('paper',13,8,-28,1.1),('goat',14,19,-26,1.0),('knock',15,13,-31,1.1),('click',15,64,-34,.3)]
 json.dump([dict(sfx=k,t=t(s,f),db=db,dur=d,fi=.03,fo=round(min(.5,d*.35),2),ss=0) for k,s,f,db,d in E],open(D+'sfx.json','w'),indent=1)
