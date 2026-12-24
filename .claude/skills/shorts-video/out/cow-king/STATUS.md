@@ -6,3 +6,4 @@
 - DONE 2026-12-24: all 15 shots rendered (1484 frames) and checked, sounds mixed (loud clicks and small moos turned down), assembled, captions. Upload text: `upload.md`.
 - Remake the video: `lead_pull.sh cow-king` (frames live on `claude/frames-*`), `mix_sfx.py`, `assemble.py`, `subtitles.py`.
 - 2026-12-24 user: "The voice sounds kinda puffy". `voice.mp3` cleared from `voice_raw.mp3` with `scripts/voice_clear.py ... --lufs -15.5` (same timing); video rebuilt, checked and sent. Waiting for their word on the voice.
+- 2026-12-24 user: "Add some calm jamaican background music". Reggae bed made (`music_raw.mp3` -> `bed.mp3`, atempo 0.968), mixed at -28 LUFS, sent. Softer/louder: `BED=-31` or `-25` with `mix_sfx.py`, then swap the sound.
