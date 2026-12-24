@@ -76,24 +76,25 @@ def steps(c, f0, f1, a, ra, b, rb, pose, first='L', h=.07):
         legs(c, ft, o if f <= fm else first); c.key(f); f += .5
 # ==================================================================================== a real doorway in my coral house (shot 15)
 def open_house():
-    """Cuts the painted door out of my house (after W.town), builds frame, little hall and a door leaf. Returns the leaf (hinge empty): rotation z 0 = shut, -95 = open inwards."""
+    """Cuts the painted door out of my house (after W.town), builds frame, little hall and a door leaf. Returns the leaf (hinge empty): rotation z 0 = shut, -97 = open inwards."""
     import bmesh
+    # doorway 1.44 m (painted door 1.12): a block person is 1.27 m wide
     k = next(k for k in W._P if k.startswith('P_casa#ff8f7a#2f9aa8#1fa8a0') and k.endswith('False')); me = W._P[k]; o = next(o for o in bpy.data.objects if o.data == me); Wm, Wh = M('Wall#ff8f7a', '#ff8f7a'), M('TrimW', '#fffaf0', .55)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if abs(v.co.x) < .69 and v.co.z < 2.74 and -.25 < v.co.y < .11 and v.co.z > .2], context='VERTS')
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.y) > .99 and abs(f.calc_center_median().y) < .002 and f.calc_area() > 30], context='FACES_ONLY'); bm.to_mesh(me); bm.free()
     mt = [m for m in me.materials if m and m.name.startswith('Wall')][0]; e = B.empty('Hall', o.location, None, tuple(o.rotation_euler)); add = lambda n, sz, p, m: W.box(n, sz, p, m).__setattr__('parent', e)
-    for sz, p in (((2.94, .10, 6.5), (-2.03, .05, 3.25)), ((2.94, .10, 6.5), (2.03, .05, 3.25)), ((1.12, .10, 3.85), (0, .05, 4.575)), ((1.12, .10, .30), (0, .05, .15))): add('wl', sz, p, mt)
-    for sz, p in (((.12, .20, 2.45), (-.62, -.02, 1.53)), ((.12, .20, 2.45), (.62, -.02, 1.53)), ((1.36, .20, .12), (0, -.02, 2.71))): add('tr', sz, p, Wh)
+    for sz, p in (((2.78, .10, 6.5), (-2.11, .05, 3.25)), ((2.78, .10, 6.5), (2.11, .05, 3.25)), ((1.44, .10, 3.85), (0, .05, 4.575)), ((1.44, .10, .30), (0, .05, .15))): add('wl', sz, p, mt)
+    for sz, p in (((.12, .20, 2.45), (-.78, -.02, 1.53)), ((.12, .20, 2.45), (.78, -.02, 1.53)), ((1.72, .23, .12), (0, -.02, 2.70))): add('tr', sz, p, Wh)
     Hw, Hf = M('HallW', '#ffd9a0', .8), M('HallF', '#c8643c', .7)
     for sz, p, m in (((.08, 2.1, 2.5), (-1.0, 1.15, 1.5), Hw), ((.08, 2.1, 2.5), (1.0, 1.15, 1.5), Hw), ((2.08, .08, 2.5), (0, 2.2, 1.5), Hw), ((2.08, 2.1, .06), (0, 1.15, 2.76), Hw), ((2.08, 2.2, .06), (0, 1.12, .27), Hf), ((.9, 1.4, .012), (0, 1.1, .306), M('HallR', '#1f9aa8', .9)), ((.62, .05, .78), (0, 2.14, 1.75), Wh), ((.50, .06, .66), (0, 2.13, 1.75), M('HallP', '#3f8fe0', .6)), ((.50, .065, .20), (0, 2.13, 1.52), M('HallG', '#4fbf4a', .6))): add('h', sz, p, m)
     l = W.light('HallL', (0, 0, 0), 26, '#ffd8a0', .3); l.parent = e; l.location = (0, 1.0, 2.5)
-    d = B.empty('Leaf', (.56, .03, 0), e); Sh = M('Shut#1fa8a0', '#1fa8a0', .6)
-    for n, sz, p, m in (('d', (1.12, .07, 2.3), (-.56, 0, 1.45), Sh), ('g', (.70, .09, .72), (-.56, 0, 2.05), M('HGlass', '#6fc4ea', .1, .1)), ('gm', (.05, .10, .72), (-.56, 0, 2.05), Wh), ('gm', (.70, .10, .05), (-.56, 0, 2.05), Wh), ('p', (.74, .09, .70), (-.56, 0, .95), M('Shut2', '#168a86', .6))): W.box(n, sz, p, m).parent = d
-    for y in (-.10, .10): T.sphere('kn', .055, (-1.0, y, 1.35), M('CrownG', '#ffb41c', .28, .8), seg=14, ring=10).parent = d
+    d = B.empty('Leaf', (.72, .03, 0), e); Sh = M('Shut#1fa8a0', '#1fa8a0', .6)
+    for n, sz, p, m in (('d', (1.44, .07, 2.3), (-.72, 0, 1.45), Sh), ('g', (.92, .09, .72), (-.72, 0, 2.05), M('HGlass', '#6fc4ea', .1, .1)), ('gm', (.05, .10, .72), (-.72, 0, 2.05), Wh), ('gm', (.92, .10, .05), (-.72, 0, 2.05), Wh), ('p', (.96, .09, .70), (-.72, 0, .95), M('Shut2', '#168a86', .6))): W.box(n, sz, p, m).parent = d
+    for y in (-.10, .10): T.sphere('kn', .055, (-1.32, y, 1.35), M('CrownG', '#ffb41c', .28, .8), seg=14, ring=10).parent = d
     return d
 def dome(r=.47, h=.78):
     """Shiny serving dome with a knob; origin = middle of the knob."""
     import bmesh
     G = M('DomeM', '#ffc24a', .16, .85); bm = bmesh.new(); n = 48; rg = [[bm.verts.new((math.cos(a) * r * math.cos(t), math.sin(a) * r * math.cos(t), h * math.sin(t) - h - .05)) for a in [i * math.tau / n for i in range(n)]] for t in [j / 14 * math.pi / 2 * .995 for j in range(15)]]; [bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i])) for p, q in zip(rg, rg[1:]) for i in range(n)]
-    e = B.empty('Dome'); o = T.mesh_obj('DomeO', bm, G, smooth=True); o.modifiers.new('s', 'SOLIDIFY').thickness = .012; o.parent = e; T.cyl('DomeR', r + .02, r + .02, .035, (0, 0, -h - .05), G, seg=48).parent = e; T.sphere('DomeK', .055, (0, 0, 0), M('DomeKn', '#ff5a7a', .3), seg=18, ring=12).parent = e
-    e.children[1].hide_render = True; return e
+    e = B.empty('Dome'); o = T.mesh_obj('DomeO', bm, G, smooth=True); o.modifiers.new('s', 'SOLIDIFY').thickness = .012; o.parent = e; T.sphere('DomeK', .055, (0, 0, 0), M('DomeKn', '#ff5a7a', .3), seg=18, ring=12).parent = e
+    return e
