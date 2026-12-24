@@ -18,7 +18,6 @@ def draw(t):
         a = (t * 3.2 + (i // 3) / 5 + (i % 3) * .07) % 1; k = i % 3; t0 = t - a / 3.2; q = lx(t0) + (-.33, -.05, -(.84 if b else 1.34) + .12)[k]; s = (.05, .04, .03)[k] * .62 * math.sin(math.pi * min(1, a * 1.15 + .06)) * (.8 + .4 * ((i * 7) % 3) / 2)
         puff('d%d' % i, q + a * (.16 + .05 * k), Y - (.16 if i % 2 else .10), .01 + .07 * a, s)
     wx = -1.9 + .55 * t; q = step(wx / (4 * 9 * .0174), 9, 4); q['head'] = -4
-    person('walker', wx, 8.6, 1.74, 0, mouth=.3 + .3 * snap(t, .7), smile=.2, brow=1.2, eye=1.2, **q)
 def cam(t):
     x = lx(0) - .10 - .515 * t                                           # her mean speed: she jerks, the camera glides
     if t < CUT: aim((.05 - .03 * t, 0, 1.15), (x - .03, Y, .82), 75 + 2 * t, Y, 3.2)
