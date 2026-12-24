@@ -9,6 +9,7 @@ placed low (bottom of text ~80% down), just above the Shorts title/button zone.
 CRF=20 (env) makes a smaller, phone-friendly file that still looks sharp (default 17).
 STYLE=word (env): one word at a time, lowercase, yellow with a thick black outline, small pop-in, lower middle
 (the look of the user's Roblox-style reference video, first used in out/we-never-leave-the-boat).
+STYLE=slight (env): 2-3 words at a time, small white text with a thin dark edge, sentence case, low; "slight but noticable" (PIGEON series).
 """
 import difflib, os, re, subprocess, sys, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -57,7 +58,7 @@ def ts(t):
     t = max(0.0, t); return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
 def clean(w): return w.replace('{', '').replace('}', '').upper()
 
-WORD = os.environ.get('STYLE') == 'word'
+WORD = os.environ.get('STYLE') == 'word'; SLIGHT = os.environ.get('STYLE') == 'slight'
 if WORD:
     chunks = [[i] for i in range(len(words))]
 ev = []
@@ -69,6 +70,8 @@ for c, idx in enumerate(chunks):
         continue
     c_end = times[chunks[c + 1][0]][0] if c + 1 < len(chunks) else times[idx[-1]][1] + 0.4
     c_end = min(c_end, times[idx[-1]][1] + 0.6)
+    if SLIGHT:
+        ev.append(f'Dialogue: 0,{ts(times[idx[0]][0])},{ts(c_end)},S,,0,0,0,,' + r'{\fad(60,40)}' + ' '.join(words[j] for j in idx).replace('{', '').rstrip(',.;:')); continue
     for k, wi in enumerate(idx):                     # one event per spoken word: that word yellow
         s = times[wi][0]
         e = times[idx[k + 1]][0] if k + 1 < len(idx) else c_end
@@ -82,6 +85,7 @@ ass.write_text('\n'.join([
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     ('Style: S,Inter ExtraBold,78,&H0028E6FF,&H0028E6FF,&H00000000,&H00000000,1,0,0,0,100,100,1,0,1,6,0,2,80,80,520,1' if WORD else
+     'Style: S,Inter SemiBold,60,&H00FFFFFF,&H00FFFFFF,&H00201810,&H70000000,1,0,0,0,100,100,0,0,1,3.5,1.5,2,90,90,400,1' if SLIGHT else
      'Style: S,Inter ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,80,80,400,1'), '',
     '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'] + ev) + '\n')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', f'ass={ass}', '-c:v', 'libx264', '-preset', 'slow',
