@@ -2,8 +2,8 @@
 import os, sys, subprocess, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); T = f'{H}/renders/tmp'; DAY = [0, 1, 30, 100, 365, 1000, 3650, 10000, 10000, 10000]; LEN = [0] + [s['len'] for s in json.load(open(f'{H}/shots.json'))]
-F = '/usr/share/fonts/truetype/'; font = lambda n, s: ImageFont.truetype(next(p for p in (F + f'lato/Lato-{n}.ttf', F + 'liberation/LiberationSans-Bold.ttf', F + 'dejavu/DejaVuSans-Bold.ttf') if os.path.exists(p)), s)
-HF, DF = font('Bold', 64), font('Bold', 46); cache = {}
+F = '/usr/share/fonts/truetype/'; font = lambda n, s: ImageFont.truetype(next(p for p in ('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf', F + 'liberation/LiberationSans-Bold.ttf', F + 'dejavu/DejaVuSans-Bold.ttf') if os.path.exists(p)), s)
+HF, DF = font('Bold', 52), font('Bold', 40); cache = {}
 def spaced(d, y, t, f, fill, gap):
     w = sum(d.textlength(c, font=f) + gap for c in t) - gap; x = 540 - w / 2; x0 = x
     for c in t: d.text((x, y), c, font=f, fill=fill, anchor='lm'); x += d.textlength(c, font=f) + gap
