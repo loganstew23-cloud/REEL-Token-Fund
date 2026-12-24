@@ -11,6 +11,7 @@ WHO = dict(
  shouter=dict(skin='#c99273', top='#1d1b22', leg='#26252d', shoe='#ff6a1f', trim='#ffd23c', hair='#a3a5ad', cut='quiff', wide=1.08, beard=2, old=1, eye='#4f86a8', fit=1, hood=1, bud=1, print='flame', legprint='flame'),
  lady=dict(skin='#e3b496', top='#12b5d8', leg='#8fb4e2', shoe='#ffffff', trim='#ff3d8b', hair='#a34f28', cut='claw', wide=.9, eye='#5b8f4e', freckles=1, fit=1, crop=1, rib='#1b1a22', shades='#ff9cc6', bag='#ffcf24', print='moto', legprint='star', ink='#ffffff'),
  hugger=dict(skin='#a8714f', top='#ff2f86', leg='#25232d', shoe='#ffffff', trim='#ff2f86', hair='#2b211f', cut='crop', wide=1.0, eye='#6b4526', fit=1, hood=1, cans='#e8eaf0', chain='#ffd24a', print='web', legprint='star', ink='#ff2f86'),
+ walker=dict(skin='#7d4f38', top='#ffcf24', leg='#3d6fd0', shoe='#ffffff', trim='#ffcf24', hair='#1d1719', cut='crop', wide=1.0, eye='#4a2f1c', fit=1, hood=1, bud=1, print='web', legprint='star', ink='#ffffff'),
  tall=dict(skin='#2a2532', top='#2ba58c', top2='#7d47cf', leg='#3a3440', shoe='#e8697a', hair='#2a2532', cut='bucket', hat='#8a52dc', coat=2, wide=1.15, birds=1, fit=1, tech='#ffb02e'))
 HEAD = [(-2.8, 1.5), (2.4, 1.5), (3, -.8), (6, -.7), (6.9, -2.2), (6.5, -3.7), (7.1, -4.6), (6.9, -5.6), (8.7, -6.6), (7.2, -9.2), (6.8, -10.7), (6.2, -13.6), (3, -15.6), (-2.2, -15.6), (-5.4, -13), (-6, -8.8), (-4.8, -4.4), (-3.2, -2.4)]
 HAIR = dict(

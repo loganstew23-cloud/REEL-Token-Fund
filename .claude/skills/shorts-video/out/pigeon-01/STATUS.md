@@ -4,5 +4,6 @@
 - Movement kit: `folk.step(t)` walk, `folk.foot()` planted feet, pose keys smile, blush, eye, breath, wob, wrF/wrB (wrist). Scene: `look.py` `cast_at()`.
 - User's check list for every shot: nobody inside or over the pole or each other, hands touch what they hold, no stiff arms.
 - Voice: ElevenLabs "Jamal - Deep & Goofy" `gEbPipggTRT0KI7IMYvs`; take with the new hook in `pics/voice_test_jamal.mp3`. Script draft 4 in `script.md`.
-- 4 s movement clip: re-rendered after moving the dog clear of the hugger's foot.
-Next: user's yes on movement + voice + script -> `## Narration`, voice, shots.json, shots, sound, captions.
+- 4 s movement clip v1 sent. User: "why are all the characters just standing there doing nothing watchin him". New staging is in `look.py`: shouter paces away, lady dragged left by the dog, tall man pecks crumbs, a new `walker` passes behind. NOT looked at yet.
+- User then: "Perfect, figure it out, make it something worth watching" = go, build the whole video; and "Also subtitles, slight but noticable".
+Next: `.claude/HANDOFF.md`.

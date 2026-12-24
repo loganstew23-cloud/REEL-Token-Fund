@@ -1,32 +1,36 @@
-# Handoff, 2026-12-24: PIGEON series
+# Handoff, 2026-12-24: PIGEON video 1 (part 3)
 ## Goal
-New series: a pigeon watches people do weird things and explains them like a bird. Real-looking 3D world, half-flat (2.5D) low-poly characters. Last requests, word for word: "Just make the faces a little more detailed, please, and I think that's good. And then we'll look at some animation, some movements, in the future, or actually just after this." then "Faces look a little creepy. I don't like the random, like, blocks. Like, look at the side of the cheek, for example, or the eye. Like, it's very thick. I don't know why it's like that. Please fix that."
-LATEST request, after seeing faces v3 (word for word): "Okay, nice. Just make him look more relevant to 2026. Make him look cool and shit. The characters. I don't know why I keep saying him. Them. It's them." So: faces v3 are fine; the PEOPLE need modern, cool 2026 looks. The pigeon stays as it is.
+A funny Short, about 58 s, 9:16: a pigeon on a town square explains odd humans with bird logic. Real photo world, 2.5D low-poly cast, Black narrator with hood talk. Last requests, word for word: "See like why are all the characters just standing there doing nothing watchin him", then "Perfect, figure it out, make it something worth watching", then "Also subtitles, slight but noticable".
 ## Where it stands
-- Done, checked in close-up: faces v3 (`pics/faces_v3.jpg`, `pics/look_v3.jpg` in `.claude/skills/shorts-video/out/pigeon-01/`), sent to the user.
-- Written, NOT checked: movement (`look.py` anim mode), depth freezing between frames (`DEPTH` in `relief.py`).
-- Not started: voice, shots.json, other shots, sound. Branch `claude/trusting-babbage-rgtu8k`.
+- Done and checked: look of pigeon, faces, outfits; pole hug; script draft 4 (`script.md`); voice take 58.3 s, `out/pigeon-01/pics/voice_test_jamal.mp3` (transcript matches the script; plain listening check for tone not possible).
+- Done, NOT checked: new staging in `out/pigeon-01/look.py` `cast_at()` (no still has been seen; the renders died with the old machine).
+- Not started: other shots, shots.json, sound effects, subtitles. Branch `claude/trusting-babbage-rgtu8k`.
 ## Next step
-0. FIRST: restyle the people in `pigeon2d/folk.py` (`WHO`, `HAIR`, new part shapes in `folk()`), own designs, no brand logos. Ideas (check current street style with a quick WebSearch): shouter = silver fox, zip hoodie under open puffer vest, wide cargo trousers, chunky trainers, wireless earbud, slim modern phone; lady = oversized leather or varsity jacket, wide-leg jeans, sleek hair with claw clip or bangs, slim tinted glasses, crossbody bag, thick-soled trainers; hugger = textured crop / fade haircut, boxy hoodie, baggy jeans, big over-ear headphones, chain; tall = long oversized technical coat, bucket hat or hood, dark visor glasses with the orange eyes showing, pink bird feet kept; dog = small puffer vest. Baggy shapes need new trouser, shoe and torso outlines, not only colours. Look at each close up with FACE=, then a whole picture; send it, then go on with the movement test below without waiting.
-1. New machine setup: `/opt/bpy/bin/python -m pip install shapely scipy`; `cd .claude/skills/shorts-video && python3 scripts/ph_raw.py --res 1k model:street_lamp_01 model:utility_box_01`; photo world: get `https://api.polyhaven.com/files/piazza_bologni`, download its `hdri.8k.hdr.url` to `~/.cache/ph/hdri/piazza_bologni_8k.hdr` (103 MB).
-2. 4 s movement test: in `out/pigeon-01`: 2 or 3 processes side by side, in the background, e.g. `/opt/bpy/bin/python look.py -- /tmp/mv 50 12 0 anim 0 96 2` and `... anim 1 96 2` (out dir, pct, samples, t, anim, first, last, step). Look at 4 frames first: slabs flickering, leash off the hand, feet. Then ffmpeg 24 fps -> mp4, watch a contact sheet, send with SendUserFile.
-3. Show script draft 2 (`script.md`) with it and ask for a yes on movement + script. After that build to the end without asking.
+All in `.claude/skills/shorts-video/` unless said.
+1. Machine setup: `/opt/bpy/bin/python -m pip install shapely scipy`; `python3 scripts/ph_raw.py --res 1k model:street_lamp_01 model:utility_box_01`; photo world: `https://api.polyhaven.com/files/piazza_bologni` -> `hdri.8k.hdr.url` -> `~/.cache/ph/hdri/piazza_bologni_8k.hdr` (103 MB).
+2. Stills of the new staging, in `out/pigeon-01`, 3 at a time: `/opt/bpy/bin/python look.py -- /tmp/k/1.png 40 8 1.8` (last number = seconds; look at .1 .55 1.8 2.7 4.1). Look for: nobody lined up or facing the pole except the hugger; no overlap; leash in her hand and on the collar with the flipped dog; tall man's peck not folding strangely; walker behind the hugger, feet on the ground (y 9.4). Fix. This becomes shot 1.
+3. Add `## Narration` (same words as the voice script, no tags) to `script.md`, then `cp pics/voice_test_jamal.mp3 voice.mp3` and `python3 scripts/eleven.py align out/pigeon-01/voice.mp3 out/pigeon-01/script.md` -> `shots.json`.
+4. Plan and build one shot per line. Not one fixed wide picture: close-ups, low angles, the pigeon's own view, him reacting. Ideas: 1 hug wide, 2 close on cheek and pole, 3 pigeon portrait on his box, 4 flame man close, screaming at the phone, 5-6 dog drags lady, pigeon bows to the dog, 7 couple stuck at the mouth (new pair; keep it a mild cartoon kiss) + chick memory, 8 tall man stuffing loaves in his coat, 9 alley, one button, coat falls open, 10 Kevin + ten pigeons in the coat, 11 pigeon left out, 12 back at the pole, he checks the hugger's feet = loop into shot 1. Hands, overlap and faces checked in stills of every shot BEFORE the full render.
+5. CLAUDE.md asks for 6 `shorts-render` agents for the shots and cloud helpers for the frames (`RENDER.md`, `HELPERS.md`); final PCT=75 SPP=16, motion blur off.
+6. Sound (about 1 effect per shot, quiet), subtitles with `scripts/subtitles.py`: small, clean, clear; look at a frame on phone size. Watch the whole thing, send it.
 ## Waiting on the user
-Nothing: do step 0, send the picture, carry on.
+Nothing, carry on: they gave the go for the full build. Show progress pictures on the way.
 ## Decisions
-- Pigeon approved: "I like the look of the pigeon". People: `folk.py` style `real` ("I like that look of the extra characters a lot better"). `giant` and `blank` styles exist, not chosen.
-- No to: shawarma ("I don't want a shawarma in the video. This is just a style"), pure 2D ("I still want this as a 3D video"), blocky people ("make him look different"), slab faces ("creepy", "very thick").
-- Square `piazza_bologni`, YAW 68: no shop words in view.
+- Hook: "Bro been hugging that pole for eleven minutes. Pole ain't hugged him back ONE time." ("Aight, so boom" was cut: slow start.)
+- Voice "Jamal - Deep & Goofy" `gEbPipggTRT0KI7IMYvs` at `--target 55`; user has not objected and said go.
+- Outfits liked: "That's smooth, bro. I love that." Tall man's green to purple coat = pigeon-neck colours, the twist clue.
+- Turned down: quiet outfits, people in a row, the older list in `STATUS.md`.
 ## User rules said in this chat
-All in `.claude/skills/shorts-video/PIGEON.md`.
+Saved in `PIGEON.md`.
 ## Files that matter
-`.claude/skills/shorts-video/PIGEON.md` style rules · `pigeon2d/{lp2d,cast,folk,relief}.py` kit · `out/pigeon-01/{look.py,script.md,STATUS.md}`
+`PIGEON.md` rules, `pigeon2d/{folk,cast,relief,lp2d}.py` kit, `out/pigeon-01/{look.py,script.md,STATUS.md}`, `pics/`.
 ## Still running
 none
 ## Traps
-- cdn.polyhaven.com is blocked, not needed: dl.polyhaven.org (urls from the API) works.
-- Face pieces must be drawn with `decal=True` (painted on the skin); without it each one becomes a thick block. Only nose and ear stand out.
-- Keep the number of drawn parts the same in every frame (mouth above .15, lid never crossing .8), or the frozen depths go to the wrong part.
-- `~/.cache/ph` and /tmp die with the machine. `pics/` holds jpgs only, added with `git add -f`.
+- cdn.polyhaven.com is blocked; dl.polyhaven.org works.
+- Part names in `M(i + name)` must be unique per person: two parts called `tee` gave a flying white chip.
+- Face and print pieces: `decal=True`, else thick blocks. Blush above .3 mix looks like clown paint.
+- Hugger: x = LX - .285, elbow -112 and wrist +38 make the hand wrap the pole; closer = face inside the pole.
+- ffmpeg afade wants `d=0.2`, not `.2`.
 ## How to check it works
-`FACE=.17,6.0,1.45 /opt/bpy/bin/python look.py -- /tmp/f.png 38 14 0.5` = close-up of the lady in 15 s; `look.py -- /tmp/a.png 75 20 0.5` = whole picture in about 40 s. Good = like `pics/look_v3.jpg`.
+102 frames at 50% / 12 spp: `for o in 0 1 2; do /opt/bpy/bin/python look.py -- /tmp/mv 50 12 0 anim $o 102 3 & done` = 10 min; contact sheet with ffmpeg `tile`; good = no overlap, no flicker, everyone busy with their own thing.

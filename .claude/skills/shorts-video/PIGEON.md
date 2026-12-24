@@ -5,7 +5,10 @@ Picture: a REAL-looking 3D world (photo square, scanned props, real sun) with ha
 ## Always
 - Hero = the same pigeon (`cast.pigeon`), approved by the user: half-shut orange eye, messy head feathers, green and violet neck. He tells the story as "I".
 - Humans and animals = `folk.py`, drawn like the pigeon (soft outlines, fine facets, natural colours). Style `real` is the approved one. Faces: detailed but flat on the skin (`decal=True`), never thick blocks (user: "creepy"). Never `cast.human` (blocky, bug eyes: turned down), no stick men, no blocky.py, no sets from older videos. New place every video.
-- People look cool and of today (2026 street style, user's wish), never old-fashioned.
+- People wear loud 2026 streetwear that pops ("like a spider hoodie"): big prints (`print=` flame, web, moto), own designs, no real brand or logo.
+- Extras live their own lives: walk, look away, do their own odd thing. Never a row of people standing and facing the same way (user: "just standing there doing nothing watchin him"). Only the person the line is about gets the focus.
+- Hands really touch what they hold, no stiff straight arms, nobody inside a prop or over another person (user's main worry: check stills over the whole shot).
+- Subtitles always: "slight but noticable" = small, clean, clear, lower part, not over faces.
 - Voice (user, 2026-12-24): Black American narrator, talks that way, hood references (the block, unc, the plug, the cookout), funny. The joke is always his bird brain getting humans wrong, told with full confidence; warm neighbourhood comedy, never a joke AT Black people, no slurs.
 - He never understands. Each human thing gets a wrong but sensible BIRD reason (food, flock, nest, who is in charge). He never jokes on purpose.
 - Shape: hook (odd human) -> who he is -> 3-4 weird humans, each odder -> one who is really wrong -> he follows -> twist -> last line loops into the hook. Plant the twist in shot 1.
