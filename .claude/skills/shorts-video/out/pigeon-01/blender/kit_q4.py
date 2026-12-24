@@ -60,8 +60,9 @@ def nest(x, y, z, k, front, r0=(31, 13)):
 def _ov(rx, ry, n=10, j=.0, seed=1): rr = np.random.RandomState(seed); return [(rx * math.cos(i * 2 * math.pi / n) * (1 + rr.uniform(-j, j)), ry * math.sin(i * 2 * math.pi / n) * (1 + rr.uniform(-j, j))) for i in range(n)]
 def _fluff(rx, ry, n, d, seed=1): rr = np.random.RandomState(seed); return [((rx + (d * rr.uniform(.6, 1.2) if i % 2 else 0)) * math.cos(i * math.pi / n), (ry + (d * rr.uniform(.6, 1.2) if i % 2 else 0)) * math.sin(i * math.pi / n)) for i in range(2 * n)]
 YL = lambda a, b: mix('#fff08a', '#e8b83a', min(1, max(0, (b + 14) / 30)))
-def chick(x, y, z, k, tip, ang, gape=1.0, lid=.32, flap=0, gulp=0, puff=1.0, gaze=(.6, -.6)):
+def chick(x, y, z, k, tip, ang, gape=1.0, lid=.32, flap=0, gulp=0, puff=1.0, gaze=(.6, -.6), build=True):
     """fluffy baby, looks left; tip = world (x, z) that sits in his open beak; ang turns the head (0 = beak to the left, + = up). gulp 0..1 = lump sliding down the neck"""
+    if build and 'chick' not in W.PRIMED: W.PRIMED.add('chick'); chick(x, y, z, k, tip, ang, lid=.95, build=False)      # lid depth from a shut eye, as in world.bird
     F = Fig('chick'); tx, ty = (tip[0] - x) / k * 100, -(tip[1] - z) / k * 100
     H = chain(T(tx, ty), Rot(ang), T(17, 0)); hc = (H @ [0, 0, 1])[:2]; b0 = np.array([1.0, -13]); d = hc - b0; L = math.hypot(*d); an = math.degrees(math.atan2(d[0], -d[1]))
     Wg = lambda sg: chain(T(sg * 13, -13), S(sg, 1), Rot(-flap)); F.draw(M('cwg', [(-4, -4), (4, -6), (15, -3), (21, 2), (14, 4), (17, 8), (8, 7), (-3, 5)], '#eec15a', puff=3, rings=2), Wg(-1)); F.draw(M('cwg'), Wg(1))
@@ -80,4 +81,4 @@ def chick(x, y, z, k, tip, ang, gape=1.0, lid=.32, flap=0, gulp=0, puff=1.0, gaz
     h = -6.6 + 13.2 * lid; pts = [(6.6 * math.cos(math.radians(a)), 6.6 * math.sin(math.radians(a))) for a in range(0, 360, 15)]; q = [(a, min(b, h)) for a, b in pts]
     F.draw(mesh(q if lid > .05 else [(-.1, -6.5), (.1, -6.5), (0, -6.3)], '#e2b04e', puff=1.4, rings=1), E)
     if lid > .8: F.draw(M('cshut', [(-5.4, -.6), (0, 2.4), (5.4, -.6), (5.2, .8), (0, 3.9), (-5.2, .8)], '#3a2418', puff=.3, rings=1), E, decal=True)
-    F.build('chick', (x, y, z), k)
+    return F.build('chick', (x, y, z), k) if build else None
