@@ -9,7 +9,7 @@ import bpy, os, sys, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import world as W
 from mathutils import Vector, Matrix, Quaternion
 V = Vector; OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FPS = 24; D = W.DEP
-LEN = {1: 5.5, 2: 4.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 4.5, 7: 5.0, 8: 5.5, 9: 6.0}     # seconds per shot
+LEN = {1: 5.5, 2: 4.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 4.5, 7: 5.0, 8: 6.25, 9: 6.0}     # seconds per shot
 DAY = {1: 1, 2: 30, 3: 100, 4: 365, 5: 1000, 6: 3650, 7: 10000, 8: 10000, 9: 10000}
 def smooth(a, b, t): t = max(0, min(1, (t - a) / (b - a))) if b > a else float(t >= b); return t * t * (3 - 2 * t)
 class Tr:

@@ -70,18 +70,18 @@ ph = s.phone(B); ph.glow.key(0, 0)
 class Steady:      # phone stays with the left hand
     @property
     def J(q): J = dict(B.J); J['rh'] = J['lh'] - J['side'] * .10; return J
-ph.b = Steady(); ph.off(3.78, 99, (.98, 2.15, .47), (0, 0, -20))
-B.pose(3.05, yaw=-42, lean=8, nod=-8); B.pose(3.42, yaw=-42, lean=8, nod=-8, lhl=LAP['lhl']); B.pose(3.80, lh=(.95, 2.13, .52), lean=8, nod=-10); B.pose(3.92, lh=(.95, 2.13, .52)); B.pose(4.3, lhl=(.12, .36, .06), rhl=LAP['rhl'], yaw=-42, lean=8, nod=-10)
+ph.b = Steady(); ph.off(4.53, 99, (.98, 2.15, .47), (0, 0, -20))
+B.pose(3.05, yaw=-42, lean=8, nod=-8); B.pose(4.17, yaw=-42, lean=8, nod=-8, lhl=LAP['lhl']); B.pose(4.55, lh=(.95, 2.13, .52), lean=8, nod=-10); B.pose(4.67, lh=(.95, 2.13, .52)); B.pose(5.05, lhl=(.12, .36, .06), rhl=LAP['rhl'], yaw=-42, lean=8, nod=-10)
 G0 = (.17, 1.46, .90)
-B.pose(4.70, rh=(.32, 1.60, .84), lean=20); B.pose(4.97, rh=G0, lean=32, nod=-14, yaw=-46); B.pose(5.10, rh=G0, lean=32, nod=-14, yaw=-46); B.pose(5.48, rhl=(-.14, .34, .20), lean=8, nod=-8, yaw=-35)
+B.pose(5.45, rh=(.32, 1.60, .84), lean=20); B.pose(5.72, rh=G0, lean=32, nod=-14, yaw=-46); B.pose(5.85, rh=G0, lean=32, nod=-14, yaw=-46); B.pose(6.23, rhl=(-.14, .34, .20), lean=8, nod=-8, yaw=-35)
 Rb = s.bot('R1b', 0); s.on(lambda t: [setattr(o, 'hide_render', True) for r, g in Rb.parts.values() for o in r + g] if t < 2.55 else None)
-T0, T1 = 2.58, 4.08
+T0, T1 = 2.58, 4.83
 Rb.pose(0, p=(-.88, 4.2), yaw=-90, rhl=CAR, lh='rest', turn=0, nod=0)
 stroll(Rb, T0, T1, [(-.88, 4.2), (-1.60, 4.15), (-1.60, 2.60), (-.12, 1.45)], -90, 70, stride=.70, dip=.06, e0=0, e1=.22)
 swing(Rb, T0, T1, 5, ('lh',)); RO = (.10, 1.42, .92)
-Rb.pose(3.6, turn=0, nod=0, lean=4); Rb.pose(4.0, turn=42, nod=12, lean=0, rhl=CAR); Rb.pose(4.36, rh=RO, nod=16, lean=9); Rb.pose(5.08, rh=RO, nod=16, lean=9, turn=42); Rb.pose(5.46, rh='rest', lean=0, nod=8, turn=42)
+Rb.pose(4.35, turn=0, nod=0, lean=4); Rb.pose(4.75, turn=42, nod=12, lean=0, rhl=CAR); Rb.pose(5.11, rh=RO, nod=16, lean=9); Rb.pose(5.83, rh=RO, nod=16, lean=9, turn=42); Rb.pose(6.21, rh='rest', lean=0, nod=8, turn=42)
 s.door[0].ang.key(0, 0).key(2.48, 0).key(2.88, 80)
 pb = s.pencil(0).show(2.55)
-pb.hold(-1, 5.04, Rb, 'rh', off=(0, .02, .055), rot=(5, 0, 0), blend=0); pb.hold(5.04, 99, B, 'rh', off=(0, .02, .055), rot=(5, 0, 0), blend=0)
+pb.hold(-1, 5.79, Rb, 'rh', off=(0, .02, .055), rot=(5, 0, 0), blend=0); pb.hold(5.79, 99, B, 'rh', off=(0, .02, .055), rot=(5, 0, 0), blend=0)
 pb.o.scale = (1.7,) * 3
 s.run()
