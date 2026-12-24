@@ -3,5 +3,5 @@
 - User approved 2026-12-24: "Yes build". Build to the end without asking.
 - DONE: script.md, voice.mp3 (61.6 s), shots.json, blender/world.py (all sets, king, cast, props), CONTRACT.md, prompts.md, AGENT_BRIEF.md, shot 01 + stills, renders/look/sheet.jpg.
 - DONE 2026-12-24: all 15 shot scripts + stills, sound effects (`make_sfx.py`, `sfx.json`).
-- NOW: 9 helpers render the frames (list in `.claude/HANDOFF.md`).
-- NEXT: lead_pull, read the sheets, mix, assemble, captions, checks, send, merge to main.
+- DONE 2026-12-24: all 15 shots rendered (1484 frames) and checked, sounds mixed (loud clicks and small moos turned down), assembled, captions. Upload text: `upload.md`.
+- Remake the video: `lead_pull.sh cow-king` (frames live on `claude/frames-*`), `mix_sfx.py`, `assemble.py`, `subtitles.py`.
