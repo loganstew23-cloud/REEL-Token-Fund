@@ -21,6 +21,6 @@ def draw(t):
     person('walker', wx, 8.6, 1.74, 0, mouth=.3 + .3 * snap(t, .7), smile=.2, brow=1.2, eye=1.2, **q)
 def cam(t):
     x = lx(0) - .10 - .515 * t                                           # her mean speed: she jerks, the camera glides
-    if t < CUT: aim((.05 - .03 * t, 0, 1.15), (x - .03, Y, .82), 84 + 2 * t, Y, 3.2)
+    if t < CUT: aim((.05 - .03 * t, 0, 1.15), (x - .03, Y, .82), 75 + 2 * t, Y, 3.2)
     else: aim((-.35, .1, .60), (x - .73, Y, .31), 122 + 8 * (t - CUT), Y - .1, 3.2)
 if __name__ == '__main__': W.run(9, draw, cam)
