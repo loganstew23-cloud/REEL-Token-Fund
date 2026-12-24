@@ -159,7 +159,7 @@ def folk(C, x, y, who, pose=None, style='real', flip=False):
             C.draw(M(i + 'bl', [(-1, -2), (1, -2), (.8, 23), (-.8, 23)], '#e8697a', puff=.8), Q); [C.draw(M(i + 'bt%d' % n, pts, '#f07a88', puff=.8, rings=1), Q) for n, pts in enumerate(([(-1, 21.6), (1.5, 21.6), (8.5, 23), (8, 24), (-1, 24)], [(1, 22), (-4.5, 23.2), (-4.5, 24), (1, 24)]))]
     def arm(a, el, dx, d, wr=0):
         A = chain(U, T(dx * w, sh + .6), R(-a), S(q['aw'])); Q = chain(A, T(0, 14.5), R(el)); t = dict(tint=(d,) * 3)
-        C.draw(M(i + 'ha', [(-1.7, 11.5), (1.7, 11.5), (2.5, 14), (3.6, 15.4), (2.9, 17), (2, 16.6), (1.8, 19.4), (-.6, 20), (-2.2, 17), (-2.3, 14)], fade(k['skin'], 8, 24, .25), puff=1.5, seed=2), chain(Q, T(0, 12), R(wr), T(0, -12)), **t)
+        C.draw(M(i + 'ha', [(-1.7, 11.5), (1.7, 11.5), (2.5, 14), (3.6, 15.4), (2.9, 17), (2, 16.6), (1.8, 19.4), (-.6, 20), (-2.2, 17), (-2.3, 14)], fade(k['skin'], 8, 24, .25), puff=1.5, seed=2), chain(Q, T(0, 12), R(wr), T(0, -12)), tint=(max(d, .88),) * 3)      # far hand only a little darker, or it looks like someone else's
         if k.get('fit'):
             sl = k.get('sleeve') or k['top']; P = lambda n, pts, c, m, puff, rings=3: C.draw(M(i + n, pts, c, puff=puff, rings=rings, seed=3), m, **t)
             P('cu', [(-3, 9.4), (3, 9.4), (2.7, 13), (-2.7, 13)], k['rib'] if k.get('rib') else mix(sl, '#1d1830', .18), Q, 2, 2); P('bfo', [(-4.2, -2.6), (4.2, -2.6), (5, 4), (4.4, 9.6), (2.8, 10.8), (-2.8, 10.8), (-4.4, 9), (-4.8, 3)], fade(sl, -14, 18), Q, 3.4)
