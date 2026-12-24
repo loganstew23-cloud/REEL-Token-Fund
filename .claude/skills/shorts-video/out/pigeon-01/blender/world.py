@@ -35,8 +35,11 @@ def person(who, x, y, h, yaw=0, push=0, extra=None, flip=False, key=None, z=0, o
     if extra: extra(F, hd)
     if over: over(F, r)
     F.build(key or who, (x, y, z), h, yaw); return hd
+PRIMED = set()
 def bird(x, y, z, s=.42, yaw=0, key='pigeon', cast=(1, 1, 1), over=None, tilt=0, **pose):
     """the hero (s = .42 in every shot). pose = cast.pigeon: head, gaze, lid, step, bob, flap, tail, flip, beak, puff, rot. Over(F) draws on top (a hat)."""
+    if key not in PRIMED: PRIMED.add(key); _pigeon(Fig(key), 0, 0, 1, lid=.95)                # freeze the lid depth from a shut eye, or a lid that sinks later hides behind the iris
+    pose['lid'] = max(.05, min(.95, pose.get('lid', .32)))                                   # below .02 the lid part vanishes and shifts all later parts
     F = Fig(key, cast); _pigeon(F, 0, 0, 1, **pose)
     if over: over(F)
     return F.build(key, (x, y, z), s, yaw, tilt=tilt)
