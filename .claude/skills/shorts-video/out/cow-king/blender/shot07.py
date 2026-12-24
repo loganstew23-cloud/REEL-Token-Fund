@@ -37,7 +37,7 @@ if __name__ == '__main__':
         u = max(0, min(len(pts) - 1.001, u)); i = int(u); t = u - i; g = lambda j: pts[max(0, min(len(pts) - 1, j))]; a, b, c, d = g(i - 1), g(i), g(i + 1), g(i + 2); return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
     Z.path_fly(P[0], lambda f: spl(Q, .62 + f / 19), -1, F + 4, lambda f: -12, 1)
     # ---- the lander: glides in from the left, moos, turns green, touches down on the hoof
-    L = P[1]; import bpy; s.frame_set(43); bpy.context.view_layer.update(); el = k.el['L'].matrix_world; tip, wr = el @ Vector((0, 0, -1.45)), el @ Vector((0, 0, -.55)); ax = (wr - tip).normalized(); up = Vector((0, 0, 1)); print('strip', tip, wr)
+    L = P[1]; import bpy; s.frame_set(43); bpy.context.view_layer.update(); el = k.el['L'].matrix_world; tip, wr = el @ Vector((0, 0, -1.45)), el @ Vector((0, 0, -.55)); ax = (wr - tip).normalized(); up = Vector((0, 0, 1))
     gear = 3.1 * 1.45; top = .455 * S; end = tip.lerp(wr, .42) + up * (top + gear); touch = end - ax * 15
     way = [end - ax * 190 + Vector((0, -34, 26)), end - ax * 120 + Vector((0, -20, 15)), end - ax * 62 + Vector((0, -6, 8)), touch + up * .3]
     def lp(f):
