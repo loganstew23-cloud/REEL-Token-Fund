@@ -43,3 +43,31 @@ def popcorn(loc, rz=0, s=1.0, spill=9, seed=4):
         else: q, h = r.uniform(0, 6.28), r.uniform(.17, .42); p = (math.cos(q) * h, math.sin(q) * h, .022)
         o.append(T.sphere('pk', r.uniform(.024, .034), p, y, (1, r.uniform(.7, 1), r.uniform(.7, .95)), 10, 7))
     m = W.join(o, 'PopM'); q = W.put(m, (0, 0, 0)); q.parent = e; return e
+def two_eyes(k, cam, wR, wL, D, f, rz0, mix=1.0):
+    """King's eye R in the window at wR, D metres from the camera; with mix 1 he is turned so that eye L sits in the window at wL."""
+    E = beyond(cam, wR, D); best = None; want = (Vector(wL) - Vector(cam)).normalized()
+    if mix > 0:
+        for rz in [rz0 + q for q in range(-50, 51, 5)]:
+            eye_at(k, 'R', E, rz); d = (k.eye['L'].matrix_world.translation - Vector(cam)).normalized(); m = abs(math.atan2(d.y, d.x) - math.atan2(want.y, want.x)) + abs(rz - rz0) * 1e-4
+            if best is None or m < best[0]: best = (m, rz)
+        rz0 += (best[1] - rz0) * mix
+    eye_at(k, 'R', E, rz0, f); return best
+def floor_hands(c, f, z=.0):
+    """Turn both arms (after a kneeling pose) until the hands rest on the floor, then key."""
+    U = c.U
+    for sd in 'L':
+        hs = [o for o in c.el[sd].children_recursive if o.type == 'MESH' and '.hand' in o.name]
+        def low(): up(); return min((o.matrix_world @ Vector(q)).z for o in hs for q in ([v.co for v in o.data.vertices][::3]))
+        sh = c.sh[sd]; r0 = sh.rotation_euler.x; best = None
+        for q in range(0, 100, 3):
+            sh.rotation_euler.x = r0 + rad(q - 20); c.el[sd].rotation_euler.x = max(-2.2, min(0, -(c.pelvis.rotation_euler.x + sh.rotation_euler.x))); v = abs(low() - z)
+            if best is None or v < best[0] - 1e-4: best = (v, sh.rotation_euler.x, c.el[sd].rotation_euler.x)
+        sh.rotation_euler.x = best[1]; c.el[sd].rotation_euler.x = best[2]; print('hand', sd, f, round(best[0], 3)); c.sh['R'].rotation_euler.x = best[1]; c.el['R'].rotation_euler.x = c.el['L'].rotation_euler.x
+    c.key(f)
+def wisp(pts, f0, f1, f2, col='#ff9d4a', r=.016, name='Wisp'):
+    """Cartoon smell: a soft ribbon that grows along pts (f0..f1) and is sniffed in at its end (..f2)."""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1); sp.use_endpoint_u = True; sp.order_u = 4; sp.resolution_u = 10; n = len(pts) - 1
+    for i, (q, p) in enumerate(zip(sp.points, pts)): q.co = (*p, 1); q.radius = .25 + 1.0 * math.sin(math.pi * i / n) ** .7
+    o = bpy.data.objects.new(name, cu); T.link(o); cu.materials.append(B.mat(name + 'M', col, .8, emit=.7, haze=False)); o.visible_shadow = False
+    for f, a, b in ((-2, 0, 0), (f0, 0, 0), (f1, .10, 1), (f2, 1, 1)): cu.bevel_factor_start, cu.bevel_factor_end = a, b; cu.keyframe_insert('bevel_factor_start', frame=f); cu.keyframe_insert('bevel_factor_end', frame=f)
+    o.hide_render = True; o.keyframe_insert('hide_render', frame=-2); o.hide_render = False; o.keyframe_insert('hide_render', frame=math.ceil(f0) + 1); o.hide_render = True; o.keyframe_insert('hide_render', frame=f2); return o
