@@ -8,7 +8,7 @@ def draw(t):
     # ---- the pigeon: sizes him up in snaps, then the deep bow with a wing out
     bow = ease((t - 1.52) / .5); up = snap(t, .12) ; hd = 4 - 24 * up + 34 * snap(t, .55) - 30 * snap(t, .95) + 14 * snap(t, 1.3)
     L = min(1, .34 + .44 * ease((t - 1.72) / .2) + .6 * blink(t, .75))
-    bird(PX, PY, 0, yaw=9, head=hd * (1 - bow) + 26 * bow, gaze=(1, lerp(-.5, .5, bow)), lid=0, over=lambda F: lidded(F, L), rot=33 * bow + 1.2 * wave(t, .6), bob=2 * bow, tail=-10 * bow + 2 * wave(t, .7), flap=-0 + 34 * bow, puff=1 + .015 * wave(t, .6))
+    bird(PX, PY, 0, yaw=9, head=hd * (1 - bow) + 26 * bow, gaze=(1, lerp(-.5, .5, bow)), lid=L, rot=33 * bow + 1.2 * wave(t, .6), bob=2 * bow, tail=-10 * bow + 2 * wave(t, .7), flap=-0 + 34 * bow, puff=1 + .015 * wave(t, .6))
     # ---- shorty waits behind with the bag, taps her foot
     x, y = .70, 3.25; tap = max(0, wave(t, 2.2)); hold = {}; P = dict(lean=-4 + 1.5 * wave(t, .7), head=6, bob=3, **foot('F', 10, 0, 3, -12 * tap), **foot('B', -8, 0, 3)); P.update(reach(14, 50 + 1.5 * wave(t, .9), P['lean'], 3)); P.update(reach(27, 56, P['lean'], 3, back=True))
     def ex(F, H): hold['p'] = wpt(F, (backhand('lady', P, True) @ [0, 0, 1])[:2], (x, y, 0), LH, z=F.t[0][..., 2].max()); bag(F, H, 1, 6 * wave(t, .9))

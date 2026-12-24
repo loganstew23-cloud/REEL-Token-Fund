@@ -76,8 +76,3 @@ def puff(name, x, y, z, r, col='#b4a9a8'):
     """little dust ball"""
     if r < .004: return
     F = Fig(); F.draw(M('dust', [(math.cos(a * math.pi / 4) * (100 if a % 2 else 84), -84 + math.sin(a * math.pi / 4) * (100 if a % 2 else 84)) for a in range(8)], col, puff=60, rings=2), np.eye(3)); F.build(name, (x, y, z), r)
-def lidded(F, lid):
-    """the pigeon's lid as paint on the eye (cast.pigeon puts it BEHIND the eye layers in 2.5D). Use as over=lambda F: lidded(F, lid)"""
-    if lid < .03: return
-    h = -8.8 + 17.6 * min(1, lid); w = math.sqrt(max(0, 8.8 ** 2 - h * h)); top = [p for p in [(8.8 * math.cos(math.radians(a)), 8.8 * math.sin(math.radians(a))) for a in range(180 if h < 0 else 180 - int(math.degrees(math.asin(min(1, h / 8.8)))), (361 if h < 0 else 361 + int(math.degrees(math.asin(min(1, h / 8.8))))), 15)] if p[1] < h - .2]
-    F.draw(mesh([(-w, h)] + top + [(w, h)], '#69759c', puff=1.2, rings=1), chain(F.head, T(6.5, -57)), decal=True); F.draw(mesh([(-w, h - .7), (w, h - .7), (w, h + .5), (-w, h + .5)], '#3f4866', puff=.2, rings=1), chain(F.head, T(6.5, -57)), decal=True)
