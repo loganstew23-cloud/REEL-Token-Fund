@@ -3,4 +3,5 @@
 - Look, user's words: "minimal color, black, navy, i kinda want the builder's room to look kinda like a blueprint"; "Don't make it a boat, Make it something more techy" (-> a robot).
 - 2026-12-24 user: "I give you permission to make the whole video, have a slight header at the top that says something and also have a little more separation between the two lifestyles, just a little more". Then: "Ok so don't ask me for approval for anything, i expect to see a finished video in the morning, make your own twist on it, Show a deep advancement in their life".
 - DONE: `blender/world.py` (flats, window, blueprint walls, wall plan, robot in 24 parts, `Stick` figure with IK), `blender/look.py` (day-100 still), `renders/look/look.jpg` (sent; no complaint yet).
-- NOT DONE: header, wider gap, story beats, motion, frames, assembly.
+- 2026-12-24 09:10 UTC all 9 shots looked at and good. Shot 08 is now 6.25 s (150 frames), film 45.25 s. Rendering: a = 01 then 06 41-108, b = 09 then 07 99-120, c = 04 then 08 1-70, d = 03 then 07 1-98, e = 05 then 08 81-150, lead machine = 02, 06 1-40, 08 71-80 (about 1 min per frame each; end about 12:00 UTC).sh "02 1 96" "06 1 108"`). This chat cannot start new sessions (depth limit), only message the helpers.
+- NEXT: fetch frames, `lead_check.py`, `finish.py`, look, send.

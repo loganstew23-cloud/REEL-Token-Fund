@@ -1,4 +1,4 @@
-# The Phone: story contract (silent, 44.5 s, 9 shots, camera never moves, hard cuts)
+# The Phone: story contract (silent, 45.25 s, 9 shots, camera never moves, hard cuts)
 One building cut open, two identical flats, one above the other. Both men have the same 2 hours each night. TOP = the builder, BOTTOM = the scroller. Header (burned in later): "Same 2 hours. Every night."; the day number stands between the two flats and on the wall calendars.
 | Shot | s | Day | TOP (room 1) | BOTTOM (room 0) |
 |---|---|---|---|---|
