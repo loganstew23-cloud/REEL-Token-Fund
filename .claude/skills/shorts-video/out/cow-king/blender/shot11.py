@@ -11,7 +11,7 @@ P0 = (.62, .55, 0); RZ = -6
 def path(f):
     """One slow glide back and down: from my seat to low on the floor in front of me."""
     t = W.sm(-1, 32, f); u = W.sm(30, F + 4, f) * .12
-    return Vector((.40, .30, 1.80)).lerp(Vector((-.52, -2.02, .86)), t) - Vector((0, u * .4, u)), Vector((2.9, 2.7, 1.50)).lerp(Vector((2.08, 1.39, .98)), t), 32 - 6.5 * t
+    return Vector((.40, .30, 1.80)).lerp(Vector((-.52, -2.02, .86)), t) - Vector((0, u * .4, u)), Vector((2.9, 2.7, 1.50)).lerp(Vector((1.80, 1.59, .98)), t), 32 - 9.5 * t
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
     s = W.setup('air', spp, pct); T.anim_setup(F); W.cabin(F); W.meadows([(150, 60, -34, 46), (260, 170, 10, 60), (300, -40, -60, 70)]); W.sea(F, -300, False)
