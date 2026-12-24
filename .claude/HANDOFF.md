@@ -5,7 +5,7 @@ A finished vertical Short (1080x1920, 24 fps, 44.5 s, silent), slug `the-phone`.
 
 ## 2. Where it stands
 `V` = `.claude/skills/shorts-video/out/the-phone/`, branch `claude/nifty-archimedes-8i8tny`. Story: `V/CONTRACT.md` (9 shots). Kit: `V/blender/life.py` + `world.py`.
-- Built and looked at by the lead: shots 01, 03, 04, 09 (good). Built and merged, NOT looked at by the lead: 02, 05, 06. Shots 07, 08: see below.
+- Built and looked at by the lead: shots 01, 03, 04, 09 (good). All 9 shots are built and merged. NOT looked at by the lead: 02, 05, 06, 07, 08.
 - Header "Same 2 hours. Every night." + day counter in the wider gap: `V/finish.py`, tested on one still.
 - Frames: being rendered by helper sessions, section 8. Quality 100% / 20 samples.
 
@@ -38,10 +38,13 @@ Helper sessions (tag `the-phone-render`, model sonnet), each pushes to its branc
 - c `session_01CmyU1pHw1dmA7z1G1QNY6r` -> `claude/frames-c`: shot 04, 1-120
 - d `session_01CmyU1nZoBxkhKLHUfV3rxJ` -> `claude/frames-d`: shot 03, 1-96
 - e -> `claude/frames-e`: shot 05, 1-120
+Not started: shots 02, 06, 07, 08, and 01/09 again after the fix.
 They end their own chat with counts; they do not message the lead. Check with `git ls-remote origin 'refs/heads/claude/frames-*'` or `get_session`.
 Helper prompt: "You are a render helper for "The Phone" short. Only render frames and push them; do not change code. 1. `git fetch origin claude/nifty-archimedes-8i8tny`, `git checkout -B work FETCH_HEAD`; check that blender/shotNN.py exists. 2. In the background (2-hour timeout), once: `bash .claude/skills/shorts-video/out/the-phone/render.sh "NN 1 COUNT"`; it must print DONE, else run again. 3. `git add -f` only `.../the-phone/renders/tmp/shot*/f_*.jpg`, commit; `git fetch origin BRANCH && git merge -s ours --allow-unrelated-histories --no-edit FETCH_HEAD` (never force); `git push -u origin HEAD:BRANCH`. 4. End with count, minutes, hash. No pull request."
 
 ## 9. Traps
+- MATCH shot 09 to the real end of shot 08 before rendering 09 again (do both fixes in one go): B's pencil is scale 1.7 (normal size was invisible), at the end of 08 held with `hold(B,'rh', off=(0,.02,.055), rot=(5,0,0))`, tip up, then it must turn to the wall for the drawing (rot about 78,0,0); B starts at yaw -35; the robot below starts with turn 42, nod 8; K holds a normal pencil (`rh`, rot (80,0,0)). Consider the same 1.7 pencil in shot 01. Compare still 08 at 5.45 s with 09 at 0 s.
+- Weak spots the builders named in 07/08: the robot walks in below too fast (about 2.4 m/s), the top robot covers K during the hand-over, A's pointing down is small, hand-overs checked on stills only. Look at these first.
 - PENCIL FIX: shots 01 and 09 had the pencil pointing backwards (hold rot x -70, right is +78). Fixed in the code after helpers a and b had started. Check two stills (01 at 4.2 s, 09 at 4.0 s), then render 01 frames 58-132 and 09 frames 1-144 again: move the old ones away first (delete them in the helper's own folder too, or render.sh skips them; fetch_frames.sh never overwrites a frame that is here).
 - Limb skin glows orange on thin limbs when lit from behind (subsurface): shot 05 sets it to 0 for the visitor; check shot 08 and 09 at the open door.
 - `eyes=0` on a robot still glows a little; about -.021 is off. `Man` ignores `turn`.
