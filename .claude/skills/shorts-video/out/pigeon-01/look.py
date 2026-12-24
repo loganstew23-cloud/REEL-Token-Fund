@@ -29,11 +29,11 @@ def cast_at():
     # hugger: rocks with the pole, rubs his cheek on it, pats it, one foot pops up; one eye checks who is looking
     ro = sn(.42); pk = pop(1.7, .08, .7, .2); fp = pop(2.9, .3, .9, .4); sq = pop(.5, .25, .3, .3)
     pat = max(0, sn(2.2)) * pop(1.1, .15, 1.3)
-    person('hugger', LX - .285, 5.06, 1.76, push=4, lean=7 + 1.6 * ro + 1.2 * sq, head=9 + 4 * sn(.84, .15) * (1 - pk) - 9 * pk, lid=1 - pk, gaze=(-1.3, 0), mouth=.1, smile=1, brow=.9 + .5 * pk, blush=1, breath=.8 * sq, armF=13 - 2 * ro - 5 * sq, elbF=-112 + 12 * pat, wrF=38 - 30 * pat, armB=2 - 2 * ro, elbB=-92, wrB=-28, bob=2, **foot('F', -5, 0, 2), **foot('B', -10 - 7 * fp, 16 * fp, 2, 50 * fp))
+    person('hugger', LX - .285, 5.06, 1.76, push=4, lean=7 + 1.6 * ro + 1.2 * sq, head=9 + 4 * sn(.84, .15) * (1 - pk) - 9 * pk, lid=1 - pk, gaze=(-1.3, 0), mouth=.1, smile=1, brow=.9 + .5 * pk, blush=1, breath=.8 * sq, armF=13 - 2 * ro - 5 * sq, elbF=-112 + 12 * pat, wrF=38 - 30 * pat, armB=2 - 2 * ro, elbB=-92, wrB=-28, bob=2, **foot('F', -5, 0, 2), **foot('B', -10 - 3 * fp, 14 * fp, 2, 50 * fp))
     # lady: each pull of the dog yanks her forward, she digs the heels in and hops
-    pu = (t * 1.1) % 1; n = int(t * 1.1); e = ease(pu / .3); lx, ly = .31 + .05 * (n + e), 6.0; j = math.exp(-pu * 5.5) * ease(pu / .06); hop = math.sin(math.pi * min(1, pu / .3)); bb = 5 - 2.5 * hop
+    pu = (t * 1.1) % 1; n = int(t * 1.1); e = ease(pu / .3); lx, ly = .23 + .015 * (n + e), 6.0; j = math.exp(-pu * 5.5) * ease(pu / .06); hop = math.sin(math.pi * min(1, pu / .3)); bb = 5 - 2.5 * hop
     hd = person('lady', lx, ly, 1.68, lean=-25 + 27 * j, head=20 - 34 * j + 3 * sn(2.2), bob=bb, armF=70 + 12 * j, elbF=-22 + 20 * j, armB=64 + 14 * j, elbB=-20 + 18 * j, **foot('F', 18 - 3 * hop, 3 * hop, bb, -16), **foot('B', -1 + 5 * hop, 5 * hop, bb, 4), brow=1.5, eye=1.08 + .3 * j, mouth=.3 + .7 * j, smile=-.6, blush=.5, gaze=(1.2, .8), breath=.6 * j)
-    F = Q.Fig('dog'); dx = lx + .88 + .05 * j; c = terrier(F, 0, 0, t * 3.4); F.build('dog', (dx, ly - .05, .012 * abs(sn(3.4))), 1.7, tilt=-5 * j)
+    F = Q.Fig('dog'); dx = lx + .82 + .05 * j; c = terrier(F, 0, 0, t * 3.4); F.build('dog', (dx, ly - .05, .012 * abs(sn(3.4))), 1.7, tilt=-5 * j)
     Q.rod('leash', at((hd @ [0, 0, 1])[:2], lx, ly, .0168, .13), at(c, dx, ly - .05, .017, .08), .007, (.6, .04, .05))
     # tall: the coat is full of birds: every roll moves alone, the head turns in snaps
     hs = snap(.6, .1) - snap(1.5, .1) * 1.6 + snap(2.6, .1) * 1.2 - snap(3.5, .1) * .6
