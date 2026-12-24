@@ -11,16 +11,17 @@ class Bird(W.Fig):
         if 'pwing' in FK_c and m is FK_c['pwing']: s.on = False
         if not s.jaw and 'pbeakb' in FK_c and m is FK_c['pbeakb']: mat = mat @ T(18, -50) @ S(.05) @ T(-18, 50)      # from below the lower beak would look open: tuck it in
         if s.on and s.turn != 1: q = s.turn if abs(s.turn) > .16 else (.16 if s.turn >= 0 else -.16); mat = T(s.px, 0) @ S(q, 1) @ T(-s.px, 0) @ mat
-        # world.py freezes the lid's depth at t = 0, where it lies BEHIND iris and pupil: lift it, or a blink is not seen
+        # a little extra lift for the lid: with some gazes the pupil still pokes through a shut eye
         if 'pwing' in FK_c and m is FK_c['pwing']: s.lidn = False
-        old = s.push; s.push = old + (2.5 if s.lidn else 0); super().draw(m, mat, tint, **k); s.push = old
+        old = s.push; s.push = old + 1.8 * s.lidn; super().draw(m, mat, tint, **k); s.push = old
         if 'pspk' in FK_c and m is FK_c['pspk']: s.lidn = True
     def build(s, name, loc, height=1.75, yaw=0, units=100, tilt=0):
         """Q.Fig puts every part's back side at depth 0, far behind its front: from the side, below or above that is a ghost copy. Here the back stays with its part."""
         o = super().build(name, loc, height, yaw, units, tilt); k = height / units; me = o.data; n = len(me.vertices); v = np.empty(n * 3, 'f'); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3)
         base = np.concatenate([np.full(len(a) * 3, a[..., 2].min()) for a in s.t]); v[n // 2:, 1] -= np.maximum(0, base - 1.5) * k; me.vertices.foreach_set('co', v.ravel()); me.update(); return o
 def hero(x=PX, y=PY, z=PZ, yaw=0, turn=1.0, tilt=0, key='pigeon', flip=False, over=None, jaw=True, **pose):
-    F = Bird(key); F.turn = turn; F.jaw = jaw; F.px = (chain(S(-1, 1) if flip else np.eye(3), T(0, -26 + pose.get('bob', 0)), Rot(pose.get('rot', 0)), T(24, -48), Rot(pose.get('head', 0) * .35)) @ np.array([3, -44, 1.0]))[0]      # top of the neck
+    if key not in W.PRIMED: W.PRIMED.add(key); _pg(W.Fig(key), 0, 0, 1, lid=.95)                # as in world.bird: lid depth from a shut eye
+    pose['lid'] = max(.05, min(.95, pose.get('lid', .32))); F = Bird(key); F.turn = turn; F.jaw = jaw; F.px = (chain(S(-1, 1) if flip else np.eye(3), T(0, -26 + pose.get('bob', 0)), Rot(pose.get('rot', 0)), T(24, -48), Rot(pose.get('head', 0) * .35)) @ np.array([3, -44, 1.0]))[0]      # top of the neck
     _pg(F, 0, 0, 1, flip=flip, **pose)
     if over: over(F)
     return F.build(key, (x, y, z), .42, yaw, tilt=tilt)
