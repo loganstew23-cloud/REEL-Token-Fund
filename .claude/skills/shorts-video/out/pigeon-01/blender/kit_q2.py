@@ -11,7 +11,7 @@ class Round(W.Fig):
         if n.startswith('ptuft'): mat = mat @ T(0, 5) @ S(1 + .15 * (s.tuft - 1), s.tuft) @ T(0, -5)
         super().draw(m, mat, tint, **k)
     def make(s, name, loc, size, yaw, turn):
-        zh = next(t[..., 2].min() for t, n in zip(s.t, s.name) if n == 'phead'); ey = next(t[..., 2].min() for t, n in zip(s.t, s.name) if n == 'pring'); pv = (s.head @ [1, -50, 1])[:2]; V, C = [], []; a = math.radians(turn); ca, sa = math.cos(a), math.sin(a)
+        zh = next(t[..., 2].min() for t, n in zip(s.t, s.name) if n == 'phead'); ey = next(t[..., 2].min() for t, n in zip(s.t, s.name) if n == 'pring'); pv = (s.head @ [1, -50, 1])[:2]; V, C, sp = [], [], 0; a = math.radians(turn); ca, sa = math.cos(a), math.sin(a)
         for j, (t, c, n) in enumerate(zip(s.t, s.c, s.name)):
             lo = t[..., 2].min(); head = not n.startswith(BODY); r = t[..., 2] - lo
             if n in ('phead', 'pbeak', 'pbeakb', 'hbk', 'hbi') or n.startswith(('ptuft', 'ptail')): z = r * (2.0 if n[:2] in ('ph', 'hb') else 1.5); sheets = [z, -z]
@@ -19,7 +19,7 @@ class Round(W.Fig):
             elif n == 'pbody': sheets = [r * 1.75, r * -1.75]
             elif n == 'pwing': z = lo * 1.45 + r; b = lo * 1.45 - .5 * r; sheets = [z, b, -z, -b]
             elif n.startswith(('pleg', 'ptoe')): o = -4.5 if j < 4 else 4.5; sheets = [o + r, o - r]
-            else: o = (ey - zh) * 1.95 + (lo - ey) * .7 if n != 'pcere' else (lo - zh) * 1.5; z = o + .65 * r; b = np.full_like(r, o - 1.2); sheets = [z, b, -z, -b]                          # eye, cere, lid: on both cheeks
+            else: o = (ey - zh) * 1.95 + (lo - ey) * .7 if n != 'pcere' else (lo - zh) * 1.5; o = sp + .45 if n == 'lid' else o; sp = o if n == 'pspk' else sp; z = o + .65 * r; b = np.full_like(r, o - 1.2); sheets = [z, b, -z, -b]                          # eye, cere, lid: on both cheeks
             for z in sheets:
                 x, y = t[..., 0], t[..., 1]; d = -z
                 if head: X = x - pv[0]; x, d = pv[0] + X * ca - d * sa, X * sa + d * ca
@@ -28,8 +28,10 @@ class Round(W.Fig):
         lin = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); col = np.ones((3 * n, 4)); col[:, :3] = np.repeat(lin, 3, 0); me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', col.ravel().astype('f'))
         me.materials.append(Q.paint()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = loc; o.rotation_euler = (0, 0, math.radians(yaw)); return o
 def bird3(x, y, z, yaw=0, turn=0, s=.42, key='pigeon3', cast=(1, 1, 1), over=None, tuft=1, **pose):
-    """bird() with a head that turns: turn = degrees to the left seen from above, on top of yaw. lid stays >= .03 (the lid must stay a part)."""
-    pose['lid'] = min(.95, max(.03, pose.get('lid', .32))); F = Round(key, cast, tuft); W._pigeon(F, 0, 0, 1, **pose)
+    """bird() with a head that turns: turn = degrees to the left seen from above, on top of yaw. lid stays >= .05 (the lid must stay a part)."""
+    pose['lid'] = min(.95, max(.05, pose.get('lid', .32)))
+    if key not in W.PRIMED: W.PRIMED.add(key); W._pigeon(Round(key), 0, 0, 1, lid=.95)          # lid depth from a shut eye, as in world.bird
+    F = Round(key, cast, tuft); W._pigeon(F, 0, 0, 1, **pose)
     if over: over(F)
     return F.make(key, (x, y, z), s, yaw, turn)
 # ---- hand and phone
