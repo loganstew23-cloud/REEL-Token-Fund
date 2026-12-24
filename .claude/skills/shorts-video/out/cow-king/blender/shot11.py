@@ -3,7 +3,7 @@ Turning point. A warm wisp drifts to my nose, I sniff with my eyes shut (4-15), 
 usage: /opt/bpy/bin/python shot11.py -- a|b|c|anim|<frame> [pct] [spp]"""
 import sys, os, math, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import world as W, kit_q5 as Q5
+import world as W, kit_q4 as K4, kit_q5 as Q5
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A
 F = 67; KEYF = dict(a=9, b=42, c=65); KH = 60; WIN = W.window_c(1, 1)
@@ -14,7 +14,7 @@ def path(f):
     return Vector((.40, .30, 1.80)).lerp(Vector((-.52, -2.02, .86)), t) - Vector((0, u * .4, u)), Vector((2.9, 2.7, 1.50)).lerp(Vector((1.80, 1.59, .98)), t), 32 - 9.5 * t
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
-    s = W.setup('air', spp, pct); T.anim_setup(F); W.cabin(F); W.meadows([(150, 60, -34, 46), (260, 170, 10, 60), (300, -40, -60, 70)]); W.sea(F, -300, False)
+    s = W.setup('air', spp, pct); T.anim_setup(F); K4.dress(F); W.meadows([(150, 60, -34, 46), (260, 170, 10, 60), (300, -40, -60, 70)]); W.sea(F, -300, False)
     Q5.unseat([(0, 0), (0, 1), (0, 2), (0, 3)])
     # ---- king: his eye stays in my window and follows me
     k = W.cow(KH, (0, 0, 0)); keys = list(range(-2, F + 5, 6)) + [F + 4]
