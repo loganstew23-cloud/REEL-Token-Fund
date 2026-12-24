@@ -6,6 +6,7 @@ Picture: a REAL-looking 3D world (photo square, scanned props, real sun) with ha
 - Hero = the same pigeon (`cast.pigeon`), approved by the user: half-shut orange eye, messy head feathers, green and violet neck. He tells the story as "I".
 - Humans and animals = `folk.py`, drawn like the pigeon (soft outlines, fine facets, natural colours). Style `real` is the approved one. Faces: detailed but flat on the skin (`decal=True`), never thick blocks (user: "creepy"). Never `cast.human` (blocky, bug eyes: turned down), no stick men, no blocky.py, no sets from older videos. New place every video.
 - People look cool and of today (2026 street style, user's wish), never old-fashioned.
+- Voice (user, 2026-12-24): Black American narrator, talks that way, hood references (the block, unc, the plug, the cookout), funny. The joke is always his bird brain getting humans wrong, told with full confidence; warm neighbourhood comedy, never a joke AT Black people, no slurs.
 - He never understands. Each human thing gets a wrong but sensible BIRD reason (food, flock, nest, who is in charge). He never jokes on purpose.
 - Shape: hook (odd human) -> who he is -> 3-4 weird humans, each odder -> one who is really wrong -> he follows -> twist -> last line loops into the hook. Plant the twist in shot 1.
 - Bird acting: head moves in snaps (about .12 s), body still, head bobs on each step.

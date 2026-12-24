@@ -1,16 +1,16 @@
-# Pigeon 01: Who's in Charge
-Draft 2, no food kiosk (user, 2026-12-24). About 50 s. Place: an old sunny town square. Clue in shot 1: the tall man has pink bird feet.
+# Pigeon 01: Who Running This Block
+Draft 3 (user, 2026-12-24: "make him explain things with bird iq but have the voice be black and have him talk black and make hood references and stuff, be funny"). About 55 s. Place: a sunny town square. Clue in shot 1: the tall man has pink bird feet.
 
 ## Voice script
-[calm] That man has been hugging a lamp post for eleven minutes.
-[dry] It hasn't hugged him back.
-[calm] I'm a pigeon, I've lived on this square for six years, and I still can't work out who's in charge down there.
-[dry] This one shouts at his own hand all morning. I think the hand is winning.
-[casual] She tied herself to a small wolf. He goes to the toilet, she picks it up and carries it home. So, the wolf's in charge.
-[slightly uneasy] Those two have been stuck together at the mouth for a while. I know that one. She's feeding him.
-[dry] He didn't look any fuller.
-[quiet] But then there's the tall guy. He buys eleven loaves of bread, puts them all in his coat, and walks home backwards.
-[casual] Nobody even looks up. So I followed him.
-[quiet] Round the corner, he undid one button, and the whole man fell apart.
-[dry] It was Kevin. Kevin, and ten other pigeons.
-[calm] Which is fine. I'm happy for them. But now, when I see a man hugging a lamp post, I check his feet.
+[amused] Aight, so boom. That man been hugging that lamp post for eleven minutes.
+[deadpan] Pole ain't hugged him back one time. That's a one-sided relationship, bro.
+[casual] I'm a pigeon. Six years on this block, born and raised, second gutter on the left. And I still can't figure out who running it.
+[amused] Unc right here? Been cussing out his own hand since breakfast. And the hand talking back! I heard it!
+[casual] Shorty tied herself to a wolf. A little one. Wolf use the bathroom, she pick it up, and take it home.
+[deadpan] So that's the wolf's block. I pay my respects.
+[confused] Them two been stuck at the mouth a whole song. That's how my mama used to feed me. He still look hungry.
+[suspicious] But big man in the long coat? Nah. Bro bought eleven loaves of bread, and put every single one in his coat. I said, ohhh. He the plug.
+[whispering] So I followed him. He hit the alley, undid one button, and the whole man fell apart.
+[shouting] It was Kevin! Kevin, and ten of my cousins! In one coat!
+[offended] And ain't nobody invite me. We was just at the cookout, Kevin.
+[deadpan] So now, when I see a man hugging a lamp post? I check his feet.
