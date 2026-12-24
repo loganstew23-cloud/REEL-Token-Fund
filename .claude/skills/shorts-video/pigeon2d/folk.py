@@ -6,7 +6,8 @@ from lp2d import Mesh, mesh, T, R, S, chain, mix, rgb
 from cast import M, FLIP
 STYLE = {'real': dict(hs=1.16, tw=1.0, th=1.0, ls=1.0, lw=1.0, aw=1.0, face=1), 'giant': dict(hs=.60, tw=1.42, th=1.16, ls=1.10, lw=1.12, aw=1.2, face=1), 'blank': dict(hs=1.0, tw=1.0, th=1.0, ls=1.0, lw=1.0, aw=1.0, face=0)}
 # 2026 looks, own designs, never a logo. fit = baggy cut (trousers, chunky trainers, boxy top, wide sleeves); extras are drawn by the _parts below
-# print: flame | web | moto (painted all over the top and sleeves), legprint: flame | star
+# print: flame | web | moto | dye (painted all over the top and sleeves; dye = tie-dye swirl of the colours in dye=[...]), legprint: flame | star | dye
+# bare=1 bare feet · round='#..' round glasses with tinted lenses · band='#..' headband · beard=3 long beard · pose key red 0..1 = bloodshot eyes
 WHO = dict(
  shouter=dict(skin='#c99273', top='#1d1b22', leg='#26252d', shoe='#ff6a1f', trim='#ffd23c', hair='#a3a5ad', cut='quiff', wide=1.08, beard=2, old=1, eye='#4f86a8', fit=1, hood=1, bud=1, print='flame', legprint='flame'),
  lady=dict(skin='#e3b496', top='#12b5d8', leg='#8fb4e2', shoe='#ffffff', trim='#ff3d8b', hair='#a34f28', cut='claw', wide=.9, eye='#5b8f4e', freckles=1, fit=1, crop=1, rib='#1b1a22', shades='#ff9cc6', bag='#ffcf24', print='moto', legprint='star', ink='#ffffff'),
@@ -35,9 +36,10 @@ def _face(C, H, k, p, i):
     D('lpu' + sk_, [(cx - .1, cy), (5.2, -4.6), (6.7, -4.7), (6.9, -4.1), (5.2, -3.95)], mix(sk, '#a8343f', .5), puff=.35)
     D('lpl' + sk_, [(cx + .1, cy + .1), (5.2, -3.9), (6.6, -4), (6.4, -3.1), (4.8, -3)], mix(sk, '#b8434c', .42), H @ T(-.25 * m, g), puff=.4)
     if k.get('shades'): D('gln', [(2.6, -10.5), (7, -10.8), (7, -8.5), (5.9, -7.3), (3.5, -7.4)], k['shades'], puff=.1)
+    if k.get('round'): D('rgl', [(4.9 + 2.9 * math.cos(a * .628), -8.8 + 2.7 * math.sin(a * .628)) for a in range(10)], k['round'], puff=.1)
     E = H @ T(4.9, -9.0); op = max(0, 1 - p['lid']); gx, gy = p['gaze']                                                                 # eye
     if op > .2:
-        ew = p['eye']; O = E @ S(1.16 * ew, 1.2 * op * ew); D('ewh', [(-1.6, .15), (-.6, -.9), (.8, -.95), (1.5, 0), (.8, .8), (-.6, .8)], '#f6f0e6', O, .25); G = O @ T(.42 * gx, .25 * gy)
+        ew = p['eye']; O = E @ S(1.16 * ew, 1.2 * op * ew); D('ewh%.1f' % p['red'], [(-1.6, .15), (-.6, -.9), (.8, -.95), (1.5, 0), (.8, .8), (-.6, .8)], mix('#f6f0e6', '#f0483f', .62 * round(p['red'], 1)), O, .25); G = O @ T(.42 * gx, .25 * gy)
         D('iri', [(.78 * math.cos(a * .785), .82 * math.sin(a * .785)) for a in range(8)], k.get('eye', '#5a7f8c'), G, .1); D('pup', [(.4 * math.cos(a * 1.047), .44 * math.sin(a * 1.047)) for a in range(6)], '#150f16', G, .06); D('gli', [(-.18, -.18), (.18, -.18), (.18, .18), (-.18, .18)], '#ffffff', G @ T(.28, -.32), .03)
         D('ldu', [(-1.75, .1), (-.7, -1.15), (.85, -1.2), (1.65, -.05), (.85, -.85), (-.6, -.8)], dk(.22), O, .1); D('lsh', [(-1.8, .1), (-.65, -.95), (.85, -1), (1.7, 0), (.85, -.75), (-.6, -.7)], '#2a181c', O, .08)
     else: D('ldc', [(-1.8, -.5), (-.5, -1.2), (.9, -1.2), (1.7, -.4), (.8, .6), (-.7, .6)], lt(.08), E, .7, 2); D('lsc', [(-1.8, -.2), (0, .55), (1.8, -.2), (1.7, .2), (0, 1), (-1.7, .2)], '#2a181c', E, .1)
@@ -45,6 +47,10 @@ def _face(C, H, k, p, i):
     D('ear', [(-1.8, -9.4), (-.2, -10), (.6, -8.4), (0, -6.4), (-1.1, -5.4), (-1.8, -7)], dk(.1), puff=.8, rings=2); D('eai', [(-1, -8.8), (-.2, -9), (0, -7.8), (-.7, -6.8)], dk(.4), puff=.1)
     if k.get('shades'):
         for n, q in enumerate(([(2.2, -11), (7.4, -11.3), (7.4, -10.5), (2.4, -10.2)], [(2.2, -11), (2.8, -10.8), (3.8, -7.6), (3.4, -7)], [(3.4, -7.6), (6, -7.5), (6, -6.95), (3.4, -7)], [(7.4, -11.2), (7, -8.3), (6, -6.95), (5.8, -7.5), (6.6, -8.6), (6.8, -10.8)], [(2.5, -11), (2.5, -10.1), (-.9, -8.9), (-1, -9.6)])): D('gl%d' % n, q, '#1c1a22', puff=.12)
+    if k.get('round'):
+        rp = lambda a, q: (4.9 + 3.0 * q * math.cos(a * .628), -8.8 + 2.8 * q * math.sin(a * .628))
+        for n in range(10): D('rg%d' % n, [rp(n, .93), rp(n, 1.13), rp(n + 1, 1.13), rp(n + 1, .93)], '#d9a441', puff=.12)
+        D('rga', [(2, -9.4), (2, -8.8), (-1, -8.2), (-1, -8.8)], '#d9a441', puff=.12)
     if k.get('old'):
         for n, (a, b, r) in enumerate(((3.2, -13.2, -4), (3.4, -12.5, 0), (2.1, -8.6, 24), (2.2, -7.8, -10))): D('wr%d' % n, [(-1.3 if n < 2 else -.7, 0), (0, -.18), (1.5 if n < 2 else .6, 0), (0, .16)], dk(.38), chain(H, T(a, b), R(r)), .05)
     if k.get('freckles'): [D('fr%d' % n, [(-.17, 0), (0, -.17), (.17, 0), (0, .17)], dk(.35), H @ T(a, b), .03) for n, (a, b) in enumerate(((2.6, -6.4), (3.5, -6), (4.3, -6.3), (3.1, -5.4), (4.5, -5.5)))]
@@ -86,6 +92,18 @@ def _cloth(C, k, i, part, clip, m, **t):
         if part == 'to': P('a', sg.Polygon([(-12, -18), (0, -12), (12, -19), (12, -14), (0, -7), (-12, -13)]), W); P('b', sg.Polygon([(-12, -13), (0, -7), (12, -14), (12, -12), (0, -4.8), (-12, -11)]), K); P('c', _check(-9, -32, 4, 5, 2.6), K); P('d', sg.Polygon([(-12, -21), (0, -15), (12, -22), (12, -19), (0, -12), (-12, -18)]), Y)
         if part == 'bup': P('a', sg.box(-9, 4.6, 9, 9.4), W); P('b', _check(-6, 9.4, 6, 3, 2.1), K); P('c', sg.box(-9, 2.4, 9, 4.6), Y)
         if part == 'bfo': P('a', sg.box(-1.1, -9, 1.5, 12), W); P('b', sg.box(1.5, -9, 2.5, 12), K)
+    elif pr == 'dye':
+        cs = k['dye']; cx, cy = dict(to=(1, -14), bup=(0, 4), bfo=(0, 2), bth=(0, 10), bsh=(0, 10)).get(part, (0, 0))
+        n = len(cs)
+        for q, c in enumerate(cs):
+            if part == 'to':                                                                # spiral arms, two rounds of the colours
+                w = math.pi / n; G = []
+                for a in (q * w, q * w + math.pi): rs = np.linspace(.01, 42, 24); G.append(sg.Polygon([(cx + r_ * math.cos(a + r_ * .085), cy + r_ * math.sin(a + r_ * .085)) for r_ in rs] + [(cx + r_ * math.cos(a + w + r_ * .085), cy + r_ * math.sin(a + w + r_ * .085)) for r_ in rs[::-1]]).buffer(0))
+                g = shapely.union_all(G)
+            else:                                                                             # wavy rings round sleeves and legs
+                h = 3.6; xs = np.linspace(-12, 12, 13); e = lambda y0: [(x, y0 + 1.1 * math.sin(.9 * x + y0)) for x in xs]
+                g = shapely.union_all([sg.Polygon(e(y0) + e(y0 + h)[::-1]).buffer(0) for y0 in np.arange(-24 + q * h, 48, n * h)])
+            P('d%d' % q, g, lambda x, y, c=c: mix(c, '#ffffff', .14 if (int(x * .9 + 50) + int(y * .8 + 50)) % 3 == 0 else 0))
     elif pr == 'star': P('s', shapely.union_all([_star(*q) for q in (((.4, 9, 3.4, .2), (3, 20, 2.3, .7), (-3, 19, 1.7, 0)) if part == 'bth' else ((1, 6, 2.6, .5), (-2.6, 14.6, 2.9, .1), (3.6, 15, 1.7, .3)))]), k['ink'])
 def coat(k, y): return mix(k['top'], k['top2'], min(1, max(0, (y + 26) / 40)))
 def _torso(C, tq, k, i, fade, wob=0, ph=0):
@@ -130,11 +148,14 @@ def _gear(C, H, k, i):
         P('tw', [(-5, -9.4), (-8.6, -9.4), (-10.8, -12), (-10.9, -15.4), (-8.8, -18), (-5.8, -18.2), (-4, -15.6), (-3.8, -12)], mix(k['hair'], '#ffffff', .06), 3, 2); P('t2', [(-7.4, -17), (-8.4, -20.4), (-6.4, -19.6), (-5, -21), (-4.6, -17)], k['hair'], 1)
         P('cl', [(-9.6, -16.2), (-7, -17.4), (-4.6, -16), (-4.6, -13), (-5.2, -10.8), (-6, -13), (-6.9, -10.4), (-7.8, -13), (-8.8, -11.2)], '#4fc3b6', .9)
         P('sd', [(1.2, -13), (2.7, -12.8), (2.2, -8), (1.1, -2.4), (.3, -1.6), (.8, -7.4)], mix(k['hair'], '#ffffff', .1), .5)
+    if k.get('band'):
+        P('bn1', [(-6.9, -12.4), (-2, -13.4), (3, -14.2), (7.5, -14.6), (7.7, -12.2), (3, -11.7), (-2, -10.8), (-7, -9.8)], k['band'], 1, 1); P('bn3', [(-6.6, -12), (-9.6, -9), (-12.4, -3), (-10.4, -3.2), (-9.4, -1.6), (-8, -7), (-6.4, -10)], mix(k['band'], '#2b2140', .2), .5)
+        for n in range(4): P('bz%d' % n, [(-4.6 + 3 * n, -12.4 - .5 * n), (-3.6 + 3 * n, -13.4 - .5 * n), (-2.6 + 3 * n, -12.5 - .5 * n), (-3.6 + 3 * n, -11.3 - .5 * n)], '#fff3c9', .1, 1, True)
     if k.get('bud'): P('bu1', [(-.7, -8.4), (.7, -8.6), (1.1, -7.2), (.7, -4), (-.1, -4), (-.3, -6.6)], '#ffffff', .6)
     if k.get('cans'):
         P('cb', [(-2, -9), (-2.2, -18.4), (-.8, -20.2), (.8, -20.2), (1.8, -18.4), (1, -9)], mix(k['cans'], '#2a2a36', .15), .9); P('c1', ov(-.5, -7.6, 3.5, 4.2), '#2c2d36', 1.6, 2); P('c2', ov(-.6, -7.6, 2.7, 3.4), k['cans'], 1.0, 2)
 def folk(C, x, y, who, pose=None, style='real', flip=False):
-    k = WHO[who] if isinstance(who, str) else who; q = STYLE[style]; p = dict(lean=0, head=0, armF=8, elbF=-12, armB=-6, elbB=-10, legF=3, kneeF=0, legB=-4, kneeB=0, mouth=0, brow=0, gaze=(1, 0), lid=0, bob=0, ankF=0, ankB=0, wrF=0, wrB=0, smile=0, blush=0, eye=1.0, breath=0, wob=0, ph=0, sway=0); p.update(pose or {})
+    k = WHO[who] if isinstance(who, str) else who; q = STYLE[style]; p = dict(lean=0, head=0, armF=8, elbF=-12, armB=-6, elbB=-10, legF=3, kneeF=0, legB=-4, kneeB=0, mouth=0, brow=0, gaze=(1, 0), lid=0, bob=0, ankF=0, ankB=0, wrF=0, wrB=0, smile=0, blush=0, red=0, eye=1.0, breath=0, wob=0, ph=0, sway=0); p.update(pose or {})
     i = 'f' + str(sorted((a, str(b)) for a, b in k.items())); fade = lambda c, y0, y1, d=.42: (lambda a, b: mix(mix(c, '#ffffff', .13), mix(c, '#2b2140', d), min(1, max(0, (b - y0) / (y1 - y0)))))
     w, ll = k.get('wide', 1) * q['tw'], q['ls']; hip = 48 * ll; coat = k.get('coat', 0)
     B = chain(T(x, y), FLIP if flip else np.eye(3), T(0, -hip + p['bob'])); U = chain(B, R(p['lean'])); sh = -30 * q['th']
@@ -144,8 +165,14 @@ def folk(C, x, y, who, pose=None, style='real', flip=False):
             P = lambda n, pts, c, m, puff, rings=1, dec=False: C.draw(M(i + n, pts, c, puff=puff, rings=rings, seed=3), m, decal=dec, **t)
             P('bth', [(-6.6, -3), (0, -5), (6.4, -3), (7.2, 6), (7, 16), (6.4, 27), (-5.8, 27), (-6.8, 14), (-7.2, 4)], fade(k['leg'], -4, 44), A, 5, 3)
             if k.get('legprint'): _cloth(C, k, i, 'bth', [(-6.6, -3), (0, -5), (6.4, -3), (7.2, 6), (7, 16), (6.4, 27), (-5.8, 27), (-6.8, 14), (-7.2, 4)], A, **t)
-            Fo = chain(Q, T(0, 20), R(ank), T(0, -20)); P('up', [(-4.4, 14.6), (3.4, 14.6), (6.4, 18), (11, 19.2), (12.4, 21.6), (-5.2, 21.6)], k['shoe'], Fo, 3, 2); P('ac', [(3.6, 21), (5.6, 18), (8, 18.6), (7.6, 21)], k['trim'], Fo, .2, 1, True); P('hl', [(-5.2, 21), (-4.8, 16.4), (-2.8, 16.4), (-2.6, 21)], k['trim'], Fo, .2, 1, True)
-            P('so', [(-6, 20.8), (3, 21.4), (12.8, 20.6), (13.4, 22.4), (11.8, 24), (-5.4, 24), (-6.6, 22.8)], '#fbf8f2', Fo, 3.2, 2); P('s2', [(-6.2, 23), (13, 23), (11.8, 24), (-5.4, 24)], mix(k['trim'], '#2a2430', .35), Fo, .2, 1, True)
+            Fo = chain(Q, T(0, 20), R(ank), T(0, -20));
+            if k.get('bare'):
+                P('bfa', [(-2.6, 12), (2.6, 12), (3.2, 18), (-3, 18.6)], fade(k['skin'], 4, 30, .3), Fo, 2.4, 2); P('bft', [(-4.4, 19), (-3, 16.6), (2.6, 16.4), (7, 18.8), (10.6, 20.6), (10.8, 23.6), (4, 24), (.6, 23.2), (-2, 24), (-4.6, 23)], fade(k['skin'], 14, 27, .3), Fo, 2.6, 2)
+                for n in range(4): P('bt%d' % n, [(9.4 + .5 * n, 20.6 + .55 * n), (11.4 + .4 * n, 20.8 + .55 * n), (12 + .3 * n, 22 + .4 * n), (11 + .3 * n, 23.4 + .15 * n), (9 + .4 * n, 23.2)], mix(k['skin'], '#fff1dc', .06 * n), Fo, 1.3)
+                P('dir', [(-4.2, 22.6), (2, 22.4), (10, 22.8), (10.4, 23.8), (4, 24), (-4.2, 23.4)], mix(k['skin'], '#4a3320', .62), Fo, .1, 1, True)
+            else:
+                P('up', [(-4.4, 14.6), (3.4, 14.6), (6.4, 18), (11, 19.2), (12.4, 21.6), (-5.2, 21.6)], k['shoe'], Fo, 3, 2); P('ac', [(3.6, 21), (5.6, 18), (8, 18.6), (7.6, 21)], k['trim'], Fo, .2, 1, True); P('hl', [(-5.2, 21), (-4.8, 16.4), (-2.8, 16.4), (-2.6, 21)], k['trim'], Fo, .2, 1, True)
+                P('so', [(-6, 20.8), (3, 21.4), (12.8, 20.6), (13.4, 22.4), (11.8, 24), (-5.4, 24), (-6.6, 22.8)], '#fbf8f2', Fo, 3.2, 2); P('s2', [(-6.2, 23), (13, 23), (11.8, 24), (-5.4, 24)], mix(k['trim'], '#2a2430', .35), Fo, .2, 1, True)
             P('bsh', [(-5.8, -2.5), (6.4, -2.5), (6.8, 8), (7.4, 16), (8, 20.2), (1.4, 21.4), (-6.4, 21.6), (-7, 12), (-6.4, 4)], fade(k['leg'], -22, 26), Q, 4.6, 3)
             if k.get('legprint'): _cloth(C, k, i, 'bsh', [(-5.8, -2.5), (6.4, -2.5), (6.8, 8), (7.4, 16), (8, 20.2), (1.4, 21.4), (-6.4, 21.6), (-7, 12), (-6.4, 4)], Q, **t)
             for n, (yy, x) in enumerate(((15.4, 6.6), (18.2, 2.6))): P('cr%d' % n, [(x - 7.6, yy + 1.4), (x - 3, yy + .2), (x, yy - .8), (x - 3, yy + 1.1)], mix(k['leg'], '#1d1830', .45), Q, .1, 1, True)
@@ -185,7 +212,8 @@ def folk(C, x, y, who, pose=None, style='real', flip=False):
     if k.get('birds'):
         E = H @ T(3.6, -8.6); C.draw(M(i + 'e1', [(1.7 * math.cos(j * .785), 1.7 * math.sin(j * .785)) for j in range(8)], '#ff8a1f', puff=.4, rings=1), E); C.draw(M(i + 'e2', [(-.7, -.7), (.7, -.7), (.7, .7), (-.7, .7)], '#120d18', puff=.1, rings=1), E @ T(.3, 0))
     elif q['face']: _face(C, H, k, p, i)
-    if k.get('beard') == 2: g = 2.2 * (p['mouth'] - .55); C.draw(M(i + 'b2%.1f' % p['mouth'], [(-2.2, -4.4), (-.2, -4.6), (1.4, -4), (3, -5.1), (6.3, -5.5), (6.5, -4.9), (3.4, -4.3), (2.9, -2.6), (3.8, -.9 + g), (6.2, -.9 + g), (6.4, .6 + g * .5), (4, 2.1), (-1.6, 1.8), (-2.8, -1.4)], mix(k['hair'], '#4a4650', .5), puff=.35, seed=6, jit=.09), H)
+    if k.get('beard') == 3: g = 1.6 * max(0, p['mouth'] - .2); C.draw(M(i + 'b3%.1f' % p['mouth'], [(-2.4, -5), (.2, -5), (1.6, -4), (3, -5.1), (6.3, -5.4), (6.6, -4.9), (3.6, -4.2), (3.1, -2.6), (4, -1 + g), (6.4, -1 + g), (7.4, 3 + g), (6.6, 9), (3.8, 14.6), (2.6, 12.4), (.6, 13), (-1.4, 7), (-2.8, 0)], fade(mix(k['hair'], '#ffffff', .1), -6, 18, .3), puff=1.6, rings=2, seed=6, jit=.1), H)
+    elif k.get('beard') == 2: g = 2.2 * (p['mouth'] - .55); C.draw(M(i + 'b2%.1f' % p['mouth'], [(-2.2, -4.4), (-.2, -4.6), (1.4, -4), (3, -5.1), (6.3, -5.5), (6.5, -4.9), (3.4, -4.3), (2.9, -2.6), (3.8, -.9 + g), (6.2, -.9 + g), (6.4, .6 + g * .5), (4, 2.1), (-1.6, 1.8), (-2.8, -1.4)], mix(k['hair'], '#4a4650', .5), puff=.35, seed=6, jit=.09), H)
     elif k.get('beard'): C.draw(M(i + 'be%.1f' % p['mouth'], [(-1.8, -7), (.4, -5), (3.4, -4.8), (6.5, -5.4), (6.4, -4.9), (3.2, -4.3), (3.4, -1.6 + 1.6 * (p['mouth'] - 1)), (6.2, -1.4 + 2 * (p['mouth'] - 1)), (6.4, .8), (3, 1.8), (-.6, -.8)], k['hair'], puff=1.4, seed=6, jit=.09), H)
     if k['cut'] in HAIR: C.draw(M(i + 'hr', HAIR[k['cut']], fade(k['hair'], -17, 10, .35), puff=3.4, rings=3, seed=6, jit=.1), H)
     if k['cut'] == 'hat': C.draw(M(i + 'ht', [(-11, -11.2), (-6.6, -13), (-6, -19.6), (-2, -21.6), (.6, -20.4), (4, -21.8), (6.6, -19), (7, -13.4), (12.4, -11), (7, -10.4), (-6, -10.4)], fade(k['hat'], -22, -6), puff=4.6, rings=3, seed=4), H)

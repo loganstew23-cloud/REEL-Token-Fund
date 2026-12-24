@@ -19,3 +19,20 @@ Two places: 1) a frozen snowy city street, 2) a warm sunny meadow or forest camp
 [offended] You said you was going to the STORE, Kevin.
 [casual] So I stayed a week. Or a hour. Then I flew home.
 [deadpan] Man. This bitch STILL cold as fuck.
+
+## Narration
+Man, this bitch cold as fuck.
+My beak froze shut. I'm THINKING this, bro. I can't even say it.
+I'm a pigeon. We don't migrate. That's goose business. But Kevin went to the store three weeks ago and ain't come back. So I'm out.
+Three days, flying behind some geese. Geese don't shut up, bro.
+Then I land at this new spot. It's warm. It's grass everywhere. And don't nobody here own a shoe.
+They sit in a circle and pass around one little worm. The worm on FIRE. And everybody get a turn.
+Then they eyes go red, and they forget how to blink.
+This dude been looking at his own hand since Tuesday. Unc back home cuss his hand out. This man LOVE his.
+This one hugging a tree. So I checked his feet. Regular feet. Just dirty.
+Then the big cloud hit me. And I ain't gon' lie. I understood the geese.
+I looked at one bread crumb for four hours. It was beautiful, bro.
+Then I look up, and who running the circle? Kevin! Kevin, in a headband!
+You said you was going to the STORE, Kevin.
+So I stayed a week. Or a hour. Then I flew home.
+Man. This bitch STILL cold as fuck.
