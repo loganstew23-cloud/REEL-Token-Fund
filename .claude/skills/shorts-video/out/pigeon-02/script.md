@@ -1,19 +1,21 @@
-# Pigeon 02: They Throwing Food At This Lady
-Draft 1 (lead, 2026-12-24; the user has NOT read it). A wedding, seen by the pigeon. About 60 s. New place: outside a church or garden, never the square or alley of video 1.
-Bird logic: rice = food thrown at her, ring = a pigeon's leg band, cake = five floors of bread nobody eats, bouquet = a fight over nest sticks. Twist: the white doves are Kevin and a cousin covered in flour; the rain washes it off. Kevin comes back in every video.
-Clue in shot 1: a dove in the white cage has a purple hat hidden behind it, or a little flour falls off.
+# Pigeon 02: Cold As Fuck
+Draft 1 (lead, 2026-12-24) of the USER's own idea, word for word: "Make it about it being cold asf and specifically have it in the script at one point as "man this bitch cold as fuck" So make it about him having to migrate cuz of how cold it is and then him moving to a new spot (temporarily) and observing a new and weird hippie lifestyle while the hippies are smoking weed and looking high"
+Must have: the exact line "man this bitch cold as fuck"; he migrates because of the cold; the new spot is only for a while; hippies smoke weed and look high. About 60 s.
+Two places: 1) a frozen snowy city street, 2) a warm sunny meadow or forest camp. All hippies are clearly grown adults (beards, grey hair). Bird logic: joint = a worm on fire that everybody shares. Twist: Kevin (clue early: "going to the store") runs the circle. Ends back in the snow on the same line = loop.
 
 ## Voice script
-[amused] They throwing food at this lady. In the face. And she HAPPY.
-[deadpan] That's good rice, bro. Somebody mama cooked that.
-[casual] I'm a pigeon. I don't know what she did. But the whole family pulled up for it.
-[amused] Auntie in the front row been crying since the parking lot. Ain't nobody even touch her.
-[casual] Then dude in the penguin suit put a ring on her. On my block, you get a ring on your leg? That mean the government know about you.
-[confused] Then they bring out the bread. Five floors of bread! And everybody just take a picture with it.
-[shouting] Then she threw her sticks at her own friends! And they FOUGHT for 'em!
-[deadpan] I respect that. Good nest sticks is hard to find.
-[suspicious] But them two white doves in the fancy cage? Nah. I know that walk.
-[whispering] So I waited. Then it started raining. And the white came off.
-[shouting] It was Kevin! Kevin, covered in flour! Two hundred dollars a wedding!
-[offended] And ain't nobody tell me we was hiring, Kevin.
-[deadpan] So now, when I see folks throwing food at a lady? I check the doves.
+[deadpan] Man, this bitch cold as fuck.
+[amused] My beak froze shut. I'm THINKING this, bro. I can't even say it.
+[casual] I'm a pigeon. We don't migrate. That's goose business. But Kevin went to the store three weeks ago and ain't come back. So I'm out.
+[amused] Three days, flying behind some geese. Geese don't shut up, bro.
+[casual] Then I land at this new spot. It's warm. It's grass everywhere. And don't nobody here own a shoe.
+[confused] They sit in a circle and pass around one little worm. The worm on FIRE. And everybody get a turn.
+[deadpan] Then they eyes go red, and they forget how to blink.
+[amused] This dude been looking at his own hand since Tuesday. Unc back home cuss his hand out. This man LOVE his.
+[confused] This one hugging a tree. So I checked his feet. Regular feet. Just dirty.
+[suspicious] Then the big cloud hit me. And I ain't gon' lie. I understood the geese.
+[whispering] I looked at one bread crumb for four hours. It was beautiful, bro.
+[shouting] Then I look up, and who running the circle? Kevin! Kevin, in a headband!
+[offended] You said you was going to the STORE, Kevin.
+[casual] So I stayed a week. Or a hour. Then I flew home.
+[deadpan] Man. This bitch STILL cold as fuck.
