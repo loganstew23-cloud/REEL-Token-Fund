@@ -11,7 +11,7 @@ def draw(t):
     for n, x, y, z, fl, a, hx in STACK:
         k = 1 if a is None else snap(t, a, .14); over = 0 if a is None else pop(t, a, .12, .04, .16); s = COUS[n][1]
         look = snap(t, (a or .5 + .22 * n) + .28, .1); px = (hx + (x - hx) * (k + .12 * over)); hd = (10 - 22 * look + 8 * wave(t, .8, n * .3) * (1 - look)) + 12 * snap(t, 2.95 + .03 * n, .1)
-        cous(n, X + px + sw(z), Y + y + (.05 * (1 - k)), z, flip=bool(fl), head=hd, gaze=(1 - look, .2 * (1 - look)), lid=.05 + .3 * blink(t, .8 + n * .27) * 3 if look > .5 else .32, flap=(26 + 24 * wave(t, 7, n * .2)) * max(over, jolt * .8), turn=1 - .32 * look, tail=6 * wave(t, 1.3, n * .4), puff=1 + .03 * wave(t, 1.1, n * .3), tilt=3 * wave(t, .9, n * .27) * (z > 0))
+        cous(n, X + px + sw(z), Y + y + (.10 * (1 - k)), z - .28 * (1 - k) * (z > .3), flip=bool(fl), head=hd, gaze=(1 - look, .2 * (1 - look)), lid=.05 + .3 * blink(t, .8 + n * .27) * 3 if look > .5 else .32, flap=(26 + 24 * wave(t, 7, n * .2)) * max(over, jolt * .8), turn=1 - .32 * look, tail=6 * wave(t, 1.3, n * .4), puff=1 + .03 * wave(t, 1.1, n * .3), tilt=3 * wave(t, .9, n * .27) * (z > 0))
     cu = coat_front(X + sw(.8), Y - .16, 0, open=.80 + .16 * snap(t, 1.3, .3) + .04 * jolt, w=1.24, sway=3.5 * wave(t, .62), arms=(9 + 4 * wave(t, .62) + 3 * snap(t, 2.5, .15) + 8 * jolt, 9 - 4 * wave(t, .62) + 3 * snap(t, 2.72, .15) + 8 * jolt), bend=(4 + 4 * snap(t, 2.5, .15), 4 + 4 * snap(t, 2.72, .15)))
     for q, (n, a) in enumerate(((8, 2.5), (9, 2.72))):                                       # one out of each sleeve
         k = snap(t, a, .14) + .15 * pop(t, a, .1, .03, .15); sd = -1 if q == 0 else 1; x, z = pt(cu[q], X + sw(.8), Y, 1.8, 0, -4); lk = snap(t, a + .28, .1)
