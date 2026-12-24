@@ -1,0 +1,13 @@
+# Contract: Cow King (Roblox style, sunny seaside, dry and funny)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup(look, spp, pct)` first, then sets, `T.anim_setup(F)`, keys, camera, `W.finish()` (NOT B.finish), `A.render_block(...)`. F per shot = prompts.md.
+- NO words or letters on screen (numbers only: 501, 500). No grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- Camera: ONE clear steady move per shot, easy to notice, never fast. No spins, whip-pans, roll, shake.
+- Every action really acted, on its word frame. Hands hold props, feet on the ground (`A.walk` / `A.plant`, never slide).
+- ME: `W.me()` yellow shirt, navy trousers, high-top hair, white shoes, long GREEN UNTIED LACES in every shot. Nobody else wears yellow. (Shot 2: one shoe comes off; both on again from 3 on.)
+- KING = `W.cow`: colossal, brown, calm, kind, a bit sleepy (lids .72), never angry. Lids at .72, slow blinks, slow head. Crown always on (from 4@71). On his meadow in the sky in every outside shot from 4 on where the frame allows; NOT there in shot 3 (Saturday: normal white clouds, `W.grass` 0).
+- PLACES: 1, 2, 4, 5, 15 `W.town` 'day' | 3 `W.shopfront` 'day' | 6 `W.granny_yard` 'day' | 7 sky 'air' | 8-11 `W.cabin` 'air' | 12-14 `W.granny_yard` 'gold'.
+- KING SPOT in town = shot01 `KING`, `KH`, meadow 104 (call `shot01.street(F)`; import of shot01 runs nothing). In the yard: far over the sea behind the fence side, about (120, 260, 90) for 6 and 14; right over the lawn for 12 (own size, hooves about 7 m wide).
+- MY SEAT in the plane = row 1, col 2 (aisle seat, x 1.38) in 8, 9; in 10 I am in the window seat row 1, col 3; 11 starts there and goes to the aisle. OLD LADY = row 1, col 1 (across the aisle). BABY = row 0, col 2 on its mother's lap, looking back over the seat. Same other passengers: `W.folk(20 + row * 4 + col)`. PILOT stands at the front (y about -3), facing the cabin.
+- YARD: Granny sits / stands on the porch side of the table (x -.6, y 1.9, facing -Y); my chair = right one (1.25, -.35), facing +Y; goat behind the fence at (8.3, 1.0), facing -X.
+- GOAT: red tie, clipboard (shot 3), ice cream (14). CHICKEN: blue tie. Same clipboard prop in 3 and 15.
+- Faces lit: `W.face_light`. Funny but kind: nobody is hurt, nobody is mocked for how they talk or look.
