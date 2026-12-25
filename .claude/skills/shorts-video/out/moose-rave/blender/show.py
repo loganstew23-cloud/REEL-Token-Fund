@@ -34,11 +34,11 @@ class Show:
     def frame(s, b):
         s.b = b; s.on = set(); s.nf = 0; s.punch = 1.
         for o, (l, r, e, c) in s.L.items(): o.location, o.rotation_euler, o.data.energy, o.data.color = l, r, e, c
+        for f in s.F: f.pos = AWAY; f.pose(b)          # shots may pose only some of them
         s.W.beat(b); sh = [q for q in s.shots if q[0] <= b + HALF][-1]; s.shot = sh; loc, at, lens, *roll = sh[2](s, b, b - sh[0])
         if 'M' not in s.on: s.M.pose(P(root=AWAY), 0, b)
         for i in range(3):
             if i not in s.on: s.C[i].pose(P(root=AWAY), b)
-        for f in s.F[s.nf:]: f.pos = AWAY; f.pose(b)
         h, k, f = hit(b); h *= s.punch; sd = 1 if k % 2 else -1; loc, at = np.asarray(loc, float), np.asarray(at, float); dst = np.linalg.norm(at - loc); fw = nrm(at - loc); rt = nrm(np.cross(fw, V(0, 0, 1))); up = np.cross(rt, fw)
         dec = h if f >= 0 else 0; ph = max(f, 0) * BEAT * math.tau; shx, shz = sd * .011 * dec * math.sin(ph * 7.3), -.016 * dec * math.cos(ph * 6.1); at = at + (rt * shx + up * shz) * dst
         s.W.look(loc, at, lens * (1 + .075 * h), (roll[0] if roll else 0) + sd * 2.2 * h); s.h = h
@@ -61,7 +61,7 @@ if __name__ == '__main__':
             finally: os.remove(lk)
     if a[0] == 'sheet':
         b0, b1, out = float(a[1]), float(a[2]), os.path.abspath(a[3]); st, pct, spp = [int(q) for q in (a[4:] + ['2', '20', '4'][len(a) - 4:])]; S = Show(pct=pct, spp=spp); os.makedirs(os.path.dirname(out), exist_ok=True); T = []
-        for n in frames(b0, b1)[::st]:
+        for n in (frames(b0, b1) or [round(b0 * BEAT * FPS)])[::st]:
             S.frame(bof(n)); p = f'{out}.{n}.jpg'; S.render(p); im = Image.open(p).copy(); os.remove(p); ImageDraw.Draw(im).text((4, 4), f'{n} b{bof(n):.2f}', fill=(255, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0)); T.append(im)
         c = min(8, len(T)); w, h = T[0].size; sh = Image.new('RGB', (c * w, -(-len(T) // c) * h)); [sh.paste(t, (i % c * w, i // c * h)) for i, t in enumerate(T)]; sh.save(out, quality=88); print('sheet', out, len(T))
     if a[0] == 'check':
