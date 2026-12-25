@@ -7,8 +7,8 @@ User ask (word for word): "make a 30s video about a rave and have a bunch of fis
 - Song came 2026-12-25 as a 10.75 s phone recording. Beat: 84.9 bpm, one beat = 0.7066 s, half beat = 0.353 s (170 bpm). Grid 0.08 + 0.7066 k fits the measured hits (`beats_raw.json`: .784 1.492 2.2 3.611 4.319 5.021 6.432 7.14 7.843) within .02 s. `beats.json` "drop" means nothing here (level is even).
 - 2026-12-25 part 3: `blender/show.py` (time line, camera punch, `check`, `sheet`, `anim`), rules in `CONTRACT.md`. Shots by 6 agents: q1 (0-7), q2 (7-14), q4 (22-29), q5 (29-37), q6 (37-42.5) looked at, approved, merged. q3 (14-22) too.
 - Frames: `render_range.sh lo hi` (frames f_0000..f_0719 in `renders/tmp/shot01`). 8 cloud helpers "moose-rave render a..h" (branches `claude/frames-a..h`) started 07:07 UTC: a 0-40, b 41-81, c 82-122, d 123-163, e 164-204, f 205-236 + 627-636, g 637-678, h 679-719. This machine has 154.
+- **DELIVERED 2026-12-25**: `moose-rave.mp4` sent to the user (30.0 s, 720 frames, 1080x1920, 24 fps, no audio). All frames checked on contact sheets; every flash/jump sits on a whole beat.
 ## Next
-1. All 720 frames are with the helpers, all shots (q1-q6) approved: ranges and session ids in `.claude/HANDOFF.md`.
-2. Collect: `bash scripts/fetch_frames.sh out/moose-rave claude/frames-a` (.. h), count 720, contact sheets, then a silent mp4 1080x1920 24 fps with ffmpeg, send it, tell the user: line up the first frame with a beat. One merge to main.
+Nothing, unless the user asks for a change: fix qN.py, delete those frames, `render_range.sh lo hi`, ffmpeg again (line in `.claude/KNOWLEDGE.md`). Frames live on `claude/frames-a..h`.
 ## Stills
 `python render.py -- <dir> 30 8 hook@0.45,party@4.0,m_run@0.33,f_kick@0` (name@beat; QUICK=1 = few floppers)
