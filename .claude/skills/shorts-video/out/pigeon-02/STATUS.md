@@ -1,3 +1,4 @@
 # Pigeon 02 status
-2026-12-24: USER's idea (cold, migrates, high hippies). Voice made (64.4 s, transcript checked, exact user line is in). 29 shots, cuts in `shots.json`. Set done: `blender/world.py` (snow, woods, sky), new hippie looks in `pigeon2d/folk.py`, brief `AGENT_BRIEF.md`. Next: 6 build agents, review, render helpers, sound.
-Machine setup: `bash scripts/pigeon_setup.sh snowy_park_01 meadow kloofendal_48d_partly_cloudy_puresky` + `python3 scripts/ph_raw.py --res 1k model:grass_medium_01 model:dandelion_01 model:tree_stump_01 tex:bark_willow_02`
+2026-12-25: v1 SENT to the user (64.4 s, 29 shots, subtitles, no music). Waiting for the OK; then merge to main and archive the 8 render helpers (tag pigeon-02-render).
+Redo a shot: change `blender/shotNN.py`, move its frames away, render, `blender/assemble.py` (re-encodes only that clip), `STYLE=slight CRF=20 scripts/subtitles.py`.
+Machine setup: `bash scripts/pigeon_setup.sh snowy_park_01 meadow kloofendal_48d_partly_cloudy_puresky` + `python3 scripts/ph_raw.py --res 1k model:grass_medium_01 model:dandelion_01 model:tree_stump_01 model:Ukulele_01 tex:bark_willow_02`
