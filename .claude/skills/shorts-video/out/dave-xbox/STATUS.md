@@ -16,3 +16,4 @@ User ask: "make me a video about a guy named dave who just wants to play some fu
 - 2026-12-26: 6 build agents run in worktrees (q1 02-03, q2 04-06, q3 07-09, q4 10-11, q5 12-13, q6 14-15); shot 01 done. If the chat changed: look at `git worktree list`, finished shots are committed on those branches.
 - Sounds made: `sfx/`, `sfx.json`, mixed with `mix_sfx.py` (levels measured, not heard). Times fit the plan, re-check against the real shots.
 - Then: review sheets, merge, push, 8 helpers `claude/frames-a..h` + this machine (PCT=75 SPP=16, 1332 frames, about 30 s a frame here), assemble, subtitles STYLE=word, both versions to the user, merge to main.
+- 07:45 UTC: 12, 13 accepted + merged. Helpers: frames-a = session_01CmyU1qcpLCm4P8j4tJBirt (01, 13), frames-b = session_01CmyU1pZrihiV6nrtVeCQKu (12). Shots 14 + 15, 10, 2 + 3, 4-6, 7 + 8 are committed on worktree branches, not reviewed yet.
