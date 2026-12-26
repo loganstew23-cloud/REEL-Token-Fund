@@ -67,8 +67,8 @@ for f in range(1, F + 3):
     w_ = ease(f, 4, 17); en('sweep', 130 * math.sin(math.pi * min(1, max(0, (f - 3.5) / 14))), mix((1, .45, .15), (.5, .55, 1), w_)); L['sweep'].location = (lerp(-2.3, 2.3, w_), -.75, .62 + .25 * w_); k_(L['sweep'], f, 'location')
     ck['m'].rotation_euler.y = m0 + rad(360 * 2.33 * ease(f, 3, 20)); ck['h'].rotation_euler.y = h0 + rad(70 * ease(f, 3, 20)); k_(ck['m'], f, 'rotation_euler'); k_(ck['h'], f, 'rotation_euler')
     for o, Ln, f0, f1 in threads: g = max(0, min(1, (f - f0) / (f1 - f0))); o.scale = (1, 1, max(.001, Ln * g)) if g else (.001, .001, .001); k_(o, f, 'scale')
-    if f <= 5: q = V((1.02, 1.0, 2.75))
-    elif f < 11: q = lerp(V((1.02, 1.0, 2.75)), hub, ease(f, 5, 9))
+    if f <= 5: q = V((1.02, 1.0, 2.60))
+    elif f < 11: q = lerp(V((1.02, 1.0, 2.60)), hub, ease(f, 5, 9))
     elif f < 20: i = max(j for j, x in enumerate(tip) if x[0] <= max(f, 12)); q = tip[i][1]
     else: q = lerp(tip[-1][1], hub, ease(f, 19, 22))
     sp.location = V(q) + V((0, -.05, 0)); sp.rotation_euler = (0, rad(15 * math.sin(f * 1.9)) * (f < 22), 0); k_(sp, f, 'location', 'rotation_euler')
