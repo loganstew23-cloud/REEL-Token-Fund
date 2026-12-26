@@ -31,6 +31,7 @@ def badge_path(f):
     return lambda q: c0 + dr * (q - .1) + V((0, 0, .012 * math.sin(q * 30)))
 
 # ---- acting
+LEGS = [j for sd in 'LR' for j in d.leg[sd]]; quat = {j: [] for j in LEGS}      # legs turn by quaternion: euler angles flip on half frames
 for f in range(1, F + 3):
     t = (f - 1) / 12; wob = math.sin(t * 6)
     if f < CB:                                                                # a: he waves his job goodbye
@@ -61,6 +62,10 @@ for f in range(1, F + 3):
         gulp = sum(math.exp(-((f - at(q)) / 1.5) ** 2) for q in (5.9, 6.58, 7.1)); A = lerp(lerp(.30, .27, min(1, g2)), .115, min(1.08, g3)); B = lerp(lerp(.26, .24, min(1, g2)), .110, min(1.08, g3))
         lips.key(f, min(1.12, g1), (A * (1 + .14 * gulp * (1 - min(1, g3))), B), .6 * gulp + .25 + .3 * min(1, g3), fat=1 + .10 * min(1, g3))
         cu.key(f, .9 - .75 * ease(f, CC, CC + 3) + .30 * min(1, g2) + .40 * min(1, g3), .05 + .25 * min(1, g2) + .60 * min(1, g3), (0, -.7 * (1 - min(1, g3))), 10)
+    for j in LEGS:
+        q = j.rotation_euler.to_quaternion()
+        if quat[j]: q.make_compatible(quat[j][-1][1])
+        quat[j].append((f, q))
     d.key(f); c.key(f)
     # a props
     fa = min(f, CB + 1); ta = (fa - 1) / 12; head = lerp(1.16, 1.90, ease(fa, 0, 7.6)); tie.key(f, tie_path(head, ta), (0, 1, 0), 1.25); bad.key(f, badge_path(fa), (0, 1, 0), 1.15)
@@ -75,6 +80,11 @@ for f in range(1, F + 3):
         o = ease(f, at(5.0) + (i * 7 % 16) * .16, at(5.0) + (i * 7 % 16) * .16 + 1.5); o = o * (1.12 if f < at(5.3) else 1); bl = 1 if i in (3, 9) and f == 24 else 0
         sac = (.55, -.2) if f < at(5.22) and i % 2 else (-.55, .1) if f < at(5.22) else (0, .05); pe.key(f, i, .25 * o if bl else o, sac)
     for lt, e in ((steam, 1.6 if CB <= f < CC else 0), (hot, 5 if CB <= f < CC else 0), (bk, 9 if f < CB else 0), (fk, 16 if f >= CC else 0)): lt.data.energy = e; lt.data.keyframe_insert('energy', frame=f)
+for j, ks in quat.items():
+    j.rotation_mode = 'QUATERNION'
+    for f, q in ks: j.rotation_quaternion = q; j.keyframe_insert('rotation_quaternion', frame=f)
+    for (f0, a), (f1, b) in zip(ks, ks[1:]):
+        if f0 >= CC and a.rotation_difference(b).angle > 1: print('TURN', j.name, f0, round(math.degrees(a.rotation_difference(b).angle)))
 objs = dict(a=[tie.done(), bad.done()] + fam(bn.root), b=[g.done() for g in gh], c=[lips.done()] + [o for e in cu.e for o in fam(e[0])])
 for f in (1, CB, CC):
     now = 'a' if f < CB else 'b' if f < CC else 'c'
