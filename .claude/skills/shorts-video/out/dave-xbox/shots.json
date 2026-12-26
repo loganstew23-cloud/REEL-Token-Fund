@@ -1,0 +1,154 @@
+[
+ {
+  "text": "All Dave wants to do is play some fucking Xbox.\n\nWork's done.",
+  "start": 0.12,
+  "end": 4.22,
+  "cut_in": 0.0,
+  "cut_out": 4.46,
+  "len": 4.46
+ },
+ {
+  "text": "Pizza's hot.",
+  "start": 4.7,
+  "end": 5.3,
+  "cut_in": 4.46,
+  "cut_out": 5.53,
+  "len": 1.07
+ },
+ {
+  "text": "Couch is fucking perfect.\n\nHe hits the power button.",
+  "start": 5.76,
+  "end": 8.96,
+  "cut_in": 5.53,
+  "cut_out": 9.2,
+  "len": 3.67
+ },
+ {
+  "text": "Update required.",
+  "start": 9.44,
+  "end": 10.34,
+  "cut_in": 9.2,
+  "cut_out": 11.13,
+  "len": 1.93
+ },
+ {
+  "text": "Ninety-seven fucking gigabytes.\n\nFine.",
+  "start": 11.92,
+  "end": 14.44,
+  "cut_in": 11.13,
+  "cut_out": 14.68,
+  "len": 3.55
+ },
+ {
+  "text": "He waits.",
+  "start": 14.92,
+  "end": 15.44,
+  "cut_in": 14.68,
+  "cut_out": 15.68,
+  "len": 1.0
+ },
+ {
+  "text": "Then the doorbell rings.",
+  "start": 15.92,
+  "end": 17.14,
+  "cut_in": 15.68,
+  "cut_out": 17.35,
+  "len": 1.67
+ },
+ {
+  "text": "It's his neighbor, Gary, who wants to talk about his fucking lawn.\n\nDave gets back.",
+  "start": 17.56,
+  "end": 21.96,
+  "cut_in": 17.35,
+  "cut_out": 22.17,
+  "len": 4.82
+ },
+ {
+  "text": "The controller's dead.",
+  "start": 22.38,
+  "end": 23.38,
+  "cut_in": 22.17,
+  "cut_out": 23.63,
+  "len": 1.46
+ },
+ {
+  "text": "So he guts the TV remote, the wall clock, and a singing fucking fish for batteries.\n\nHe sits down.",
+  "start": 23.88,
+  "end": 29.52,
+  "cut_in": 23.63,
+  "cut_out": 30.25,
+  "len": 6.62
+ },
+ {
+  "text": "His mom calls.",
+  "start": 30.98,
+  "end": 31.82,
+  "cut_in": 30.25,
+  "cut_out": 32.0,
+  "len": 1.75
+ },
+ {
+  "text": "\"Are you busy?\"",
+  "start": 32.18,
+  "end": 32.82,
+  "cut_in": 32.0,
+  "cut_out": 33.06,
+  "len": 1.06
+ },
+ {
+  "text": "Yes, Mom.",
+  "start": 33.3,
+  "end": 33.96,
+  "cut_in": 33.06,
+  "cut_out": 34.1,
+  "len": 1.04
+ },
+ {
+  "text": "I'm extremely fucking busy.\n\nThen the cat looks him dead in the eye, and sits on the goddamn router.\n\nThree in the morning.",
+  "start": 34.24,
+  "end": 41.72,
+  "cut_in": 34.1,
+  "cut_out": 41.97,
+  "len": 7.87
+ },
+ {
+  "text": "No Gary.",
+  "start": 42.22,
+  "end": 42.76,
+  "cut_in": 41.97,
+  "cut_out": 42.98,
+  "len": 1.01
+ },
+ {
+  "text": "No mom.",
+  "start": 43.2,
+  "end": 43.74,
+  "cut_in": 42.98,
+  "cut_out": 43.95,
+  "len": 0.97
+ },
+ {
+  "text": "No fucking cat.",
+  "start": 44.16,
+  "end": 45.16,
+  "cut_in": 43.95,
+  "cut_out": 45.38,
+  "len": 1.43
+ },
+ {
+  "text": "Dave finally gets into a match.\n\nFour seconds later, a twelve-year-old blows his shit clean off the map.\n\nDave puts down the controller.",
+  "start": 45.6,
+  "end": 52.74,
+  "cut_in": 45.38,
+  "cut_out": 52.74,
+  "len": 7.36
+ },
+ {
+  "text": "\"Fuck this. I'm going to bed.\"",
+  "start": 52.74,
+  "end": 54.7,
+  "cut_in": 52.74,
+  "cut_out": 55.51,
+  "len": 2.77
+ }
+]
