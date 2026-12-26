@@ -10,10 +10,10 @@ mode, pct, spp = args(); s = W.setup(spp, pct); F, at = begin(__file__)
 CB, CC = 16, 24; HIT, MAP = 25, round(at(50.86)); PRESS = 21          # cut frames, "blows", "map"
 
 # ---- set
-G = Q.game(); I = G['isle']; d = dave(); Q.colander(d); lid = Q.lid_shield(); sp = Q.spoon(); bun = Q.rabbit(); ham = Q.hammer(); K = Q.kid_room(); kd = K['kid']
+G = Q.game(); I = G['isle']; d = dave(); Q.gear(d); lid = Q.lid_shield(); sp = Q.spoon(); bun = Q.rabbit(); ham = Q.hammer(); K = Q.kid_room(); kd = K['kid']
 for o in (bun.root, ham): o.parent = I
 burst = Q.star4('Burst', glow('BurstY', '#fff3a0', 4), inner=.45, n=9); burst2 = Q.star4('Burst2', glow('BurstO', '#ff5a1e', 2.2), inner=.5, n=9)
-tw = Q.star4('Twink', glow('TwinkW', '#ffffff', 6), inner=.17); tw2 = Q.star4('Twink2', glow('TwinkY', '#ffe27a', 3.5), inner=.20)
+tw = Q.star4('Twink', glow('TwinkW', '#ffffff', 6), inner=.17); tw2 = Q.star4('Twink2', glow('TwinkP', '#c02a78', 1.0), inner=.34)
 puffs = [ball(f'Puff{i}', 1, (0, 0, 0), mat('PuffM', '#fff2e4', floor=.55), ico=True) for i in range(13)]
 R = random.Random(5); clods = [(ball(f'Clod{i}', R.uniform(.05, .12), (0, 0, 0), mat(('IsGrass', 'IsDirt')[i % 2], '#fff'), ico=True), V((R.uniform(-1, 5), R.uniform(-3.5, 1), R.uniform(3, 7.5)))) for i in range(16)]
 
@@ -34,7 +34,7 @@ def hide_dave(h, f):
 # ---- acting
 T.anim_setup(F); C0 = V((0, 0, 1.15)); dave_at = V((-.42, -.55, 0)); foe_at = V((-1.25, .75, 0)); stand = V((1.0, -.15, 0))
 flight = {26: (.70, .56, 5.6), 27: (.60, .50, 3.0), 28: (.50, .43, 1.20), 29: (.50, .43, 1.15), 30: (.50, .43, 1.5), 31: (.62, .43, 3.0), 32: (.69, .37, 4.4), 33: (.74, .28, 6.2), 35: (.62, .175, 11), 37: (.42, .135, 21), 39: (.29, .13, 44), 41: (.235, .135, 90), 48: (.235, .135, 90)}; TW = (.235, .135)
-MOON = {'a': (V((-9, 60, 37)), 4.6), 'c': (V((-3.5, 60, 28.5)), 5.2)}
+MOON = {'a': (V((-9, 60, 37)), 1.0), 'c': (V((-3.5, 60, 28.5)), 1.13)}
 for f in range(1, F + 3):
     t = (f - 1) / 12; A, B, C = f < CB, CB <= f < CC, f >= CC; wob = math.sin(t * 6)
     # --- Dave
@@ -45,7 +45,7 @@ for f in range(1, F + 3):
         d.step('L', dave_at + V((.24, -.10, .07))); d.step('R', dave_at + V((-.25, .02, .07)))
         up = track({1: .0, 4: -.12, 7: 1.0, 9: .92, 16: .96}, f); d.reach('R', dave_at + V((-.42, -.16, 1.35 + .62 * up)), (-1, .2, -.3)); d.reach('L', dave_at + V((.34, -.40, 1.02 + .02 * wob)), (1, .2, -.6))
         d.expr('teeth', .22 - .22 * scared, .6 - 1.1 * pf, (.9 * scared, .45 * scared), .5 + .5 * pf); d.key(f); d.head.keyframe_insert('scale', frame=f)
-        key(sp, f, Q.palm(d, 'R'), (10, -26 + 20 * up + 4 * wob, 0), 1.25); key(lid, f, Q.palm(d, 'L') + V((0, -.07, 0)), (-4, 6 * wob, 6), 1.1)
+        key(sp, f, Q.palm(d, 'R'), (10, -26 + 20 * up + 4 * wob, 0), 1.15); key(lid, f, Q.palm(d, 'L') + V((0, -.07, 0)), (-4, 6 * wob, 6), 1.1)
     else:
         cs = camC(f); M = Q.cam_matrix(*cs)
         if f <= HIT:
@@ -68,11 +68,11 @@ for f in range(1, F + 3):
         d.key(f); d.head.keyframe_insert('scale', frame=f); hide_dave(f > MAP, f)
         # his gear leaves him: the lid rattles down on the grass, the spoon sticks in it
         q = max(0, f - HIT); land = 12; u = min(1, q / land)
-        if q == 0: key(lid, f, Q.palm(d, 'L') + V((0, -.07, 0)), (-4, 0, 6), 1.1); key(sp, f, Q.palm(d, 'R'), (10, 20, 0), 1.25)
+        if q == 0: key(lid, f, Q.palm(d, 'L') + V((0, -.07, 0)), (-4, 0, 6), 1.1); key(sp, f, Q.palm(d, 'R'), (10, 20, 0), 1.15)
         else:
             rock = max(0, 1 - (q - land) / 9) if q >= land else 0
             key(lid, f, (1.3 + .5 * u, -1.0 - .2 * u, 1.2 + 9 * u * (1 - u) - 1.1 * u + .02), (-90 * u + 720 * (1 - u) + 16 * rock * math.sin(q * 2.6), 14 * rock * math.cos(q * 2.6), 0), 1.1)
-            v = min(1, q / 10); key(sp, f, (.7 + .45 * v, -.6 - 1.0 * v, 1.4 + 11 * v * (1 - v) - .95 * v), (170 + 1080 * (1 - v), 12 * math.sin(q * 2.2) * math.exp(-.3 * max(0, q - 10)) + 10, 0), 1.25)
+            v = min(1, q / 10); key(sp, f, (.7 + .45 * v, -.6 - 1.0 * v, 1.4 + 11 * v * (1 - v) - .95 * v), (170 + 1080 * (1 - v), 12 * math.sin(q * 2.2) * math.exp(-.3 * max(0, q - 10)) + 10, 0), 1.15)
     # --- island recoils under the blow
     q = max(0, f - HIT); rk = math.exp(-q * .28) * math.sin(q * 1.15) * (f >= HIT); I.location = (0, 0, .05 * wob - .30 * rk); I.rotation_euler = (rad(1.5 * rk), rad(7 * rk), 0); I.keyframe_insert('location', frame=f); I.keyframe_insert('rotation_euler', frame=f); bpy.context.view_layer.update(); IM = I.matrix_world
     # --- rabbit
@@ -91,11 +91,11 @@ for f in range(1, F + 3):
     bun.key(f); Q.bun_ears(bun, f, 30 * rk + 6 * wob, 26 * rk if C else -10 * (1 - ease(f, 10, 15)))
     # --- moon, tower eye
     ml, ms = MOON['c' if C else 'a']; key(G['moon'], f, ml, (0, 0, 0), ms)
-    if not C: Q.moon_look(G['eyes'], f, .7 * ease(f, 8, 11), -.7, .45 + .5 * ease(f, 10, 13))
+    if not C: Q.game_look(G['eyes'], f, .7 * ease(f, 8, 11), -.7, 1 + .9 * ease(f, 10, 13))
     else:
-        x, y = track(flight, max(26, f))[:2]; m2 = (.42, .30); us = ease(f, 43.5, 44.5); Q.moon_look(G['eyes'], f, (x - m2[0]) * 5 * (1 - us), -(y - m2[1]) * 6 * (1 - us), track({24: .8, 25: 1.25, 30: 1.15, 40: 1.0, 43: .9, 44: .75, 47: .75}, f))
-    mo = bpy.data.objects['MoonMo']; key(mo, f, scale=(track({1: 1, 23: 1, 24: .9, 26: .5, 40: .5, 44: 1.1, 47: 1.2}, f) if C else 1, 1, track({1: 1, 24: 1, 26: 3.4, 40: 3.0, 44: .8, 47: .8}, f) if C else 1))
-    G['tow_eye'].location = (.10 * wob, -.13, .02); G['tow_eye'].keyframe_insert('location', frame=f)
+        x, y = track(flight, max(26, f))[:2]; m2 = (.42, .30); us = ease(f, 43.5, 44.5); Q.game_look(G['eyes'], f, (x - m2[0]) * 5 * (1 - us), -(y - m2[1]) * 6 * (1 - us), track({24: 1.2, 25: 2.6, 30: 2.4, 40: 2.1, 43: 1.8, 44: 1.2, 47: 1.2}, f))
+    mo = bpy.data.objects['GMoMo']; key(mo, f, scale=(track({1: 1, 23: 1, 24: .9, 26: .5, 40: .5, 44: 1.1, 47: 1.2}, f) if C else 1, 1, track({1: 1, 24: 1, 26: 3.4, 40: 3.0, 44: .8, 47: .8}, f) if C else 1))
+    G['tow_eye'].location = (.012 * wob, -.112, .22); G['tow_eye'].keyframe_insert('location', frame=f)
     # --- FX of the blow
     p0 = stand + V((-.05, -.55, 1.0)); a = f - HIT
     for o, k, sz in ((burst, {24: .01, 25: 1.7, 26: 1.35, 27: .5, 28: .01}, 1), (burst2, {24: .01, 25: 2.1, 26: 2.3, 27: 1.2, 28: .01}, 1)): key(o, f, p0 + V((0, .0 if o is burst else .05, 0)), (0, 25 * a, 0), track(k, f), hide=not (0 <= a <= 2))
@@ -106,7 +106,7 @@ for f in range(1, F + 3):
         x, y, ds = track(flight, f0); key(o, f, Q.on_screen(camC(max(f, 30)), LC, x, y, ds), (40 * i, 60 * i, 0), max(.001, .034 * (.8 + .5 * R2[i]) * ds ** .92 * (min(1, (age + .5) / 1.2) * max(0, 1 - age / 11))), hide=not (0 <= age <= 10.5))
     ts = track({MAP - 1: .001, MAP: 6.0, MAP + 1: 14, MAP + 2: 7.5, MAP + 3: 10, MAP + 5: 7.5, MAP + 7: 9.5}, f)
     if C:
-        for o, m, dz in ((tw, 1, 94.5), (tw2, .62, 94.8)): key(o, f, Q.on_screen(camC(f), LC, *TW, dz), (0, (12 if o is tw else 45) + 10 * (f - MAP), 0), ts * m, hide=f < MAP)
+        for o, m, dz in ((tw, 1, 94.0), (tw2, 1.35, 94.8)): key(o, f, Q.on_screen(camC(f), LC, *TW, dz), (0, 12 + 10 * (f - MAP), 0), ts * m, hide=f < MAP)
     else:
         for o in (tw, tw2): key(o, f, (0, 0, -50), hide=True)
     # --- the tiny god

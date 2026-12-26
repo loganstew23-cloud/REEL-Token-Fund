@@ -2,6 +2,7 @@
 import math, random
 import bpy
 import world as W
+import kit_q5 as K5
 from world import *
 
 # ------------------------------------------------------------------ KEY HELPERS
@@ -49,27 +50,21 @@ def track(pts, f):
     return r[0] if len(r) == 1 else tuple(r)
 
 # ------------------------------------------------------------------ FIGHTER GEAR
-def colander(d):
-    """Steel colander on Dave's head; his hair spikes come out through it."""
-    r = d.head_r; st = mat('Colander', '#aeb7c4', LP.pix_noise('col', 8, .86, 1), 7.0, rough=.35, metal=.35, spec=.5); dk = mat('ColHole', '#20242e', floor=.02); e = empty('ColRoot', (0, .02 * r, -.06 * r), d.head, (rad(-5), 0, 0))
-    prof = [(1.40, 1.04, 1.02), (1.62, 1.0, .99), (1.86, .84, .84), (2.04, .60, .60), (2.13, .30, .30)]
-    loft('ColB', [(z * r, a * r, b * r) for z, a, b in prof], st, e, seg=11); loft('ColRim', [(1.34 * r, 1.14 * r, 1.12 * r), (1.43 * r, 1.14 * r, 1.12 * r)], st, e, seg=11)
-    for row, (z, rr, n) in enumerate(((1.56, 1.015, 14), (1.76, .93, 11), (1.95, .74, 8))):
-        for i in range(n):
-            a = 2 * math.pi * (i + .5 * (row % 2)) / n; nrm = V((math.cos(a), math.sin(a), .25 + .45 * row)).normalized()
-            cyl(f'ColH{row}{i}', .055 * r, .055 * r, .016 * r, (rr * r * math.cos(a), rr * r * math.sin(a), z * r), dk, 6, e, nrm.to_track_quat('Z', 'Y').to_euler())
-    for s in (1, -1): box(f'ColE{s}', (.24 * r, .5 * r, .08 * r), (s * 1.22 * r, 0, 1.385 * r), st, e)
-    return e
+def gear(d):
+    """q5's fighter(): his colander stays on the head, tufts away; the spoon is hidden (the loose one below is held instead). Returns the helm pivot."""
+    g = K5.fighter(d, lid=False)
+    for o in K5.kids(g['spoon']): o.hide_render = True
+    for i in range(8): bpy.data.objects[f'DaveTuft{i}'].hide_render = True
+    for o in d.mouths['teeth']: o.scale = (1.16, 1.048, 1.056)          # the grin he had in shot 13
+    return g['helm']
 
-def lid_shield(name='Lid'):
-    """Saucepan lid: the front looks along local -Y."""
-    e = empty(name); st = mat('LidS', '#c3ccd8', LP.pix_noise('col', 8, .86, 1), 7.0, rough=.3, metal=.35, spec=.5)
-    loft(name + '_b', [(-.012, .25, .25), (.012, .25, .25), (.03, .22, .22), (.055, .10, .10)], st, e, seg=12, rot=(rad(90), 0, 0)); cyl(name + '_n', .022, .016, .05, (0, -.075, 0), mat('Spk', '#20222a'), 6, e, (rad(90), 0, 0)); ball(name + '_k', .038, (0, -.11, 0), mat('Spk', '#20222a'), e, seg=7, ring=5)
-    return e
+def lid_shield(name='LidQ'):
+    """q5's saucepan lid as a loose prop: the front looks along local -Y."""
+    e = empty(name); a = empty(name + '_a', (0, 0, 0), e, (rad(90), 0, 0)); m = mat('LidM', '#c6ccd8', rough=.3, metal=.35, floor=.12); loft(name + '_b', [(0, .22, .22), (.02, .21, .21), (.05, .1, .1)], m, a, seg=12); ball(name + '_k', .03, (0, 0, .07), mat('ColDot', '#23242b'), a, seg=8, ring=6); return e
 
-def spoon(name='Spoon'):
-    """Wooden spoon along local +Z, the hand holds it at the origin."""
-    e = empty(name); w = mat('SpoonW', '#c98d4c', LP.pix_planks('spw', 16, 4), 5.0); cyl(name + '_h', .02, .026, .52, (0, 0, .14), w, 6, e); ball(name + '_b', .085, (0, 0, .47), w, e, (1, .4, 1.35), 8, 6); ball(name + '_i', .06, (0, -.022, .475), mat('SpoonI', '#96602c'), e, (1, .3, 1.3), 8, 6); return e
+def spoon(name='SpoonQ'):
+    """q5's wooden spoon as a loose prop along local +Z, the hand holds it at the origin."""
+    e = empty(name); w = mat('Spoon', '#c98a4a', LP.pix_planks('spo', 8, 4), 9, floor=.1); cyl(name + '_h', .016, .02, .40, (0, 0, .13), w, 6, e); ball(name + '_b', .08, (0, 0, .38), w, e, (1, .35, 1.3), 8, 6); return e
 
 def palm(g, sd):
     """World position of the middle of the mitten (after pose/reach)."""
@@ -126,27 +121,34 @@ def moon_look(E, f, x, z, open_=1.0):
     n = max(1, math.hypot(x, z))
     for b, p in E.values(): key(b, f, scale=(1, 1, max(.06, open_))); key(p, f, loc=(.34 * x / n, -.25, .32 * z / n))
 
+def game_eyes(m, r):
+    """Dark sockets of q5's game moon + pale pupils that can look about (as in shot 13). For moon_look()."""
+    E = {}
+    for s in (1, -1): p = ball(f'GPup{s}', .055 * r, (0, 0, 0), glow('GmPuM', '#fff0be', 1.4), m, (1, .4, 1), 8, 6); E[s] = (bpy.data.objects[f'{m.name}E{s}'], p, V((s * .34 * r, -.355 * r, .19 * r)), r)
+    return E
+
+def game_look(E, f, x, z, open_=1.0):
+    """Pupils x, z in -1..1; open_ 1 = shot 13's sleepy sockets, 2 = round with shock."""
+    n = max(1, math.hypot(x, z))
+    for b, p, c, r in E.values(): key(b, f, scale=(1.0 + .1 * open_, 1, open_)); key(p, f, loc=c + V((.095 * r * x / n, 0, (.03 + .05 * open_) * r * z / n)), scale=1 + .25 * (open_ - 1))
+
+GR_ = 14.7
 def game():
-    """Island (pivot 'Isle' = rocks, tower, grass), pillars, fog, moon. Island top z 0, radius 2.7."""
-    LP.sky([(0, '#4a1c86'), (0.06, '#a8327e'), (0.20, '#ff6a2c'), (0.46, '#ff9a34'), (0.68, '#a8326a'), (0.92, '#2c1058')], ambient=(.34, .20, .36), stars=False)
-    G = {}; I = empty('Isle'); G['isle'] = I; gr = mat('IsGrass', '#5fc23a', LP.pix_noise('og', 16, .75, 1), 1.6); dirt = mat('IsDirt', '#8a4a5e', LP.pix_noise('dg', 16, .7, 1), 1.0); R = random.Random(8)
-    loft('IsTop', [(-.30, 2.62, 2.62), (-.12, 2.78, 2.78), (0, 2.66, 2.66)], gr, I, seg=17); loft('IsRock', [(-3.6, .15, .15, .4, .2), (-2.6, .8, .7, .2, .1), (-1.5, 1.5, 1.6, 0, 0), (-.6, 2.4, 2.3), (-.2, 2.6, 2.6)], dirt, I, seg=11)
+    """Shot 13's game world, big enough to stand in: q5's island (5.4 x), pillars, fog, moon, stepped sky. Grass at z 0, radius 2.6."""
+    LP.sky([(0, K5.GAME[0][1]), (.035, K5.GAME[1][1]), (.10, K5.GAME[2][1]), (.21, K5.GAME[3][1]), (.40, K5.GAME[4][1]), (.80, K5.GAME[5][1])], ambient=(.34, .20, .36), stars=False)
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.type == 'VALTORGB': n.color_ramp.interpolation = 'CONSTANT'                      # flat steps of colour, like the picture on the TV
+        if n.type == 'BACKGROUND' and n.inputs['Color'].is_linked: n.inputs['Strength'].default_value = .78
+    G = {}; I = empty('Isle'); G['isle'] = I; K5.island('Gi', I, 5.4); R = random.Random(8); g = mat('IsGrass', ''); t = bpy.data.objects['Git']; t.location = (-.325, .235, 0); t.rotation_euler = (rad(-2), rad(-8), 0); t.scale = (1.18,) * 3; G['tow_eye'] = bpy.data.objects['Gitp']
     for i in range(70):
-        a, q = R.uniform(0, 6.28), 2.55 * math.sqrt(R.random()); b = R.uniform(.12, .26); cyl(f'IsB{i}', .028, .002, b, (q * math.cos(a), q * math.sin(a), -.01), mat(f'IsBl{i % 2}', ('#8be04a', '#3f9a34')[i % 2]), 4, I, (R.uniform(-.4, .4), R.uniform(-.4, .4), 0), base=True)
+        a, q = R.uniform(0, 6.28), 2.45 * math.sqrt(R.random()); cyl(f'IsB{i}', .028, .002, R.uniform(.12, .26), (q * math.cos(a), q * math.sin(a), -.01), g, 4, I, (R.uniform(-.4, .4), R.uniform(-.4, .4), 0), base=True)
     for i in range(9):
-        a = R.uniform(0, 6.28); x, y = 2.4 * math.cos(a), 2.4 * math.sin(a); cyl(f'IsFs{i}', .012, .012, .2, (x, y, 0), mat('IsBl1', '#3f9a34'), 4, I, base=True); ball(f'IsFl{i}', .06, (x, y, .22), mat('EyeW#fbf7ea', '#fbf7ea', floor=.3), I, (1, .8, 1), 7, 5); ball(f'IsFp{i}', .028, (x, y - .045, .22), mat('Ink', '#2a1210', floor=.05), I, seg=6, ring=4)
-    tw = empty('Tower', (-1.75, 1.3, 0), I, (rad(-3), rad(-9), 0)); G['tower'] = tw; wh = mat('TowW', '#f4ead8', LP.pix_bricks('tb', 16), 1.3); rf = mat('TowR', '#e0407a', LP.pix_shingles('ts', 16), 1.5)
-    loft('TowA', [(0, .62, .62), (.9, .5, .5), (2.3, .46, .46, .10), (3.2, .52, .52, .02), (3.35, .66, .66, .02), (3.7, .66, .66, .02)], wh, tw, seg=9); loft('TowC', [(3.7, .82, .82, .02), (4.9, .12, .12, .22), (5.3, .02, .02, .5)], rf, tw, seg=9)
-    b = empty('TowEye', (.08, -.47, 2.55), tw); ball('TowEw', .25, (0, 0, 0), mat('EyeW#fbf7ea', '#fbf7ea', floor=.3), b, (1, .5, 1.2), 9, 6); G['tow_eye'] = ball('TowEp', .11, (0, -.13, 0), mat('Ink', '#2a1210', floor=.05), b, (1, .5, 1.1), 7, 5); box('TowD', (.44, .1, .8), (0, -.56, .4), mat('TowDm', '#6a2a50'), tw)
-    pale = mat('PilW', '#efe0f0', LP.pix_noise('pl', 8, .88, 1), .3)
-    prof = lambda r, h, t: [(0, 1.5 * r, 1.5 * r), (.05 * h, 1.4 * r, 1.4 * r), (.09 * h, .95 * r, .95 * r), (.55 * h, .62 * r, .62 * r), (.72 * h, .58 * r, .58 * r), (.735 * h, 1.05 * r, 1.05 * r), (.765 * h, 1.0 * r, 1.0 * r), (.78 * h, .62 * r, .62 * r)] + t
-    for i, (x, y, h, r, k) in enumerate([(-13, 24, 34, 2.4, 0), (12, 21, 25, 2.1, 1), (-21, 44, 46, 3.4, 1), (23, 46, 50, 3.6, 0), (6.5, 34, 19, 1.7, 0)]):
-        top = [(.82 * h, 1.0 * r, 1.0 * r), (.88 * h, 1.15 * r, 1.15 * r), (.95 * h, .85 * r, .85 * r), (h, .2 * r, .2 * r)] if k == 0 else [(.84 * h, .8 * r, .8 * r), (.93 * h, 1.2 * r, 1.2 * r), (.935 * h, .9 * r, .9 * r), (h, .3 * r, .3 * r)]
-        loft(f'Pil{i}', prof(r, h, top), pale, None, (x, y, -20), seg=10)
-    for i in range(26):
-        a = R.uniform(-.2, 3.34); q = R.uniform(9, 46); s = R.uniform(4, 8); ball(f'Fog{i}', 1, (q * math.cos(a) * .9, q * math.sin(a), R.uniform(-13, -9.5) - q * .02), mat(f'FogM{i % 3}', ('#7a3ac0', '#5c2aa0', '#9a48c8')[i % 3], floor=.55), None, (s * 1.5, s, s * .42), ico=True)
-    m = moon_face(); G['moon'] = m; G['eyes'] = moon_eyes(m); bpy.data.materials['MoonM'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 1.0
-    G['key'] = LP.area('GKey', (5.5, -7, 6.5), (0, 0, 1.4), 900, (1.0, .78, .50), 1.6); G['rim'] = LP.area('GRim', (-6, 5, 6), (0, 0, 1.6), 900, (1.0, .30, .62), 1.6); G['fill'] = LP.area('GFill', (-6, -7, 1.5), (0, 0, 1.2), 260, (.40, .55, 1.0), 3)
+        a = R.uniform(0, 6.28); x, y = 2.3 * math.cos(a), 2.3 * math.sin(a); cyl(f'IsFs{i}', .012, .012, .2, (x, y, 0), g, 4, I, base=True); ball(f'IsFl{i}', .06, (x, y, .22), mat('EyeW#fbf7ea', '#fbf7ea', floor=.3), I, (1, .8, 1), 7, 5); ball(f'IsFp{i}', .028, (x, y - .045, .22), mat('Ink', '#2a1210', floor=.05), I, seg=6, ring=4)
+    for i, (x, y, z, s) in enumerate([(-13, 24, 1, 17), (12, 21, -6.5, 15), (-22, 44, 8, 24), (24, 46, 10, 26), (6.5, 34, -10, 12)]): K5.pillar(f'GPl{i}', (x, y, z), s)
+    fm = mat('GFog', '#9a5ac8', floor=.5)
+    for i in range(26): a = R.uniform(-.2, 3.34); q = R.uniform(9, 46); s = R.uniform(4, 8); ball(f'Fog{i}', 1, (q * math.cos(a) * .9, q * math.sin(a), R.uniform(-13, -9.5) - q * .02), fm, None, (s * 1.5, s, s * .42), ico=True)
+    m = K5.game_moon('GMo', (0, 60, 30), GR_); G['moon'] = m; G['eyes'] = game_eyes(m, GR_)
+    G['key'] = LP.area('GKey', (5.5, -7, 6.5), (0, 0, 1.4), 900, (1.0, .80, .45), 1.6); G['rim'] = LP.area('GRim', (-6, 5, 6), (0, 0, 1.6), 900, (.8, .35, 1.0), 1.6); G['fill'] = LP.area('GFill', (-6, -7, 1.5), (0, 0, 1.2), 260, (.55, .5, 1.0), 3)
     return G
 
 def star4(name, m, parent=None, inner=.16, n=4):
@@ -183,23 +185,10 @@ def kid_room():
     K['flash'] = LP.point('KFlash', KID + V((0, -.75, 1.75)), 0, (.55, 1, .75), .05); return K
 
 # ------------------------------------------------------------------ SHOT 15: 3 A.M. ROOM
-def night_table(R):
-    """Empty box with crusts, 4 cans (one lies down)."""
-    z, _ = pizza(open_=172, slices=0); z.location = (-.2, -.06, .43); z.rotation_euler = (0, 0, rad(186)); cr = mat('Crust', '#d9913f'); r = random.Random(3)
-    for i, (x, y, a) in enumerate([(-.1, .1, 20), (.12, .02, 100), (-.02, -.12, 160), (.13, -.15, 50), (-.15, -.08, 80)]):
-        e = empty(f'Cr{i}', (x, y, .045), z, (0, 0, rad(a)))
-        for k in (-1, 0, 1): box(f'Cr{i}{k}', (.055, .035, .035), (.047 * k, -.012 * abs(k), 0), cr, e, (0, 0, rad(-18 * k)))
-        ball(f'CrB{i}', .012, (r.uniform(-.1, .1), .06, -.012), cr, e, ico=True)
-    red, tin = mat('CanR', '#19b8c9', rough=.3, metal=.3), mat('CanS', '#d5d8e0', rough=.3)
-    for i, (x, y, l) in enumerate([(.42, -.05, 0), (.54, .10, 0), (.33, .06, 0), (.38, -.20, 1)]):
-        e = empty(f'NCan{i}', (x, y, .505 if not l else .476), None, (rad(90) if l else 0, 0, rad(38) if l else 0)); cyl(f'NCb{i}', .045, .045, .15, (0, 0, 0), red, 10, e); cyl(f'NCt{i}', .038, .038, .005, (0, 0, .077), tin, 10, e)
-
-def dead_fish(R):
-    f = R['fish']; f['root'].rotation_euler = (0, rad(7), 0); f['mid'].rotation_euler = (0, rad(-16), 0); f['head'].rotation_euler = (0, rad(-24), 0); f['jaw'].rotation_euler = (0, rad(-38), 0); f['tail'].rotation_euler = (0, rad(34), 0)
-
-def patched_clock(R):
-    k = R['clock']['root']; k.rotation_euler = (0, rad(13), 0); p = mat('Plaster', '#f0c9a0'); q = mat('PlasterP', '#fbe6cc')
-    for i, a in enumerate((52, -38)): e = empty(f'Pl{i}', (.13, -.055, .14), k, (0, rad(a), 0)); box(f'PlB{i}', (.20, .01, .055), (0, 0, 0), p, e); box(f'PlP{i}', (.06, .013, .055), (0, 0, 0), q, e)
+def ceiling_cat():
+    """The cat where shot 12 left her: upside down on the orange cushion on the ceiling. Her neck belongs to the body, so the head can twist right round. Returns the cat."""
+    b = empty('Bed', (-.06, .80, 2.70)); loft('BedC', [(-.13, .24, .22), (-.09, .33, .31), (-.03, .33, .31), (0, .25, .23)], mat('CouchA', ''), b, seg=4)
+    c = Cat(); n = bpy.data.objects['Cat_nk']; n.parent = c.body; n.location = (0, -.05, .50); c.place((-.06, .80, 2.60)); c.root.rotation_euler = (math.pi, 0, rad(188)); return c
 
 def dark_paper(states):
     """Second picture layer of the wallpaper: only the eyes, glowing. Returns fn(f, state) (use instead of gaze) and the materials' dark switch sockets."""
