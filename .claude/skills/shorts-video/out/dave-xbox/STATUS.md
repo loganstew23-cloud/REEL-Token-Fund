@@ -17,3 +17,4 @@ User ask: "make me a video about a guy named dave who just wants to play some fu
 - Sounds made: `sfx/`, `sfx.json`, mixed with `mix_sfx.py` (levels measured, not heard). Times fit the plan, re-check against the real shots.
 - Then: review sheets, merge, push, 8 helpers `claude/frames-a..h` + this machine (PCT=75 SPP=16, 1332 frames, about 30 s a frame here), assemble, subtitles STYLE=word, both versions to the user, merge to main.
 - 07:45 UTC: 12, 13 accepted + merged. Helpers: frames-a = session_01CmyU1qcpLCm4P8j4tJBirt (01, 13), frames-b = session_01CmyU1pZrihiV6nrtVeCQKu (12). Shots 14 + 15, 10, 2 + 3, 4-6, 7 + 8 are committed on worktree branches, not reviewed yet.
+- 07:58 UTC (part 7): ALL shots accepted by the lead (06 + 09: hidden people's eye glints hidden). Rendering: a 01+13, b 12+06, c 11, d 10+15, e 02+03, f 04+05, g 07+14, h 08, lead 09. Next: `lead_pull.sh dave-xbox`, sfx times, mix, assemble, subtitles.
