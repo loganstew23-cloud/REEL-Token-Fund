@@ -123,7 +123,7 @@ def crab_pose(C, f, open_, panic, limp=0):
 
 def clock_scar():
     """What the clock leaves on the wall: a paler round patch with a dark hole, plaster crumbs' edge, an empty hook."""
-    c = V((CLOCK.x, 1.992, CLOCK.z)); cyl('ScarA', .235, .235, .012, c, mat('ScarA', '#a9c78a', floor=.12), 14, rot=(rad(90), 0, 0)); cyl('ScarB', .215, .215, .016, c, mat('ScarB', '#c4d9a4', floor=.12), 14, rot=(rad(90), 0, 0))
+    c = V((CLOCK.x, 1.992, CLOCK.z)); cyl('ScarA', .235, .235, .012, c, mat('ScarA', '#5f8a54'), 14, rot=(rad(90), 0, 0)); cyl('ScarB', .215, .215, .016, c, mat('ScarB', '#86ab6c'), 14, rot=(rad(90), 0, 0))
     k = mat('Ink', '#2a1210', floor=.05); cyl('HookA', .009, .009, .06, c + V((0, -.03, .10)), mat('Brass', '#ffcf4a', rough=.3, metal=.4), 6, rot=(rad(90), 0, 0)); cyl('HookB', .009, .009, .04, c + V((0, -.058, .118)), mat('Brass', '#ffcf4a', rough=.3, metal=.4), 6); return c
 
 def human_teeth(fd):
@@ -143,3 +143,17 @@ def human_teeth(fd):
 def note(name, col):
     """Low-poly music note, faces -Y, ~0.12 high."""
     e = empty(name); m = glow('Note' + col, col, 1.5); ball(name + 'h', .024, (0, 0, 0), m, e, (1.35, .7, .95), 8, 5); box(name + 's', (.009, .012, .10), (.026, 0, .05), m, e); box(name + 'f', (.045, .012, .02), (.046, 0, .088), m, e, (0, rad(28), 0)); return e
+
+def dead_fish(fd):
+    """Shot 9 on: batteries out, hanging slack, jaw open."""
+    fd['root'].rotation_euler = (0, rad(9), 0); fd['head'].rotation_euler = (0, rad(-24), rad(14)); fd['jaw'].rotation_euler = (0, rad(-48), 0); fd['tail'].rotation_euler = (0, rad(28), rad(-6))
+
+def call_face(p):
+    """Tiny flat Mom on the ringing phone's screen (faces -Y). Returns its pivot."""
+    e = empty('Call', (0, -.012, .018), p); h = mat('CallHair', '#8c3a22', floor=.5); sk = mat('CallSkin', '#f0b088', floor=.12); pk = mat('CallGl', '#ff2f78', floor=.7); R_ = (rad(90), 0, 0)
+    for i in range(9): a = rad(-20 + 27.5 * i); cyl(f'CaH{i}', .013, .013, .002, (.026 * math.cos(a), 0, .008 + .026 * math.sin(a)), h, 7, e, R_)
+    cyl('CaF', .025, .025, .003, (0, -.001, 0), sk, 10, e, R_)
+    for s_ in (1, -1): cyl(f'CaG{s_}', .010, .010, .002, (s_ * .011, -.003, .004), pk, 6, e, R_); cyl(f'CaE{s_}', .006, .006, .002, (s_ * .011, -.0045, .004), mat('EyeW', '#fbf7ea'), 6, e, R_); cyl(f'CaP{s_}', .0025, .0025, .002, (s_ * .011, -.006, .004), mat('Ink', '#2a1210'), 5, e, R_)
+    box('CaM', (.022, .002, .007), (0, -.003, -.013), mat('Tooth', '#f7f2df', floor=.3), e)
+    for s_, c in ((1, '#ff3b30'), (-1, '#3ddc5c')): cyl(f'CaB{s_}', .011, .011, .003, (s_ * .026, .001, -.078), glow('CaB' + c, c, 1.6), 10, e, R_)
+    return e
