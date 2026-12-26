@@ -91,13 +91,14 @@ for f in range(1, F + 3):
         o.hide_render = not (34 <= f <= snapf) or A; o.location = a; o.rotation_euler = v.to_track_quat('Z', 'Y').to_euler(); th = max(.3, 1.2 - v.length * 1.6); o.scale = (th, th, max(.01, v.length)); k_(o, f, 'hide_render', 'location', 'rotation_euler', 'scale')
     cb = ease(f, 45, 47); c.place((.66, 1.12, .5), -14); c.pose(lid=.55 - .3 * cb, turn=-26, nod=10 * cb, look=(-.6, -.5 * cb), tail=26 + 14 * math.sin(t * 4)); c.key(f)
 gaze(1, 'open'); gaze(HIT - 4, 'up'); gaze(HIT, 'wide'); gaze(CUT, 'open'); gaze(33, 'wide')
+eul = {}      # angles of the key before: no camera flip on half frames
 camA = camera((.0, .25, 1.25), (0, -2, 1.12), 25, (0, -1.9, 1.1), 5.6); camB = camera((.05, -.5, 1.4), (0, 1.1, 1.4), 24, (0, 1, 1.5), 4.0)
 for f in range(1, CUT + 1):
     u = (f - 1) / CUT; h = f - HIT; sh = math.exp(-h * .6) * math.cos(h * 2.6) if h >= 0 else 0
     loc = V((.24 - .20 * ease(u), -.12 + .12 * ease(f, HIT - 7, HIT) + .08 * sh, 1.0 + .05 * u))
-    camA.location = loc; T.aim(camA, V((0.0, -2, lerp(1.02, 1.12, ease(f, HIT - 7, HIT)) + .04 * sh))); camA.rotation_euler = (camA.rotation_euler.to_matrix() @ Matrix.Rotation(rad(-8 + 13 * ease(u) + 2 * sh), 3, 'Z')).to_euler(); k_(camA, f, 'location', 'rotation_euler')
+    camA.location = loc; T.aim(camA, V((0.0, -2, lerp(1.02, 1.12, ease(f, HIT - 7, HIT)) + .04 * sh))); camA.rotation_euler = (camA.rotation_euler.to_matrix() @ Matrix.Rotation(rad(-8 + 13 * ease(u) + 2 * sh), 3, 'Z')).to_euler('XYZ', eul.get('A', camA.rotation_euler)); eul['A'] = camA.rotation_euler.copy(); k_(camA, f, 'location', 'rotation_euler')
 for f in range(CUT, F + 3):
     u = (f - CUT) / (F - CUT); q = ease(f, 41, 49); camB.location = lerp((.10, -.02, 1.55), (.02, -.62, 1.22), ease(f, 38, 47)); look = lerp((0, 1.0, 1.72 - .03 * u), (.085, .9, 1.30), ease(f, 39, 48)); T.aim(camB, V(look))
-    camB.rotation_euler = (camB.rotation_euler.to_matrix() @ Matrix.Rotation(rad(6 - 11 * u), 3, 'Z')).to_euler(); k_(camB, f, 'location', 'rotation_euler'); camB.data.dof.focus_distance = lerp(.95, 1.3, ease(f, 38, 47)); camB.data.dof.keyframe_insert('focus_distance', frame=f)
+    camB.rotation_euler = (camB.rotation_euler.to_matrix() @ Matrix.Rotation(rad(6 - 11 * u), 3, 'Z')).to_euler('XYZ', eul.get('B', camB.rotation_euler)); eul['B'] = camB.rotation_euler.copy(); k_(camB, f, 'location', 'rotation_euler'); camB.data.dof.focus_distance = lerp(.95, 1.3, ease(f, 38, 47)); camB.data.dof.keyframe_insert('focus_distance', frame=f)
 cuts((1, camA), (CUT, camB))
 W.run(__file__, F, (HIT + 3, 41, F - 2))
