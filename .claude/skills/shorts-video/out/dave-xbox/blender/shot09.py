@@ -16,6 +16,7 @@ home = LP._M[('g', 'PadHome')]; scr = LP._M[('g', 'PhS#ff9ecb')]
 neck = set(tree(m.neck)); body_ = [o for o in tree(m.root) if o not in neck and o.type != 'EMPTY']
 for o in body_: o.hide_render = True
 mouths = {o for l in m.mouths.values() for o in l}; momv = [o for o in neck if o.type != 'EMPTY' and o not in mouths]; hairs = [o for o in neck if o.name.startswith(('MomCurl', 'MomFringe'))]
+glints = [o for o in neck if '_gl' in o.name]
 halo = [cyl(f'Halo{i}', .07, .07, .004, (0, 0, 0), glow('HaloM', '#ff4fa0', 2.2), 14) for i in range(3)]
 buzz = [box(f'Buzz{i}', (.012, .008, .07), (0, 0, 0), glow('BuzzM', '#ffd21f', 2.0)) for i in range(6)]
 
@@ -47,7 +48,7 @@ for f in range(1, F + 3):
         for i, o in enumerate(halo): K(o, f, (0, 0, -1), sc=.001)
         for o in momv: K(o, f, hide=True)
         m.expr('smile', .2); m.key(f)
-        for o in mouths: K(o, f, hide=True)
+        for o in [*mouths, *glints]: K(o, f, hide=True)      # key() shows the glints again
     else:
         g = back((f - CUT + .7) / 4.6, 1.5); sw = ease(f, CUT + 4, F + 1); S = .10 + 1.18 * g + .16 * sw; talk = math.sin(f * 1.9)
         base = V((.02, .17, .52)); K(ph, f, base + V((.004 * math.sin(f * 3), 0, .02)), (-34, 3 * math.sin(f * 2.4), 180), 1.55); strength(scr, f, 2.6); K(call, f, hide=False)

@@ -84,6 +84,8 @@ for f in range(1, F + 3):
     d.key(f)
     for ch in d.root.children_recursive + dn.seg:
         if ch.type == 'MESH' and ch.name != 'Dave_neckm' and not any(ch in l for l in d.mouths.values()): ch.hide_render = A; k_(ch, f, 'hide_render') if f in (1, CB - 1, CB) else None
+    if A:                                             # key() shows the glints again: hide them with their owners
+        for n in ('Dave_glL', 'Dave_glR', g.name + '_glL', g.name + '_glR'): gl = bpy.data.objects[n]; gl.hide_render = True; k_(gl, f, 'hide_render')
 gaze(1, 'half'); gaze(R0, 'right'); gaze(R0 + 1, 'wide'); gaze(R0 + 3, 'left'); gaze(CB, 'left'); gaze(34, 'wide'); gaze(38, 'open'); gaze(LAWN, 'wide')
 camA = camera((1.0, -1.35, 1.85), (2.7, -.95, 2.3), 27, (2.6, -.95, 2.44), 5.6); camB = camera(camP, (2.9, -.8, 1.32), 21, (2.3, -.95, 1.7), 5.6); camC = camera((1.42, -2.2, 1.5), (1.45, -.5, 1.6), 19.8, (1.4, -.6, 1.6), 5.6)
 def shot(cam, f, loc, look, roll, foc): cam.location = loc; T.aim(cam, V(look)); cam.rotation_euler = (cam.rotation_euler.to_matrix() @ Matrix.Rotation(rad(roll), 3, 'Z')).to_euler(); k_(cam, f, 'location', 'rotation_euler'); cam.data.dof.focus_distance = (V(foc) - V(loc)).length; cam.data.dof.keyframe_insert('focus_distance', frame=f)
