@@ -120,6 +120,7 @@ class Guy(LP.LPChar):
             c = 1.0 if wink == s else lid; r = self.head_r
             self.lid['lu' + s].rotation_euler = (rad(-62 + 108 * c), rad(sx * brow * -10), 0)
             self.lid['ll' + s].rotation_euler = (rad(62 - 26 * c), 0, 0)
+            gl = bpy.data.objects[f'{self.name}_gl{s}']; gl.hide_render = gl.hide_viewport = -62 + 108 * c > -6      # the glint pokes through a shut lid
             self.eye[s].rotation_euler = (rad(-look[1] * 28), 0, rad(look[0] * 30))
             self.brow[s].rotation_euler = (0, rad(sx * brow * 24), rad(sx * 12))
             self.brow[s].location = self.brow0[s] + V((0, 0, r * (0.10 * raise_ - 0.10 * abs(min(0, brow)) - 0.05 * max(0, lid - .3))))
@@ -184,6 +185,7 @@ class Guy(LP.LPChar):
         for o in self.all_pivots()[1:]: o.keyframe_insert('rotation_euler', frame=f)
         for l in self.mouths.values():
             for o in l: o.keyframe_insert('hide_render', frame=f)
+        for sd in 'LR': bpy.data.objects[f'{self.name}_gl{sd}'].keyframe_insert('hide_render', frame=f)
         for d in (self.lid, self.eye, self.brow):
             for o in d.values(): o.keyframe_insert('rotation_euler', frame=f)
         for o in self.brow.values(): o.keyframe_insert('location', frame=f)
