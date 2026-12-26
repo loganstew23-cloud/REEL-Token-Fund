@@ -269,3 +269,8 @@ def cat_grin(c):
 def cord():
     """Light cord with a knob; pivot at the ceiling."""
     e = empty('Cord', (0, 0, 2.7)); cyl('CordS', .009, .009, 3.0, (0, 0, .35), mat('CordM', '#f4e6c8', floor=.15), 6, e); ball('CordK', .042, (0, 0, -1.17), mat('CordKn', '#ff5a3a', floor=.12), e, (1, 1, 1.25), 8, 6); return e
+
+def sad_mouth(g):
+    """Clean beaten mouth 'sad' (the kit's 'frown' is filled as a fan and looks like a moustache)."""
+    mv = g.mouth_v - 2; ink = mat('Ink', '#2a1210', floor=.05); c = lambda u: mv + 3 - 8 * (u / 19) ** 2
+    g.mouths['sad'] = [g._strip(f'mSad{i}', [(a, c(a) + 1.4), (a + 7.7, c(a + 7.7) + 1.4), (a + 7.7, c(a + 7.7) - 1.4), (a, c(a) - 1.4)], ink) for i, a in enumerate((-19, -11.4, -3.8, 3.8, 11.4))]
