@@ -1,31 +1,34 @@
-# Handoff, 2026-12-25: after MOOSE RAVE and the grater hat photo (part 4)
+# Handoff, 2026-12-26: DAVE XBOX short (part 5 -> 6)
 ## Goal
-Both jobs of this chat are delivered; the new chat waits for the user's next wish.
-1. MOOSE RAVE, 30 s silent rave video on the beat (`.claude/skills/shorts-video/out/moose-rave/STATUS.md`).
-2. Photo edit. Last request, word for word: "Put a bears cheese grader had on top of her head grading the packers cheese".
+A 55 s vertical low-poly video from the user's own script about Dave who just wants to play Xbox. Last requests, word for word: "okay just make his eyes red and then we're good, make it obscure" and "not just the eyes the whole build should be obscure".
 ## Where it stands
-- MOOSE RAVE: done and sent (30.0 s, 1080x1920, 24 fps, 720 frames, no audio), merged to `main` at 89efd55. Checked as still pictures and with a frame-difference check (all peaks on whole beats). Not tested with the user's full song.
-- Photo: a Bears cheese grater was set on the cheese hat, sent as a PNG (1086x1718; 270 px of wall added on top to make room). Looked at in full and close up. No answer from the user yet.
-- Branch `claude/dreamy-newton-9x7139`; the commit with this file is the last one.
+- Done, checked: `voice.mp3` (Mark, 55.5 s, words match the script; checked by speech-to-text, not by ear), `words.json`, script, first look (sent, user liked it apart from the words above).
+- Done, seen only as small test pictures: the weird version of `world.py`. The hook and cat pictures were sent as an update.
+- Not started: shots.json by the shot plan, briefs, all 15 shots, render, sounds, captions.
+- Branch `claude/dreamy-newton-9x7139`, last commit = the one with this file.
 ## Next step
-Nothing to do until the user writes. Then:
-- Change to the photo: ask the user to attach the photo again (it is private, never put it in this public repo). Then in a scratch folder with the three scripts of `.claude/skills/shorts-video/out/grater-hat/`: `python logo.py`; `python g.py -- $PWD` (about 1-2 min, prints ANCHOR 300 396); `python comp.py 300 396 <photo>` -> `out.png`, all with `/opt/bpy/bin/python`.
-- Change to the video: fix `qN.py`, redo those frames, encode again (STATUS.md, KNOWLEDGE.md).
+The user gave the go: do not ask for the look again. Folder `.claude/skills/shorts-video/out/dave-xbox/`; read its `STATUS.md` first (picks, shot plan, known fault).
+1. New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`; `/opt/bpy/bin/python -m pip install pillow`; `pip install elevenlabs`.
+2. Fix Gary under the door frame, test: `cd blender && /opt/bpy/bin/python looks.py -- gary 40 10` (about 13 s). Try to push the weirdness further where cheap.
+3. Write `shots.json` (list of {text,start,end,cut_in,cut_out,len}, 15 shots, cuts from `words.json`, total 55.51), `CONTRACT.md`, `AGENT_BRIEF.md` (rig use, room coordinates, weird rules, continuity, no words on screen except numbers). Commit + push.
+4. 6 `shorts-render` agents at once in worktrees (shots 1-3, 4-6, 7-9, 10-11, 12-13, 14-15), then 8 cloud helpers + this machine: `RENDER.md`, `HELPERS.md`. PCT=75 SPP=16.
+5. Sounds (doorbell, fish song made up by us, phone, router dying, explosion, low strange hum), `assemble.py`, `subtitles.py STYLE=word`, check every sheet, send both versions, one merge to `main`.
 ## Waiting on the user
-Nothing open. Greet in 3 short lines and stop.
+Nothing, carry on.
 ## Decisions
-- Video: no audio, narration, subtitles or text (user adds the song). First frame = a beat, 84.9 bpm.
-- Photo: only the hat was added; face, body and clothes untouched. Bears logo is drawn by `logo.py`, not an official file.
+- "Obscure" = strange, surreal. Low-poly kit yes, but nothing from the Mervin videos (cast, colours, props).
+- The script wording, swears included, stays exactly as written. No Xbox logo or real game: plain black console with a green ring.
+- User was told an estimate of 2 to 3 hours after the go (a guess).
 ## User rules said in this chat
 none new
 ## Files that matter
-- `.claude/skills/shorts-video/out/grater-hat/g.py` (3D grater + cheese shreds), `logo.py`, `comp.py` (adds wall on top, sets grater and shreds on the photo)
-- `.claude/skills/shorts-video/out/moose-rave/STATUS.md`
+- `out/dave-xbox/blender/world.py` (room, rig, cast, props; docstrings explain use), `looks.py` (4 worked examples), `STATUS.md`, `script.md`, `words.json`
 ## Still running
-Nothing. No scheduled tasks, no PRs. The 8 moose-rave render helpers are finished or told to stop.
+Nothing. No helpers, scheduled tasks or PRs.
 ## Traps
-- New machine: `/opt/bpy/bin/python` missing -> `bash .claude/skills/shorts-video/scripts/setup_blender.sh`, then `/opt/bpy/bin/python -m pip install pillow`.
-- The mp4 and the PNG are not in the repo: the copies sent in the old chat are the ones that last. Video frames are on `claude/frames-a..h`.
-- `comp.py` numbers (hat edge, tilt 28.2 deg, wall columns) fit only that one photo.
+- `eleven.py align` splits this script wrongly (line breaks): build shots.json from `words.json` by hand.
+- `Guy.pose` signs differ from `LPChar.pose`: lean > 0 = forward, nod > 0 = chin down. Order: pose, then sit / place, then reach, then key.
+- Do not commit `__pycache__` (git add -f takes it along).
+- The session's repo is public: no private details.
 ## How to check it works
-Look at the picture in full and at a crop of the hat: both team logos readable, grater base hidden behind the cheese edge, no seam in the wall.
+`looks.py -- hook 40 10` gives red-eyed Dave with a too-wide grin on the couch, eye wallpaper, three-eyed cat. Final video: 55.5 s, 1080x1920, each word matches its picture, seen on contact sheets and as frame differences.

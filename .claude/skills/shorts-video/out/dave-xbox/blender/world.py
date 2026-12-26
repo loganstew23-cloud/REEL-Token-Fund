@@ -11,18 +11,18 @@ rad = math.radians; V = Vector
 mat, glow, box, cyl, ball, loft, empty, poly = LP.mat, LP.glow_mat, LP.box, LP.cyl, LP.ball, LP.loft, LP.empty, LP.poly
 
 # ------------------------------------------------------------------ RENDER
-def setup(spp=16, pct=100, ambient=(0.10, 0.12, 0.20)):
+def setup(spp=16, pct=100, ambient=(0.05, 0.04, 0.09)):
     LP.LORES = (1080, 1920); s = LP.reset(spp, pct); s.cycles.filter_width = 1.2
     s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 3; s.cycles.glossy_bounces = 2
     s.view_settings.look = 'Medium Contrast' if 'Medium Contrast' in [i.identifier for i in s.view_settings.bl_rna.properties['look'].enum_items] else 'None'
     LP.FOG[3] = 0.0; LP.FLOOR[0] = 0.07
-    LP.sky([(0, '#ffb36b'), (0.12, '#ff7d5c'), (0.35, '#a0548c'), (0.8, '#3a3a78')], ambient=ambient, stars=False)
+    LP.sky([(0, '#ff5a2e'), (0.12, '#c02a3c'), (0.35, '#54194a'), (0.8, '#12081e')], ambient=ambient, stars=False)
     return s
 
 def sky(kind):
     """evening | night"""
     if kind == 'night': LP.sky([(0, '#27406e'), (0.2, '#152350'), (0.8, '#070b22')], ambient=(0.02, 0.03, 0.07))
-    else: LP.sky([(0, '#ffb36b'), (0.12, '#ff7d5c'), (0.35, '#a0548c'), (0.8, '#3a3a78')], ambient=(0.10, 0.12, 0.20), stars=False)
+    else: LP.sky([(0, '#ff5a2e'), (0.12, '#c02a3c'), (0.35, '#54194a'), (0.8, '#12081e')], ambient=(0.05, 0.04, 0.09), stars=False)
 
 def spot(name, loc, look, energy, rgb, ang=50, blend=0.4, r=0.1):
     d = bpy.data.lights.new(name, 'SPOT'); d.energy = energy; d.color = rgb; d.spot_size = rad(ang); d.spot_blend = blend; d.shadow_soft_size = r
@@ -32,9 +32,9 @@ def lights(kind='evening', tv='#59ff8a', tv_e=45):
     """evening: low sun through the window + orange floor lamp. night: moon-blue + only the TV. Returns {name: light}."""
     L = {}
     if kind == 'evening':
-        L['sun'] = spot('SunIn', (-5.2, 7.2, 4.6), (0.4, -0.6, 0.2), 9000, (1.0, 0.55, 0.25), 40, 0.1, 0.12)
-        L['lamp'] = LP.point('LampL', (2.2, 1.45, 1.75), 75, (1.0, 0.62, 0.28), 0.14)
-        L['fill'] = LP.area('Fill', (0.5, -2.0, 2.4), (0, 1, 0.8), 60, (0.62, 0.85, 1.0), 2.2)
+        L['sun'] = spot('SunIn', (-5.2, 7.2, 4.6), (0.4, -0.6, 0.2), 9000, (1.0, 0.25, 0.10), 40, 0.1, 0.12)
+        L['lamp'] = LP.point('LampL', (2.2, 1.45, 1.75), 42, (1.0, 0.55, 0.2), 0.14)
+        L['fill'] = LP.area('Fill', (0.5, -2.0, 2.4), (0, 1, 0.8), 20, (0.45, 0.9, 0.75), 2.2)
     else:
         L['moon'] = spot('MoonIn', (-4.6, 7.2, 5.0), (0.0, -0.4, 0.2), 1800, (0.4, 0.55, 1.0), 40, 0.1, 0.12)
         L['fill'] = LP.area('Fill', (0.5, -2.0, 2.5), (0, 1, 0.8), 14, (0.35, 0.45, 1.0), 2.2)
@@ -58,10 +58,10 @@ class Guy(LP.LPChar):
     """Big-headed low-poly person with heavy-lidded eyes, brows and swap mouths.
     g.pose(lean, side, twist, nod, turn, tilt, arms, legs) lean>0 forward, nod>0 chin down, turn>0 head to ITS left.
     arms['L']=(fwd,out,elbow,twist), legs['L']=(fwd,out,knee). g.reach('R', world_pt, pole) / g.step('L', world_pt) = IK after pose/place.
-    g.expr(mouth, lid=, brow=, look=(x,z)): mouths line smile frown open yell grit o; lid 0 wide .. 1 shut; brow -1 angry .. 1 worried.
+    g.expr(mouth, lid=, brow=, look=(x,z)): mouths teeth (too wide, creepy) line smile frown open yell grit o; lid 0 wide .. 1 shut; brow -1 angry .. 1 worried.
     g.key(f) keys everything."""
-    def __init__(self, name, skin='#e8b08a', head=None, brow_c='#3b2417', eye_r=0.27, eye_u=19, eye_v=6, mouth_v=-28, nose=0.13, iris='#2a1a12', **kw):
-        self.o = dict(skin=skin, brow=brow_c, eye_r=eye_r, nose=nose, iris=iris)
+    def __init__(self, name, skin='#e8b08a', head=None, brow_c='#3b2417', eye_r=0.27, eye_u=19, eye_v=6, mouth_v=-28, nose=0.13, iris='#2a1a12', eye_w='#fbf7ea', rim=None, **kw):
+        self.o = dict(skin=skin, brow=brow_c, eye_r=eye_r, nose=nose, iris=iris, eye_w=eye_w, rim=rim)
         kw.setdefault('mats', {})['skin'] = skin
         super().__init__(name, head_shape=head or HEADS['egg'], eye_u=eye_u, eye_v=eye_v, mouth_v=mouth_v, **kw)
         ts = kw.get('torso_shape'); z = self.torso * 0.80; lr = kw.get('limb_r', .06)     # shoulders sit on the real torso surface
@@ -80,20 +80,20 @@ class Guy(LP.LPChar):
 
     def _face(self):
         r = self.head_r; O = self.o; lidc = mat(self.name + '_lid', tuple(c * 0.86 for c in _hex(O['skin'])))
-        white = mat('EyeW', '#fbf7ea', floor=0.35, rough=0.35, spec=0.5); er = O['eye_r'] * r
+        white = mat('EyeW' + O['eye_w'], O['eye_w'], floor=0.30, rough=0.35, spec=0.5); rimm = mat(self.name + '_rim', O['rim']) if O['rim'] else lidc; er = O['eye_r'] * r
         self.eye = {}; self.lid = {}; self.brow = {}; self.brow0 = {}; self.teeth = None
         for s, sx in (('L', 1), ('R', -1)):
             p, n = self.surf(sx * self.eye_u, self.eye_v, 0)
             base = empty(f'{self.name}_eb{s}', p + V((0, er * 0.35, 0)), self.head, (0, 0, rad(sx * self.eye_u * 0.45)))
             ball(f'{self.name}_ew{s}', er, (0, 0, 0), white, base, (1, 0.92, 1.08), seg=12, ring=8)
             e = empty(f'{self.name}_eg{s}', (0, 0, 0), base); self.eye[s] = e
-            ball(f'{self.name}_ir{s}', er * 0.5, (0, -er * 0.78, 0), mat(self.name + '_iris', O['iris'], rough=0.3, spec=0.6), e, (1, 0.42, 1.05), seg=8, ring=6)
+            ball(f'{self.name}_ir{s}', er * O.get('pup', .32), (0, -er * 0.86, 0), mat(self.name + '_iris', O['iris'], rough=0.3, spec=0.6), e, (1, 0.42, 1.05), seg=8, ring=6)
             ball(f'{self.name}_gl{s}', er * 0.13, (er * 0.2, -er * 1.0, er * 0.2), glow('Glint', '#ffffff', 1.6), e, seg=6, ring=4)
             for nm, up in (('lu', 1), ('ll', -1)):
                 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=er * 1.1)
                 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z * up < -1e-4], context='VERTS')
                 bmesh.ops.scale(bm, vec=V((1.0, 0.95, 1.08)), verts=bm.verts)
-                self.lid[nm + s] = LP._obj(f'{self.name}_{nm}{s}', bm, lidc, base)
+                self.lid[nm + s] = LP._obj(f'{self.name}_{nm}{s}', bm, lidc if up > 0 else rimm, base)
             q, _ = self.surf(sx * self.eye_u, self.eye_v + 34, 0.0)
             b = box(f'{self.name}_br{s}', (r * 0.46, r * 0.13, r * 0.13), q + V((0, -r * 0.09, 0)), mat(self.name + '_brow', O['brow']), self.head)
             self.brow[s] = b; self.brow0[s] = b.location.copy()
@@ -105,7 +105,9 @@ class Guy(LP.LPChar):
         arc = lambda w, h, t: [(-w + 2 * w * i / 4, mv - h * math.cos((i - 2) / 2 * math.pi / 2)) for i in range(5)] + [(w - 2 * w * i / 4, mv - (h + t) * math.cos((i - 2) / 2 * math.pi / 2) + (0 if 0 < i < 4 else 1)) for i in range(5)]
         q = lambda w, a, b: [(-w, mv + a), (w, mv + a), (w, mv + b), (-w, mv + b)]
         S = self._strip
-        self.mouths = {'line': [S('mLine', q(15, 1.5, -1.5), ink)], 'smile': [S('mSmile', arc(24, 6, 6), dark)], 'frown': [S('mFrown', arc(18, -9, -4), ink)],
+        tw = [(-46, 12), (-30, 3), (-15, -1), (0, -2), (15, -1), (30, 3), (46, 12)]; lo = lambda u, d: -d * math.sqrt(max(0, 1 - (u / 47) ** 2)); at = lambda u: next(a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]) for a, b in zip(tw, tw[1:]) if a[0] <= u <= b[0])
+        grin = [S('mTeeth', [(u, mv + v + 2) for u, v in tw] + [(u, mv + v + lo(u, 17)) for u, v in tw[::-1]], dark)] + [S(f'mTooth{i}', [(u + .5, mv + at(u + .5) + (0 if k else lo(u, 8))), (u + 5, mv + at(u + 5) + (0 if k else lo(u + 5, 8))), (u + 5, mv + at(u + 5) + lo(u + 5, 7 if k else 15)), (u + .5, mv + at(u + .5) + lo(u, 7 if k else 15))], tooth, .013) for i, (u, k) in enumerate([(-41.5 + 5.5 * j, k) for j in range(15) for k in (1, 0)])]
+        self.mouths = {'teeth': grin, 'line': [S('mLine', q(15, 1.5, -1.5), ink)], 'smile': [S('mSmile', arc(24, 6, 6), dark)], 'frown': [S('mFrown', arc(18, -9, -4), ink)],
                        'open': [S('mOpen', ell(13, 11), dark), S('mOpenT', [(-8, mv + 9), (8, mv + 9), (8, mv + 5), (-8, mv + 5)], tooth, 0.013)], 'o': [S('mO', ell(8, 9), dark)],
                        'yell': [S('mYell', ell(24, 19, -3), dark), S('mYellT', [(-15, mv + 13), (15, mv + 13), (17, mv + 6), (-17, mv + 6)], tooth, 0.013), S('mYellG', ell(12, 6, -14), mat('Tongue', '#d8505a'), 0.013)],
                        'grit': [S('mGrit', q(21, 8, -8), ink), S('mGritT', q(19, 6, -6), tooth, 0.013)] + [S(f'mGritL{i}', [(x - .7, mv + 6), (x + .7, mv + 6), (x + .7, mv - 6), (x - .7, mv - 6)], ink, 0.018) for i, x in enumerate((-12, -4, 4, 12))] + [S('mGritM', q(19, .8, -.8), ink, 0.018)]}
@@ -176,9 +178,9 @@ HEADS = {'egg': [(0.0, .34, .36), (.22, .66, .64), (.6, .86, .80), (1.05, .90, .
 def tex_plaid(): return LP._img('plaid', 8, 8, lambda x, y: (.16, .28, .62) if (x < 2) != (y < 2) else ((.95, .9, .8) if x < 2 and y < 2 else (.24, .42, .80)))
 
 def dave(name='Dave'):
-    """Dave: tired big egg head, messy dark hair, stubble, cream T-shirt with a sauce stain, blue plaid pyjama pants, white socks."""
-    skin = '#eeb48c'; pj = mat('DavePJ', (1, 1, 1), tex_plaid(), 5.0)
-    g = Guy(name, skin, HEADS['egg'], '#33211a', hip=0.62, torso=0.56, neck=0.03, head_r=0.31, width=0.44, limb_r=0.068,
+    """Dave: tired big egg head, slightly bloodshot red eyes (user's ask, keep subtle), messy dark hair, stubble, cream T-shirt with a sauce stain, blue plaid pyjama pants, white socks."""
+    skin = '#d9b49a'; pj = mat('DavePJ', (1, 1, 1), tex_plaid(), 5.0)
+    g = Guy(name, skin, HEADS['egg'], '#33211a', eye_w='#d8301f', rim='#8e3a34', iris='#120606', hip=0.70, torso=0.60, neck=0.16, head_r=0.29, width=0.44, limb_r=0.052,
             torso_shape=[(-.04, .235, .19), (.08, .27, .235, 0, -.03), (.24, .265, .22, 0, -.02), (.42, .225, .165), (.54, .13, .11), (.57, .08, .08)],
             mats=dict(shirt=mat('DaveTee', '#f3e6c4', LP.pix_noise('tee', 16, .92, 1), 3.0), sleeve='#e8d8b0', fore=skin, pants=pj, thigh=pj, shin=pj, shoe='#f6f4ee'))
     r = g.head_r; hair = mat('DaveHair', '#3a241a', LP.pix_noise('hr', 8, .8, 1), 6.0)
@@ -192,12 +194,12 @@ def dave(name='Dave'):
     for i, (u, v) in enumerate([(-34, -34), (-20, -46), (0, -50), (20, -46), (34, -34), (-10, -13.5), (10, -13.5)]): g.decal(f'stub{i}', u, v, .2 * r, .1 * r, st, seg=5, out=0.001, depth=0.006)
     ball('DaveStain', .045, (.07, -.235, .25), mat('Sauce', '#c23a1c'), g.spine, (1, .25, 1.3), seg=6, ring=4)
     ball('DaveStain2', .02, (.10, -.215, .16), mat('Sauce', '#c23a1c'), g.spine, (1, .3, 1.6), seg=5, ring=4)
-    g.expr('line', .42); return g
+    g.head.scale = (.90, .92, 1.34); g.expr('line', .42); return g
 
 def gary(name='Gary'):
     """Gary: sunburnt brick head, white walrus moustache, white bucket hat, lime polo, khaki shorts, knee socks, sandals."""
     skin = '#ee8468'; sock = mat('GarySock', '#f7f4ea')
-    g = Guy(name, skin, HEADS['brick'], '#efece2', eye_r=.2, eye_u=18, eye_v=8, mouth_v=-34, nose=.2, hip=0.66, torso=0.62, neck=0.02, head_r=0.29, width=0.5, limb_r=0.07,
+    g = Guy(name, skin, HEADS['brick'], '#efece2', eye_r=.2, eye_u=18, eye_v=8, mouth_v=-34, nose=.2, hip=1.20, torso=0.63, neck=0.42, head_r=0.29, width=0.5, limb_r=0.058, iris='#0c0c0c',
             torso_shape=[(-.05, .26, .21), (.06, .32, .30, 0, -.06), (.24, .33, .31, 0, -.06), (.46, .27, .2), (.6, .15, .13), (.63, .1, .1)],
             mats=dict(shirt='#a4dc3c', sleeve='#94cc30', fore=skin, pants='#c9a86a', thigh='#c9a86a', shin=sock, shoe='#7a4a26'))
     r = g.head_r; W_ = mat('GaryHat', '#f4efdf', LP.pix_noise('hat', 8, .9, 1), 5.0)
@@ -208,12 +210,12 @@ def gary(name='Gary'):
         loft(f'GaryStache{s}', [(0, .12 * r, .12 * r), (.22 * r, .17 * r, .16 * r), (.55 * r, .1 * r, .09 * r), (.72 * r, .02 * r, .02 * r)], m, g.head, p + V((0, -.05 * r, .02 * r)), seg=6, rot=(rad(12), rad(s * 112), 0))
         ball(f'GaryEar{s}', .17 * r, (s * .95 * r, 0, .9 * r), mat('GaryEar', '#d96a50'), g.head, (.5, .9, 1.15), seg=6, ring=4)
     box('GaryPlacket', (.05, .02, .2), (0, -.235, .47), mat('GaryCol', '#e9f7c8'), g.spine, rot=(rad(-22), 0, 0))
-    g.expr('smile', .1, .3); return g
+    g.head.scale = (1, 1, 1.12); g.expr('teeth', 0, .3); return g
 
 def mom(name='Mom'):
     """Mom: pear head, huge red-brown perm, pink cat-eye glasses, lilac cardigan, pearl necklace, phone at her ear."""
     skin = '#f3c4a2'
-    g = Guy(name, skin, HEADS['pear'], '#6d2f1e', eye_r=.22, eye_u=19, eye_v=6, mouth_v=-27, nose=.11, iris='#2f5a4a', hip=0.6, torso=0.52, neck=0.03, head_r=0.29, width=0.42, limb_r=0.062,
+    g = Guy(name, skin, HEADS['pear'], '#6d2f1e', eye_r=.22, eye_u=19, eye_v=6, mouth_v=-27, nose=.11, iris='#2f5a4a', hip=0.6, torso=0.52, neck=0.10, head_r=0.29, width=0.42, limb_r=0.062,
             torso_shape=[(-.05, .27, .22), (.1, .28, .24, 0, -.02), (.3, .25, .2, 0, -.03), (.45, .19, .14), (.52, .09, .09)],
             mats=dict(shirt='#b79ae0', sleeve='#a888d6', fore='#a888d6', pants='#e8d7b8', shoe='#e06a8a'))
     r = g.head_r; h = mat('MomHair', '#8c3a22', LP.pix_noise('mh', 8, .72, 1), 7.0); R = random.Random(5)
@@ -230,7 +232,7 @@ def mom(name='Mom'):
         n = len(out); poly(f'MomGl{s}', pts, [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)], gl, g.head, solid=.03 * r)
     for i in range(9):
         a = rad(-70 + 17.5 * i); ball(f'MomPearl{i}', .022, (.12 * math.sin(a), -.13 * math.cos(a) - .015, .465 - .03 * math.cos(a)), mat('Pearl', '#fff8ec', rough=.2, spec=.6), g.spine, seg=6, ring=4)
-    g.expr('smile', .15, .5); return g
+    g.head.scale = (1.3, 1.25, 1.3); g.expr('teeth', 0, .6); return g
 
 def kid(name='Kid'):
     """The 12-year-old: small, round freckled head, ginger bowl cut, giant neon headset, oversized black hoodie."""
@@ -249,7 +251,7 @@ def kid(name='Kid'):
     for i in range(9):
         a = rad(-80 + 20 * i); box(f'KidBand{i}', (.4 * r, .22 * r, .1 * r), (1.12 * r * math.sin(a), 0, 1.0 * r + 1.16 * r * math.cos(a)), hs, g.head, (0, a, 0))
     box('KidMic', (.05 * r, .72 * r, .05 * r), (.98 * r, -.5 * r, .55 * r), hs, g.head, (rad(16), 0, rad(-24))); ball('KidMicB', .1 * r, (.78 * r, -.86 * r, .45 * r), hs, g.head, seg=6, ring=4)
-    g.expr('smile', .2, -.6); return g
+    g.head.scale = (1.35, 1.3, 1.2); g.expr('teeth', .1, -.8); return g
 
 class Cat:
     """Fat grey-white cat with a flat unimpressed face. Faces -Y, ~0.45 tall sitting. root / body / head / tail pivots."""
@@ -259,16 +261,17 @@ class Cat:
         loft(name + '_b', [(0, .2, .2, 0, .02), (.06, .235, .23, 0, .02), (.16, .215, .2, 0, .015), (.28, .14, .13, 0, -.02), (.34, .09, .09, 0, -.03)], f, self.body, seg=9)
         ball(name + '_bib', .12, (0, -.09, .17), w, self.body, (.85, .9, 1.15), seg=8, ring=6)
         for sx in (1, -1): ball(f'{name}_paw{sx}', .055, (sx * .075, -.185, .035), w, self.body, (.9, 1.3, .7), seg=7, ring=5)
-        self.head = empty(name + '_head', (0, -.05, .31), self.body)
+        self.head = empty(name + '_head', (0, -.05, .50), self.body); loft(name + '_nk', [(-.22, .10, .10), (-.1, .062, .062), (.03, .075, .07)], f, self.head, seg=8)
         loft(name + '_h', [(0, .08, .07), (.04, .15, .115), (.12, .175, .13), (.2, .14, .11), (.245, .07, .06)], f, self.head, seg=10)
         ball(name + '_muz', .07, (0, -.105, .065), w, self.head, (1.25, .7, .75), seg=8, ring=5); ball(name + '_nose', .016, (0, -.158, .09), pk, self.head, (1.3, .8, .8), seg=5, ring=3)
         self.lid = {}; self.eye = {}
-        for sx in (1, -1):
-            b = empty(f'{name}_eb{sx}', (sx * .068, -.098, .135), self.head, (0, 0, rad(sx * 14))); r = .042
+        for sx in (1, -1, 0):      # 0 = the third eye
+            b = empty(f'{name}_eb{sx}', (sx * .068, -.098, .135) if sx else (0, -.082, .205), self.head, (0, 0, rad(sx * 14))); r = .042 if sx else .034
             ball(f'{name}_ew{sx}', r, (0, 0, 0), mat('CatEye', '#ffd21f', floor=.35, rough=.3, spec=.5), b, seg=10, ring=8)
             e = empty(f'{name}_eg{sx}', (0, 0, 0), b); self.eye[sx] = e; ball(f'{name}_pu{sx}', r * .5, (0, -r * .8, 0), mat('Ink', '#2a1210', floor=.05), e, (.5, .4, 1.25), seg=6, ring=5)
             bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=r * 1.14); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context='VERTS')
             self.lid[sx] = LP._obj(f'{name}_lid{sx}', bm, mat('CatLid', '#767a90'), b)
+            if not sx: continue
             cyl(f'{name}_ear{sx}', .055, .004, .1, (sx * .1, .0, .2), f, seg=4, parent=self.head, rot=(0, rad(sx * 18), rad(45)), base=True); cyl(f'{name}_eari{sx}', .032, .002, .07, (sx * .102, -.02, .205), pk, seg=4, parent=self.head, rot=(0, rad(sx * 18), rad(45)), base=True)
             for k in (-1, 0, 1): box(f'{name}_wh{sx}{k}', (.12, .003, .003), (sx * .13, -.13, .07 + k * .012), mat('Whisk', '#ffffff'), self.head, (0, rad(-sx * k * 10), rad(sx * 14)))
         self.tail = []; p = self.body
@@ -279,7 +282,7 @@ class Cat:
     def pose(self, lean=0, nod=0, turn=0, tilt=0, lid=.5, look=(0, 0), tail=30, squash=1.0):
         """lid 0 wide .. 1 shut; tail = curl per joint (deg, sideways)."""
         self.body.rotation_euler = (rad(lean), 0, 0); self.body.scale = (1 / math.sqrt(squash), 1 / math.sqrt(squash), squash); self.head.rotation_euler = (rad(nod), rad(tilt), rad(turn))
-        for sx in (1, -1): self.lid[sx].rotation_euler = (rad(-60 + 120 * lid), 0, 0); self.eye[sx].rotation_euler = (rad(-look[1] * 28), 0, rad(look[0] * 28))
+        for sx in (1, -1, 0): self.lid[sx].rotation_euler = (rad(-60 + 120 * lid), 0, 0); self.eye[sx].rotation_euler = (rad(-look[1] * 28), 0, rad(look[0] * 28))
         for i, t in enumerate(self.tail): t.rotation_euler = (rad(4), 0, rad(tail if i else tail * .6))
     def key(self, f):
         for o in [self.root, self.body, self.head] + list(self.lid.values()) + list(self.eye.values()) + self.tail: o.keyframe_insert('rotation_euler', frame=f)
@@ -344,14 +347,31 @@ def phone(name='Phone', parent=None, col='#ff9ecb'):
     e = empty(name, parent=parent); box(name + '_b', (.115, .014, .21), (0, 0, 0), mat('PhK', '#1b1c22', rough=.3, spec=.4), e); box(name + '_s', (.1, .003, .19), (0, -.0085, 0), glow('PhS' + col, col, 1.6), e); return e
 
 # ------------------------------------------------------------------ SET
+def _eyes():
+    """Wallpaper: rows of little pixel eyes on stripes, all staring."""
+    def f(x, y):
+        X, Y = (x + (8 if y >= 16 else 0)) % 16 - 8, y % 16 - 8; d = (X / 6.5) ** 2 + (Y / 3.6) ** 2
+        if X * X + Y * Y < 3.2: return (.12, .05, .05)
+        if X * X + Y * Y < 8: return (.95, .22, .12)
+        if d < 1: return (1, .97, .8)
+        if d < 1.5: return (.25, .2, .25)
+        return (.62, .75, .7) if (x // 4) % 2 else (.5, .62, .6)
+    return LP._img('eyes', 32, 32, f)
+
+def moon_face(loc=(-7.5, 30, 9.5), r=3.2):
+    """Pale moon with a tired human face, outside the back window."""
+    e = empty('Moon', loc); m = glow('MoonM', '#ffe9b0', 1.1); k = glow('MoonK', '#5a2a30', .5); ball('MoonB', r, (0, 0, 0), m, e, (1, .3, 1), 14, 10)
+    for s_ in (1, -1): ball(f'MoonE{s_}', .55, (s_ * 1.1, -.95, .6), k, e, (1, .3, .45), 8, 6)
+    box('MoonN', (.35, .3, 1.1), (0, -1.0, -.2), k, e); ball('MoonMo', .9, (0, -.9, -1.5), k, e, (1, .25, .22), 8, 6); return e
+
 WALL_Y, TV_Y = 2.0, -2.3
 CLOCK = V((1.46, 1.955, 2.10)); FISH = V((0.62, 1.965, 2.14)); SEAT = V((0, 1.18, 0)); ROUTER = V((1.02, -1.92, .56)); CONSOLE = V((-.92, -1.88, .56)); DOOR_X = 2.7
 def room(hide=(), fish_on=True, clock_on=True, table=True, hour=(6, 40), view='evening'):
     """The living room. hide: any of 'back','tv','left','right','ceil' (walls between camera and action).
     Returns dict: fish, clock, clock_pivot, lamp, tv (screen object), couch, table, router, router_mat, console_ring, door."""
-    R = {}; paper = mat('Paper', '#2c8c86', LP._img('wp', 16, 16, lambda x, y: .86 if (x // 4) % 2 else 1.0 if (x + y) % 8 else .93), 1.3); wood = mat('Panel', '#a05a2c', LP.pix_planks('pan', 16, 4, 5), 1.2)
+    R = {}; paper = mat('Paper', '#4f8a4a', _eyes(), 1.7); wood = mat('Panel', '#a05a2c', LP.pix_planks('pan', 16, 4, 5), 1.2)
     trim = mat('Trim', '#f0dcae'); base = mat('Rail', '#7a3f1e')
-    carpet = mat('Carpet', '#c9853f', LP.pix_noise('cp', 32, .8, 1), 1.2); box('Floor', (5.6, 4.5, .1), (0, -.15, -.05), carpet)
+    carpet = mat('Carpet', '#e8dcc0', LP._img('chk', 16, 16, lambda x, y: (.10 if (x // 8 + y // 8) % 2 else .95) * (.93 + .07 * ((x * 7 + y * 13) % 5) / 4)), 1.0); box('Floor', (5.6, 4.5, .1), (0, -.15, -.05), carpet)
     loft('Rug', [(0, 1.5, 1.0), (.02, 1.48, .98)], mat('RugA', '#7c2740', LP.pix_noise('rug', 16, .85, 1), 3.0), None, (0, -.25, .001), seg=16); loft('Rug2', [(0, 1.1, .7), (.024, 1.08, .68)], mat('RugB', '#f0b04a', LP.pix_noise('rug', 16, .85, 1), 3.0), None, (0, -.25, .001), seg=16); loft('Rug3', [(0, .72, .42), (.028, .7, .4)], mat('RugC', '#2f7f8a'), None, (0, -.25, .001), seg=16)
     def wall(nm, along, at, a, b, z0=0, z1=2.7, inward=1):
         """along 'x' (wall at y=at) or 'y' (wall at x=at)."""
@@ -405,7 +425,7 @@ def room(hide=(), fish_on=True, clock_on=True, table=True, hour=(6, 40), view='e
     p = empty('Plant', (-2.3, 1.55, 0)); loft('Pot', [(0, .13, .13), (.26, .19, .19), (.3, .2, .2)], mat('Pot', '#efe0c0'), p, seg=8); Rn = random.Random(2); lf = mat('Leaf', '#3fa04e', LP.pix_noise('lf', 8, .75, 1), 6)
     for i in range(13):
         a = i * 2.4; L = Rn.uniform(.45, .85); b = empty(f'Lf{i}', (0, 0, .28), p, (rad(Rn.uniform(12, 48)), 0, a)); poly(f'LfM{i}', [(0, 0, 0), (.07, .0, L * .5), (0, -.05, L), (-.07, 0, L * .5), (0, .03, L * .5)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], lf, b)
-    if 'back' not in hide: outside_back()
+    if 'back' not in hide: outside_back(); moon_face()
     return R
 
 def bv(o, w):
@@ -438,7 +458,8 @@ def outside_back():
     for i, (x, y) in enumerate([(-6, 12), (-3.6, 14), (1, 13)]): cyl(f'OutT{i}', .15, .1, 1.4, (x, y, .3), mat('Trunk', '#6a4028'), 5); ball(f'OutTc{i}', 1.0, (x, y, 1.9), mat('Tree', '#4f8a3a', LP.pix_noise('tr', 8, .75, 1), 1.0), ico=True)
 
 def finish(): LP.finish()
-def camera(loc, look, lens=30, focus=None, fstop=2.0):
-    c = LP.camera(loc, look, lens)
+def camera(loc, look, lens=30, focus=None, fstop=2.0, roll=0):
+    """roll = dutch tilt in degrees (the house is never level: 4-9)."""
+    c = LP.camera(loc, look, lens); c.rotation_euler = (c.rotation_euler.to_matrix() @ Matrix.Rotation(rad(roll), 3, 'Z')).to_euler()
     if focus is not None: c.data.dof.use_dof = True; c.data.dof.aperture_fstop = fstop; c.data.dof.focus_distance = (V(focus) - V(loc)).length
     return c
