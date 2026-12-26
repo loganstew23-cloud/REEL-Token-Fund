@@ -29,7 +29,7 @@ def camC(f):
 R2 = [random.Random(i + 9).random() for i in range(13)]; mouth_parts = {o for l in d.mouths.values() for o in l}
 def hide_dave(h, f):
     for o in d.root.children_recursive:
-        if o.type != 'EMPTY' and (h or o not in mouth_parts): o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
+        if o.type != 'EMPTY' and (h or o not in mouth_parts): o.hide_render = h or o.name.startswith(('Spoon', 'DaveTuft')); o.keyframe_insert('hide_render', frame=f)      # his fixed spoon and tufts stay hidden
 
 # ---- acting
 T.anim_setup(F); C0 = V((0, 0, 1.15)); dave_at = V((-.42, -.55, 0)); foe_at = V((-1.25, .75, 0)); stand = V((1.0, -.15, 0))
