@@ -4,3 +4,4 @@ User ask: "make me a video about a guy named dave who just wants to play some fu
 Script saved. Nothing built.
 ## Next
 User picks look and voice; then prompts, voice, build.
+- 2026-12-26 user picked: voice Mark; captions both versions (word captions + clean). Look: asked for examples, sheet of old pictures sent, waiting for the pick.
