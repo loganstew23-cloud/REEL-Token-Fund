@@ -1,0 +1,122 @@
+[
+ {
+  "text": "All Dave wants to do is play some fucking Xbox.",
+  "start": 0.12,
+  "end": 3.1,
+  "cut_in": 0,
+  "cut_out": 3.56,
+  "len": 3.56
+ },
+ {
+  "text": "Work's done, pizza's hot, couch is fucking perfect.",
+  "start": 3.66,
+  "end": 7.5,
+  "cut_in": 3.56,
+  "cut_out": 7.78,
+  "len": 4.22
+ },
+ {
+  "text": "He hits the power button.",
+  "start": 7.94,
+  "end": 8.96,
+  "cut_in": 7.78,
+  "cut_out": 9.3,
+  "len": 1.52
+ },
+ {
+  "text": "Update required. 97 fucking gigabytes.",
+  "start": 9.44,
+  "end": 12.94,
+  "cut_in": 9.3,
+  "cut_out": 13.8,
+  "len": 4.5
+ },
+ {
+  "text": "Fine. He waits.",
+  "start": 14.06,
+  "end": 15.44,
+  "cut_in": 13.8,
+  "cut_out": 15.78,
+  "len": 1.98
+ },
+ {
+  "text": "Then the doorbell rings. It's his neighbor, Gary, who wants to talk about his fucking lawn.",
+  "start": 15.92,
+  "end": 20.8,
+  "cut_in": 15.78,
+  "cut_out": 21.12,
+  "len": 5.34
+ },
+ {
+  "text": "Dave gets back. The controller's dead.",
+  "start": 21.24,
+  "end": 23.38,
+  "cut_in": 21.12,
+  "cut_out": 23.72,
+  "len": 2.6
+ },
+ {
+  "text": "So he guts the TV remote, the wall clock, and a singing fucking fish for batteries.",
+  "start": 23.88,
+  "end": 28.42,
+  "cut_in": 23.72,
+  "cut_out": 28.7,
+  "len": 4.98
+ },
+ {
+  "text": "He sits down. His mom calls. \"Are you busy?\"",
+  "start": 28.86,
+  "end": 32.82,
+  "cut_in": 28.7,
+  "cut_out": 33.16,
+  "len": 4.46
+ },
+ {
+  "text": "\"Yes, Mom, I'm extremely fucking busy.\"",
+  "start": 33.3,
+  "end": 35.9,
+  "cut_in": 33.16,
+  "cut_out": 36.24,
+  "len": 3.08
+ },
+ {
+  "text": "Then the cat looks him dead in the eye and sits on the goddamn router.",
+  "start": 36.4,
+  "end": 40.6,
+  "cut_in": 36.24,
+  "cut_out": 40.8,
+  "len": 4.56
+ },
+ {
+  "text": "Three in the morning. No Gary, no mom, no fucking cat.",
+  "start": 41.0,
+  "end": 45.16,
+  "cut_in": 40.8,
+  "cut_out": 45.42,
+  "len": 4.62
+ },
+ {
+  "text": "Dave finally gets into a match.",
+  "start": 45.6,
+  "end": 47.24,
+  "cut_in": 45.42,
+  "cut_out": 47.52,
+  "len": 2.1
+ },
+ {
+  "text": "Four seconds later, a 12-year-old blows his shit clean off the map.",
+  "start": 47.68,
+  "end": 51.14,
+  "cut_in": 47.52,
+  "cut_out": 51.36,
+  "len": 3.84
+ },
+ {
+  "text": "Dave puts down the controller. \"Fuck this. I'm going to bed.\"",
+  "start": 51.52,
+  "end": 54.7,
+  "cut_in": 51.36,
+  "cut_out": 55.51,
+  "len": 4.15
+ }
+]
