@@ -59,7 +59,7 @@ class Guy(LP.LPChar):
     g.pose(lean, side, twist, nod, turn, tilt, arms, legs) lean>0 forward, nod>0 chin down, turn>0 head to ITS left.
     arms['L']=(fwd,out,elbow,twist), legs['L']=(fwd,out,knee). g.reach('R', world_pt, pole) / g.step('L', world_pt) = IK after pose/place.
     g.expr(mouth, lid=, brow=, look=(x,z)): mouths teeth (too wide, creepy) line smile frown open yell grit o; lid 0 wide .. 1 shut; brow -1 angry .. 1 worried.
-    g.key(f) keys everything."""
+    g.stretch(.5) = rubber neck. g.walk(f0, f1, p0, p1, steps) = planted walk. g.key(f) keys everything."""
     def __init__(self, name, skin='#e8b08a', head=None, brow_c='#3b2417', eye_r=0.27, eye_u=19, eye_v=6, mouth_v=-28, nose=0.13, iris='#2a1a12', eye_w='#fbf7ea', rim=None, **kw):
         self.o = dict(skin=skin, brow=brow_c, eye_r=eye_r, nose=nose, iris=iris, eye_w=eye_w, rim=rim)
         kw.setdefault('mats', {})['skin'] = skin
@@ -158,8 +158,29 @@ class Guy(LP.LPChar):
         bpy.context.view_layer.update()
         for s, sx in (('L', 1), ('R', -1)): self.step(s, self.root.matrix_world @ V((sx * spread, -feet, 0.07)))
 
+    def stretch(self, extra=0.0):
+        """Rubber neck: extra metres (0 = normal, .5 = creepy, 1.5 = giraffe). Call before key()."""
+        nm = bpy.data.objects[self.name + '_neckm']; L = self.neck_l + .06
+        self.head.location.z = self.neck_l + extra; nm.scale = (1, 1, (L + extra) / L); nm.location.z = (L + extra) / 2 - .03
+
+    def walk(self, f0, f1, p0, p1, steps=4, swing=26, hand=None, **pose):
+        """Walk p0 -> p1 (x, y) with PLANTED feet, facing the way of travel; keys every frame. pose = extra pose() arguments; hand(self) is called each frame for reach()."""
+        a, b = V((*p0[:2], 0)), V((*p1[:2], 0)); d = b - a; rot = math.degrees(math.atan2(d.x, -d.y)); u = d.normalized(); side = V((-u.y, u.x, 0)); w = self.width * .25
+        N = max(1, steps - 1); sl = d.length / N; P = lambda j: max(0, min(N, j)); sm = lambda q: q * q * (3 - 2 * q)      # N marks on the floor + one closing step
+        if sl > self.hip * .75: print(f'WALK {self.name}: stride {sl:.2f} m is too long (max {self.hip * .75:.2f}): use more steps')
+        for i in range(int(round(f1 - f0)) + 1):
+            f = f0 + i; k = i / (f1 - f0) * (N + 1); n = min(int(k), N); q = k - n; e = sm(q); r = .5 * e if n == 0 else N - .5 + .5 * e if n == N else n - .5 + q
+            c = math.cos(math.pi * k) * min(1, 2 * k, 2 * (N + 1 - k)); pp = dict(pose); arms = pp.pop('arms', {'L': (-swing * c, 8, 18), 'R': (swing * c, 8, 18)})
+            self.pose(arms=arms, **pp); self.place(a + u * (r * sl), rot); self.hips.location.z = self.hip - .05 - .02 * math.cos(2 * math.pi * k)
+            for s, sg, mv in (('L', 1, n % 2 == 0), ('R', -1, n % 2 == 1)):       # stance foot stays on mark n, the other goes n-1 -> n+1
+                x = P(n - 1) + (P(n + 1) - P(n - 1)) * e if mv else P(n)
+                self.step(s, a + u * (x * sl) + side * (sg * w) + V((0, 0, .07 + (.07 * math.sin(math.pi * q) if mv else 0))))
+            if hand: hand(self)
+            self.key(f)
+
     def key(self, f):
         self.root.keyframe_insert('location', frame=f); self.root.keyframe_insert('rotation_euler', frame=f); self.hips.keyframe_insert('location', frame=f)
+        self.head.keyframe_insert('location', frame=f); nm = bpy.data.objects[self.name + '_neckm']; nm.keyframe_insert('scale', frame=f); nm.keyframe_insert('location', frame=f)
         for o in self.all_pivots()[1:]: o.keyframe_insert('rotation_euler', frame=f)
         for l in self.mouths.values():
             for o in l: o.keyframe_insert('hide_render', frame=f)
@@ -347,16 +368,39 @@ def phone(name='Phone', parent=None, col='#ff9ecb'):
     e = empty(name, parent=parent); box(name + '_b', (.115, .014, .21), (0, 0, 0), mat('PhK', '#1b1c22', rough=.3, spec=.4), e); box(name + '_s', (.1, .003, .19), (0, -.0085, 0), glow('PhS' + col, col, 1.6), e); return e
 
 # ------------------------------------------------------------------ SET
-def _eyes():
-    """Wallpaper: rows of little pixel eyes on stripes, all staring."""
+GAZES = {'open': (0, 0, 1.0), 'left': (-2, 0, 1.0), 'right': (2, 0, 1.0), 'up': (0, 1, 1.0), 'down': (0, -1, 1.0), 'wide': (0, 0, 1.45), 'half': (0, 0, .5), 'shut': (0, 0, 0)}
+def _eyes(st='open'):
+    """Wallpaper: rows of little pixel eyes on stripes, all staring. st = key of GAZES."""
+    px, py, op = GAZES[st]
     def f(x, y):
-        X, Y = (x + (8 if y >= 16 else 0)) % 16 - 8, y % 16 - 8; d = (X / 6.5) ** 2 + (Y / 3.6) ** 2
-        if X * X + Y * Y < 3.2: return (.12, .05, .05)
-        if X * X + Y * Y < 8: return (.95, .22, .12)
+        X, Y = (x + (8 if y >= 16 else 0)) % 16 - 8, y % 16 - 8; bg = (.62, .75, .7) if (x // 4) % 2 else (.5, .62, .6)
+        if op == 0: return (.25, .2, .25) if (abs(X) <= 6 and Y == (0 if abs(X) > 3 else -1)) or (Y == -2 and X in (-4, 0, 4)) else bg
+        d = (X / 6.5) ** 2 + (Y / (3.6 * op)) ** 2; q = (X - px) ** 2 + (Y - py) ** 2
+        if d < 1.05 or op >= 1:
+            if q < 3.2: return (.12, .05, .05)
+            if q < 8: return (.95, .22, .12)
         if d < 1: return (1, .97, .8)
         if d < 1.5: return (.25, .2, .25)
-        return (.62, .75, .7) if (x // 4) % 2 else (.5, .62, .6)
-    return LP._img('eyes', 32, 32, f)
+        return bg
+    return LP._img('eyes_' + st, 32, 32, f)
+
+_GAZE = {}
+def paper_mat(states=('open',)):
+    """Wallpaper material; with more than one state, W.gaze(f, state) switches all the wall eyes on key frame f."""
+    m = mat('Paper', '#4f8a4a', _eyes(states[0]), 1.7); _GAZE.clear(); _GAZE[states[0]] = None
+    if len(states) == 1: return m
+    N, L = m.node_tree.nodes, m.node_tree.links; im = next(n for n in N if n.type == 'TEX_IMAGE'); mul = next(n for n in N if n.type == 'MIX'); prev = im.outputs['Color']
+    for st in states[1:]:
+        t = N.new('ShaderNodeTexImage'); t.image = _eyes(st); t.interpolation = 'Closest'; t.projection = 'BOX'; L.new(im.inputs['Vector'].links[0].from_socket, t.inputs['Vector'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.name = 'gz_' + st; fac = mx.inputs[0]; fac.default_value = 0
+        A = [i for i in mx.inputs if i.type == 'RGBA']; L.new(prev, A[0]); L.new(t.outputs['Color'], A[1]); prev = next(o for o in mx.outputs if o.type == 'RGBA'); _GAZE[st] = fac
+    L.new(prev, [i for i in mul.inputs if i.type == 'RGBA'][1]); return m
+
+def gaze(f, state):
+    """Key all wall eyes to a state from frame f on (room(eyes=(...)) must list it; also key one at f=1). Blink = 'half','shut','open' 1 frame apart."""
+    for st, fac in _GAZE.items():
+        if fac is None: continue
+        fac.default_value = 1.0 if st == state else 0.0; fac.keyframe_insert('default_value', frame=f)
 
 def moon_face(loc=(-7.5, 30, 9.5), r=3.2):
     """Pale moon with a tired human face, outside the back window."""
@@ -366,10 +410,10 @@ def moon_face(loc=(-7.5, 30, 9.5), r=3.2):
 
 WALL_Y, TV_Y = 2.0, -2.3
 CLOCK = V((1.46, 1.955, 2.10)); FISH = V((0.62, 1.965, 2.14)); SEAT = V((0, 1.18, 0)); ROUTER = V((1.02, -1.92, .56)); CONSOLE = V((-.92, -1.88, .56)); DOOR_X = 2.7
-def room(hide=(), fish_on=True, clock_on=True, table=True, hour=(6, 40), view='evening'):
-    """The living room. hide: any of 'back','tv','left','right','ceil' (walls between camera and action).
+def room(hide=(), fish_on=True, clock_on=True, table=True, hour=(6, 40), view='evening', eyes=('open',)):
+    """The living room. hide: any of 'back','tv','left','right','ceil' (walls between camera and action). eyes: wallpaper states used by gaze().
     Returns dict: fish, clock, clock_pivot, lamp, tv (screen object), couch, table, router, router_mat, console_ring, door."""
-    R = {}; paper = mat('Paper', '#4f8a4a', _eyes(), 1.7); wood = mat('Panel', '#a05a2c', LP.pix_planks('pan', 16, 4, 5), 1.2)
+    R = {}; paper = paper_mat(eyes); wood = mat('Panel', '#a05a2c', LP.pix_planks('pan', 16, 4, 5), 1.2)
     trim = mat('Trim', '#f0dcae'); base = mat('Rail', '#7a3f1e')
     carpet = mat('Carpet', '#e8dcc0', LP._img('chk', 16, 16, lambda x, y: (.10 if (x // 8 + y // 8) % 2 else .95) * (.93 + .07 * ((x * 7 + y * 13) % 5) / 4)), 1.0); box('Floor', (5.6, 4.5, .1), (0, -.15, -.05), carpet)
     loft('Rug', [(0, 1.5, 1.0), (.02, 1.48, .98)], mat('RugA', '#7c2740', LP.pix_noise('rug', 16, .85, 1), 3.0), None, (0, -.25, .001), seg=16); loft('Rug2', [(0, 1.1, .7), (.024, 1.08, .68)], mat('RugB', '#f0b04a', LP.pix_noise('rug', 16, .85, 1), 3.0), None, (0, -.25, .001), seg=16); loft('Rug3', [(0, .72, .42), (.028, .7, .4)], mat('RugC', '#2f7f8a'), None, (0, -.25, .001), seg=16)
@@ -457,7 +501,69 @@ def outside_back():
         box(f'OutH{i}', (w, 4, h), (x, y, h / 2 - .4), mat(f'OutHM{i}', c)); LP.prism(f'OutR{i}', w, 4, 1.6, (x, y, h - .4), mat('OutRoof', '#7a3a34'), ridge='x', over=.3)
     for i, (x, y) in enumerate([(-6, 12), (-3.6, 14), (1, 13)]): cyl(f'OutT{i}', .15, .1, 1.4, (x, y, .3), mat('Trunk', '#6a4028'), 5); ball(f'OutTc{i}', 1.0, (x, y, 1.9), mat('Tree', '#4f8a3a', LP.pix_noise('tr', 8, .75, 1), 1.0), ico=True)
 
-def finish(): LP.finish()
+def cam_path(cam, F, path, focus=None):
+    """Camera from path(u) -> (loc, look, roll), u = 0..1 over the shot, keyed every 2 frames; focus(u) -> point (optional)."""
+    for f in list(range(1, F + 2, 2)) + [F + 1]:
+        loc, look, roll = path((f - 1) / F); cam.location = V(loc); T.aim(cam, V(look)); e = (cam.rotation_euler.to_matrix() @ Matrix.Rotation(rad(roll), 3, 'Z')).to_euler('XYZ', cam_path.e if f > 1 else cam.rotation_euler)
+        cam.rotation_euler = e; cam_path.e = e.copy(); cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+        if focus: cam.data.dof.focus_distance = (V(focus((f - 1) / F)) - V(loc)).length; cam.data.dof.keyframe_insert('focus_distance', frame=f)
+
+_CUTS = []
+def cuts(*pairs):
+    """Hard cuts inside one shot: cuts((1, camA), (20, camB), ...) = camera from that WHOLE key frame on. Everything keyed at the frame before a cut holds
+    until the cut (no smear), so key all actors on every frame and simply jump them at the cut."""
+    s = bpy.context.scene; _CUTS[:] = [int(f) for f, _ in pairs if f > 1]; s.camera = pairs[0][1]
+    for f, c in pairs: m = s.timeline_markers.new(f'cut{int(f)}', frame=int(f)); m.camera = c
+
+def _hold_cuts():
+    for a in bpy.data.actions:
+        for fc in LP.fcurves(a):
+            for k in fc.keyframe_points:
+                if any(c - 1.01 <= k.co.x < c - .01 for c in _CUTS): k.interpolation = 'CONSTANT'
+
+def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b)) if isinstance(a, (tuple, list, Vector)) else a + (b - a) * u
+def ease(u, a=0.0, b=1.0):
+    """Smoothstep of u between a and b, 0..1."""
+    q = max(0, min(1, (u - a) / (b - a))); return q * q * (3 - 2 * q)
+
+def finish():
+    LP.finish()
+    for m in bpy.data.materials:                     # wallpaper eyes snap, never cross-fade
+        ad = m.node_tree and m.node_tree.animation_data
+        if ad and ad.action:
+            for fc in LP.fcurves(ad.action):
+                if 'gz_' in fc.data_path:
+                    for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+
+def begin(script):
+    """(F, at) of shotNN.py from shots.json: F = last key frame, at(t) = key frame of voice second t."""
+    import json
+    s = json.load(open(os.path.join(HERE, '..', 'shots.json')))[int(os.path.basename(script)[4:6]) - 1]
+    return round(s['len'] * 12), lambda t: 1 + (t - s['cut_in']) * 12
+
+def args():
+    """(mode, pct, spp) from the command line."""
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    return a[0] if a else 'a', int(a[1]) if len(a) > 1 else 40, int(a[2]) if len(a) > 2 else 10
+
+def run(script, F, abc=None):
+    """Last line of every shot. Modes: a|b|c = named stills, <frame> = one still, 1,8,15 = contact sheet of those frames (one process), anim."""
+    mode = args()[0]; s = bpy.context.scene; nn = os.path.basename(script)[4:6]; D = os.path.join(HERE, '..', 'renders'); key = dict(zip('abc', abc or (1, F // 2, F)))
+    finish(); _hold_cuts()
+    if mode == 'anim':
+        for m in s.timeline_markers: m.frame = 2 * m.frame if m.frame > 1 else 1      # keys are stretched x2 by render_anim, markers are not
+        return T.render_anim(os.path.join(D, 'tmp', 'shot' + nn))
+    c = s.cycles; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.caustics_reflective = c.caustics_refractive = False      # same light paths as render_anim
+    s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('RTHREADS', '2')); os.makedirs(os.path.join(D, 'tmp'), exist_ok=True)
+    s.render.use_persistent_data = True; fs = [key.get(x) or float(x) for x in mode.split(',')]; out = []
+    for f in fs:
+        s.frame_set(int(f), subframe=f - int(f)); p = os.path.abspath(os.path.join(D, f'shot{nn}-{mode}.jpg' if mode in key else f'tmp/shot{nn}-f{f:05.1f}.jpg')); T.render(p); out.append(p)
+    if len(out) > 1:
+        from PIL import Image
+        im = [Image.open(p) for p in out]; w, h = im[0].size; n = min(6, len(im)); S = Image.new('RGB', (w * n, h * -(-len(im) // n)))
+        for i, x in enumerate(im): S.paste(x, (w * (i % n), h * (i // n)))
+        p = os.path.abspath(os.path.join(D, f'tmp/sheet{nn}.jpg')); S.save(p, quality=90)
+    print('wrote', p)
 def camera(loc, look, lens=30, focus=None, fstop=2.0, roll=0):
     """roll = dutch tilt in degrees (the house is never level: 4-9)."""
     c = LP.camera(loc, look, lens); c.rotation_euler = (c.rotation_euler.to_matrix() @ Matrix.Rotation(rad(roll), 3, 'Z')).to_euler()

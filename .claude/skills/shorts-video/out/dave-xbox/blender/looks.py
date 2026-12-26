@@ -18,12 +18,15 @@ elif nm == 'gary':
     R = room(hide=('left', 'ceil', 'tv')); lights('evening', tv_e=0); R['door'].rotation_euler = (0, 0, rad(82))
     box('Lawn', (30, 40, .1), (17.8, 0, -.12), mat('LawnG', '#6fae35', LP.pix_noise('og', 16, .75, 1), 1.5)); box('Step', (1.2, 1.6, .1), (3.35, -.95, -.05), mat('Conc', '#cfc3ac'))
     for i, y in enumerate((-9, -2, 5)): box(f'H{i}', (4, 5, 3), (17, y, 1.5), mat(f'HH{i}', ['#e8c890', '#d98a6a', '#9ab8c0'][i])); LP.prism(f'HR{i}', 4, 5, 1.6, (17, y, 3), mat('OutRoof', '#7a3a34'), ridge='y', over=.3)
-    g = gary(); g.place((3.42, -.95, 0), -90); g.pose(lean=27, nod=-20, turn=6, tilt=16, arms={'L': (4, 12, 20), 'R': (4, 12, 20)}); g.expr('teeth', 0, .6, (0, 0), 1); g.reach('L', (2.85, -1.38, 1.0)); g.reach('R', (2.72, -.7, 1.08))
-    t = ball('Turf', .14, (2.70, -.7, 1.19), mat('LawnG', '#6fae35'), scale=(1.1, 1, .5), ico=True); ball('Dirt', .12, (2.70, -.7, 1.13), mat('Dirt', '#6a4028'), ico=True, scale=(1, 1, .7))
-    for i in range(26): r = random.Random(i); cyl(f'Bl{i}', .013, .001, .13, (2.7 + r.uniform(-.12, .12), -.7 + r.uniform(-.11, .11), 1.22), mat('Blade', '#8fd044'), 4, rot=(r.uniform(-.5, .5), r.uniform(-.5, .5), 0), base=True)
+    # Gary stands outside, his long neck comes in UNDER the frame and his head lifts again inside the room
+    g = gary(); g.pose(lean=66, nod=-58, turn=0, tilt=14); g.place((3.40, -.95, 0), -90); g.hips.location.z = 1.02
+    for sd, y in (('L', -1.12), ('R', -.78)): g.step(sd, (3.5, y, .07))
+    g.expr('teeth', 0, .6, (0, 0), 1); g.reach('L', (2.62, -1.40, 1.35)); g.reach('R', (2.40, -.62, .98))
+    t = ball('Turf', .14, (2.38, -.62, 1.09), mat('LawnG', '#6fae35'), scale=(1.1, 1, .5), ico=True); ball('Dirt', .12, (2.38, -.62, 1.03), mat('Dirt', '#6a4028'), ico=True, scale=(1, 1, .7))
+    for i in range(26): r = random.Random(i); cyl(f'Bl{i}', .013, .001, .13, (2.38 + r.uniform(-.12, .12), -.62 + r.uniform(-.11, .11), 1.12), mat('Blade', '#8fd044'), 4, rot=(r.uniform(-.5, .5), r.uniform(-.5, .5), 0), base=True)
     d = dave(); d.place((1.62, -.28, 0), 118); d.pose(nod=4, turn=-14, tilt=-8, arms={'L': (0, 6, 8), 'R': (0, 6, 8)}); d.expr('line', .55, -.4, (.1, 0))
     LP.area('DoorSun', (2.4, -3.2, 2.6), (3.2, -.9, 1.1), 90, (1.0, .72, .45), 1.2); LP.area('GF', (1.0, 1.0, 1.9), (3.1, -.95, 1.2), 45, (.8, .9, 1), 1.0)
-    camera((.7, -.95, 1.35), (2.9, -.72, 1.3), 19, (3.0, -.95, 1.7), 4, -6)
+    camera((.35, -1.05, 1.45), (2.9, -.80, 1.32), 21, (2.5, -.95, 1.7), 4, -6)
 elif nm == 'cat':
     R = room(hide=('back',), hour=(9, 0)); lights('night', tv_e=0); upd = update_screen(R['tv']); W.sky('night')
     c = Cat(s=1.05); c.place((1.02, -1.9, .63), 180 - 12); c.pose(lid=.2, nod=2, turn=6, look=(0, .05), tail=30, squash=.94)
