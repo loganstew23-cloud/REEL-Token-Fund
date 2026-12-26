@@ -45,7 +45,7 @@ for f in range(1, F + 3):
     gulp = math.sin(math.pi * max(0, min(1, (f - 6) / 3))); mo = .10 + .10 * math.sin(t * 6) * (f < 6) + .25 * gulp + 1.05 * ring_
     bl['set'](f, mo, 1 + .22 * gulp + .10 * shk, 10 * shk, 46 * shk, -60 + 85 * (1 - ease(f, 5, R0)) * (f < R0) + 45 * ease(f, R1, R1 + 1))
     for i, w in enumerate(waves):
-        f0 = R0 + (i // 2) * 2.4; u = (f - f0) / 4; sd = 1 if i % 2 else -1; on = 0 <= u < 1; w.hide_render = not on; k = .22 + .38 * max(0, u); w.location = (2.50, -.95 + sd * (.34 + .16 * max(0, u)), 2.42); w.rotation_euler = (rad(90 if sd > 0 else -90), 0, rad(90)); w.rotation_euler = (0, 0, 0)
+        f0 = R0 + (i // 2) * 2.4; u = (f - f0) / 4; sd = 1 if i % 2 else -1; on = 0 <= u < 1; w.hide_render = not on or f >= CB; k = .22 + .38 * max(0, u); w.location = (2.50, -.95 + sd * (.34 + .16 * max(0, u)), 2.42); w.rotation_euler = (rad(90 if sd > 0 else -90), 0, rad(90)); w.rotation_euler = (0, 0, 0)
         w.scale = (1, sd * k * 1.5, k * 1.5); k_(w, f, 'hide_render', 'location', 'scale')
     # ---- door
     if f < CB: dr = 1.2 * shk * .5
@@ -63,7 +63,7 @@ for f in range(1, F + 3):
     if C:                                             # side view: he leans right in, then rams the turf forward
         gary_body(f, 62 + 3 * hit, hz=1.0); gp = V((2.04 - .06 * hit, -.80, 1.60 + .03 * wob)); fr = face_to(gp, (1.2, -1.02 - .75 * hit, 1.60), -10 + 18 * hit, 0)
     gn.to(f, gp, fr, .20 + .35 * inn, .22 + .20 * rise)
-    TP = V((2.36, -.60, 1.10)) if not C else V(lerp((2.02, -.52, 1.16 - .06 * math.sin(math.pi * min(1, (f - CC) / 4))), (1.345, -.52, 1.60), hit)) + V((-.07 * math.exp(-max(0, f - LAWN) * .6) * (hit >= 1), 0, .012 * math.sin(f * 1.9)))
+    bk0 = ease(f, LAWN, LAWN + 2); TP = V((2.36, -.60, 1.10)) if not C else V(lerp((2.02, -.52, 1.16 - .06 * math.sin(math.pi * min(1, (f - CC) / 4))), (1.345 - .09 * ease(f, LAWN, LAWN + 2), -.52, 1.60 + .02 * bk0), hit)) + V((-.05 * math.exp(-max(0, f - LAWN) * .6) * (hit >= 1), 0, .012 * math.sin(f * 1.9)))
     if not C: TP = V((2.98 - .68 * ease(f, 26, 30.5), -.72, .95 + .15 * rise + .02 * wob)); 
     g.reach('L', (2.62, -1.40, 1.30) if f > 26 or f < CB else (2.95, -1.2, 1.2)); g.reach('R', TP + V((.06, 0, -.10)), None if not C else (0, -.2, -1))
     m = 'teeth' if f < 38 else talk[int((f - 38) / 2) % 8] if f < 49 else 'yell' if C and f < CC + 4 else 'teeth'
@@ -71,9 +71,9 @@ for f in range(1, F + 3):
     ga.hide(f, not C); hand.hide_render = not C; hand.location = TP + V((.13, .0, -.05)); k_(hand, f, 'location', 'hide_render')
     for o in gmesh: o.hide_render = f < CB or (C and o in armR); k_(o, f, 'hide_render') if f in (1, CB - 1, CB, CC - 1, CC) else None
     for i, o in enumerate(cr):
-        u = f - LAWN + .4; a = i * 2.4; o.hide_render = not 0 <= u < 9; vx, vz = .028 * math.cos(a), .035 + .045 * abs(math.sin(a * 1.3)); u = max(0, u); o.location = (1.24 + vx * u * 1.4, -.60 - .02 * u * (i % 3), 1.62 + vz * u - .0125 * u * u); o.rotation_euler = (a + u, u * .7, 0); k_(o, f, 'location', 'rotation_euler', 'hide_render')
+        u = f - LAWN + .4; a = i * 2.4; o.hide_render = not 0 <= u < 9; vx, vz = .028 * math.cos(a), .035 + .045 * abs(math.sin(a * 1.3)); u = max(0, u); o.location = (1.17 + vx * u * 1.4, -.50 - .03 * u * (i % 3), 1.62 + vz * u - .0125 * u * u); o.rotation_euler = (a + u, u * .7, 0); k_(o, f, 'location', 'rotation_euler', 'hide_render')
     g.expr(m, 1 if f in (37, 46) else 0, .6 - 1.2 * (C and f < LAWN), (0, 0) if not C else (0, -.1), .9 if f < 38 else .5 + .4 * wob); g.key(f)
-    tf['set'](f, TP, (0, 0, 8 * wob) if not C else (0, -72 * hit, 0), look=(0, .1) if not C else (-.5, .5) if f < LAWN - 1 else (.0, .0), lid=1 if f in (43, 60) else 0 if f >= LAWN - 1 else .35, hide=f < CB, side=C)
+    tf['set'](f, TP, (0, 0, 8 * wob) if not C else (0, -72 * hit, 0), look=(0, .1) if not C else (-.5, .5) if f < LAWN - 1 else (.0, .0), lid=1 if f == 43 else 0 if f >= LAWN - 1 else .35, hide=f < CB, side=C)
     # ---- Dave
     A = f < CB; j = math.exp(-max(0, f - 34) * .5) * (f >= 34); bk = ease(f, LAWN - .6, LAWN + .8); sp_ = math.exp(-max(0, f - LAWN) * .45) * math.cos((f - LAWN) * 1.7) * (f >= LAWN)
     if not C:
@@ -85,13 +85,13 @@ for f in range(1, F + 3):
     for ch in d.root.children_recursive + dn.seg:
         if ch.type == 'MESH' and ch.name != 'Dave_neckm' and not any(ch in l for l in d.mouths.values()): ch.hide_render = A; k_(ch, f, 'hide_render') if f in (1, CB - 1, CB) else None
 gaze(1, 'half'); gaze(R0, 'right'); gaze(R0 + 1, 'wide'); gaze(R0 + 3, 'left'); gaze(CB, 'left'); gaze(34, 'wide'); gaze(38, 'open'); gaze(LAWN, 'wide')
-camA = camera((1.0, -1.35, 1.85), (2.7, -.95, 2.3), 27, (2.6, -.95, 2.44), 5.6); camB = camera(camP, (2.9, -.8, 1.32), 21, (2.3, -.95, 1.7), 5.6); camC = camera((1.42, -2.2, 1.5), (1.45, -.5, 1.6), 21, (1.4, -.6, 1.6), 5.6)
+camA = camera((1.0, -1.35, 1.85), (2.7, -.95, 2.3), 27, (2.6, -.95, 2.44), 5.6); camB = camera(camP, (2.9, -.8, 1.32), 21, (2.3, -.95, 1.7), 5.6); camC = camera((1.42, -2.2, 1.5), (1.45, -.5, 1.6), 19.8, (1.4, -.6, 1.6), 5.6)
 def shot(cam, f, loc, look, roll, foc): cam.location = loc; T.aim(cam, V(look)); cam.rotation_euler = (cam.rotation_euler.to_matrix() @ Matrix.Rotation(rad(roll), 3, 'Z')).to_euler(); k_(cam, f, 'location', 'rotation_euler'); cam.data.dof.focus_distance = (V(foc) - V(loc)).length; cam.data.dof.keyframe_insert('focus_distance', frame=f)
 for f in range(1, F + 3):
     u = ease(f, 1, CB); r = ease(f, R0 - .5, R0 + .5) * (1 - ease(f, R1 - 1, R1 + 1)) * (1 if f % 2 else -1)
     if f <= CB: shot(camA, f, lerp((1.15, -1.45, 1.72), (1.50, -1.30, 1.95), u), (2.7, -.92 + .012 * r, 2.33 + .012 * r), 7 - 3 * u + .8 * r, (2.55, -.95, 2.44))
     v = (f - CB) / (CC - CB); j = math.exp(-abs(f - 35) * .5)
     if CB - 1 <= f <= CC + 1: shot(camB, f, lerp(camP, (.50, -1.06, 1.50), ease(v, .2, .9)), lerp((2.9, -.80, 1.36), (2.6, -.80, 1.50), ease(v, .2, .8)), -7 + 5 * v, lerp((2.7, -.95, 1.6), (2.0, -.9, 1.7), ease(f, 30, 35)))
-    if f >= CC - 1: k = math.exp(-max(0, f - LAWN) * .6) * math.cos((f - LAWN) * 2.4) * (f >= LAWN); w = ease(f, CC, F); shot(camC, f, V(lerp((1.58, -2.28, 1.48), (1.50, -2.27, 1.52), w)) + V((.03 * k, 0, .02 * k)), V(lerp((1.56, -.5, 1.58), (1.47, -.5, 1.60), w)) + V((0, 0, .03 * k)), 6 - 5 * w, (1.4, -.6, 1.6))
+    if f >= CC - 1: k = math.exp(-max(0, f - LAWN) * .6) * math.cos((f - LAWN) * 2.4) * (f >= LAWN); w = ease(f, CC, F); shot(camC, f, V(lerp((1.58, -2.28, 1.48), (1.50, -2.27, 1.52), w)) + V((.03 * k, 0, .02 * k)), V(lerp((1.56, -.5, 1.58), (1.44, -.5, 1.60), w)) + V((0, 0, .03 * k)), 6 - 5 * w, (1.4, -.6, 1.6))
 cuts((1, camA), (CB, camB), (CC, camC))
 W.run(__file__, F, (R0 + 4, 36, LAWN + 3))
