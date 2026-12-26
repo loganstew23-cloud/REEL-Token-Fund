@@ -1,40 +1,32 @@
-# Handoff, 2026-12-26 09:00 UTC: DAVE XBOX short (part 7 -> 8)
+# Handoff, 2026-12-26: NEW ROBLOX short, "If X happened, what else would happen?" (part 8 -> 9)
 ## Goal
-A 55 s vertical low-poly video from the user's own script about Dave who just wants to play Xbox. Last requests, word for word: "okay just make his eyes red and then we're good, make it obscure" and "not just the eyes the whole build should be obscure".
+A new Roblox-style (blocky) Short. The user's last request, word for word: "Make a roblox video now of the if something happened, what else would happen format". The format = a title in the shape "If <one crazy thing> happened, <what would happen next / what would we do>?", with the chain of consequences as the story.
 ## Where it stands
-Branch `claude/dreamy-newton-9x7139`. D = `.claude/skills/shorts-video/out/dave-xbox/`. 15 shots, 1332 frames; frame files are `f_0002.jpg` .. (first number 2, half key frames are the ODD numbers).
-- All 15 shot scripts accepted on sheets. Frames per shot: 86, 102, 36, 108, 48, 128, 62, 120, 108, 74, 110, 110, 50, 92, 100.
-- Final frames made, contact sheet (10 pictures) read and good: 01, 13 (branch frames-a), 12 (b), 11 (c), 10 (d), 03 (e), 07 + 14 (g). Collected only on the old machine: pull them again.
-- 02 (frames-e): made, but BROKEN frames 59, 63, 67, 69, 73 (a leg jumps under the couch for one frame).
-- Still rendering: 04 + 05 (f), 08 (h), 06 (b: frames 2-62, a: 63-129), 15 (d: 2-51, c: 52-101).
-- 09: rendered on the old lead machine; its finished frames (at least 92 of 108) are pushed to `claude/frames-i`.
-- `sfx.json`: times checked against the shot code (levels measured, not heard). `mix_sfx.py` ran fine: mix -16.3 LUFS, peak -2.3 dB. No video is assembled yet.
+- New video: NOT STARTED. No idea, script or folder yet.
+- Dave Xbox (video before this): DONE, both versions sent to the user, merged to `main`. Its sound was measured, not heard; the user was asked to listen. If they report a bad sound: `out/dave-xbox/sfx.json` + `blender/mix_sfx.py`, but the mp4s and frames died with the old machine (frames can be pulled again with `scripts/lead_pull.sh dave-xbox` only until the helpers' branches are reused).
+- Branch `claude/dreamy-newton-9x7139`, all work pushed.
 ## Next step
-1. New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`; `/opt/bpy/bin/python -m pip install pillow`.
-2. From `.claude/skills/shorts-video`: `bash scripts/lead_pull.sh dave-xbox` (all branches, says what is missing), then `PCT=75 SPP=16 bash scripts/render_slice.sh out/dave-xbox 09 2 109` (only fills what frames-i lacks).
-3. Fix shot 02: the feet are keyed each key frame by `d.step(...)` with a pole and `toe` (`D/blender/shot02.py`, cut c, line ~52), and the leg rotation most likely flips between two key frames (not proven: seen only on half frames). Make the euler angles of the leg joints `make_compatible` with the key before, in shot02.py after the key loop. Test with half frames: `RTHREADS=1 /opt/bpy/bin/python shot02.py -- 29.5,31.5,33.5,34.5,36.5 25 6` in `D/blender` (file f_00NN = key frame NN/2). Then move the 5 bad frames to `D/renders/tmp/old/shot02/` and render them: `PCT=75 SPP=16 bash scripts/render_slice.sh out/dave-xbox 02 59 73`.
-4. Look at the ODD frames of the other shots with fast legs or arms for the same flip (07 jump, 08, 14, 15, 06): `montage renders/tmp/shotNN/f_*[13579].jpg -resize 110x -tile 13x -geometry +1+1 x.jpg`. The normal sheets and lead_check do not catch it.
-5. When every shot is full: read the sheets of 04, 05, 06, 08, 09, 15 in `D/renders/tmp/chk/`. Then `python3 blender/mix_sfx.py out/dave-xbox`, `python3 blender/assemble.py out/dave-xbox`, `CRF=20 STYLE=word python3 scripts/subtitles.py out/dave-xbox`.
-6. Send the user both versions (captions + clean), one merge to `main`, one line each in `KNOWLEDGE.md` and `STATUS.md`.
+1. Read `.claude/skills/shorts-video/ROBLOX.md`, then `SKILL.md`; look at `out/stolen-sun/` (quality bar) and the closest scripts in this format: `out/every-volcano/script.md`, `out/ocean-drained/script.md`, `out/stolen-sun/script.md`.
+2. Offer the user a short numbered list of ideas (about 8), each a title in this format + one line on the chain of consequences. Crazy, little heard of, new place, no fact needed. Say which one you would take. Then wait for the pick (ROBLOX.md, Story 1: the user picks).
+3. After the pick: script (about 60 s, 15 shots, 170-185 words, ROBLOX.md "Script" rules), user reads it and says "Build it"; hook picture; then build to the end without asking.
 ## Waiting on the user
-Nothing, carry on.
+Nothing yet: make the idea list first (step 2), then the pick is theirs.
 ## Decisions
-- "Obscure" = strange, surreal, played straight. Nothing from the Mervin videos. The look is approved: do not ask again.
-- Script wording, swears included, stays as written. No Xbox logo, no words on screen, only numbers.
-- Agents' extras accepted: third eye in 12, eyes on Gary's hat, Dave comes out of the TV in 13, the cat grins with glowing teeth at the end of 15 (`GRIN`).
+- "What else would happen" = consequences that follow from each other (so / but), not a list of facts.
+- Used already, do not offer again: every volcano erupts, ocean drained, sun stolen, basement city, cow king of the sky, shadow left, fishing hook from the sky, sneezes make things bigger, glass sky / snow globe, taller every month, slide tester, never leave the boat; also in other styles: all `out/what-if-*` folders (black hole, cloud fell, earth stopped spinning, moon disappeared, giant ant, animals attack, loudest sound, fall through earth, neutron star, rain without air, whale, venus flytrap, mantis shrimp, everyone hunting you, everyone lost sense of self).
 ## User rules said in this chat
 none new
 ## Files that matter
-- `D/STATUS.md`, `D/CONTRACT.md` (shot plan), `D/blender/world.py` (rig, `step`, `cuts`, `begin`), `D/blender/shot02.py`
-- `.claude/skills/shorts-video/HELPERS.md`, `scripts/lead_pull.sh`, `scripts/render_slice.sh`
-## Still running (helper sessions, tag `dave-xbox-render`; each pushes to its own branch `claude/frames-<x>`)
-a session_01CmyU1qcpLCm4P8j4tJBirt · b session_01CmyU1pZrihiV6nrtVeCQKu · c session_01CmyU1pBWJSaAPf6gbqokzX · d session_01CmyU1nL5wHrsJLsT4hmkoK · f session_01CmyU1qadNcbTwF32BqiZzf · h session_01CmyU1rKs9H7hSwuReTVcFR
-Free: e session_01CmyU1rGUWGZUL58yZBX5sL · g session_01CmyU1prQdQgwNsm7f2yWep. No scheduled tasks, no PRs.
+- `.claude/skills/shorts-video/ROBLOX.md` (recipe), `SKILL.md`, `HELPERS.md` + `RENDER.md` (6 build agents, 8 render helpers), `.claude/KNOWLEDGE.md`
+- `out/stolen-sun/CONTRACT.md` + `AGENT_BRIEF.md` = templates
+## Still running
+No renders, no scheduled tasks for this work, no PRs. Eight IDLE helper sessions, kept on purpose: a chat many handoffs deep may be refused new sessions, so reuse them with `send_message` (tell them the new slug and to update to the newest session branch). Each pushes to its own `claude/frames-<x>`:
+a session_01CmyU1qcpLCm4P8j4tJBirt · b session_01CmyU1pZrihiV6nrtVeCQKu · c session_01CmyU1pBWJSaAPf6gbqokzX · d session_01CmyU1nL5wHrsJLsT4hmkoK · e session_01CmyU1rGUWGZUL58yZBX5sL · f session_01CmyU1qadNcbTwF32BqiZzf · g session_01CmyU1prQdQgwNsm7f2yWep · h session_01CmyU1rKs9H7hSwuReTVcFR
+Archive them after this video is delivered.
 ## Traps
-- `Guy.key()` shows the eye glints on every frame: hide `<name>_glL/_glR` after `key()` when the person is hidden (fixed in 06 and 09).
-- Shot 01 was rendered with an older `world.py`: in blinks a tiny glint can poke through the shut lid; redo only if it shows.
-- `eleven.py align` splits this script wrongly: `shots.json` comes from `mkshots.py`.
-- Parallel tool calls share the shell folder: use absolute paths.
+- New machine needs `bash .claude/skills/shorts-video/scripts/setup_blender.sh` and `/opt/bpy/bin/python -m pip install pillow`.
+- One-frame flips on half frames: camera roll with `.to_euler()` needs the key before (`.to_euler('XYZ', prev)`); legs that kick high need quaternion keys. After each shot look at a montage of the ODD frames.
+- `pkill -f` / `pgrep -f` with a script name also hits the wrapper shell of a background command: stop jobs by task id.
 - Commit no `__pycache__`. The repo is public: no private details.
 ## How to check it works
-Final video 55.5 s, 1080x1920, each word matches its picture, no jumps inside a shot except planned cuts, no single-frame flicker of limbs.
+ROBLOX.md "Build" step 7: 1080x1920, length = voice, about -16 LUFS, no black / frozen / silent parts, 30-picture sheet with captions, no one-frame flicker.
