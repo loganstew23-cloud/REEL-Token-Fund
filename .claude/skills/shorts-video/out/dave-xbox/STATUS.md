@@ -20,3 +20,4 @@ User ask: "make me a video about a guy named dave who just wants to play some fu
 - 07:58 UTC (part 7): ALL shots accepted by the lead (06 + 09: hidden people's eye glints hidden). Rendering: a 01+13, b 12+06, c 11, d 10+15, e 02+03, f 04+05, g 07+14, h 08, lead 09. Next: `lead_pull.sh dave-xbox`, sfx times, mix, assemble, subtitles.
 - 08:44 UTC: frames of 01, 12, 13 collected + good (on frames-a / -b). 06 is split: b frames 2-62, a 63-129. sfx times checked, mix.wav is made by `mix_sfx.py` (untracked). Lead machine renders 09 (68/108; lost if this machine ends: rerun render_queue for 09).
 - 09:00 UTC: frames good: 01 03 07 10 11 12 13 14; 02 needs 5 frames again (leg flip); see HANDOFF.md.
+- 09:06 UTC (part 8): 02 legs + 04 camera flips fixed (scripts pushed); redo: 02 odd frames 53-81 (lead), 04 frames 15+37 and 09 96-109 (c). Left: 05 (f 2-23, h 24-36, g 37-49), 06 (b 2-62, a 63-129), 15 (d 2-36, e 37-51, c done). Checked for flips: 01-04, 07, 08, 14, 15b.

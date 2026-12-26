@@ -102,3 +102,4 @@ A short index of what past sessions learned. Each line says where the full detai
 - 2026-12-25 Photo edit with a 3D object (`out/grater-hat`): Blender render with transparent film + shadow catcher, premultiplied blend, a mask so the front object covers the base; add wall above by repeating the top pixel row with a slant. Never commit the user's photo (public repo).
 - `Guy.key()` keys the eye glints visible every frame: if you hide a person, hide `<name>_glL/_glR` after `key()` too, or white balls float in the shot.
 - A limb can flip for ONE half frame (odd `f_` numbers at 24 fps) while all key frames look right: always look at a montage of the odd frames of shots with fast legs/arms.
+- Half-frame flip, cause and cure: `.to_euler()` without the key before. Cameras with roll: `.to_euler('XYZ', prev)`; IK legs that kick high: key them as quaternions (`dave-xbox/blender/shot02.py`, `shot04.py`). `lead_check` "glitch" finds camera flips, not leg flips.
