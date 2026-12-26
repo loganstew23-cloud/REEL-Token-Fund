@@ -550,6 +550,8 @@ def run(script, F, abc=None):
     """Last line of every shot. Modes: a|b|c = named stills, <frame> = one still, 1,8,15 = contact sheet of those frames (one process), anim."""
     mode = args()[0]; s = bpy.context.scene; nn = os.path.basename(script)[4:6]; D = os.path.join(HERE, '..', 'renders'); key = dict(zip('abc', abc or (1, F // 2, F)))
     finish(); _hold_cuts()
+    for k, m in LP._M.items():                       # the faint self-light of plain materials is not a lamp: a good third faster
+        if k[0] == 'm': m.cycles.emission_sampling = 'NONE'
     if mode == 'anim':
         for m in s.timeline_markers: m.frame = 2 * m.frame if m.frame > 1 else 1      # keys are stretched x2 by render_anim, markers are not
         return T.render_anim(os.path.join(D, 'tmp', 'shot' + nn))
