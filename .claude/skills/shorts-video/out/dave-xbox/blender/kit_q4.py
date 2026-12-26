@@ -91,6 +91,7 @@ class DoughCat(Cat):
     N = 28
     def __init__(self, name='Cat', s=1.05):
         super().__init__(name, s); bpy.data.objects.remove(bpy.data.objects[name + '_b']); self.s = s; N = self.N
+        self.nk2 = loft(name + '_nk2', [(-.42, .135, .135), (-.27, .122, .122), (-.2, .094, .094), (-.12, .064, .064)], mat('CatFur', '#8b8fa3'), self.head, seg=8)
         prof = [(.34, .09, -.03), (.31, .115, -.025), (.28, .14, -.02), (.22, .18, 0), (.16, .212, .015), (.11, .226, .018), (.06, .233, .02), (.025, .222, .02), (0, .2, .02), (0, .10, .02)]; nr = len(prof)
         ang = [2 * math.pi * k / N for k in range(N)]; self.sit_v = [(r * math.cos(a), cy + r * .97 * math.sin(a), z) for z, r, cy in prof for a in ang]
         air = []; spr = []; hx, hy = .18 / s, .12 / s
@@ -100,15 +101,17 @@ class DoughCat(Cat):
                 c, q = math.cos(a), math.sin(a); lobe = 1 + .13 * math.sin(3 * a + .6) + .09 * math.sin(5 * a + 2)
                 ra = (.09 + (.33 * lobe - .09) * v ** .8) if not last else .12; za = .34 - .24 * v ** 1.5 - .05 * v * math.sin(4 * a + 1) if not last else .16
                 air.append((ra * c, ra * q * .85, za))
-                B = min(hx / max(1e-4, abs(c)), hy / max(1e-4, abs(q))) + .012; rho = .09 + .36 * lobe * v
+                B = min(hx / max(1e-4, abs(c)), hy / max(1e-4, abs(q))) + .012; rho = .09 + .42 * lobe * v
                 if last: spr.append((.08 * c, .08 * q, .0)); continue
                 if rho <= B: x, y, zz = rho * c, rho * q, .035 + .105 * (1 - (rho / max(B, .2)) ** 2)
                 else:
                     e = rho - B; front = q < 0 and abs(B * c) < .145 / s
-                    if front: e = min(e, .040 + .016 * abs(math.sin(math.pi * B * c * s / .05)))     # leave the lights visible under the hem
+                    if front: e = min(e, .024 + .014 * abs(math.sin(math.pi * B * c * s / .05)))     # leave the lights visible under the hem
                     out = B + .028 * min(1, e / .03); fall = max(0, e - .012); zz = max(.028 - fall * 1.0, -.052 if not front else -1); rest = max(0, fall - .08); out += rest * .9
                     if q > .35: out = min(out, .30 / max(.35, abs(q)))                                    # wall side
-                    x, y = out * c, out * q
+                    x, y = out * c, out * q; lim = -.235                                                    # past the end of the stand it drips down
+                    if x < lim: zz -= (lim - x) * 1.6 + .02; x = lim - .012
+                    if not front and y < -.23: zz -= (-.23 - y) * 1.3 + .02; y = -.242
                 spr.append((x, y, zz if v < 1 else zz - .008))
         faces = [(i * N + k, i * N + (k + 1) % N, (i + 1) * N + (k + 1) % N, (i + 1) * N + k) for i in range(nr - 1) for k in range(N)] + [tuple((nr - 1) * N + k for k in range(N))]
         self.d = poly(name + '_dough', self.sit_v, faces, mat('CatFur', '#8b8fa3'), self.body); self.d.shape_key_add(name='Basis')
@@ -124,7 +127,8 @@ class DoughCat(Cat):
         self.head.location = V(mix((0, -.05, .50), (0, -.05, .52), (0, -.04, .305))) + V((0, 0, lift)); self.head.keyframe_insert('location', frame=f)
         for sx, o in self.paw.items():
             o.location = mix((sx * .075, -.185, .035), (sx * .20, -.24, .07 + .02 * math.sin(f * .7 + sx)), (sx * .205, -.125, -.0)); o.rotation_euler = (0, 0, sx * .5 * (a + spread)); key(o, f)
-        self.bib.location = mix((0, -.09, .17), (0, -.13, .215), (0, -.062, .098)); self.bib.scale = mix((1, 1, 1), (1.15, .9, .75), (1.0, .62, .36)); key(self.bib, f, 'location', 'scale')
+        self.bib.location = mix((0, -.108, .17), (0, -.13, .215), (0, -.092, .108)); self.bib.scale = mix((1, 1, 1), (1.15, .9, .75), (1.0, .62, .36)); key(self.bib, f, 'location', 'scale')
+        n2 = 1 - .5 * spread; self.nk2.scale = (n2, n2, 1 - .35 * spread); key(self.nk2, f, 'scale')
         self.tail[0].location.z = mix((0, 0, .06), (0, 0, .2), (0, 0, .07))[2]; self.tail[0].keyframe_insert('location', frame=f)
 
 class Bendy:
@@ -139,9 +143,9 @@ class Bendy:
             ball(f'AntT{i}', .017, (0, 0, .062), k, p, seg=6, ring=4); self.A.append((js, a))
     def bend(self, f, u, wob=0.0):
         for i, (js, a) in enumerate(self.A):
-            s = -1 if a < 0 else 1; full = 50 if i in (0, 3) else 38
+            s = -1 if a < 0 else 1; full = 34 if i in (0, 3) else 20
             for j, p in enumerate(js):
-                p.rotation_euler = (rad(-6 if j == 0 else -2 * u), rad((a + s * full * u) if j == 0 else s * u * (13 if i in (0, 3) else 17) * (-1 if j > 2 else 1) + wob * math.sin(f * 1.9 + i + j)), 0); p.keyframe_insert('rotation_euler', frame=f)
+                p.rotation_euler = (rad(-6 if j == 0 else -2 * u), rad((a + s * full * u) if j == 0 else s * u * (12 if i in (0, 3) else 15) * (-2.2 if j > 2 else 1) + wob * math.sin(f * 1.9 + i + j)), 0); p.keyframe_insert('rotation_euler', frame=f)
 
 def split_lights(green='#38ff7a'):
     """Own material per router light; light_col(i, f, red) keys it. Light 0 = the +X end (left in the picture)."""
