@@ -39,11 +39,17 @@ for k, (i, _) in enumerate(flat):
         s, e = htime[amap[k]]
         times[i] = (s, e) if times[i] is None else (times[i][0], e)
 known = [i for i, t in enumerate(times) if t]
-for i, t in enumerate(times):                       # unmatched words: share the gap between matched neighbours
-    if t is None:
-        a = max([j for j in known if j < i], default=None); b = min([j for j in known if j > i], default=None)
-        s = times[a][1] if a is not None else 0.0; e = times[b][0] if b is not None else s + 0.3
-        times[i] = (s, max(e, s + 0.12))
+i = 0
+while i < len(times):                               # runs of unmatched words ("four hundred" heard as "400"): share what was heard there evenly
+    if times[i]: i += 1; continue
+    n = i
+    while n < len(times) and times[n] is None: n += 1
+    lo = times[i - 1][1] if i else 0.0; hi = times[n][0] if n < len(times) else lo + 0.3 * (n - i)
+    gap = [t for t in htime if t[0] >= lo - 0.01 and t[1] <= hi + 0.01]
+    if gap: lo, hi = gap[0][0], gap[-1][1]
+    step = max((hi - lo) / (n - i), 0.12)
+    for k in range(i, n): times[k] = (lo + (k - i) * step, lo + (k - i + 1) * step)
+    i = n
 
 # chunks: 2-3 words, break after punctuation, max ~16 characters
 chunks, cur = [], []

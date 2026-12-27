@@ -1,0 +1,13 @@
+# lost-things: status
+- 2026-12-27 user picked idea 1 ("1"), read the script and approved: "Yes bro" (answer to "Is the script good to build?"). Build to the end without asking; the hook picture is sent as news.
+- DONE: script.md (final), voice.mp3 (Brian, 60.34 s, fits the 60 s target), shots.json, words.json, words_by_shot.txt (each word @ key frame).
+- 2026-12-27 hook shot 01 DONE (curling wave), all of world.py looked at and fixed (`looktest.py`), CONTRACT, AGENT_BRIEF, prompts written. Next: 6 build agents (q1 02-04, q2 05-07, q3 08-09, q4 10-11, q5 12-13, q6 14-15), then helpers render (1450 frames).
+- Sound: sfx.json + sfx/ + mix.wav (made again with `blender/mix_sfx.py`) done, peaks checked; re-check times against the finished shots.
+- Shot 01: 104 frames rendered (on claude/frames-a), checked. Shots 12, 13 merged and approved; rendering: 12 = helper b (frames 2-51) + c (52-101), 13 = d (2-49) + e (50-97). Frame numbers start at 2.
+- Build agents still out: q1 (02-04), q2 (05-07), q3 (08-09), q4 (10-11), q6 (14-15), each in `.claude/worktrees/agent-*` on branch `worktree-agent-*`.
+- Shots 10, 11 merged, approved; rendering: 10 = a (2-44), f (45-87), g (88-129); 11 = h (2-47). Shot 12 second half done on claude/frames-c (pull it).
+- Shots 08, 09 merged, approved; rendering: 08 = c (2-55), b (56-109); 09 = d (2-33), e (34-65), each after its 12/13 job.
+- 2026-12-27 14:20 UTC: all 15 scripts merged. 05-07, 14, 15 still need the lead's check; 02-04 approved, not handed out. Details: .claude/HANDOFF.md.
+- 2026-12-27 18:02 UTC, part 11 (branch claude/cool-davinci-0x0ryr): ALL shots approved (low-res motion check of 05-07, 14, 15 clean; 14 after frame 66 and 05/06/07/15 last frames still to be glanced at). Frames in and checked: 01, 09, 10, 11 (frame 2 was corrupt on frames-h: redone by the lead), 12, 13. Sound times fixed, mix.wav made by `blender/mix_sfx.py`.
+- Jobs out: a 03 2-49 (done a2fc781d), 05 50-99, 07 40-77 · b 08 56-109, 14 2-42 · c 02 all, 14 43-83 · d 05 2-49, 06 2-47 · e 07 2-39, 15 2-38 · f 03 50-97, 06 48-93 · g 04 2-49, 14 84-124 · h 04 50-97, 14 125-165 · lead machine 15 39-103. 08 2-55 = commit 4e51c33c. Pull by COMMIT (tips drop older frames): `git ls-tree -r --name-only <commit> -- D/renders/tmp/ | grep lost`, `git checkout <commit> --pathspec-from-file=`, `git reset -q`.
+- 2026-12-27 18:50 UTC DELIVERED: `short_phone_subs.mp4` sent to the user (60.29 s, 1080x1920, -16.1 LUFS, no black/frozen/silent parts, all 1450 frames clean). Merged to main. Nothing left to do unless the user asks for a change.

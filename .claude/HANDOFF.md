@@ -1,40 +1,44 @@
-# Handoff, 2026-12-26 09:00 UTC: DAVE XBOX short (part 7 -> 8)
+# Handoff, 2026-12-27: Roblox short "Lost Things" (part 11 -> 12)
 ## Goal
-A 55 s vertical low-poly video from the user's own script about Dave who just wants to play Xbox. Last requests, word for word: "okay just make his eyes red and then we're good, make it obscure" and "not just the eyes the whole build should be obscure".
+Finish and send a ROBLOX-style Short: "If Everything You Ever Lost Came Back in One Night, Where Would You Put It?" User's messages in order, word for word: "Make a roblox video now of the if something happened, what else would happen format", "1" (picked idea 1), "Yes bro" (script approved, build it). No new user message in parts 10 and 11.
 ## Where it stands
-Branch `claude/dreamy-newton-9x7139`. D = `.claude/skills/shorts-video/out/dave-xbox/`. 15 shots, 1332 frames; frame files are `f_0002.jpg` .. (first number 2, half key frames are the ODD numbers).
-- All 15 shot scripts accepted on sheets. Frames per shot: 86, 102, 36, 108, 48, 128, 62, 120, 108, 74, 110, 110, 50, 92, 100.
-- Final frames made, contact sheet (10 pictures) read and good: 01, 13 (branch frames-a), 12 (b), 11 (c), 10 (d), 03 (e), 07 + 14 (g). Collected only on the old machine: pull them again.
-- 02 (frames-e): made, but BROKEN frames 59, 63, 67, 69, 73 (a leg jumps under the couch for one frame).
-- Still rendering: 04 + 05 (f), 08 (h), 06 (b: frames 2-62, a: 63-129), 15 (d: 2-51, c: 52-101).
-- 09: rendered on the old lead machine; its finished frames (at least 92 of 108) are pushed to `claude/frames-i`.
-- `sfx.json`: times checked against the shot code (levels measured, not heard). `mix_sfx.py` ran fine: mix -16.3 LUFS, peak -2.3 dB. No video is assembled yet.
+Branch `claude/cool-davinci-0x0ryr`, all pushed. Folder `.claude/skills/shorts-video/out/lost-things/` (= D). See `D/STATUS.md`.
+- ALL 15 shots approved (every half frame looked at in a low-res test for 05, 06, 07, 14, 15: no flips, no flicker).
+- Full-quality frames checked with contact sheets, clean: 01, 02, 03, 04, 05, 08, 09, 10, 12, 13, 11 (only its frame 2 was scrambled on claude/frames-h; helper g renders it again).
+- Still rendering: 06 second half, 07 second half, 14, 15 (see "Still running"). 14 frames 84-124 are in (97b4e3a5).
+- Frames live on the helper branches only (gitignored here): a new machine pulls them all again.
+- Sound: `D/sfx.json` times now match the shots (umbrella, knocks, car lock moved; click removed; shoe drop softer); `mix.wav` is gitignored, make it again.
 ## Next step
-1. New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`; `/opt/bpy/bin/python -m pip install pillow`.
-2. From `.claude/skills/shorts-video`: `bash scripts/lead_pull.sh dave-xbox` (all branches, says what is missing), then `PCT=75 SPP=16 bash scripts/render_slice.sh out/dave-xbox 09 2 109` (only fills what frames-i lacks).
-3. Fix shot 02: the feet are keyed each key frame by `d.step(...)` with a pole and `toe` (`D/blender/shot02.py`, cut c, line ~52), and the leg rotation most likely flips between two key frames (not proven: seen only on half frames). Make the euler angles of the leg joints `make_compatible` with the key before, in shot02.py after the key loop. Test with half frames: `RTHREADS=1 /opt/bpy/bin/python shot02.py -- 29.5,31.5,33.5,34.5,36.5 25 6` in `D/blender` (file f_00NN = key frame NN/2). Then move the 5 bad frames to `D/renders/tmp/old/shot02/` and render them: `PCT=75 SPP=16 bash scripts/render_slice.sh out/dave-xbox 02 59 73`.
-4. Look at the ODD frames of the other shots with fast legs or arms for the same flip (07 jump, 08, 14, 15, 06): `montage renders/tmp/shotNN/f_*[13579].jpg -resize 110x -tile 13x -geometry +1+1 x.jpg`. The normal sheets and lead_check do not catch it.
-5. When every shot is full: read the sheets of 04, 05, 06, 08, 09, 15 in `D/renders/tmp/chk/`. Then `python3 blender/mix_sfx.py out/dave-xbox`, `python3 blender/assemble.py out/dave-xbox`, `CRF=20 STYLE=word python3 scripts/subtitles.py out/dave-xbox`.
-6. Send the user both versions (captions + clean), one merge to `main`, one line each in `KNOWLEDGE.md` and `STATUS.md`.
+1. New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh` (background; only needed for a redo), `python3 -c "import PIL, numpy"` must work.
+2. `bash .claude/skills/shorts-video/scripts/pull_history.sh lost-things` (in the background; first run 2-5 min). It takes every missing frame from the helper branches' history, newest commit first, and prints the shots that are not full. Run it again after each helper report. Full count = 1450 frames.
+3. LOOK at `D/renders/tmp/shot11/f_0002.jpg`: if it is a dark blue scrambled picture, helper g's new one was not in yet: delete it, pull again after g's report.
+4. For 06, 07, 14, 15 when full: `python3 scripts/lead_check.py out/lost-things/renders/tmp/shotNN` (in `.claude/skills/shorts-video`; make `D/renders/tmp/chk` first), read each sheet `chk/chk_shotNN.jpg`. Run lead_check on the others too, without reading: want "glitch [] jump []".
+5. `python3 blender/mix_sfx.py out/lost-things`, `python3 blender/assemble.py out/lost-things` (4 min, background), `CRF=20 STYLE=word python3 scripts/subtitles.py out/lost-things`.
+6. Checks (below), send `D/short_phone_subs.mp4` with SendUserFile + upload text (end of `D/script.md`), update STATUS + KNOWLEDGE, one merge to main, archive the 8 helpers (`archive_session`).
 ## Waiting on the user
 Nothing, carry on.
 ## Decisions
-- "Obscure" = strange, surreal, played straight. Nothing from the Mervin videos. The look is approved: do not ask again.
-- Script wording, swears included, stays as written. No Xbox logo, no words on screen, only numbers.
-- Agents' extras accepted: third eye in 12, eyes on Gary's hat, Dave comes out of the TV in 13, the cat grins with glowing teeth at the end of 15 (`GRIN`).
+- Story and twist as in `D/CONTRACT.md`; the user was told and agreed. No music (not asked).
+- 14: the me-shaped slot shows glasses, shoe and sock on purpose, so it can be read. 14 opens with the girl's face cut off, the camera rises to it.
 ## User rules said in this chat
 none new
 ## Files that matter
-- `D/STATUS.md`, `D/CONTRACT.md` (shot plan), `D/blender/world.py` (rig, `step`, `cuts`, `begin`), `D/blender/shot02.py`
-- `.claude/skills/shorts-video/HELPERS.md`, `scripts/lead_pull.sh`, `scripts/render_slice.sh`
-## Still running (helper sessions, tag `dave-xbox-render`; each pushes to its own branch `claude/frames-<x>`)
-a session_01CmyU1qcpLCm4P8j4tJBirt · b session_01CmyU1pZrihiV6nrtVeCQKu · c session_01CmyU1pBWJSaAPf6gbqokzX · d session_01CmyU1nL5wHrsJLsT4hmkoK · f session_01CmyU1qadNcbTwF32BqiZzf · h session_01CmyU1rKs9H7hSwuReTVcFR
-Free: e session_01CmyU1rGUWGZUL58yZBX5sL · g session_01CmyU1prQdQgwNsm7f2yWep. No scheduled tasks, no PRs.
+- `.claude/skills/shorts-video/ROBLOX.md` (step 7 = checks), `D/STATUS.md`, `D/script.md`, `D/sfx.json`, `scripts/pull_history.sh`
+## Still running
+No scheduled tasks, no PRs. Eight helpers; each was told to report to the part 11 chat and is told the new id by send_message. Each pushes to its own claude/frames-<letter>:
+- a session_01CmyU1qcpLCm4P8j4tJBirt: 05 50-99 (in), 07 40-77
+- b session_01CmyU1pZrihiV6nrtVeCQKu: 14 2-42
+- c session_01CmyU1pBWJSaAPf6gbqokzX: 14 43-83
+- d session_01CmyU1nL5wHrsJLsT4hmkoK: 15 66-103
+- e session_01CmyU1rGUWGZUL58yZBX5sL: 15 2-38
+- f session_01CmyU1qadNcbTwF32BqiZzf: 06 48-93
+- g session_01CmyU1prQdQgwNsm7f2yWep: 15 39-65, 11 frame 2
+- h session_01CmyU1rKs9H7hSwuReTVcFR: 14 125-165
+All should be in by about 18:50 UTC. A helper that is silent after that: ask it for its count.
 ## Traps
-- `Guy.key()` shows the eye glints on every frame: hide `<name>_glL/_glR` after `key()` when the person is hidden (fixed in 06 and 09).
-- Shot 01 was rendered with an older `world.py`: in blinks a tiny glint can poke through the shut lid; redo only if it shows.
-- `eleven.py align` splits this script wrongly: `shots.json` comes from `mkshots.py`.
-- Parallel tool calls share the shell folder: use absolute paths.
-- Commit no `__pycache__`. The repo is public: no private details.
+- `lead_pull.sh` reads branch TIPS only, helpers merge with `-s ours`: use `pull_history.sh`.
+- `git fetch` of the helper branches can take over 2 min: background.
+- A JPG can open fine and still be scrambled: lead_check "jump [3]".
+- Repo is public. No `__pycache__` in commits. Stop jobs by task id, not `pkill -f`. Reading big pictures eats context.
 ## How to check it works
-Final video 55.5 s, 1080x1920, each word matches its picture, no jumps inside a shot except planned cuts, no single-frame flicker of limbs.
+ROBLOX.md "Build" step 7: 1080x1920, length = voice (60.34 s, 1450 frames), about -16 LUFS, no black / frozen / silent parts, 30-picture sheet with captions, no one-frame flicker.
