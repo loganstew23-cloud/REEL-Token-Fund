@@ -10,6 +10,7 @@ SETS   W.lane(y0, y1, skip, far) the whole street | W.rowhouse(k, x, y, side) on
        W.living() room of shots 2 + 11 (4.6 x 4.4 m, floor z 0, back wall y = 2.2, sofa at (0, 1.2) facing -Y, open front y < -2.2)
 THINGS W.item(kind, loc, rot, s) one lost thing, kinds = W.KINDS (real size) | W.scatter(n, area, ...) loose things on the ground
        W.flood(F, front(f), h, ...) rolling wave of lost things down the lane | W.pile(loc, R, H, snow) mountain of lost things
+PROPS  W.red_shoe(loc, rot, s) the tiny red kid's shoe | W.hair_clip(loc, rot, s) the giant girl's green clip with a daisy (shot 6 on the pile, twin in her hair in 14, 15)
 CAST   W.me() narrator | W.kid() me aged 8 (both shoes, or shoe=False) | W.cole() Mrs. Cole | W.folk(i) | W.crowd(spots, poses, faces)
        d = W.Dog(loc) Biscuit: d.stand(f, loc, rz, ...) | d.sit(f, ...) | d.run(f0, f1, a, b) | d.wag(f0, f1, amp) | d.head(f, nod, turn, tilt) | d.jaw = empty at the mouth (parent things to it)
        W.face_light(loc, power) soft warm lamp near faces (always use one at night)
@@ -77,7 +78,7 @@ def lamp(x, y):
 def lane(y0=-30, y1=150, skip=(), far=True, trees=True, lights=True):
     """Both rows, road, hill town behind. skip = {(side, index)}: index 0 = my house (y 0), 1 = Mrs. Cole (y 7.8) ... may be negative. (-1, -1) is always the driveway gap."""
     def strip(n, x0, x1, dz, m):
-        bm = bmesh.new(); ny = 80; g_ = [[bm.verts.new((x, (yy := y0 - 60 + (y1 - y0 + 120) * j / ny), lz(yy) + dz)) for j in range(ny + 1)] for x in (x0, x1)]; [bm.faces.new((g_[0][j], g_[1][j], g_[1][j + 1], g_[0][j + 1])) for j in range(ny)]; return T.mesh_obj(n, bm, m)
+        bm = bmesh.new(); ny = 80; g_ = [[bm.verts.new((x, (yy := y0 - 60 + (y1 - y0 + 62) * j / ny), lz(yy) + dz - q)) for j in range(ny + 1)] for x, q in ((x0, .6), (x0, 0), (x1, 0), (x1, .6))]; [bm.faces.new((g_[i][j], g_[i + 1][j], g_[i + 1][j + 1], g_[i][j + 1])) for i in range(3) for j in range(ny)]; bm.faces.new((g_[0][ny], g_[1][ny], g_[2][ny], g_[3][ny])); bm.faces.new((g_[3][0], g_[2][0], g_[1][0], g_[0][0])); return T.mesh_obj(n, bm, m)
     Rd = BT.tex_mat('LaneRoad', '#7a6f98', '#8a7ea8', '#5a5078', scale=1.3, bw=.5, rh=.28, msize=.02, offset=.5, rough=.8); Pv = BT.tex_mat('LanePave', '#f0d8b8', '#e4c8a8', '#b89a88', scale=.9, msize=.02, rough=.8); Gr = two('LaneGrass', '#4fae4a', '#7fcf55', .5, .9)
     strip('road', -4, 4, 0, Rd); strip('grass', -260, 260, -.12, Gr); [strip('pave', s_ * 4.8 - .8, s_ * 4.8 + .8, .12, Pv) for s_ in (-1, 1)]; [strip('kerb', s_ * 4.0 - .1, s_ * 4.0 + .1, .16, M('RowTrim', '#fffaf0', .5)) for s_ in (-1, 1)]
     T.box('drive', (4.2, 3.6, .1), (-5.9, -6.0, -.03 + .0), M('Drive', '#c8b8c8', .8)); i0, i1 = math.ceil(y0 / 7.8), int(y1 / 7.8)
@@ -171,18 +172,42 @@ def _heap_mat():
     if 'HeapFill' in B._M: return B._M['HeapFill']
     g = mk('HeapFill'); vo = g.N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 2.6; g.L.new(g.tc.outputs['Object'], vo.inputs['Vector']); r = g.xyz(vo.outputs['Color']); c = g.ramp(r['X'], [(i / 9, x) for i, x in enumerate(COL)], 'CONSTANT'); g.L.new(g.mix(g.rng(vo.outputs['Distance'], .1, .42), c, '#4a2a5a', 'MIX'), g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = .8
     b = g.N.new('ShaderNodeBump'); b.inputs['Distance'].default_value = .2; g.L.new(g.math('SUBTRACT', 1.0, vo.outputs['Distance']), b.inputs['Height']); g.L.new(b.outputs[0], g.p.inputs['Normal']); T.add_haze(g.N, g.L, g.p); return g.m
-def flood(F, front, h=4.5, half=5.6, depth=60, n=900, seed=3, s=1.35, roll=1.0, crest=5.0, step=3):
-    """Wave of lost things rolling down the lane toward -Y. front(f) = y of its foot at frame f. Crest height h, `crest` metres behind the foot; things on top run faster, tumble over the edge and roll at the bottom."""
-    r = random.Random(seed); prof = lambda d: h * (sm(-.2, crest, d) ** .75) * (1 - .22 * sm(crest, crest + 18, d)); half_ = lambda x: 1 - .30 * (abs(x) / half) ** 3
-    bm = bmesh.new(); nx, ny = 24, 70; g_ = [[bm.verts.new((x := (i / nx * 2 - 1) * half, d := (j / ny) ** 1.6 * depth, prof(d) * half_(x) - .55 + .5 * noise.noise(Vector((x * .6, d * .6, seed))))) for j in range(ny + 1)] for i in range(nx + 1)]; [bm.faces.new((g_[i][j], g_[i + 1][j], g_[i + 1][j + 1], g_[i][j + 1])) for i in range(nx) for j in range(ny)]
-    fill = T.mesh_obj('HeapFlood', bm, _heap_mat(), True); fs = list(range(-1, F + 5, step))
+def wave_curve(h=9.0, crest=4.2, depth=60):
+    """Side view of the wave, from its foot over a curling lip to the long back: list of (arc length, d behind the foot, z)."""
+    P = [(0, -.4), (.55, .25), (1.35, .10 * h), (2.0, .26 * h), (2.15, .44 * h), (1.75, .62 * h), (1.05, .78 * h), (.75, .88 * h), (1.15, .96 * h), (2.3, h), (crest, .985 * h), (crest + 5, .90 * h), (crest + 13, .80 * h), (depth, .70 * h)]
+    q = []
+    for i in range(len(P) - 1):
+        a, b, c, e = (Vector((*P[max(0, min(len(P) - 1, k))], 0)) for k in (i - 1, i, i + 1, i + 2)); m = 8
+        for k in range(m): u = k / m; q.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u ** 3))
+    q.append(Vector((*P[-1], 0))); out = [(0, q[0].x, q[0].y)]
+    for a, b in zip(q, q[1:]): out.append((out[-1][0] + (b - a).length, b.x, b.y))
+    return out
+def _flood_mat():
+    if 'FloodFill' in B._M: return B._M['FloodFill']
+    g = mk('FloodFill'); vo = g.N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 1.1; g.L.new(g.tc.outputs['Object'], vo.inputs['Vector']); r = g.xyz(vo.outputs['Color']); c = g.ramp(r['X'], [(i / 5, x) for i, x in enumerate(('#6a2a4a', '#2a3a7a', '#7a4a22', '#1f5a5a', '#4a2a6a'))], 'CONSTANT'); g.L.new(g.mix(g.rng(vo.outputs['Distance'], .55, 1.0), c, '#2a1c44', 'MIX'), g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = .9; T.add_haze(g.N, g.L, g.p); return g.m
+def flood(F, front, h=9.0, half=7.6, depth=60, n=2100, seed=3, s=1.9, roll=1.0, crest=4.2, step=3, light_w=900):
+    """Wave of lost things rolling down the lane toward -Y. front(f) = y of its foot at frame f. Crest height h with a curling lip; things ride over the top, tumble over the lip and down the face. 80% of the things sit on the first 24 m of the surface."""
+    import bisect
+    r = random.Random(seed); C = wave_curve(h, crest, depth); S = [c[0] for c in C]; smax = S[-1]; half_ = lambda x: 1 - .22 * (abs(x) / half) ** 3
+    def at(q):
+        q = max(0, min(smax - .001, q)); i = max(0, bisect.bisect_right(S, q) - 1); a, b = C[i], C[i + 1]; u = (q - a[0]) / (b[0] - a[0]); n = Vector((-(b[2] - a[2]), b[1] - a[1])).normalized(); return a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, n.x, n.y   # last two = the way out of the surface
+    bm = bmesh.new(); nx = 24; g_ = []
+    for i in range(nx + 1):
+        x = (i / nx * 2 - 1) * half; row = []
+        for (q, d, z) in C: v = .45 + .45 * noise.noise(Vector((x * .5, q * .5, seed))); (_, _, ny, nz) = at(q); row.append(bm.verts.new((x, d - ny * v, z * half_(x) - nz * v)))
+        g_.append(row)
+    [bm.faces.new((g_[i][j], g_[i + 1][j], g_[i + 1][j + 1], g_[i][j + 1])) for i in range(nx) for j in range(len(C) - 1)]
+    fill = T.mesh_obj('HeapFlood', bm, _flood_mat(), True); fs = list(range(-1, F + 5, step))
     for f in fs: y = front(f); fill.location = (0, y, lz(y + 4)); fill.rotation_euler = (math.atan2(lz(y + 30) - lz(y + 4), 26), 0, 0); fill.keyframe_insert('location', frame=f); fill.keyframe_insert('rotation_euler', frame=f)
+    if light_w:
+        for x, c in ((-3.5, '#ffc890'), (3.5, '#ff9ac0')): l = light('WaveL', (x, -6.5, h * .62), light_w, c, 1.5); l.parent = fill
     out = [fill]
     for q in range(n):
-        x = r.uniform(-half, half); d0 = r.uniform(0, 1) ** 1.5 * depth; kd = r.choice(BIG); o = item(kd, (0, 0, 0), (0, 0, 0), s * ENL.get(kd, 1) * r.uniform(.8, 1.25), r.randrange(9)); o.rotation_mode = 'XYZ'; ph = [r.uniform(0, 6.28) for _ in range(3)]; ax = r.uniform(.5, 1.4); up = r.uniform(-.12, .30); a0 = [r.uniform(-.5, .5), r.uniform(-.5, .5), r.uniform(0, 6.28)]; per = depth
+        x = r.uniform(-half, half); near = r.random() < .8; s0 = (r.uniform(7.5, 15) if r.random() < .42 else r.uniform(.2, 23)) if near else r.uniform(24, smax); kd = r.choice(BIG); o = item(kd, (0, 0, 0), (0, 0, 0), s * (1 if near else 1.35) * ENL.get(kd, 1) * r.uniform(.8, 1.25), r.randrange(9)); o.rotation_mode = 'XYZ'; ph = [r.uniform(0, 6.28) for _ in range(3)]; ax = r.uniform(.5, 1.4); up = r.uniform(-.15, .30); a0 = [r.uniform(-.9, .9), r.uniform(-.9, .9), r.uniform(0, 6.28)]
         for f in fs:
-            d = d0 - .16 * roll * f * (1 + .3 * ax); d = d if d > .15 else .15 + .5 * abs(math.sin(ph[0] + f * .4)); y = front(f) + d; edge = sm(crest + 1, 0, d); z = lz(y) + prof(d) * half_(x) + up + .22 * math.sin(f * .55 + ph[1]) * (1 + edge)
-            tw = (d0 - d) * .55 * edge + f * .20 * roll * edge * ax; o.location = (x + .15 * math.sin(f * .3 + ph[2]), y, z); o.rotation_euler = (a0[0] + tw * 1.6 + .25 * math.sin(f * .4 + ph[0]), a0[1] + .3 * math.sin(f * .33 + ph[1]), a0[2] + .2 * tw); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+            sf = s0 - .10 * roll * f * (1 + .3 * ax); sf = sf if sf > .2 else .2 + .5 * abs(math.sin(ph[0] + f * .4)); d, z0, ny, nz = at(sf); y = front(f) + d; edge = sm(16, 10, sf)
+            base = lz(front(f) + 4) + (lz(front(f) + 30) - lz(front(f) + 4)) / 26 * d; tw = (s0 - sf) * .5 * edge + f * .16 * roll * edge * ax
+            o.location = (x + .15 * math.sin(f * .3 + ph[2]), y + ny * up, base + z0 * half_(x) + nz * up + .16 * math.sin(f * .55 + ph[1])); o.rotation_euler = (a0[0] + tw * 1.6 + .25 * math.sin(f * .4 + ph[0]), a0[1] + .3 * math.sin(f * .33 + ph[1]), a0[2] + .2 * tw); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
         out.append(o)
     return out
 def pile(loc=(0, 0, 0), R=30.0, Hh=40.0, snow=.72, n=1500, seed=5, s=3.0, face=None, snow_key=None):
@@ -190,7 +215,7 @@ def pile(loc=(0, 0, 0), R=30.0, Hh=40.0, snow=.72, n=1500, seed=5, s=3.0, face=N
     snow_key(o) = lets you key the cap object (its scale z / hide)."""
     L = Vector(loc); hh = lambda x, y: Hh * max(0, 1 - (math.hypot(x, y) / R)) ** 1.25 * (1 + .22 * noise.noise(Vector((x / R * 3.1, y / R * 3.1, seed)))) ; r = random.Random(seed)
     def cone(nm, m, r1, dz, na=90, nr=40):
-        bm = bmesh.new(); c = bm.verts.new((0, 0, hh(0, 0) + dz)); g_ = [[bm.verts.new(((q := r1 * (j + 1) / nr) * math.cos(a), q * math.sin(a), hh(q * math.cos(a), q * math.sin(a)) + dz * (1 if j < nr - 1 else -1.5) + (.012 * Hh * noise.noise(Vector((math.cos(a) * q * .5, math.sin(a) * q * .5, 3))) if dz > 0 else 0))) for j in range(nr)] for a in [i * math.tau / na for i in range(na)]]
+        bm = bmesh.new(); c = bm.verts.new((0, 0, hh(0, 0) + dz)); g_ = [[bm.verts.new(((q := r1 * (j + 1) / nr) * math.cos(a), q * math.sin(a), hh(q * math.cos(a), q * math.sin(a)) + dz * ((1 if j < nr - 6 else 1 - .5 * (j - nr + 6) * (1 + .9 * math.sin(a * 11 + 2 * math.sin(a * 5)))) if dz > 0 else 1 if j < nr - 1 else -1.5) + (Hh * (.022 * noise.noise(Vector((math.cos(a) * q * .35, math.sin(a) * q * .35, 3))) + .010 * noise.noise(Vector((math.cos(a) * q * 1.1, math.sin(a) * q * 1.1, 7)))) if dz > 0 else 0))) for j in range(nr)] for a in [i * math.tau / na for i in range(na)]]
         for i in range(na): bm.faces.new((c, g_[i][0], g_[(i + 1) % na][0])); [bm.faces.new((g_[i][j], g_[i][j + 1], g_[(i + 1) % na][j + 1], g_[(i + 1) % na][j])) for j in range(nr - 1)]
         o = T.mesh_obj(nm, bm, m, True); o.location = L; return o
     fill = cone('HeapPile', _heap_mat(), R, -.05); cap = None; r1 = R * (1 - snow ** .8)
@@ -206,7 +231,7 @@ def pile(loc=(0, 0, 0), R=30.0, Hh=40.0, snow=.72, n=1500, seed=5, s=3.0, face=N
 def living(night=False):
     """Warm teal room, sofa in the middle, window left, door right. Ceiling z 3.0 with a hanging lamp: returned dict(lamp=empty at the ceiling, key 'rotation_euler' to swing it)."""
     Wl = V.siding('#3fb0a8'); Fl = BT.wood_floor(); Wt = M('RowTrim', '#fffaf0', .5); w, d, h = 4.6, 4.4, 3.0
-    T.box('fl', (w + 2, d + 3, .1), (0, -.5, -.05), Fl); T.box('bk', (w + .4, .1, h), (0, d / 2 + .05, h / 2), Wl); [T.box('sd', (.1, d, h), (s_ * (w / 2 + .05), 0, h / 2), Wl) for s_ in (-1, 1)]; T.box('ce', (w + .4, d + .4, .1), (0, 0, h + .05), M('LivCeil', '#fff0d8', .8)); T.box('sk', (w, .06, .16), (0, d / 2 - .02, .08), Wt); T.box('cr', (w, .06, .12), (0, d / 2 - .02, h - .06), Wt)
+    T.box('fl', (w + 2, d + 6, .1), (0, -2, -.05), Fl); T.box('bk', (w + .4, .1, h), (0, d / 2 + .05, h / 2), Wl); [T.box('sd', (.1, d + 4, h), (s_ * (w / 2 + .05), -2, h / 2), Wl) for s_ in (-1, 1)]; T.box('ce', (w + .4, d + 4.4, .1), (0, -2, h + .05), M('LivCeil', '#fff0d8', .8)); T.box('sk', (w, .06, .16), (0, d / 2 - .02, .08), Wt); T.box('cr', (w, .06, .12), (0, d / 2 - .02, h - .06), Wt)
     T.box('wf', (1.3, .1, 1.5), (-1.25, d / 2 - .02, 1.85), Wt); T.box('wg', (1.08, .12, 1.28), (-1.25, d / 2 - .03, 1.85), M('LivNight', '#24398a', .2, emit=.35) if night else M('LivDay', '#9fe0ff', .2, emit=.9)); T.box('wb', (.06, .14, 1.28), (-1.25, d / 2 - .04, 1.85), Wt); T.box('wb', (1.08, .14, .06), (-1.25, d / 2 - .04, 1.85), Wt)
     Cu = two('Curtain', '#ff7a5a', '#ff946a', 3, .9); [B.rbox('cu', (.34, .12, 1.75), (-1.25 + s_ * .75, d / 2 - .12, 1.8), Cu, None, .05) for s_ in (-1, 1)]; T.cyl('rod', .02, .02, 2.1, (-1.25, d / 2 - .14, 2.72), M('Brass', '#ffc24a', .25, .7), seg=8, rot=(0, rad(90), 0))
     So = two('Sofa', '#c8405a', '#d8506a', 5, .95); [B.rbox(*a, None, .10) for a in (('s', (2.3, .95, .36), (0, 1.15, .28), So), ('b', (2.3, .34, .80), (0, 1.68, .68), So), ('a1', (.30, .98, .62), (-1.16, 1.15, .42), So), ('a2', (.30, .98, .62), (1.16, 1.15, .42), So), ('c1', (.96, .82, .20), (-.5, 1.08, .52), two('SofaC', '#e0607a', '#ec7a90', 5, .95)), ('c2', (.96, .82, .20), (.5, 1.08, .52), two('SofaC', '#e0607a', '#ec7a90', 5, .95)))]; B.rbox('pl', (.42, .16, .40), (-.82, 1.42, .82), M('PillowY', '#ffd23f', .9), None, .07, (rad(-15), 0, rad(10)))
@@ -219,15 +244,27 @@ def living(night=False):
 
 # ==================================================================================== CAST
 RED = '#e8303c'
+def red_shoe(loc=(0, 0, 0), rot=(0, 0, 0), s=1.0, parent=None):
+    """My shoe from when I was 8 (tiny, red, white laces; toe to -Y). s 1 = .28 m long."""
+    return put(_once('P_redshoe', lambda: _shoe(0, RED)), loc, tuple(rad(a) for a in rot), s, parent)
+CLIP = '#35d07a'
+def hair_clip(loc=(0, 0, 0), rot=(0, 0, 0), s=1.0, parent=None):
+    """The giant girl's hair clip: shiny green bar with a yellow-hearted white daisy. s 1 = 1 m long along X, lies flat (up = +Z)."""
+    def mk_():
+        G, Wh, Y = M('ClipG', CLIP, .2), M('ClipW', '#fffaf0', .4), M('ClipY', '#ffd23f', .4)
+        return [B.rbox('b', (1.0, .20, .09), (0, 0, .05), G, None, .045), B.rbox('b2', (.80, .07, .05), (0, 0, .10), M('ClipD', '#1f9a58', .25), None, .02)] + [T.sphere('p', .12, (-.28 + .15 * math.cos(q), .15 * math.sin(q), .14), Wh, (1, 1, .4), 14, 8) for q in [j * math.tau / 6 for j in range(6)]] + [T.sphere('h', .085, (-.28, 0, .17), Y, (1, 1, .6), 14, 8)]
+    return put(_once('P_clip', mk_), loc, tuple(rad(a) for a in rot), s, parent)
 def me(name='me', robe=True):
     """NARRATOR, 28: 1.72 m, brown skin, short black curly hair, big orange round glasses, open purple dressing gown over a white tee, light blue pyjama trousers; ONE red sneaker (right foot), the left foot has only a green striped sock."""
     c = B.Blocky(name, 1.72, shirt='#6f48d8', sleeves='#6f48d8', accent='#fffaf0', pants='#8fd0ff', skin='#a86a44', shoes=RED, hair='#1f1718', hair_style='messy', eyes='#4a2a18', outfit='jacket'); U = c.U
     if robe:
         G = M('RobeT', '#8f6af0', .95); D_ = M('RobeM', '#6f48d8', .95); [B.rbox(f'{name}rs{s_}', (.90 * U, 1.16 * U, .62 * U), (s_ * .60 * U, .0, -.20 * U), D_, c.pelvis, .06 * U, (0, rad(-5 * s_), 0)) for s_ in (-1, 1)]; B.rbox(name + 'belt', (2.10 * U, 1.12 * U, .20 * U), (0, 0, .16 * U), G, c.pelvis, .05 * U)
         [B.rbox(f'{name}bt{s_}', (.13 * U, .07 * U, .55 * U), (s_ * .10 * U, -.60 * U, -.10 * U), G, c.pelvis, .03 * U, (0, rad(12 * s_), 0)) for s_ in (-1, 1)]
+    for o in c.kn['R'].children_recursive:
+        if o.name.startswith(f'{name}.shoeR'): o.scale = (1.06, 1.08, 1.5); o.location.z += .05 * U   # the red shoe must read on a phone
     one_sock(c); glasses(c); return c
 def glasses(c, col='#ff9a2e'):
-    U = c.U; g = M('SpecRim', col, .35); r = .30 * U; y = -c.hr - .10 * U; z = c.hh / 2 + .13 * U
+    U = c.U; g = M('SpecRim' + col, col, .35); r = .30 * U; y = -c.hr - .10 * U; z = c.hh / 2 + .13 * U
     for s_ in (-1, 1): T.tube(f'{c.name}sp{s_}', [(s_ * .36 * U + r * math.cos(q), y, z + r * math.sin(q)) for q in [j * math.tau / 24 for j in range(25)]], .035 * U, g).parent = c.head; T.box(f'{c.name}st{s_}', (.05 * U, .75 * U, .05 * U), (s_ * (c.hr + .03 * U) * .97, -c.hr * .45, z + .05 * U), g).parent = c.head
     T.box(c.name + 'spb', (.14 * U, .05 * U, .05 * U), (0, y, z + .04 * U), g).parent = c.head
 def one_sock(c, side='L', a='#3fc06a', b='#fffaf0'):
@@ -278,7 +315,7 @@ class Dog:
         d.root.location = d.p; d.root.rotation_euler = (0, 0, rad(d.rz))
     def stand(d, f, loc=None, rz=None, **kw): d._at(loc, rz); d.pose(**kw); d.key(f)
     def sit(d, f, loc=None, rz=None, **kw):
-        d._at(loc, rz); a = dict(legs=(38, 38, 78, 78), shins=(0, 0, 62, 62), body=(-38, 0, 0), dz=-.085, neck=(-24, 0, 0), head=(-6, 0, 0)); a.update(kw); d.pose(**a); d.key(f)
+        d._at(loc, rz); a = dict(legs=(-30, -30, 80, 80), shins=(0, 0, 110, 110), body=(-30, 0, 0), dz=-.12, neck=(-18, 0, 0), head=(-8, 0, 0)); a.update(kw); d.pose(**a); d.key(f)
     def run(d, f0, f1, a, b, period=5.0, z=None, jaw=16, up=.09, amp=46):
         """Gallop from a to b, facing the way it goes. z(x, y) = ground."""
         a, b = Vector(a), Vector(b); v = b - a; rz = math.degrees(math.atan2(v.x, -v.y)); rz = d.rz + (rz - d.rz + 180) % 360 - 180; f = f0

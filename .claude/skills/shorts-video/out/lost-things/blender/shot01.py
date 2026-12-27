@@ -7,11 +7,11 @@ import world as W
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
-F = 52; KEYF = dict(a=5, b=28, c=48); sm = W.sm
+F = 52; KEYF = dict(a=5, b=30, c=48); sm = W.sm
 s = W.setup('night', spp, pct); T.anim_setup(F)
 W.lane(-24, 125)
-front = lambda f: 34 - 31.5 * (sm(-14, 50, f) * .55 + .45 * (f + 14) / 66)
-W.flood(F, front, 6.2, 5.9, 70, 1000, roll=1.4, s=1.5)
+front = lambda f: 27 - 24.5 * (sm(-14, 50, f) * .55 + .45 * (f + 14) / 66)
+W.flood(F, front, 9.4)
 W.scatter(26, (-3.8, 3.8, -5.5, 5), 4, keep=lambda x, y: abs(x) > 1.3)
 def path(f): t = sm(1, 50, f); return Vector((1.5, -6.6, 1.25)).lerp(Vector((.9, -8.2, 1.75)), t), Vector((-.5, 8, 4.6)).lerp(Vector((-.1, 4, 3.5)), t), 22
 m = W.me(); X = -.1
