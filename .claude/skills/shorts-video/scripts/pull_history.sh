@@ -3,7 +3,7 @@
 # usage: pull_history.sh <slug> [since, default "2 days ago"]     Prints the shots that are not full yet. Frames already on disk are never overwritten.
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"; V=.claude/skills/shorts-video/out/$1; L=$(mktemp)
 git fetch -q origin '+refs/heads/claude/frames-*:refs/remotes/origin/claude/frames-*'
-for c in $(git log --remotes='origin/claude/frames-*' --since="${2:-2 days ago}" --format=%h -- "$V/renders/tmp"); do
+for c in $(git log --full-history --remotes='origin/claude/frames-*' --since="${2:-2 days ago}" --format=%h -- "$V/renders/tmp"); do
   git ls-tree -r --name-only $c -- $V/renders/tmp/ | grep -E 'shot[0-9]+/f_[0-9]+\.jpg$' | while read f; do [ -s "$f" ] || echo "$f"; done > $L
   [ -s $L ] && git checkout -q $c --pathspec-from-file=$L && echo "$c $(wc -l < $L) frames"
 done; git reset -q -- $V/renders/tmp; rm $L
