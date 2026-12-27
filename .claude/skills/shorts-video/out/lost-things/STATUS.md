@@ -7,3 +7,4 @@
 - Build agents still out: q1 (02-04), q2 (05-07), q3 (08-09), q4 (10-11), q6 (14-15), each in `.claude/worktrees/agent-*` on branch `worktree-agent-*`.
 - Shots 10, 11 merged, approved; rendering: 10 = a (2-44), f (45-87), g (88-129); 11 = h (2-47). Shot 12 second half done on claude/frames-c (pull it).
 - Shots 08, 09 merged, approved; rendering: 08 = c (2-55), b (56-109); 09 = d (2-33), e (34-65), each after its 12/13 job.
+- 2026-12-27 14:20 UTC: all 15 scripts merged. 05-07, 14, 15 still need the lead's check; 02-04 approved, not handed out. Details: .claude/HANDOFF.md.

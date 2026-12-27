@@ -1,38 +1,39 @@
-# Handoff, 2026-12-27: Roblox short "Lost Things" (part 9 -> 10)
+# Handoff, 2026-12-27: Roblox short "Lost Things" (part 10 -> 11)
 ## Goal
-Finish and send a ROBLOX-style Short: "If Everything You Ever Lost Came Back in One Night, Where Would You Put It?" User's messages in order, word for word: "Make a roblox video now of the if something happened, what else would happen format", "1" (picked idea 1), "Yes bro" (script approved, build it).
+Finish and send a ROBLOX-style Short: "If Everything You Ever Lost Came Back in One Night, Where Would You Put It?" User's messages in order, word for word: "Make a roblox video now of the if something happened, what else would happen format", "1" (picked idea 1), "Yes bro" (script approved, build it). No new user message in part 10; the hook picture was sent as news.
 ## Where it stands
-Branch `claude/dreamy-newton-9x7139`, all pushed. Folder `.claude/skills/shorts-video/out/lost-things/` (= D). See `D/STATUS.md`.
-- Done: script, voice 60.34 s, shot timing (15 shots), world kit, hook shot script.
-- Seen: only shot 01 frame c at 36% / 8 spp. Everything else in `world.py` runs at import but was never looked at.
-- Not started: CONTRACT, AGENT_BRIEF, prompts, shots 02-15, sound effects, final renders.
+Branch `claude/dreamy-newton-9x7139`, all pushed. Folder `.claude/skills/shorts-video/out/lost-things/` (= D). See `D/STATUS.md`, `D/CONTRACT.md`, `D/prompts.md`.
+- ALL 15 shot scripts + kits q1-q6 are merged, with a/b/c stills in `D/renders/shotNN-?.jpg`.
+- Approved by the lead: 01, 02, 03, 04, 08, 09, 10, 11, 12, 13.
+- NOT approved: 05, 06, 07 (q2 agent) and 14, 15 (q6 agent). Both agents were cut off by the usage limit before their final check; the code was only grepped for network/shell calls (none found). Stills seen small: they look very good.
+- Frames rendered: 01 all (104, checked, clean: commit 7d4c712a on claude/frames-a), 12 second half (5f1e4673 on claude/frames-c), 08 first half (4e51c33c on claude/frames-c). Asked for, no report seen yet: see "Still running".
+- Sound: `D/sfx.json`, `D/sfx/`, `D/mix.wav` is gitignored: make it again. Levels checked by numbers only, times not yet checked against the finished shots.
 ## Next step
-1. Fix the hook (`D/blender/shot01.py`, `W.flood`): behind the front edge the hill of things is a bare dotted dome (things too sparse: more of them on the first 25 m, bigger, cover the fill mesh; fill dots look like confetti: darker, larger patches); it should rise above the roofs like a wave (h about 9, steeper front, crest that curls), and the flood should look taller than me by far. My red shoe is hard to see. Then look at a, b, c and at frame 15, 30: `cd D/blender && RTHREADS=4 /opt/bpy/bin/python shot01.py -- a 36 8` (7 s a frame; writes `D/renders/shot01-a.jpg`).
-2. Look at each untested piece once (write a small `looktest.py`): dog front/side/run/sit, kid, Mrs. Cole, me from behind, living room, pile by day, lane by day and sunrise. Fix `world.py`.
-3. Write `D/CONTRACT.md`, `D/AGENT_BRIEF.md` (templates: `out/stolen-sun/`), `D/prompts.md` (from script.md "Shots" + words_by_shot.txt). Render hook c at 100 32, send it to the user as news, do not wait. Commit + push.
-4. 6 `shorts-render` agents in worktrees: q1 02-04 (builds bedroom, bathroom), q2 05-07, q3 08-09, q4 10-11 (builds Atlantis), q5 12-13, q6 14-15 (builds giant girl + toy box). Then review stills, merge.
-5. Render on the 8 helpers + this machine, `lead_pull.sh`, sound (`scripts/eleven.py sfx`, `blender/mix_sfx.py`), assemble, captions `CRF=20 STYLE=word`, checks, send `short_phone_subs.mp4` + upload text, one merge to main, archive helpers (ROBLOX.md "Build").
+1. New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`, `/opt/bpy/bin/python -m pip install pillow`. Pull frames: `bash scripts/lead_pull.sh lost-things` (in `.claude/skills/shorts-video`). It reads branch TIPS only; helpers merge with `-s ours`, so older frames can be missing from a tip: get those by commit: `git fetch origin claude/frames-a claude/frames-c`, then `git checkout <commit> -- <D>/renders/tmp/shotNN` and `git reset -q`.
+2. Send helpers 02 (frames 2-81), 03 (2-97), 04 (2-97): approved, not yet handed out. Message template: "Still running". First frame number is 2; frames = F x 2.
+3. Check 05, 06, 07, 14, 15: look at every still at full size, test an 8-frame strip and odd half frames (`cd D/blender && RTHREADS=2 /opt/bpy/bin/python shotNN.py -- <f> 36 8`), fix by yourself. Points to look at: 05 exactly nine umbrellas, ninth pops open @32, husband's hat wave @42; 06 the chain really passes things, clip readable; 07 Biscuit licks the cheek but the still hides both faces a bit; 14 girl's face is cut off at the top in the a still (the camera then rises, fine if so), light should open like the end of 13 (pink-gold, starry navy); 14 paws on the ground (`kit_q5.paws`); 15 last frames have things falling to loop into 01.
+4. Hand out 05 (98 frames), 06 (92), 07 (76), 14 (164), 15 (102) in slices of about 45 to free helpers and this machine.
+5. Pull, read EVERY contact sheet, look at a montage of the ODD frames of fast legs. Check sound times, `python3 blender/mix_sfx.py out/lost-things`, `python3 blender/assemble.py out/lost-things`, `CRF=20 STYLE=word python3 scripts/subtitles.py out/lost-things`. Checks (below), send `short_phone_subs.mp4` + upload text (end of `D/script.md`), one merge to main, archive helpers (`archive_session`).
 ## Waiting on the user
 Nothing, carry on.
 ## Decisions
-- The giant is a girl kneeling behind the hills at sunrise with a clear-front toy box in her lap (older videos had many giants): no hand from the sky, no nursery. The user was told and agreed. We are her lost toys; the box has a dog-shaped and a me-shaped spot.
-- Me = purple dressing gown, orange round glasses, ONE red sneaker (right), green striped sock (left). I have worn one shoe for 20 years because Biscuit ran off with the other; in 09 he drops a tiny red kid's shoe. Kid me sits on the same porch (bench `W.porch_chair`), shot 13 looks back at that bench.
-- Clue: the girl's giant green hair clip lies on the pile in shot 6; she wears its twin in 14.
-- Shot 11 is only 23 frames: one picture, three knocks, lamp swings.
-- Do not use the shadow-walked-out street; `world.py` borrows only its code.
+- Story and twist as in `D/CONTRACT.md` (girl kneels behind the hills, clear-front toy box; no hand from the sky, no nursery). The user was told and agreed.
+- 09: Biscuit gives the shoe into my open palm, not onto the ground (arms cannot reach): accepted. 10: I end in the road, the car sits in the cave under the city: accepted. 02: keys fall in view, on the rug: accepted.
+- No music (not asked).
 ## User rules said in this chat
 none new
 ## Files that matter
-- `.claude/skills/shorts-video/ROBLOX.md`, `HELPERS.md`, `RENDER.md`; `D/script.md`, `D/words_by_shot.txt`, `D/blender/world.py` (its docstring lists everything), `D/blender/shot01.py`
+- `.claude/skills/shorts-video/ROBLOX.md`, `HELPERS.md`; `D/AGENT_BRIEF.md`, `D/words_by_shot.txt`, `D/blender/world.py` (docstring), `kit_q1..6.py`
 ## Still running
-No renders, no scheduled tasks, no PRs. Eight idle helper sessions (reuse with `send_message`, name the slug `lost-things`, tell them to update to the newest session branch; each pushes to its own `claude/frames-<x>`):
-a session_01CmyU1qcpLCm4P8j4tJBirt · b session_01CmyU1pZrihiV6nrtVeCQKu · c session_01CmyU1pBWJSaAPf6gbqokzX · d session_01CmyU1nL5wHrsJLsT4hmkoK · e session_01CmyU1rGUWGZUL58yZBX5sL · f session_01CmyU1qadNcbTwF32BqiZzf · g session_01CmyU1prQdQgwNsm7f2yWep · h session_01CmyU1rKs9H7hSwuReTVcFR
-Not checked in this chat whether they still answer.
+No scheduled tasks, no PRs. The local build agents and their worktrees die with the old machine (all their work is merged). Eight helper sessions; each reported or will report to the OLD chat, so tell each the new session id with `send_message`. Jobs given:
+- a session_01CmyU1qcpLCm4P8j4tJBirt: 10 frames 2-44 · b session_01CmyU1pZrihiV6nrtVeCQKu: 12 2-51, then 08 56-109 · c session_01CmyU1pBWJSaAPf6gbqokzX: FREE · d session_01CmyU1nL5wHrsJLsT4hmkoK: 13 2-49, then 09 2-33 · e session_01CmyU1rGUWGZUL58yZBX5sL: 13 50-97, then 09 34-65 · f session_01CmyU1qadNcbTwF32BqiZzf: 10 45-87 · g session_01CmyU1prQdQgwNsm7f2yWep: 10 88-129 · h session_01CmyU1rKs9H7hSwuReTVcFR: 11 2-47
+- A usage limit hit about 06:00-07:40 UTC: some helpers may have stopped in the middle; ask each for its count. Rendered frames stay on their disk; the job is resumable.
+- Job text that works: "1. git fetch origin claude/dreamy-newton-9x7139, git checkout -B work FETCH_HEAD; HEAD must be <id> or newer. 2. cd .claude/skills/shorts-video, in the background, 2-hour timeout: PCT=75 SPP=16 bash scripts/render_slice.sh out/lost-things <NN> <lo> <hi>. 3. Check the files. 4. git add -f only those (and older lost-things frames still on disk), commit, git fetch origin claude/frames-X && git merge -s ours --allow-unrelated-histories --no-edit FETCH_HEAD, git push -u origin HEAD:claude/frames-X. 5. Report count + commit."
 ## Traps
-- New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`, `/opt/bpy/bin/python -m pip install pillow`, `pip install elevenlabs`.
-- Reading old `world.py` files, `blocky.py` or tool lists whole eats the context (this chat lost 100k that way): read docstrings and grep.
-- `eleven.py align ... | head` breaks before it writes shots.json: send it to a file.
-- Two mistakes from older videos: camera roll / fast legs can flip on half frames (use `.to_euler('XYZ', prev)`), look at a montage of the ODD frames. Stop jobs by task id, not `pkill -f`.
-- Repo is public: no private details. No `__pycache__` in commits.
+- `A.render_block` takes no half frames like 10.5; `kit_q1.block`, `kit_q3.render`, `kit_q4.render` do.
+- `W.Dog.run/walk` float: use `kit_q5.gallop`, `paws`. `W.living` window bars make a black square in the middle of the window (fix in kit_q1's report: move one 'wb' object -.004 in y; shot 11 shows a tiny one, accepted).
+- An agent worktree cannot `--ff-only` onto the session branch (main has an extra merge commit): use `git merge --no-edit`.
+- Reading big files, tool dumps and wide pictures eats context. Keep still montages to 4-6 pictures.
+- Stop jobs by task id, not `pkill -f`. Repo is public. No `__pycache__` in commits.
 ## How to check it works
-ROBLOX.md "Build" step 7: 1080x1920, length = voice, about -16 LUFS, no black / frozen / silent parts, 30-picture sheet with captions, no one-frame flicker.
+ROBLOX.md "Build" step 7: 1080x1920, length = voice (60.34 s, 1450 frames), about -16 LUFS, no black / frozen / silent parts, 30-picture sheet with captions, no one-frame flicker.
