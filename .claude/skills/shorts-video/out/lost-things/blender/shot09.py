@@ -21,7 +21,7 @@ OFFER = dict(la=(12, 6, 0), le=66, **RT); C(14, 1, 12, **dict(OFFER, le=60), hea
 C(21.4, 1, 13, **dict(OFFER, la=(8, 6, 0)), head=(16, -9, 0)); C(23, 1, 12, **OFFER, head=(18, -9, 0))
 UP = dict(la=(40, 0, 18), le=62, **RT); C(27, 1, 6, **UP, head=(16, -9, 4)); C(30, 1, 5, **dict(UP, la=(41, 0, 18)), head=(15, -9, 7)); C(34, 1, 5, **UP, head=(13, -9, 8))
 m.face(13, 'grin'); m.face(17, 'smile'); m.face(21, 'open'); m.set_face('smirk', 'eyes_wide', 'brow_worried', f=25.5); m.set_face('smile', 'eyes', 'brow_worried', f=28)
-m.gaze(1, .3, -.6); m.gaze(20, .2, -.8); m.gaze(24, .1, -.9); m.gaze(27, -.1, -.6)
+m.gaze(1, .3, -.6); m.gaze(12, .7, -.4); m.gaze(20, .85, -.5); m.gaze(24, .85, -.6); m.gaze(27, .8, -.2)
 # --- Biscuit: his jaw is solved to end right above my palm
 sh = W.red_shoe((0, 0, 0), (0, 0, 0), .86); sc = bpy.context.scene; sh.rotation_mode = 'QUATERNION'; PZ = 0; vu = bpy.context.view_layer.update
 PM = lambda: m.el['L'].matrix_world @ Matrix.Translation((0, -.455 * m.U, -.80 * m.U)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(math.radians(PZ), 4, 'Z')
@@ -32,9 +32,10 @@ for n in range(-60, 41, 2):
 nk = best[1]; D1 += Vector((P.x - best[2].x, P.y - best[2].y, 0)); print('dog miss', best, 'palm', P)
 
 sc.frame_set(30); vu(); PZ = max(range(-180, 180, 5), key=lambda a: (globals().__setitem__('PZ', a), (PM().to_3x3().normalized() @ Vector((0, -1, 0))).dot(Vector((.97, .2, 0))))[1]); print('PZ', PZ)   # side view of the shoe to the lens
-D0 = D1 + Vector((1.6, .30, 0)); d.walk(1, 12, D0, D1, 6.0, None, jaw=16); GIVE = dict(neck=(nk, 0, 0), head=(-nk * .5, 0, 0))
+D0 = D1 + Vector((1.6, .30, 0)); Q.trot(d, 1, 12, D0, D1); Q.grounded(d); GIVE = dict(neck=(nk, 0, 0), head=(-nk * .5, 0, 0))
 d.stand(14, D1, rz, jaw=16, neck=(4, 0, 0), head=(12, 0, 0)); d.stand(17, None, None, jaw=16, neck=(4, 0, 0), head=(12, 0, 5)); d.stand(19.3, None, None, jaw=16, **GIVE); d.stand(20.5, None, None, jaw=32, **GIVE); d.stand(21.6, None, None, jaw=14, neck=(nk * .3, 0, 0), head=(8, 0, 0), ears=(10, 10))
 S1 = D1 + Vector((.13, .02, 0)); d.stand(22.6, D1 + Vector((.1, .01, 0)), None, jaw=10, head=(14, 0, 0), dz=.01, ears=(18, 18)); d.sit(25, S1, -72, jaw=14, head=(16, 0, 0), ears=(24, 24)); d.sit(28, None, None, jaw=22, head=(20, 0, -7), ears=(12, 12)); d.sit(33, None, None, jaw=20, head=(20, 0, 8), ears=(16, 16))
+for f in (12.5, 13, 13.5, 23, 23.5, 24, 24.5): sc.frame_set(int(f), subframe=f % 1); Q.Q5.paws(d, f)        # no sinking between the poses
 d.wag(1, 34, 40, 2.4, 14); d.blink(9.3, 24.3)
 # --- the shoe: jaw -> my palm
 def jaw(f): sc.frame_set(int(f), subframe=f % 1); return JM()

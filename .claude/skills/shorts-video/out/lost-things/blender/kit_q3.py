@@ -6,7 +6,7 @@ POSES    Q.chin(c) both hands under the chin | Q.crouch(c, f, loc, rz, k) low on
 """
 import bpy, bmesh, math, random
 from mathutils import Vector, Matrix, noise
-import world as W
+import world as W, kit_q5 as Q5
 import toolkit as T, blocky as B, blocky_act as A
 rad, sm, M, two, put = W.rad, W.sm, W.M, W.two, W.put; N_ = W.N
 N_.PAL['golden'] = ('#3f8fe0', '#9fd0ee', '#ffe2a0', '#ffd08a', '#b8c4ee', .74, (5.0, (1.0, .80, .50)), 27, 47, ('#ffe0b0', 120, 1800, .45), 0, '#fff2d8', .95)
@@ -188,6 +188,18 @@ def crouch(c, f, loc, rz, k=1.0, lean=8, expr=None, **over):
     c.pelvis.location.z += dz
     if f is not None: c.key(f)
     if expr: c.face(f, expr)
+
+def trot(d, f0, f1, a, b, period=6.0, jaw=16, amp=26):
+    """Dog trot (diagonal legs together), the lowest paw always on the ground."""
+    a, b = Vector(a), Vector(b); v = b - a; rz = math.degrees(math.atan2(v.x, -v.y)); f = f0; s = math.sin; c = math.cos
+    while f <= f1 + 1e-6:
+        ph = (f - f0) / period * math.tau; d._at(a.lerp(b, (f - f0) / (f1 - f0)), rz)
+        d.pose((amp * s(ph), -amp * s(ph), -amp * s(ph), amp * s(ph)), (42 * max(0, c(ph)), 42 * max(0, -c(ph)), 42 * max(0, -c(ph)), 42 * max(0, c(ph))), (0, 0, 0), 0, (0, 0, 0), (10 + 3 * s(2 * ph), 0, 0), (8 + 8 * s(2 * ph), 8 + 8 * s(2 * ph)), jaw); d.key(f); Q5.paws(d, f, .015 * abs(s(ph))); f += .5
+def grounded(d):
+    """From now on every d.stand / d.sit key of this dog puts its lowest paw on the ground."""
+    for n in ('stand', 'sit'):
+        def wrap(f, *a, _o=getattr(d, n), **k): _o(f, *a, **k); Q5.paws(d, f)
+        setattr(d, n, wrap)
 
 def render(s, mode, KEYF, file):
     """A.render_block, plus several stills from one build: mode '3,7,a'."""

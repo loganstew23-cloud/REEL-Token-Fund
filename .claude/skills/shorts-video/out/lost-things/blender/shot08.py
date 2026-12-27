@@ -7,7 +7,7 @@ import world as W, kit_q3 as Q
 from mathutils import Vector
 import toolkit as T, blocky as B, blocky_act as A
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
-F = 54; KEYF = dict(a=6, b=39, c=52); sm = W.sm
+F = 54; KEYF = dict(a=3, b=39, c=52); sm = W.sm
 s = W.setup('seasons', spp, pct); T.anim_setup(F)
 W.lane(-8, 100, skip={(1, 0), (1, -1), (1, -2)}, lights=False)
 def path(f): t = sm(2, 53, f) * .8 + .2 * (f - 1) / (F - 1); return Vector((-2.9, -4.5, 2.1)).lerp(Vector((-1.0, -5.5, 2.95)), t), Vector((-5.15, .9, 1.65)).lerp(Vector((-5.55, 1.85, 3.0)), t), 23
@@ -31,7 +31,7 @@ Q.flowers([(TR[0] + .5 * math.cos(q), TR[1] + .5 * math.sin(q), .12) for q in [i
 Q.pumpkin((-5.70, -3.0, .84), 1.05, 28, 35.5); Q.pumpkin((-5.34, -2.85, .64), .8, 29, 36); Q.pumpkin((-7.0, -.75, .82), .9, 28.5, 36)
 # --- Biscuit runs off with my shoe
 d = W.Dog(); Z = lambda x, y: W.lz(y) + (.12 if x < -4 else 0)
-d.run(1, 6, (-4.5, -2.25, 0), (-3.3, -.3, 0), 5.0, Z, jaw=20); d.run(6.8, 26, (-3.2, .2, 0), (-3.0, 19.3, 0), 5.0, Z, jaw=20); d.run(26.5, 34, (-3.0, 19.55, 0), (-13, 19.55, 0), 5.0, Z, jaw=20); d.wag(1, 33, 30)
+Q.Q5.gallop(d, 1, 6, (-4.5, -2.25, 0), (-3.3, -.3, 0), 5.0, z=Z, jaw=20); Q.Q5.gallop(d, 6, 26, (-3.3, -.3, 0), (-3.0, 19.3, 0), 5.0, z=Z, jaw=20); Q.Q5.gallop(d, 26, 34, (-3.0, 19.3, 0), (-13, 19.6, 0), 5.0, z=Z, jaw=20); d.wag(1, 33, 30)
 W.red_shoe((0, -.13, -.004), (0, 0, 90), .85, d.jaw)
 # --- me, eight
 k = W.kid(shoe=False); DK = .82; y1 = 1.62
