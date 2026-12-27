@@ -27,7 +27,7 @@ Camera: one clear steady move per shot. Near / middle / far detail, strong colou
 Voice: Brian, deep, calm, no pitch change.
 
 ## Narration
-If everything you ever lost came back in one night, where would you put it? I never look for stuff. I just say, "It'll turn up." Well, Sunday at 3 a.m., four hundred socks turned up. My baby teeth were in the sink, and my old bike was ringing to get in. Next door, Mrs. Cole got back nine umbrellas and a husband. So the town made a pile, and by lunch it had snow on top. One thing wasn't going on any pile, though. Biscuit. He ran off when I was eight. I sat on the porch, waiting for him to turn up. Twenty years late, and he still had my shoe. But people lose bigger things than socks. By dark, Atlantis was blocking my driveway. Then somebody knocked on the roof. Everyone hid. Biscuit sniffed, wagged his tail, and ran straight for it. I could've waited on the porch again. Instead I ran, in one shoe. It was a girl, taller than the clouds, holding a toy box with two empty spots. One was dog-shaped. The other one fits me fine. Now she just needs somewhere to put the town. 
+If everything you ever lost came back in one night, where would you put it? I never look for stuff. I just say, "It'll turn up." Well, Sunday at 3 a.m., four hundred socks turned up. My baby teeth were in the sink, and my old bike was ringing to get in. Next door, Mrs. Cole got back nine umbrellas and a husband. So the town made a pile, and by lunch it had snow on top. One thing wasn't going on any pile. Biscuit. He ran off when I was eight. I sat on the porch, waiting for him to turn up. Twenty years late, and he still had my shoe. But people lose bigger things than socks. By dark, Atlantis was blocking my driveway. Then somebody knocked on the roof. Everyone hid. Biscuit wagged his tail, and ran straight for it. I could've waited on the porch again. I ran, in one shoe. It was a girl, taller than the clouds, holding a toy box with two empty spots. One was dog-shaped. The other one fits me fine. Now she needs somewhere to put the town. 
 
 ## Voice script
 [calm, curious] If everything you ever lost came back in one night, where would you put it?
@@ -36,15 +36,15 @@ If everything you ever lost came back in one night, where would you put it? I ne
 [casual] My baby teeth were in the sink, and my old bike was ringing to get in.
 [dry] Next door, Mrs. Cole got back nine umbrellas and a husband.
 [calm] So the town made a pile, and by lunch it had snow on top.
-[soft] One thing wasn't going on any pile, though. Biscuit.
+[soft] One thing wasn't going on any pile. Biscuit.
 [quiet] He ran off when I was eight. I sat on the porch, waiting for him to turn up.
 [soft] Twenty years late, and he still had my shoe.
 [dry] But people lose bigger things than socks. By dark, Atlantis was blocking my driveway.
 [quiet] Then somebody knocked on the roof.
-[casual] Everyone hid. Biscuit sniffed, wagged his tail, and ran straight for it.
-[quiet] I could've waited on the porch again. Instead I ran, in one shoe.
+[casual] Everyone hid. Biscuit wagged his tail, and ran straight for it.
+[quiet] I could've waited on the porch again. I ran, in one shoe.
 [calm, a little amazed] It was a girl, taller than the clouds, holding a toy box with two empty spots. One was dog-shaped.
-[soft, dry] The other one fits me fine. Now she just needs somewhere to put the town.
+[soft, dry] The other one fits me fine. Now she needs somewhere to put the town.
 
 ## Upload
 Title: If Everything You Ever Lost Came Back in One Night, Where Would You Put It?
