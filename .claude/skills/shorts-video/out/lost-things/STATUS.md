@@ -5,3 +5,4 @@
 - Sound: sfx.json + sfx/ + mix.wav (made again with `blender/mix_sfx.py`) done, peaks checked; re-check times against the finished shots.
 - Shot 01: 104 frames rendered (on claude/frames-a), checked. Shots 12, 13 merged and approved; rendering: 12 = helper b (frames 2-51) + c (52-101), 13 = d (2-49) + e (50-97). Frame numbers start at 2.
 - Build agents still out: q1 (02-04), q2 (05-07), q3 (08-09), q4 (10-11), q6 (14-15), each in `.claude/worktrees/agent-*` on branch `worktree-agent-*`.
+- Shots 10, 11 merged, approved; rendering: 10 = a (2-44), f (45-87), g (88-129); 11 = h (2-47). Shot 12 second half done on claude/frames-c (pull it).
