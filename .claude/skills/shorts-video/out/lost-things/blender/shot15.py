@@ -27,9 +27,9 @@ for f in [1] + list(range(5, F + 5, 2)):
 g.face(1, 'smile'); g.face(25, 'open'); g.set_face('flat', 'eyes', 'brow_smirk', f=36); g.gaze(1, 0, -.5); g.gaze(24, 0, -.3); g.gaze(27, .55, .0); g.gaze(33, .55, .0); g.gaze(35.5, -.7, .0); g.gaze(42, -.7, .0); g.gaze(45, 0, -.8)
 # the first lost things slide off the front edge and fall toward the lens
 r = random.Random(11)
-for k in range(42):
+for k in range(58):
     kd = r.choice(['sock', 'sock', 'shoe', 'teddy', 'ball', 'umbrella', 'case', 'duck', 'cap', 'boot', 'book', 'guitar', 'bike', 'hat', 'glove']); q = W.item(kd, (0, 0, 0), (0, 0, 0), 1.6 * W.ENL.get(kd, 1), r.randrange(9)); q.rotation_mode = 'XYZ'
-    f0 = 31 + 15 * (k / 42) + r.uniform(0, 2); lo = Vector((r.choice((-1, 1)) * r.uniform(2.8, 9.5), -10.5 * SC, .35)); sp = [r.uniform(-.5, .5) for _ in range(3)]; a0 = r.uniform(0, 6); v = Vector((r.uniform(-.12, .12), -r.uniform(.8, 1.3), r.uniform(-.05, .06)))
+    f0 = 31 + 18.5 * (k / 58) + r.uniform(0, 2); lo = Vector((r.choice((-1, 1)) * r.uniform(2.8, 9.5), -10.5 * SC, .35)); sp = [r.uniform(-.5, .5) for _ in range(3)]; a0 = r.uniform(0, 6); v = Vector((r.uniform(-.12, .12), -r.uniform(.8, 1.3), r.uniform(-.05, .06)))
     for f in range(-1, F + 5):
         t = max(0, f - f0); p = st(min(f, f0)) @ (lo - Vector((0, -2.2 * (1 - sm(f0 - 5, f0, f)), 0))) + v * t + Vector((0, 0, -.15 * t * t))
         q.location = p; q.rotation_euler = (sp[0] * t, sp[1] * t, a0 + sp[2] * t); q.keyframe_insert('location', frame=f); q.keyframe_insert('rotation_euler', frame=f)

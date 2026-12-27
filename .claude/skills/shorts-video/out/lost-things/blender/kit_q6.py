@@ -81,7 +81,7 @@ def hands_to(c, f, L, R, y=30.0, P=-6.0, lean=8, head=(0, 0, 0), x=0.0, twist=0,
 # ==================================================================================== THE TOY BOX
 BW, BH, BD = 20.0, 5.6, 3.0; FELT, BACK = .70, 1.90     # y of the felt front, y of the slot floor
 def felt(name, c1, c2):
-    g = V.mk(name); a = g.noise(g.tc.outputs['Object'], 26, 4); b = g.noise(g.tc.outputs['Object'], 1.1, 3); g.L.new(g.mix(g.rng(g.math('ADD', g.math('MULTIPLY', a, .35), g.math('MULTIPLY', b, .65)), .36, .64), c1, c2), g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = 1.0; g.p.inputs['Specular IOR Level'].default_value = .05
+    g = V.mk(name); a = g.noise(g.tc.outputs['Object'], 26, 1.5); b = g.noise(g.tc.outputs['Object'], 1.1, 1.5); g.L.new(g.mix(g.rng(g.math('ADD', g.math('MULTIPLY', a, .35), g.math('MULTIPLY', b, .65)), .36, .64), c1, c2), g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = 1.0; g.p.inputs['Specular IOR Level'].default_value = .05
     bu = g.N.new('ShaderNodeBump'); bu.inputs['Distance'].default_value = .02; bu.inputs['Strength'].default_value = .5; g.L.new(a, bu.inputs['Height']); g.L.new(bu.outputs[0], g.p.inputs['Normal']); g.p.inputs['Sheen Weight'].default_value = .3; T.add_haze(g.N, g.L, g.p); return g.m
 def glass_mat():
     g = V.mk('BoxGlass'); tr = g.N.new('ShaderNodeBsdfTransparent'); gl = g.N.new('ShaderNodeEmission'); P = g.xyz(g.tc.outputs['Object']); d = g.math('ADD', P['X'], g.math('MULTIPLY', P['Z'], .55)); w = g.math('FRACT', g.math('DIVIDE', d, 6.3)); s1 = g.math('MULTIPLY', g.rng(w, .10, .13), g.rng(w, .26, .23)); s2 = g.math('MULTIPLY', g.rng(w, .30, .315), g.rng(w, .36, .345))
@@ -118,10 +118,16 @@ def setup(spp=16, pct=100):
 def lights(front=3.1, back=6.0):
     sun = W.H['sun']; sun.rotation_euler = (rad(90 - 24), 0, rad(180 + 34)); sun.data.energy = back; sun.data.color = B.lin('#ffcf8a')
     s2 = T.sun(elev=30, azim=-24, energy=front, color=B.lin('#ffe0c8'), angle=6); s2.name = 'FillSun'; return sun, s2
-def halo(loc, r=60, k=1.0):
-    g = V.mk('Halo'); P = g.xyz(g.tc.outputs['Object']); d = g.math('SQRT', g.math('ADD', g.math('POWER', P['X'], 2), g.math('POWER', P['Y'], 2))); a = g.math('POWER', g.rng(d, 1.0, .0), 1.6); tr = g.N.new('ShaderNodeBsdfTransparent'); em = g.N.new('ShaderNodeEmission'); g.L.new(g.ramp(d, [(0, '#fff6d0'), (.35, '#ffd890'), (1, '#ffa86a')]), em.inputs[0]); em.inputs[1].default_value = T.gain() * 1.15; ms = g.N.new('ShaderNodeMixShader'); lp = g.N.new('ShaderNodeLightPath')
+def dawn(f0, f1, F, fill, low):
+    """Opens in the light of shot 13 (navy sky with stars, pink-gold glow low behind) and brightens to sunrise between keys f0 and f1."""
+    W.H['key'] = ((6.0, B.lin('#ffcf8a')), (4.2, B.lin('#ff9a8a')))
+    for f in list(range(1, int(f1) + 3, 2)) + [F + 4]:
+        n = 1 - sm(f0, f1, f); W.state(f, n, None, .4 + .6 * n); fill.data.energy = 3.1 - 1.5 * n; fill.data.color = [a * (1 - n) + b * n for a, b in zip(B.lin('#ffe0c8'), B.lin('#c0b0ff'))]
+        fill.data.keyframe_insert('energy', frame=f); fill.data.keyframe_insert('color', frame=f); k = low.data.materials[0].node_tree.nodes['K'].outputs[0]; k.default_value = .25 + .75 * n; k.keyframe_insert('default_value', frame=f)
+def halo(loc, r=60, k=1.0, name='Halo', cols=('#fff6d0', '#ffd890', '#ffa86a')):
+    g = V.mk(name); k = g.val('K', k); P = g.xyz(g.tc.outputs['Object']); d = g.math('SQRT', g.math('ADD', g.math('POWER', P['X'], 2), g.math('POWER', P['Y'], 2))); a = g.math('POWER', g.rng(d, 1.0, .0), 1.6); tr = g.N.new('ShaderNodeBsdfTransparent'); em = g.N.new('ShaderNodeEmission'); g.L.new(g.ramp(d, [(0, cols[0]), (.35, cols[1]), (1, cols[2])]), em.inputs[0]); em.inputs[1].default_value = T.gain() * 1.15; ms = g.N.new('ShaderNodeMixShader'); lp = g.N.new('ShaderNodeLightPath')
     g.L.new(g.math('MULTIPLY', g.math('MULTIPLY', a, k), lp.outputs['Is Camera Ray']), ms.inputs[0]); g.L.new(tr.outputs[0], ms.inputs[1]); g.L.new(em.outputs[0], ms.inputs[2]); g.L.new(ms.outputs[0], g.N['Material Output'].inputs['Surface'])
-    bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=1.0); o = T.mesh_obj('Halo', bm, g.m); o.location = loc; o.scale = (r, r, r); o.rotation_euler = (rad(90), 0, 0); o.visible_shadow = False; return o
+    bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=1.0); o = T.mesh_obj(name, bm, g.m); o.location = loc; o.scale = (r, r, r); o.rotation_euler = (rad(90), 0, 0); o.visible_shadow = False; return o
 def tuft():
     def mk_():
         bm = bmesh.new(); r = random.Random(4)

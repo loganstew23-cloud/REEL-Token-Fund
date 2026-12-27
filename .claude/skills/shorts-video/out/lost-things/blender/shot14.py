@@ -5,11 +5,12 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as W, bpy
 from mathutils import Vector
-import toolkit as T, blocky as B, blocky_act as A, kit_q6 as Q
+import toolkit as T, blocky as B, blocky_act as A, kit_q6 as Q, kit_q5 as Q5
 a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; pct = int(a[1]) if len(a) > 1 else 40; spp = int(a[2]) if len(a) > 2 else 12
 F = 82; KEYF = dict(a=6, b=26, c=79); sm = W.sm
-s = Q.setup(spp, pct); T.anim_setup(F); Q.lights()
+s = Q.setup(spp, pct); T.anim_setup(F); _, fill = Q.lights()
 Q.hilltop(ledge=9.6, keep=lambda x, y: abs(x) > (3.4 if y > 3 else 2.3 if y > -2 else 1.6)); g = Q.girl(); bx = Q.box((0, 9, -2)); Q.halo((0, 400, 330), 260, .9)
+low = Q.halo((0, 460, 60), 460, 1.0, 'HaloLow', ('#ffe08a', '#ff9a6a', '#ff5f9a')); low.scale.y = 330; Q.dawn(3, 30, F, fill, low)
 # clouds at her shoulders, drifting
 for k, (x, y, z, sz) in enumerate(((-30, 31, 29, 13), (31, 33, 27, 13), (-20, 22, 17, 8.5), (21, 23, 19, 8.5), (-70, 95, 34, 18), (68, 100, 30, 18), (-34, 130, 42, 17), (40, 140, 46, 18), (-120, 190, 58, 30), (125, 200, 60, 30), (-60, 260, 70, 28), (75, 270, 66, 28))):
     e = Q.cloud((x, y, z), sz, k); d = (1 if x < 0 else -1) * .03 * sz
@@ -33,10 +34,10 @@ m.face(1, 'open'); m.face(60, 'smile')
 A.walk(m, 53, 68, (X, Y, 0), (-1.42, 7.8, 0), 8, 184, over=lambda f: dict(head=(2, -8, 0)))
 for f, k in ((70, 0), (74, 1), (86, 1)): A.plant(m, f, (-1.42, 7.8, 0), 186 - 40 * k, 'stand', None, head=(4, -20, 5 * k), la=(6, 8), ra=(6, 8))
 d = W.Dog('biscuit', (.75, 2, 0), 180)
-d.walk(1, 8, (.75, Y - 1.5, 0), (.75, Y - .2, 0), 6)
-for f in (10, 40, 51): d.sit(f, (.75, Y - .2, 0), 180, head=(8 + 22 * sm(9, 15, f) * sm(51, 42, f), 0, 0))
-d.run(53, 66, (.75, Y - .2, 0), (1.33, 7.75, 0), 5); r0 = d.rz
-d.sit(71, (1.38, 7.95, 0), r0 + (270 - r0 + 180) % 360 - 180); d.sit(75, (1.38, 7.95, 0), d.rz, head=(2, 0, 0)); d.sit(86, (1.38, 7.95, 0), d.rz, head=(8, 0, 6)); d.wag(1, F + 4)
+Q5.gallop(d, 1, 8, (.75, Y - 1.5, 0), (.75, Y - .2, 0), 5, .03, 26, 8)
+for f in (10, 40, 51): d.sit(f, (.75, Y - .2, 0), 180, head=(8 + 22 * sm(9, 15, f) * sm(51, 42, f), 0, 0)); Q5.paws(d, f)
+Q5.gallop(d, 53, 66, (.75, Y - .2, 0), (1.33, 7.75, 0), 5, .07, 36, 14); r0 = d.rz
+d.sit(71, (1.38, 7.95, 0), r0 + (270 - r0 + 180) % 360 - 180); Q5.paws(d, 71); d.sit(75, (1.38, 7.95, 0), d.rz, head=(2, 0, 0)); Q5.paws(d, 75); d.sit(86, (1.38, 7.95, 0), d.rz, head=(8, 0, 6)); Q5.paws(d, 86); d.wag(1, F + 4)
 W.face_light((.3, 5.6, 2.9), 90, '#ffe2c0', .8)
 def path(f):
     up = sm(2, 24, f); dn = sm(36, 66, f); go = .12 * f / F + .88 * sm(42, 81, f)
