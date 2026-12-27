@@ -1,0 +1,16 @@
+# Contract: Lost Things (Roblox style, dry and calm, warm heart, eerie-sweet twist)
+- 9:16, keys in 12 fps units, rendered at 24 fps. `W.setup` first, `T.anim_setup(F)`, `W.finish()` (NOT B.finish), `A.render_block(...)` last. F per shot = prompts.md.
+- PLACE: the steep lane of bright narrow wooden row houses with porches (`W.lane`). Never the shadow-walked-out street, a beach, a tower city, a nursery, a hand from the sky.
+- NO words or letters on screen; numbers only (3:00). Never a grey, muddy or empty frame: 4+ strong colours, near + middle + far detail, sharp. Motion blur OFF, no depth of field.
+- One big size contrast per shot (tiny me against something huge) wherever the story allows.
+- Camera: ONE clear steady move per shot, easy to notice, never fast. No spins, whip-pans, roll, shake.
+- Every verb is really acted, landing on its word frame. Hands hold props, feet on the ground.
+- ME `W.me()`: purple dressing gown, orange round glasses, ONE red sneaker (right), green striped sock (left), in every shot except 8. I am lazy and unbothered at first, soft from shot 7 on.
+- KID `W.kid()`: only in shot 8, same porch bench (`W.porch_chair`, my yellow house, y 0, left row). Both feet: `shoe=False` (Biscuit has the left shoe).
+- BISCUIT `W.Dog()`: small caramel dog, red collar. Not seen before shot 7 (shot 8: only running away at the very start). Always tail wagging when near me.
+- MRS. COLE `W.cole()`: pink house at y 7.8, left row. Her husband: `W.folk`-like man in an old brown travel suit, hat and moustache, suitcase.
+- CLUES, never pointed at: my one shoe (from shot 1) | the bench on the porch (8, 13) | the giant green daisy hair clip `W.hair_clip` lies on the pile (6), its twin is in the girl's hair (14, 15) | the tiny red shoe `W.red_shoe` (9; still in my hand or gown pocket is not needed later).
+- THE GIRL (built in q6's kit): colossal blocky girl of about 7, warm brown skin, two black puffs of hair, green daisy clip, yellow dungarees over a coral striped shirt, kind curious face. She kneels behind the hills; clouds at her shoulders. Never scary, never a hand alone from the sky.
+- THE BOX (q6): wooden toy box with a clear front and coloured corners; inside shaped felt slots: one dog-shaped, one me-shaped.
+- LOOK PER SHOT: 1, 3 (outside), 5, 12, 13 'night' | 2 'morning' (`W.living()`) | 3, 4 'indoor' | 6, 7 'day' | 8 'day', golden, seasons | 9 same place and light as 7, a bit later, warmer | 10 'evening' into 'night' | 11 'indoor' (`W.living(night=True)`) | 12 'night' (warm windows go dark house by house) | 13 'night' turning to the first pink light | 14, 15 'sunrise'.
+- The lane after shot 5 always has lost things on it: `W.scatter`, heaps at the kerbs; the mountain (`W.pile((0, 112, 4), 52, 80, n=1500, s=6.5, face=-90)` with `W.lane(-24, 62, far=False, trees=False)`) stands at the top of the lane in 6, 7, 9, 10, 12, 13.
