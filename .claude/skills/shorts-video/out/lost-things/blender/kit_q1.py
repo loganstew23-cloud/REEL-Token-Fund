@@ -108,11 +108,11 @@ def bed():
     for n, sz, l, m, b in (('fr', (2.35, 1.66, .20), (0, 0, .27), Wd, .03), ('mt', (2.24, 1.60, .26), (0, 0, .45), Wh, .08), ('hb', (.10, 1.78, 1.15), (-1.19, 0, .60), Wd, .05), ('fb', (.10, 1.74, .62), (1.19, 0, .36), Wd, .04)): B.rbox('bd' + n, sz, l, m, e, b)
     [T.sphere('bk', .075, (x, y, z), M('Brass', '#ffc24a', .25, .7), seg=16, ring=10).__setattr__('parent', e) for x, z in ((-1.19, 1.22), (1.19, .72)) for y in (-.82, .82)]; [T.box('bl', (.10, .10, .30), (x, y, .12), Wd).__setattr__('parent', e) for x in (-1.16, 1.16) for y in (-.78, .78)]
     B.rbox('pw', (.46, .92, .17), (-.88, 0, .60), M('Pillow', '#bfe6ff', .9), e, .075); return e
-def quilt(parent, px, th=.36):
+def quilt(parent, px, th=.395):
     """Patchwork quilt over a lying body (pelvis at x = px, body top th over the mattress). Shape key 'sit' pulls the chest part down to the lap. Returns the object."""
     X0, X1, Y = px - .50, 1.13, .90; nx, ny = 48, 44; cols = [M(f'Qu{i}', c, .92) for i, c in enumerate(('#ffd23f', '#ff6a5a', '#fff2dc', '#38b88a', '#ff9ac0', '#3f8fe0'))]; bm = bmesh.new(); L = bm.verts.layers.float_vector.new('sit'); g_ = []
     def z(x, y):
-        ay = abs(y); w = .70 if x < px + .10 else lerp(.70, .42, sm(px + .1, px + .35, x)); h = th * (sm(w + .12, w - .06, ay)) * sm(1.02, .86, x); h = max(h, .045) + .012 * noise.noise(Vector((x * 5, y * 5, 2))); return .58 + h if ay < .80 else .58 + h - .30 * sm(.80, .90, ay)
+        ay = abs(y); w = .75 if x < px + .16 else lerp(.75, .42, sm(px + .16, px + .42, x)); h = th * (sm(w + .07, w - .02, ay)) * sm(1.02, .86, x); h = max(h, .045) + .012 * noise.noise(Vector((x * 5, y * 5, 2))); return .58 + h if ay < .80 else .58 + h - .30 * sm(.80, .90, ay)
     for i in range(nx + 1):
         row = []
         for j in range(ny + 1):
@@ -140,15 +140,15 @@ class Sea:
     """Flood of socks through the window. h(x, y, f) = its height; level(f) = the flat part."""
     def __init__(s, F, f0=27.5, top=1.42, f1=44.0): s.F, s.f0, s.f1, s.top = F, f0, f1, top
     def level(s, f): return s.top * sm(s.f0 + .3, s.f1 + 3, f) if f > s.f0 else 0
-    def h(s, x, y, f):
-        d = math.hypot(x - WX, y - 1.9); fr = .62 * (f - s.f0 - 1.0); m = sm(fr + .5, fr - .9, d)
+    def h(s, x, y, f, lag=0):
+        d = math.hypot(x - WX, y - 1.9); fr = .62 * (f - s.f0 - 1.0); m = sm(fr + .5, fr - .9, d + lag)
         if m <= 0: return -.12
         return (s.level(f) + .16 * m + (.42 * math.exp(-d * d / .9) + .10 * math.exp(-(d - fr) ** 2 / .5)) * sm(s.f0 + 1, s.f0 + 6, f)) * m - .12 * (1 - m) + .05 * m * (noise.noise(Vector((x * 1.3, y * 1.3, f * .09))) + .7 * math.sin(x * 1.7 + y * 1.1 + f * .35) * .5)
     def build(s, n=1000, seed=2, y0=-4.4):
         nx, ny = 34, 44; bm = bmesh.new(); P = [(-RW + 2 * RW * i / nx, y0 + (BY - y0) * j / ny) for i in range(nx + 1) for j in range(ny + 1)]; vs = [bm.verts.new((x, y, -.2)) for x, y in P]; [bm.faces.new((vs[i * (ny + 1) + j], vs[(i + 1) * (ny + 1) + j], vs[(i + 1) * (ny + 1) + j + 1], vs[i * (ny + 1) + j + 1])) for i in range(nx) for j in range(ny)]
         o = T.mesh_obj('SockSea', bm, sock_fill(), True); o.shape_key_add(name='Basis'); fs = [s.f0] + [f for f in range(28, s.F + 6, 2)]
         for q, f in enumerate(fs):
-            sk = o.shape_key_add(name=f'k{q}'); sk.value = 0; [setattr(sk.data[i], 'co', (x, y, s.h(x, y, f) - .07)) for i, (x, y) in enumerate(P)]
+            sk = o.shape_key_add(name=f'k{q}'); sk.value = 0; [setattr(sk.data[i], 'co', (x, y, s.h(x, y, f, 2.2 * sm(40, 34, f)) - .07)) for i, (x, y) in enumerate(P)]
             for g, v in ((q - 1, 0), (q, 1), (q + 1, 0)):
                 if 0 <= g < len(fs): sk.value = v; sk.keyframe_insert('value', frame=fs[g])
         s.lin = o.data.shape_keys; r = random.Random(seed); s.socks = []
@@ -160,7 +160,7 @@ class Sea:
             def at(f):
                 if f <= te: t = f - te; p = b + (b - a) * (t / 2.5); return p, 1.0, t
                 if f < te + ld: t = (f - te) / ld; z1 = max(0, s.h(lx, ly, te + ld)); p = Vector((lerp(b.x, lx, t), lerp(b.y, ly, t), b.z + .25 * t - (b.z + .25 - z1) * t * t)); return p, 1 - .4 * t, f - te
-                t = min(1, (f - te - ld) / dur); t = 1 - (1 - t) ** 1.6; x, y = lerp(lx, tx, t), lerp(ly, ty, t); return Vector((x, y, max(.0, s.h(x, y, f)) + up)), .6 * (1 - t), f - te
+                t = min(1, (f - te - ld) / dur); t = 1 - (1 - t) ** 1.6; x, y = lerp(lx, tx, t), lerp(ly, ty, t); dk = .30 * sm(1.42, 1.22, abs(x + .02)) * sm(-.16, .06, y) * sm(1.86, 1.66, y) * sm(36, 33, f); return Vector((x, y, max(.0, s.h(x, y, f)) + up - dk)), .6 * (1 - t), f - te   # dk: nothing pokes through the bed rails before it floats
             ks = [te - 2.5, te, te + 1.3, te + ld]; f = te + ld
             while f < s.F + 5: f += 2 if f < te + ld + dur else 3; ks.append(f)
             for f in ks: p, w, t = at(f); q.location = p; q.rotation_euler = (tl[0] + sp[0] * w * 1.6 * math.cos(t * .5), tl[1] + sp[1] * w * 1.6 * math.sin(t * .6), yaw + sp[2] * min(t, 14) * .12); q.keyframe_insert('location', frame=f); q.keyframe_insert('rotation_euler', frame=f)
@@ -177,21 +177,25 @@ def tiles(name, a, b, grout, size=.2, axes='XZ'):
     g = mk(name); P = g.xyz(g.g.outputs['Position']); u, v = (g.math('DIVIDE', P[k_], size) for k_ in axes); e = lambda q: g.math('GREATER_THAN', g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', q), .5)), .465); c = g.N.new('ShaderNodeCombineXYZ'); g.L.new(g.math('FLOOR', u), c.inputs[0]); g.L.new(g.math('FLOOR', v), c.inputs[1]); w = g.N.new('ShaderNodeTexWhiteNoise'); g.L.new(c.outputs[0], w.inputs['Vector'])
     gr = g.math('MAXIMUM', e(u), e(v)); g.L.new(g.mix(gr, g.mix(w.outputs['Value'], a, b), grout), g.p.inputs['Base Color']); g.p.inputs['Roughness'].default_value = .22; T.add_haze(g.N, g.L, g.p); return g.m
 def tooth(k=0):
-    """Tiny cute blocky milk tooth, crown up, two stubby feet. About .09 m."""
+    """Cute blocky milk tooth, crown up (+Z), two pointed roots down, origin in the middle. About .13 m tall."""
     def mk_():
-        m = M('Tooth%d' % (k % 2), ('#fffdf4', '#fff4dc')[k % 2], .18); w = (.078, .066, .072)[k % 3]; o = [B.rbox('a', (w, w * .86, .060), (0, 0, .062), m, None, .020)] + [B.rbox('b', (w * .40, w * .66, .045), (s_ * w * .27, 0, .022), m, None, .012) for s_ in (-1, 1)]
-        return o + ([B.rbox('c', (w * .40, w * .70, .03), (s_ * w * .25, 0, .092), m, None, .012) for s_ in (-1, 1)] if k % 3 else [])
+        m = M('Tooth%d' % (k % 2), ('#ffffff', '#fbfdff')[k % 2], .16, emit=.10); w = (.092, .080, .086)[k % 3]; o = [B.rbox('a', (w, w * .74, .058), (0, 0, .028), m, None, .022)]; [o.append(T.cyl('b', .006, w * .20, .075, (s_ * w * .29, 0, -.030), m, seg=12, rot=(0, rad(9 * s_), 0))) for s_ in (-1, 1)]
+        return o + [B.rbox('c', (w * .44, w * .70, .034), (s_ * w * .24, 0, .054), m, None, .015) for s_ in (-1, 1)]
     return W._once(f'P_tooth{k % 6}', mk_)
 def sink():
     """Wooden vanity with a square white basin sunk in it (inside about .56 x .40, .15 deep), brass tap at the camera side."""
     x, y, z = SINK; Wh = M('SinkW', '#ffffff', .15); Wd = N_wood(); Br = M('Brass', '#ffc24a', .25, .7); a, b, t = .34, .25, .07
     B.rbox('vb', (1.36, .58, z - .22), (x, y, (z - .22) / 2), Wd, None, .03); [B.rbox('vd', (.60, .03, .52), (x + s_ * .33, y + .295, .36), M('VanDoor', '#ff9a5a', .6), None, .02) for s_ in (-1, 1)]
     for sz, l in (((.40, .74, .06), (x - a - .24, y, z - .03)), ((.40, .74, .06), (x + a + .24, y, z - .03)), ((2 * a + .12, .16, .06), (x, y - b - .13, z - .03)), ((2 * a + .12, .10, .06), (x, y + b + .09, z - .03))): B.rbox('vt', sz, l, M('CounterT', '#ffe9c8', .35), None, .012)
-    for sz, l in (((2 * a + t, t, .20), (x, y - b, z - .06)), ((2 * a + t, t, .20), (x, y + b, z - .06)), ((t, 2 * b + t, .199), (x - a, y, z - .06)), ((t, 2 * b + t, .199), (x + a, y, z - .06)), ((2 * a, 2 * b, .03), (x, y, z - .15))): B.rbox('vs', sz, l, Wh, None, .025)
+    for sz, l in (((2 * a + t, t, .20), (x, y - b, z - .06)), ((2 * a + t, t, .20), (x, y + b, z - .06)), ((t, 2 * b - t + .03, .192), (x - a + .003, y, z - .06)), ((t, 2 * b - t + .03, .192), (x + a - .003, y, z - .06)), ((2 * a, 2 * b, .03), (x, y, z - .15))): B.rbox('vs', sz, l, Wh, None, .025)
     T.cyl('dr', .035, .035, .012, (x, y, z - .132), Br, seg=18)
+    cx, cy = x + .54, y - .02; T.cyl('cu', .052, .062, .13, (cx, cy, z + .065), M('CupP', '#ff6a9a', .3), seg=20); T.cyl('cui', .055, .055, .004, (cx, cy, z + .130), M('CupIn', '#8a2a50', .8), seg=20)
+    for j, (dx, dy, c) in enumerate(((.05, .02, '#3fd06a'), (-.04, .03, '#ffd23f'))): a = Vector((cx, cy, z + .02)); b = Vector((cx + dx * 1.7, cy + dy * 1.7, z + .27)); T.tube('tb', [a, b], .011, M('Brush' + c, c, .3)); T.box('tbh', (.026, .034, .05), b, M('BrushH', '#ffffff', .6), rot=(0, dx * 3, 0))
+    B.rbox('sd', (.20, .10, .02), (x + .02, y - .325, z + .008), M('SoapD', '#2fb8b0', .3), None, .008); B.rbox('so', (.13, .07, .045), (x + .02, y - .325, z + .038), M('Soap', '#ffa8c8', .4), None, .02)
+    B.rbox('tp', (.20, .06, .035), (x - .36, y - .325, z + .018), M('Paste', '#ffffff', .3), None, .014, (0, 0, rad(14))); B.rbox('tps', (.10, .062, .037), (x - .37, y - .327, z + .018), M('PasteS', '#ff4a4a', .3), None, .012, (0, 0, rad(14))); T.cyl('tpc', .018, .018, .04, (x - .245, y - .296, z + .02), M('PasteC', '#3f8fe0', .3), seg=12, rot=(0, rad(90), rad(14)))
 def bathroom():
     """Teal tiled bathroom at night. Camera side y < -1.6 (where the mirror hangs), back wall y 1.75, x -2.2..2.35, ceiling 3.0. Returns dict(door=hinge empty)."""
-    x0, x1, h = -2.2, 2.35, 3.0; Wt = M('RowTrim', '#fffaf0', .5); Ti = tiles('BathT', '#2fb8b0', '#4fd0c4', '#d8fff4'); Ts = tiles('BathTS', '#2fb8b0', '#4fd0c4', '#d8fff4', .2, 'YZ'); Up = M('BathUp', '#ffd9a8', .8); d0, d1 = DX - DW / 2 - .08, DX + DW / 2 + .08; y = BBY + .08; zt = 1.6
+    x0, x1, h = -2.2, 2.35, 3.0; Wt = M('RowTrim', '#fffaf0', .5); Ti = tiles('BathT', '#24a6cc', '#45c2e0', '#d8fff4'); Ts = tiles('BathTS', '#24a6cc', '#45c2e0', '#d8fff4', .2, 'YZ'); Up = M('BathUp', '#ffd9a8', .8); d0, d1 = DX - DW / 2 - .08, DX + DW / 2 + .08; y = BBY + .08; zt = 1.6
     for a, b, z0, z1 in ((x0, d0, 0, h), (d1, x1, 0, h), (d0, d1, DH + .08, h)):
         if z0 < zt: T.box('w', (b - a, .16, zt - z0), ((a + b) / 2, y, (zt + z0) / 2), Ti)
         lo = max(z0, zt); T.box('w', (b - a, .15, h - lo), ((a + b) / 2, y, (h + lo) / 2), Up)
@@ -204,10 +208,11 @@ def bathroom():
     T.sphere('kn', .045, (-w + .045, -.085, 1.05), M('Brass', '#ffc24a', .25, .7), seg=14, ring=10).parent = e
     # bath tub behind me, shower curtain, towel, shelf, plant, mat, picture
     Wh = M('TubW', '#ffffff', .2); B.rbox('tb', (1.75, .74, .56), (-1.25, 1.33, .30), Wh, None, .12); B.rbox('tb2', (1.55, .56, .05), (-1.25, 1.33, .565), M('TubWater', '#8fe4ff', .08), None, .02); r = random.Random(5); [T.sphere('fo', r.uniform(.05, .12), (-1.25 + r.uniform(-.68, .68), 1.33 + r.uniform(-.18, .18), .60), M('Foam', '#ffffff', .6), seg=12, ring=8) for _ in range(26)]; W.item('duck', (-.75, 1.22, .66), (0, 0, 30), 1.7)
-    Sc = [two('ShowA', '#ffd23f', '#ffdc60', 3, .85), two('ShowB', '#fff6e4', '#ffffff', 3, .85)]; [B.rbox('sc', (.11, .09, 1.95), (-2.12 + j * .095, .95 + .03 * (j % 2), 1.42), Sc[j % 2], None, .04) for j in range(6)]; T.cyl('rod', .018, .018, 1.8, (-1.3, .95, 2.42), M('Brass', '#ffc24a', .25, .7), seg=10, rot=(0, rad(90), 0))
+    Sc = [two('ShowA', '#ffd23f', '#ffdc60', 3, .85), two('ShowB', '#fff6e4', '#ffffff', 3, .85)]; [B.rbox('sc', (.11, .09, 1.95), (-1.62 + j * .095, .95 + .03 * (j % 2), 1.42), Sc[j % 2], None, .04) for j in range(6)]; T.cyl('rod', .018, .018, 1.8, (-1.3, .95, 2.42), M('Brass', '#ffc24a', .25, .7), seg=10, rot=(0, rad(90), 0))
     T.cyl('tr', .014, .014, .60, (.40, BBY - .08, 1.38), M('Brass', '#ffc24a', .25, .7), seg=10, rot=(0, rad(90), 0)); B.rbox('tw', (.42, .05, .72), (.40, BBY - .08, 1.04), M('Towel', '#ff5a7a', .95), None, .02); [T.box('tws', (.424, .054, .05), (.40, BBY - .08, z), M('TowelS', '#fff6e4', .95)) for z in (.82, .90)]
     T.box('sh', (.80, .22, .05), (-.55, BBY - .10, 1.95), Wt); [T.cyl('bt', .045, .045, q, (-.85 + j * .14, BBY - .11, 1.975 + q / 2), W._c(j * 2 + 1, 'Bottle'), seg=14) for j, q in enumerate((.22, .15, .26, .18))]; W.N.potplant(-.28, BBY - .12, 1.97, .5, 2)
-    B.rbox('mat', (.95, .60, .04), (-.35, .15, .02), M('BathMat', '#ffb02e', .95), None, .02); B.rbox('dmat', (.95, .50, .04), (DX, BBY - .38, .02), M('DoorMat', '#8a5ae0', .95), None, .02)
+    B.rbox('mat', (1.0, .80, .014), (-.35, .20, .007), M('BathMat', '#ffb02e', .95), None, .02); B.rbox('dmat', (.95, .50, .04), (DX, BBY - .38, .02), M('DoorMat', '#8a5ae0', .95), None, .02)
+    bx, by = 1.18, .18; Wk = N_wood(); T.cyl('lb', .24, .29, .46, (bx, by, .23), W.N.wood('Wicker', '#e0a860', '#f0c080'), seg=20); [T.cyl('lbr', .30 - .012 * q, .30 - .012 * q, .035, (bx, by, .45 - .13 * q), Wk, seg=20) for q in range(3)]; [B.rbox('lt', (.24, .20, .12), (bx + x_, by + y_, .50), W._c(c_, 'Laundry'), None, .05, (.3, .2 * c_, c_)) for x_, y_, c_ in ((-.10, .04, 2), (.09, -.08, 7), (.08, .10, 5))]; W.item('sock', (bx - .14, by - .20, .50), (60, 0, 20), 1.3, 0)
     e2 = B.empty('BathLamp', (.35, .35, h)); T.cyl('lw', .012, .012, .28, (0, 0, -.14), M('LostBlack', '#2c2838', .4), seg=6).parent = e2; T.sphere('lb', .15, (0, 0, -.40), B.glow('BathGlobe', '#ffe4b0', 1.25), seg=24, ring=16).parent = e2
     return dict(door=e, lamp=e2)
 def yard():

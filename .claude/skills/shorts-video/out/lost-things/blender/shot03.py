@@ -22,7 +22,7 @@ for f, v in ((1, 0), (38.5, 0), (42.5, 1), (54, 1)): sk.value = v; sk.keyframe_i
 # ---- me
 m = W.me(); U = m.U; Q.wink(m, 1); m.root.parent = bed
 def pose(f, body, head, arms=None, expr=None):
-    m.sit_at((PX, 0, .59), 90, 'sit', None, None, body=(body, 0, 0), ll=(90 + body, 2), rl=(90 + body, 2), lk=0, rk=0, head=head, la=(0, 5), ra=(0, 5), le=6, re=6)
+    m.sit_at((PX, 0, .59), 90, 'sit', None, None, body=(body, 0, 0), ll=(90 + body, 2), rl=(90 + body, 2), lk=0, rk=0, head=head, la=(0, 0), ra=(0, 0), le=0, re=0)
     if arms:
         bpy.context.view_layer.update(); mw = bed.matrix_world
         for sd, x in (('L', 1), ('R', -1)): h, p = arms; Q.ik(m, sd, mw @ Vector((PX + h[0], x * h[1], .58 + h[2])), mw.to_3x3() @ Vector((p[0], x * p[1], p[2])))
@@ -56,7 +56,7 @@ for f in range(1, F + 6):
         w = sm(30, 36, f); t = sm(30, 48, f); X, Y = x + .10 * t, y + (.45 if o is lp else -.35) * t; z = max(.50, sea.h(X, Y, f) + dz); Q.k(o, f, (X, Y, z), (9 * w * math.sin(f * .55 + ph), 10 * w * math.sin(f * .45 + ph), (12 if o is ck else 0) + 14 * t))
 # ---- light: blue moon through the window, warm lamp, soft fills
 mo = BT.area('MoonIn', (Q.WX + .5, 3.6, 3.9), 300, 1.6, (.45, .60, 1.0)); mo.rotation_euler = (Vector((-.4, -.6, .4)) - mo.location).to_track_quat('-Z', 'Y').to_euler()
-W.light('FillB', (1.7, -1.6, 2.9), 135, '#8fa8ff', .8); W.light('FillW', (-1.7, -2.2, 2.6), 115, '#ffc08a', .7)
+W.light('FillB', (1.7, -1.6, 2.9), 135, '#8fa8ff', .8); W.light('FillW', (-1.7, -2.2, 2.6), 170, '#ffc08a', .7)
 fl = W.face_light((.0, 0, 0), 34, '#ffd8a8', .3); 
 for f in range(1, F + 6, 3): t = sm(28, 46, f); fl.location = Vector((-.75, -.75, 1.45)).lerp(Vector((.45, -1.35, 3.0)), t); fl.keyframe_insert('location', frame=f)
 def path(f): t = .25 * sm(0, 50, f) + .75 * sm(14, 50, f); return Vector((-1.10, -2.10, 1.22)).lerp(Vector((.46, -3.05, 3.02)), t), Vector((-1.10, .8, 1.02)).lerp(Vector((.24, .4, 2.40)), t), 26
