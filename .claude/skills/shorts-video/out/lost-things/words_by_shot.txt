@@ -1,0 +1,15 @@
+01 F52 If@2 everything@5 you@10 ever@13 lost@16 came@21 back@24 in@26 one@29 night,@32 where@41 would@43 you@44 put@46 it?@48
+02 F40 I@4 never@5 look@8 for@10 stuff.@12 I@21 just@22 say,@24 "It'll@31 turn@34 up."@37
+03 F48 Well,@4 Sunday@11 at@16 3:00@17 a.m.,@21 400@29 socks@37 turned@42 up.@45
+04 F48 My@3 baby@6 teeth@10 were@13 in@14 the@15 sink,@18 and@25 my@27 old@29 bike@31 was@34 ringing@37 to@40 get@41 in.@43
+05 F49 Next@4 door,@8 Mrs.@15 Cole@19 got@22 back@25 nine@29 umbrellas@32 and@40 a@41 husband.@42
+06 F46 So@4 the@5 town@7 made@11 a@13 pile,@14 and@23 by@25 lunch,@28 it@31 had@33 snow@36 on@39 top.@41
+07 F38 One@4 thing@6 wasn't@10 going@13 on@17 any@19 pile,@22 Biscuit.@31
+08 F54 He@3 ran@5 off@8 when@10 I@12 was@13 eight.@16 I@23 sat@25 on@27 the@28 porch,@30 waiting@38 for@41 him@42 to@44 turn@46 up.@49
+09 F32 20@2 years@5 late,@9 and@16 he@18 still@20 had@22 my@25 shoe.@27
+10 F64 But@4 people@6 lose@10 bigger@13 things@16 than@19 socks.@22 By@33 dark,@36 Atlantis@43 was@49 blocking@51 my@55 driveway.@57
+11 F23 Then@4 somebody@7 knocked@11 on@14 the@16 roof.@17
+12 F50 Everyone@4 hid.@9 Biscuit@18 wagged@23 his@26 tail@28 and@34 ran@36 straight@40 for@44 it.@46
+13 F48 I@3 could@5 have@6 waited@8 on@12 the@13 porch@14 again.@18 I@27 ran,@29 in@37 one@40 shoe.@43
+14 F82 It@4 was@5 a@7 girl,@10 taller@19 than@23 the@25 clouds,@26 holding@38 a@41 toy@43 box@46 with@50 two@52 empty@55 spots.@59 One@70 was@72 dog-shaped.@74
+15 F51 The@3 other@5 one@7 fits@9 me@12 fine.@14 Now@25 she@27 needs@29 somewhere@32 to@35 put@37 the@39 town.@40
