@@ -1,32 +1,38 @@
-# Handoff, 2026-12-26: NEW ROBLOX short, "If X happened, what else would happen?" (part 8 -> 9)
+# Handoff, 2026-12-27: Roblox short "Lost Things" (part 9 -> 10)
 ## Goal
-A new Roblox-style (blocky) Short. The user's last request, word for word: "Make a roblox video now of the if something happened, what else would happen format". The format = a title in the shape "If <one crazy thing> happened, <what would happen next / what would we do>?", with the chain of consequences as the story.
+Finish and send a ROBLOX-style Short: "If Everything You Ever Lost Came Back in One Night, Where Would You Put It?" User's messages in order, word for word: "Make a roblox video now of the if something happened, what else would happen format", "1" (picked idea 1), "Yes bro" (script approved, build it).
 ## Where it stands
-- New video: NOT STARTED. No idea, script or folder yet.
-- Dave Xbox (video before this): DONE, both versions sent to the user, merged to `main`. Its sound was measured, not heard; the user was asked to listen. If they report a bad sound: `out/dave-xbox/sfx.json` + `blender/mix_sfx.py`, but the mp4s and frames died with the old machine (frames can be pulled again with `scripts/lead_pull.sh dave-xbox` only until the helpers' branches are reused).
-- Branch `claude/dreamy-newton-9x7139`, all work pushed.
+Branch `claude/dreamy-newton-9x7139`, all pushed. Folder `.claude/skills/shorts-video/out/lost-things/` (= D). See `D/STATUS.md`.
+- Done: script, voice 60.34 s, shot timing (15 shots), world kit, hook shot script.
+- Seen: only shot 01 frame c at 36% / 8 spp. Everything else in `world.py` runs at import but was never looked at.
+- Not started: CONTRACT, AGENT_BRIEF, prompts, shots 02-15, sound effects, final renders.
 ## Next step
-1. Read `.claude/skills/shorts-video/ROBLOX.md`, then `SKILL.md`; look at `out/stolen-sun/` (quality bar) and the closest scripts in this format: `out/every-volcano/script.md`, `out/ocean-drained/script.md`, `out/stolen-sun/script.md`.
-2. Offer the user a short numbered list of ideas (about 8), each a title in this format + one line on the chain of consequences. Crazy, little heard of, new place, no fact needed. Say which one you would take. Then wait for the pick (ROBLOX.md, Story 1: the user picks).
-3. After the pick: script (about 60 s, 15 shots, 170-185 words, ROBLOX.md "Script" rules), user reads it and says "Build it"; hook picture; then build to the end without asking.
+1. Fix the hook (`D/blender/shot01.py`, `W.flood`): behind the front edge the hill of things is a bare dotted dome (things too sparse: more of them on the first 25 m, bigger, cover the fill mesh; fill dots look like confetti: darker, larger patches); it should rise above the roofs like a wave (h about 9, steeper front, crest that curls), and the flood should look taller than me by far. My red shoe is hard to see. Then look at a, b, c and at frame 15, 30: `cd D/blender && RTHREADS=4 /opt/bpy/bin/python shot01.py -- a 36 8` (7 s a frame; writes `D/renders/shot01-a.jpg`).
+2. Look at each untested piece once (write a small `looktest.py`): dog front/side/run/sit, kid, Mrs. Cole, me from behind, living room, pile by day, lane by day and sunrise. Fix `world.py`.
+3. Write `D/CONTRACT.md`, `D/AGENT_BRIEF.md` (templates: `out/stolen-sun/`), `D/prompts.md` (from script.md "Shots" + words_by_shot.txt). Render hook c at 100 32, send it to the user as news, do not wait. Commit + push.
+4. 6 `shorts-render` agents in worktrees: q1 02-04 (builds bedroom, bathroom), q2 05-07, q3 08-09, q4 10-11 (builds Atlantis), q5 12-13, q6 14-15 (builds giant girl + toy box). Then review stills, merge.
+5. Render on the 8 helpers + this machine, `lead_pull.sh`, sound (`scripts/eleven.py sfx`, `blender/mix_sfx.py`), assemble, captions `CRF=20 STYLE=word`, checks, send `short_phone_subs.mp4` + upload text, one merge to main, archive helpers (ROBLOX.md "Build").
 ## Waiting on the user
-Nothing yet: make the idea list first (step 2), then the pick is theirs.
+Nothing, carry on.
 ## Decisions
-- "What else would happen" = consequences that follow from each other (so / but), not a list of facts.
-- Used already, do not offer again: every volcano erupts, ocean drained, sun stolen, basement city, cow king of the sky, shadow left, fishing hook from the sky, sneezes make things bigger, glass sky / snow globe, taller every month, slide tester, never leave the boat; also in other styles: all `out/what-if-*` folders (black hole, cloud fell, earth stopped spinning, moon disappeared, giant ant, animals attack, loudest sound, fall through earth, neutron star, rain without air, whale, venus flytrap, mantis shrimp, everyone hunting you, everyone lost sense of self).
+- The giant is a girl kneeling behind the hills at sunrise with a clear-front toy box in her lap (older videos had many giants): no hand from the sky, no nursery. The user was told and agreed. We are her lost toys; the box has a dog-shaped and a me-shaped spot.
+- Me = purple dressing gown, orange round glasses, ONE red sneaker (right), green striped sock (left). I have worn one shoe for 20 years because Biscuit ran off with the other; in 09 he drops a tiny red kid's shoe. Kid me sits on the same porch (bench `W.porch_chair`), shot 13 looks back at that bench.
+- Clue: the girl's giant green hair clip lies on the pile in shot 6; she wears its twin in 14.
+- Shot 11 is only 23 frames: one picture, three knocks, lamp swings.
+- Do not use the shadow-walked-out street; `world.py` borrows only its code.
 ## User rules said in this chat
 none new
 ## Files that matter
-- `.claude/skills/shorts-video/ROBLOX.md` (recipe), `SKILL.md`, `HELPERS.md` + `RENDER.md` (6 build agents, 8 render helpers), `.claude/KNOWLEDGE.md`
-- `out/stolen-sun/CONTRACT.md` + `AGENT_BRIEF.md` = templates
+- `.claude/skills/shorts-video/ROBLOX.md`, `HELPERS.md`, `RENDER.md`; `D/script.md`, `D/words_by_shot.txt`, `D/blender/world.py` (its docstring lists everything), `D/blender/shot01.py`
 ## Still running
-No renders, no scheduled tasks for this work, no PRs. Eight IDLE helper sessions, kept on purpose: a chat many handoffs deep may be refused new sessions, so reuse them with `send_message` (tell them the new slug and to update to the newest session branch). Each pushes to its own `claude/frames-<x>`:
+No renders, no scheduled tasks, no PRs. Eight idle helper sessions (reuse with `send_message`, name the slug `lost-things`, tell them to update to the newest session branch; each pushes to its own `claude/frames-<x>`):
 a session_01CmyU1qcpLCm4P8j4tJBirt · b session_01CmyU1pZrihiV6nrtVeCQKu · c session_01CmyU1pBWJSaAPf6gbqokzX · d session_01CmyU1nL5wHrsJLsT4hmkoK · e session_01CmyU1rGUWGZUL58yZBX5sL · f session_01CmyU1qadNcbTwF32BqiZzf · g session_01CmyU1prQdQgwNsm7f2yWep · h session_01CmyU1rKs9H7hSwuReTVcFR
-Archive them after this video is delivered.
+Not checked in this chat whether they still answer.
 ## Traps
-- New machine needs `bash .claude/skills/shorts-video/scripts/setup_blender.sh` and `/opt/bpy/bin/python -m pip install pillow`.
-- One-frame flips on half frames: camera roll with `.to_euler()` needs the key before (`.to_euler('XYZ', prev)`); legs that kick high need quaternion keys. After each shot look at a montage of the ODD frames.
-- `pkill -f` / `pgrep -f` with a script name also hits the wrapper shell of a background command: stop jobs by task id.
-- Commit no `__pycache__`. The repo is public: no private details.
+- New machine: `bash .claude/skills/shorts-video/scripts/setup_blender.sh`, `/opt/bpy/bin/python -m pip install pillow`, `pip install elevenlabs`.
+- Reading old `world.py` files, `blocky.py` or tool lists whole eats the context (this chat lost 100k that way): read docstrings and grep.
+- `eleven.py align ... | head` breaks before it writes shots.json: send it to a file.
+- Two mistakes from older videos: camera roll / fast legs can flip on half frames (use `.to_euler('XYZ', prev)`), look at a montage of the ODD frames. Stop jobs by task id, not `pkill -f`.
+- Repo is public: no private details. No `__pycache__` in commits.
 ## How to check it works
 ROBLOX.md "Build" step 7: 1080x1920, length = voice, about -16 LUFS, no black / frozen / silent parts, 30-picture sheet with captions, no one-frame flicker.
