@@ -36,7 +36,7 @@ def leash_heap(F, a, floor=(40, -36)):
     x, y = floor; rope(F, a, (x, y, 2), 8, .9); F.tube([(x, y, 1.5), (x + 12, y + 4, 1.5), (x + 20, y - 6, 1.5), (x + 32, y - 2, 1.5)], .9, '#2f6fe0', 6); ring(F, (x + 37, y - 4, 1.6), 6.5, 1.3, '#e0342e', 'z')
 def goodboy(t, t0=1.92):
     """mouth of the old man for his two words, t0 = start of 'good': oo ... b ... oy, then a warm smile"""
-    k = (0, .05, .11, .17, .215, .26, .36, .45, .54, .62); f = lambda *v: float(np.interp(t - t0, k, v)); return dict(open=f(0, .30, .40, .22, 0, .05, .62, .48, .20, 0), round=f(0, .8, 1, .5, 0, .5, .9, .35, 0, 0), smile=f(.8, .2, 0, .3, .5, .2, .1, .6, .95, .95))
+    k = (0, .05, .11, .17, .215, .26, .36, .45, .54, .62); f = lambda *v: float(np.interp(t - t0, k, v)); return dict(open=f(0, .30, .40, .22, 0, .05, .62, .48, .20, 0), round=f(0, .8, 1, .5, 0, .5, .9, .35, 0, 0), smile=f(1.7, .7, 0, .5, .9, .4, .2, 1.2, 2.1, 2.3))
 def hen(F, sit, s=.5, legs=None, **k):
     """pigeon, sit 0 standing .. 1 settled like a hen on what is under his feet"""
     pigeon(F, s, z=-20.5 * sit, legs=sit < .72 if legs is None else legs, **({'puff': 1 + .10 * sit, 'feet': ((-2, 6, 0), (4, -6, 0))} | k))
