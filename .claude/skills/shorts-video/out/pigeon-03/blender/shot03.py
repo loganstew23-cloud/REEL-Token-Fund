@@ -4,7 +4,7 @@ T0 = 5.75; R = 2.25; V = 2.35
 def th(t): return -80 + math.degrees(V * t / R)                            # compass angle of the dog
 def draw(t):
     a = math.radians(th(t)); ph = V * t / RUN * 1.25 + .3; tg = ease((t - 1.12) / .22); op = .55 + .12 * wave(ph, 1) + .33 * tg
-    rundog(R * math.sin(a), R * math.cos(a), -th(t), ph, t, st=.24, k=.8, head=(-20 - 20 * ease((t - 1.1) / .3), 3 * wave(ph, 1), 5 * wave(ph, 1, .3)), open=op, lid=-.3 - .25 * tg + 1.2 * blink(t, .7), gaze=(-.35 * tg, 0), ear=.75 + .35 * wave(ph, 1, .1), wind=dict(side=-1, back=.15 + .85 * tg, L_=6 + 9 * tg))
+    rundog(R * math.sin(a), R * math.cos(a), -th(t), ph, t, st=.24, k=.8, head=(-20 - 20 * ease((t - 1.1) / .3), 3 * wave(ph, 1), 5 * wave(ph, 1, .3)), open=op, lid=-.3 - .25 * tg + 1.2 * blink(t, .7), gaze=(-.35 * tg, 0), ear=.75 + .35 * wave(ph, 1, .1), wind=dict(side=-1, back=tg, L_=8 + 8 * tg, slap=1.5))
     P = lambda c, r: (r * math.sin(math.radians(c)), r * math.cos(math.radians(c)))
     man_bench(t, *P(-68, 6.8), -35); boss_stroller(t, *P(-50, 6.6), 25, .6); sniffers(t, *P(-31, 4.9), 30); far_lady(t, *P(-17, 6.4), 250); far_spotty(t, *P(-9, 5.2), 160); far_bull(t, *P(9, 4.6), -110)
     jogger(t, *P(-4, 7.6), -8, 2.0); far_poop(t, *P(33, 5.6), 200); far_shiba(t, *P(38, 4.9), 150); far_lady(t, *P(52, 7.0), 170)
