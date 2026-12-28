@@ -13,6 +13,6 @@ def draw(t):
     put('bench', man, BX, BY, 0, BW); glow('gold', wpos((BX, BY, 0), BW, (58 + 4 * u, 6 + 34 * u, 112)), 5 + 13 * u * (.85 + .15 * wave(t, 2.2)))
     sniffers(t + 1, -1.05, 5.6, 150); boss_stroller(t, -.7, 8.6, 0, .55)
     put('bull', lambda F: dog(F, 'bulldog', dogpose('bulldog', 'sit'), wag=wave(t, 2), open=.35 + .1 * wave(t, 2.6), head=(30 + 18 * wave(t, .35), 0, 0), collar='#2f6fe0', st=.4), 1.75, 6.2, 0, -120)
-    a = wave(t, .45); put('lady', lambda F: (person(F, 'lady', twist=10 * a, hands=((32, 28, 132 + 14 * a), None), palm=((0, 0, 1), None), grip=(.5, .4), head=(0, 4, 0), smile=.6, st=.45), ball(F, (34, 28, 140 + 14 * a))), 2.85, 9.0, 0, 200)
+    a = wave(t, .45); put('lady', lambda F: (person(F, 'lady', twist=10 * a, hands=((32, 28, 132 + 14 * a), None), palm=((0, 0, 1), None), grip=(.5, .4), head=(0, 4, 0), smile=.6, st=.45), ball(F, (34, 28, 140 + 14 * a))), .22, 9.6, 0, 250)
 def cam(t): k = ease(t / 3.3); aim((-.30 + .06 * k, -.40 + .10 * k, .70 + .06 * k), (-.02 + .34 * k, 2.3, .62 + .14 * k), 56 + 21 * k, 1.5 + 1.5 * snap(t, 1.4, .4), 5)
 if __name__ == '__main__': W.run(19, draw, cam, props=lambda: glow('gold', (0, 0, 1), 0))
