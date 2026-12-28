@@ -56,8 +56,24 @@ def coat(F, T0, c='#8a8a8a'):
         for z in (12, 22, 32): F.blob((17.2 - abs(z - 20) * .08, 6 * s, z), (1.5, 1.7, 1.7), '#c8c8c8', 1, .02, T0)
     star(F, T0 @ Tr(16.0, 11, 35) @ Ry(-10), 3.6, '#c8c8c8')
 def sash(F, B, col='#e0342e', st=1.0):
-    """mayor's sash on the pigeon; B = pigeon()['body'] (use F.P order: call right after pigeon())"""
-    P_ = [(11 + 17.5 * math.cos(a), 21.5 * math.sin(a), 1 + 19.5 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 23)]; F.tube(P_, 3.6, col, 6, .45, B, seed=2, lump=.02, ends=False, side=(.62, 0, -.78)); F.blob((25, -14, 8), (4, 3, 4), '#ffc52e', 1, .05, B)
+    """mayor's sash on the pigeon: flat ribbon that lies on the body, left shoulder -> across the chest -> right hip, under the wings; B = pigeon()['body']"""
+    E_ = [((0, 0, 0), (33, 19, 21)), ((14, 0, 3), (19, 16.5, 19))]; C0 = A3((8, 0, 1))
+    def surf(p, up):                                                        # point on the skin in the direction of p, lifted by up
+        d = unit(A3(p) - C0); far = 0
+        for c, r in E_:
+            o = (C0 - A3(c)) / r; v = d / r; a, b, c_ = v @ v, 2 * o @ v, o @ o - 1; h = b * b - 4 * a * c_
+            if h > 0: far = max(far, (-b + math.sqrt(h)) / (2 * a))
+        return C0 + d * (far + up)
+    K_ = [A3(p) for p in ((21, 14, 13), (30, 8, 6), (33, -2, -2), (27, -11, -9), (12, -16, -11), (-3, -19, -3), (-10, -14, 12), (-7, -2, 20), (6, 9, 19))]; n = len(K_); P_ = []
+    for i in range(n):
+        p0, p1, p2, p3 = K_[i - 1], K_[i], K_[(i + 1) % n], K_[(i + 2) % n]
+        for u in (0, .2, .4, .6, .8): P_.append(.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3))
+    P_ = [surf(p, 0) for p in P_]; m = len(P_); V, T_ = [], []
+    for i, p in enumerate(P_):
+        w = unit(np.cross(P_[(i + 1) % m] - P_[i - 1], p - C0)) * 3.6; V += [surf(p - w, -.6), surf(p - w, 1.3), surf(p, 1.9), surf(p + w, 1.3), surf(p + w, -.6)]
+    for i in range(m):
+        for j in range(4): a, b = 5 * i + j, 5 * ((i + 1) % m) + j; T_ += [(a, a + 1, b), (a + 1, b + 1, b)]
+    F.add(V, T_, col, 'clay', B, seed=2); F.blob(surf((31.5, 5, 4), 2.4), (2.2, 3.4, 3.4), '#ffc52e', 1, .05, B)
 # ------------------------------------------------------------------ square
 def tally(F, M, n, col='#4a463e', h=5.0, gap=1.5, cols=6, th=.32, seed=1):
     """n scratches in groups of five on the plane y (right) / z (down), facing +x, starting at M"""
