@@ -15,10 +15,13 @@ A shot = `draw(t)` + `cam(t)`, plain functions of seconds, then `W.run(NN, draw,
 - Same looks everywhere: oldman = red cap, orange top, grey beard, blue EMPTY leash. Fluffy = his dog; nobody points that out before shot 25.
 - Dogs are called dogs. Nothing gross: the poop is a small neat swirl, no close-up of a rear.
 
+- HOME = `place='home'`: call `home_couch()` in every home shot whose camera sees the couch; feet on the couch at z `SEAT`; example `shot91.py`. Look at the floor edge of the couch: the photo's own dark couch must not stick out under it.
+- User said yes to faces, beak and park (2026-12-28).
+
 ## Shots (words with their time inside the shot)
 | # | T0 | words | picture |
 |---|---|---|---|
-|01|0|So today (.1-.7), I'm chilling (.7-1.2) at the dog park (1.5-2.1)|The busy park of `shot90.py`: pigeon big in front talking to us, old man with bread and EMPTY leash on the bench, far behind the fluffy dog lifts his head and locks on to him.|
+|01|0|DONE by the lead. So today (.1-.7), I'm chilling (.7-1.2) at the dog park (1.5-2.1)|The busy park of `shot90.py`: pigeon big in front talking to us, old man with bread and EMPTY leash on the bench, far behind the fluffy dog lifts his head and locks on to him.|
 |02|2.25|some big (.2-.7) fat (.85) fluffy (1.2) fucker (1.7-1.95) comes chasing (2.0-2.6) my shit (2.7-3.25)|Low camera at pigeon height, fluffy gallops straight at us, bigger each stride, ears flying; on "chasing" the pigeon runs into the front of the picture, wings half out, looking back.|
 |03|5.75|Full speed (.1-.85)! Tongue out (1.2-1.85)!|Close-up fluffy from the side, running, camera beside him; on "tongue" the tongue flaps across his cheek, eyes huge with joy.|
 |04|7.83|Bro (.1), I don't even (.4) KNOW you (1.0-1.5)!|Pigeon's face close, running, head snaps back over his shoulder and to us, beak wide on KNOW; the white fur mountain fills the background.|

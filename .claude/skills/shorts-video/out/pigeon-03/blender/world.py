@@ -52,3 +52,6 @@ def sniffers(t, x, y, yaw=0, st=.4):
 def fluffy(t, x, y, yaw, v=3.0, k=1.0, st=.36, **face):
     ph = t * v / (dstride('fluffy', True, k) / 100); f_ = dict(open=.75 + .2 * wave(ph, 1), sway=2.5 * wave(ph, 1, .2), ear=.35 + .4 * wave(ph, 1, .1)) | face
     put('fluffy', lambda F: dog(F, 'fluffy', dogpose('fluffy', 'run', ph, k), wag=wave(t, 2.4), st=st, **f_), x + t * v * math.cos(math.radians(yaw)), y + t * v * math.sin(math.radians(yaw)), 0, yaw)
+# ------------------------------------------------------------------ home (yaw 90): the clay couch stands exactly over the couch of the photo
+SEAT = .47                                                                 # z of paws / feet on the couch; seat centre line y about 1.95, x from -1.7 to .05
+def home_couch(): put('couch', lambda F: couch(F, 190), -.82, 2.06, 0, -90)
