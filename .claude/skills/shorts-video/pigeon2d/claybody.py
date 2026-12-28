@@ -172,3 +172,13 @@ def poop(F, p, k=1.0):
     for r, z in ((5.2, 2), (3.8, 5.4), (2.3, 8.4)): ring(F, A3(p) + [0, 0, z * k], r * .62 * k, r * .52 * k, '#5a3a22', 'z', n=9); F.blob(A3(p) + [0, 0, z * k], (r * .7 * k,) * 3, '#5a3a22', 1)
     F.tube([A3(p) + [0, 0, 9 * k], A3(p) + [1.4 * k, 0, 13 * k]], (1.6 * k, .4 * k), '#5a3a22', 6)
 def bag(F, p, full=1, col='#2e9a4a'): F.blob(A3(p) - [0, 0, 9], (5.5 * (.5 + .5 * full), 4.6 * (.5 + .5 * full), 7), col, 2, .08, seed=3); F.tube([A3(p) - [0, 0, 4], A3(p), A3(p) + [0, 0, 3]], (2.2, 1.0, 2.4), col, 7)
+def couch(F, w=190, col='#2f6b4a'):
+    """faces +x; seat top z 44, seat from x -30 to 34, back rest behind"""
+    d = mix(col, '#0a1a14', .25); bx(F, (0, 0, 12), (78, w + 30, 24), d); F.tube([(0, -w / 2 + 8, 16), (0, 0, 15), (0, w / 2 - 8, 16)], (36, 37, 36), d, 10, .42, seed=1, side=(0, 0, 1), lump=.03)
+    for i in (-1, 1): F.tube([(2, i * w / 4 - w / 4 + 14, 35), (3, i * w / 4, 36), (2, i * w / 4 + w / 4 - 14, 35)], (31, 33, 31), col, 10, .30, seed=3 + i, side=(0, 0, 1), lump=.03); F.tube([(-33, i * w / 4 - w / 4 + 14, 66), (-32, i * w / 4, 67), (-33, i * w / 4 + w / 4 - 14, 66)], (27, 29, 27), col, 10, .42, seed=5 + i, side=(1, 0, 0), lump=.03)
+    for i in (-1, 1): F.tube([(-34, i * (w / 2 + 6), 40), (0, i * (w / 2 + 6), 42), (32, i * (w / 2 + 6), 40)], (19, 20, 18), d, 10, .62, seed=7 + i, lump=.03)
+def bowl(F, p, col='#e0342e', food=1):
+    p = A3(p); ring(F, p + [0, 0, 6.5], 11.5, 1.6, col, 'z'); F.tube([p + [0, 0, .5], p + [0, 0, 4], p + [0, 0, 6.5]], (13.5, 13, 11.8), col, 14, seed=2, lump=.02, ends=False, side=(1, 0, 0)); F.blob(p + [0, 0, 4.5], (11.2, 11.2, 1.2), mix(col, '#000000', .35), 2, 0)
+    if food:
+        r = np.random.RandomState(3)
+        for i in range(26): a, q = r.uniform(0, 6.28), 8.5 * math.sqrt(r.rand()); F.blob(p + [q * math.cos(a), q * math.sin(a), 6.4 + 2.2 * (1 - q / 9)], (1.7, 1.4, 1.2), ('#e9b949', '#c98a3a', '#f2d98a')[i % 3], 1, .1, seed=i)

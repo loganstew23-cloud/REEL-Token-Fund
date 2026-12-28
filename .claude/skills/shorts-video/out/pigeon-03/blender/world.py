@@ -2,7 +2,7 @@
   put(name, f, x, y, z=0, yaw=0)   f(F) adds parts in cm; x, y, z in metres. talk(t) = beak kwargs from mouth.json, t = VIDEO time (shot start T0 + t)."""
 import os, sys, math, json; V = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path[:0] = [os.path.join(V, '../../pigeon2d')]
 import relief as Q, bpy; from relief import aim; from claybody import *
-PLACE = dict(park=dict(hdri='noon_grass_8k', yaw=0), home=dict(hdri='anniversary_lounge_8k', yaw=0, sun=(1.0, 50, -40)))
+PLACE = dict(park=dict(hdri='noon_grass_8k', yaw=0), home=dict(hdri='anniversary_lounge_8k', yaw=90, sun=(1.2, 50, -40)))
 MOUTH = json.load(open(V + '/mouth.json'))
 def _m(k, t): a = MOUTH[k]; x = max(0, min(len(a) - 1.001, t * 24)); i = int(x); return a[i] + (a[i + 1] - a[i]) * (x - i)
 def talk(t): return dict(open=float(_m('open', t)))
