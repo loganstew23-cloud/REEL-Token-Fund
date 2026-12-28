@@ -25,7 +25,7 @@ def draw(t):
             if 0 < u < 1.0: P_ = A3((x + 1.7 * v * .55 * u + .10 * math.sin(7 * u + p), y, z - 1.35 * u + .09 * math.sin(9 * u + 2 * p))) * 100; k = min(1, u / .08, (1.0 - u) / .08); leaf(F, P_, 4.6 * k, 260 * u + 60 * p, 60 * math.sin(8 * u + p), col, 1)
         for t0, x, y, p, r in FLAKE:
             u = t - t0
-            if 0 < u < .75: k = min(1, u / .06, (.75 - u) / .06); F.blob(A3((x + .25 * u + .05 * math.sin(8 * u + p), y, 2.75 - 2.3 * u)) * 100, (r * k, r * k, 1.5 * r * k), SN, 1, .05)
+            if 0 < u < .75: k = min(1, u / .06, (.75 - u) / .06); F.blob(A3((x + .25 * u + .05 * math.sin(8 * u + p), y, 2.75 - 2.3 * u)) * 100, (.62 * r * k, .62 * r * k, .66 * r * k), SN, 1, .05)
     F = Fig(); extra(F)
     if F.P: F.build('extra', (0, 0, 0), .01)
     for i, (who, t0, y, d, v, kw) in enumerate(RUN):
