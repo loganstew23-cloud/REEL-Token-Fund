@@ -18,7 +18,7 @@ def rides(t):
 def carry(t):
     b = ease(t / .4); n = ease((t - .95) / .3); S = (.18, 1.42, -96)
     def f(F):
-        h = A3((40 + 6 * b, 7, 74 + 16 * b + .8 * wave(t, 1.2))); person(F, 'poopman', hip=(-4, 0, 62), lean=20 + 9 * b + 1.5 * wave(t, .7), feet=((3, 9, 0, 0), (-4, -9, 0, 0)), hands=(h, (36, 0, 100)), palm=((0, 0, -1), (-1, 0, 0)), grip=(.95, .15), head=(-10, 9 + 4 * wave(t, .7), 5 * n), smile=.8, lid=.12 + .85 * blink(t, .7), st=.22); bag(F, h - [0, 0, 3])
+        h = A3((40 + 6 * b, 7, 74 + 16 * b + .8 * wave(t, 1.2))); person(F, 'poopman', hip=(-4, 0, 62), lean=20 + 9 * b + 1.5 * wave(t, .7), feet=((3, 9, 0, 0), (-4, -9, 0, 0)), hands=(h, (36, 0, 100)), palm=((0, 0, -1), (-1, 0, 0)), grip=(.95, .15), head=(-10, 9 + 4 * wave(t, .7), 5 * n), smile=.8, lid=.12 + .85 * blink(t, .7), st=.22); bag(F, h - [0, 0, 3], 1.6, '#a6de2c')
     put('poopman', f, -.26, 1.78, 0, -52)
     put('shiba', lambda F: dog(F, 'shiba', dogpose('shiba', 'sit'), wag=.4 * wave(t, 1), collar='#ffcf3a', st=.24, open=.03, tongue=0, head=(-34 * (1 - n) + 40 * n, -10 - 8 * n, 0), lid=.35 + .4 * n + .6 * blink(t, .45)), S[0], S[1], 0, S[2])
 def draw(t):
