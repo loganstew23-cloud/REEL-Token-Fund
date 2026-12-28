@@ -1,202 +1,245 @@
 [
  {
-  "text": "Bro been plucking grown-ass men since sunup.",
-  "start": 0.18,
-  "end": 2.62,
   "cut_in": 0.0,
-  "cut_out": 2.76,
-  "len": 2.76
+  "cut_out": 2.8333,
+  "start": 0.0,
+  "end": 2.8333,
+  "len": 2.8333,
+  "frames": 34,
+  "text": "Bro been plucking grown-ass men since sunup,"
  },
  {
-  "text": "And they TIP his ass.\nWhere I'm from, you pluck somebody, it's on sight.\nI'm a pigeon.",
-  "start": 2.9,
-  "end": 8.28,
-  "cut_in": 2.76,
-  "cut_out": 8.47,
-  "len": 5.71
+  "cut_in": 2.8333,
+  "cut_out": 4.5,
+  "start": 2.8333,
+  "end": 4.5,
+  "len": 1.6667,
+  "frames": 20,
+  "text": "and they tip his ass."
  },
  {
-  "text": "I stay over the barbershop, third gutter, me and my wife Denise.",
-  "start": 8.66,
-  "end": 11.64,
-  "cut_in": 8.47,
-  "cut_out": 11.83,
-  "len": 3.36
+  "cut_in": 4.5,
+  "cut_out": 7.5833,
+  "start": 4.5,
+  "end": 7.5833,
+  "len": 3.0833,
+  "frames": 37,
+  "text": "Where I'm from, you pluck somebody, it's on sight."
  },
  {
-  "text": "Nest soft as hell.",
-  "start": 12.02,
-  "end": 13.06,
-  "cut_in": 11.83,
-  "cut_out": 13.21,
-  "len": 1.38
+  "cut_in": 7.5833,
+  "cut_out": 11.75,
+  "start": 7.5833,
+  "end": 11.75,
+  "len": 4.1667,
+  "frames": 50,
+  "text": "I'm a pigeon. I stay over the barber shop, third gutter, me and my wife, Denise."
  },
  {
-  "text": "She do all the decorating.\nUnc walked in with eleven feathers left.",
-  "start": 13.36,
-  "end": 16.92,
-  "cut_in": 13.21,
-  "cut_out": 17.06,
-  "len": 3.85
+  "cut_in": 11.75,
+  "cut_out": 14.75,
+  "start": 11.75,
+  "end": 14.75,
+  "len": 3.0,
+  "frames": 36,
+  "text": "Nest soft as hell. She do all the decorating."
  },
  {
-  "text": "Paid forty dollars to lose four.",
-  "start": 17.2,
-  "end": 18.94,
-  "cut_in": 17.06,
-  "cut_out": 19.13,
-  "len": 2.07
+  "cut_in": 14.75,
+  "cut_out": 17.0833,
+  "start": 14.75,
+  "end": 17.0833,
+  "len": 2.3333,
+  "frames": 28,
+  "text": "Unc walked in with 11 feathers left,"
  },
  {
-  "text": "Unc, you cooked.\nYoung boy got a lightning bolt cut in his head.",
-  "start": 19.32,
-  "end": 22.84,
-  "cut_in": 19.13,
-  "cut_out": 23.0,
-  "len": 3.87
+  "cut_in": 17.0833,
+  "cut_out": 19.1667,
+  "start": 17.0833,
+  "end": 19.1667,
+  "len": 2.0834,
+  "frames": 25,
+  "text": "paid 40 dollars to lose four."
  },
  {
-  "text": "That's so the flock can find his dumb ass in a storm.\nLil man hollered the whole damn time, so they fed him.",
-  "start": 23.16,
-  "end": 28.4,
-  "cut_in": 23.0,
-  "cut_out": 28.6,
-  "len": 5.6
+  "cut_in": 19.1667,
+  "cut_out": 20.6667,
+  "start": 19.1667,
+  "end": 20.6667,
+  "len": 1.5,
+  "frames": 18,
+  "text": "Unc, you cooked."
  },
  {
-  "text": "That, I respect.",
-  "start": 28.8,
-  "end": 29.8,
-  "cut_in": 28.6,
-  "cut_out": 29.93,
-  "len": 1.33
+  "cut_in": 20.6667,
+  "cut_out": 23.0833,
+  "start": 20.6667,
+  "end": 23.0833,
+  "len": 2.4166,
+  "frames": 29,
+  "text": "Young boy got a lightning bolt cut in his head."
  },
  {
-  "text": "That's how I got big.\nThen they laid one dude back and covered his whole face.",
-  "start": 30.06,
-  "end": 34.14,
-  "cut_in": 29.93,
-  "cut_out": 34.27,
-  "len": 4.34
+  "cut_in": 23.0833,
+  "cut_out": 25.6667,
+  "start": 23.0833,
+  "end": 25.6667,
+  "len": 2.5834,
+  "frames": 31,
+  "text": "That's so the flock can find his dumb ass in a storm."
  },
  {
-  "text": "Damn.",
-  "start": 34.4,
-  "end": 34.76,
-  "cut_in": 34.27,
-  "cut_out": 34.9,
-  "len": 0.63
+  "cut_in": 25.6667,
+  "cut_out": 28.6667,
+  "start": 25.6667,
+  "end": 28.6667,
+  "len": 3.0,
+  "frames": 36,
+  "text": "Little man hollered the whole damn time, so they fed him."
  },
  {
-  "text": "He was young.",
-  "start": 35.04,
-  "end": 35.74,
-  "cut_in": 34.9,
-  "cut_out": 35.92,
-  "len": 1.02
+  "cut_in": 28.6667,
+  "cut_out": 31.25,
+  "start": 28.6667,
+  "end": 31.25,
+  "len": 2.5833,
+  "frames": 31,
+  "text": "That, I respect. That's how I got big."
  },
  {
-  "text": "Then he sat UP!",
-  "start": 36.1,
-  "end": 36.88,
-  "cut_in": 35.92,
-  "cut_out": 37.04,
-  "len": 1.12
+  "cut_in": 31.25,
+  "cut_out": 34.25,
+  "start": 31.25,
+  "end": 34.25,
+  "len": 3.0,
+  "frames": 36,
+  "text": "Then they laid one dude back and covered his whole face."
  },
  {
-  "text": "I shit myself.",
-  "start": 37.2,
-  "end": 38.32,
-  "cut_in": 37.04,
-  "cut_out": 38.48,
-  "len": 1.44
+  "cut_in": 34.25,
+  "cut_out": 36.0,
+  "start": 34.25,
+  "end": 36.0,
+  "len": 1.75,
+  "frames": 21,
+  "text": "Damn, he was young."
  },
  {
-  "text": "I mean, I was gonna anyway.\nBut the barber?",
-  "start": 38.64,
-  "end": 41.02,
-  "cut_in": 38.48,
-  "cut_out": 41.22,
-  "len": 2.74
+  "cut_in": 36.0,
+  "cut_out": 38.4167,
+  "start": 36.0,
+  "end": 38.4167,
+  "len": 2.4167,
+  "frames": 29,
+  "text": "Then he sat up. I shit myself."
  },
  {
-  "text": "He on some bullshit.",
-  "start": 41.42,
-  "end": 42.46,
-  "cut_in": 41.22,
-  "cut_out": 42.66,
-  "len": 1.44
+  "cut_in": 38.4167,
+  "cut_out": 40.25,
+  "start": 38.4167,
+  "end": 40.25,
+  "len": 1.8333,
+  "frames": 22,
+  "text": "I mean, I was going anyway."
  },
  {
-  "text": "Every night he bag up all them feathers, look both ways, and hit the alley.",
-  "start": 42.86,
-  "end": 46.58,
-  "cut_in": 42.66,
+  "cut_in": 40.25,
+  "cut_out": 42.6667,
+  "start": 40.25,
+  "end": 42.6667,
+  "len": 2.4167,
+  "frames": 29,
+  "text": "But the barber, he on some bullshit."
+ },
+ {
+  "cut_in": 42.6667,
   "cut_out": 46.75,
-  "len": 4.09
+  "start": 42.6667,
+  "end": 46.75,
+  "len": 4.0833,
+  "frames": 49,
+  "text": "Every night, he bag up all them feathers, look both ways, and hit the alley."
  },
  {
-  "text": "I said, ohhh.",
-  "start": 46.92,
-  "end": 47.34,
   "cut_in": 46.75,
-  "cut_out": 47.89,
-  "len": 1.14
+  "cut_out": 49.8333,
+  "start": 46.75,
+  "end": 49.8333,
+  "len": 3.0833,
+  "frames": 37,
+  "text": "I said, \"Oh, he pushing hairlines.\""
  },
  {
-  "text": "He pushing hairlines.\nSo I followed his ass.",
-  "start": 48.44,
-  "end": 51.1,
-  "cut_in": 47.89,
-  "cut_out": 51.18,
-  "len": 3.29
+  "cut_in": 49.8333,
+  "cut_out": 51.1667,
+  "start": 49.8333,
+  "end": 51.1667,
+  "len": 1.3334,
+  "frames": 16,
+  "text": "So I followed his ass."
  },
  {
-  "text": "Somebody stepped out the dark and slid him a quarter.\nIt was Denise!",
-  "start": 51.26,
-  "end": 54.38,
-  "cut_in": 51.18,
-  "cut_out": 54.48,
-  "len": 3.3
+  "cut_in": 51.1667,
+  "cut_out": 53.4167,
+  "start": 51.1667,
+  "end": 53.4167,
+  "len": 2.25,
+  "frames": 27,
+  "text": "Somebody stepped out the dark and slid him a quarter."
  },
  {
-  "text": "My WIFE!",
-  "start": 54.58,
-  "end": 55.14,
-  "cut_in": 54.48,
-  "cut_out": 55.25,
-  "len": 0.77
+  "cut_in": 53.4167,
+  "cut_out": 55.1667,
+  "start": 53.4167,
+  "end": 55.1667,
+  "len": 1.75,
+  "frames": 21,
+  "text": "It was Denise, my wife."
  },
  {
-  "text": "What the fuck, Denise!\nSo I went home and looked at my bed.",
-  "start": 55.36,
-  "end": 58.38,
-  "cut_in": 55.25,
-  "cut_out": 58.58,
-  "len": 3.33
+  "cut_in": 55.1667,
+  "cut_out": 56.6667,
+  "start": 55.1667,
+  "end": 56.6667,
+  "len": 1.5,
+  "frames": 18,
+  "text": "What the fuck, Denise?"
  },
  {
-  "text": "Real close.",
-  "start": 58.78,
-  "end": 59.58,
-  "cut_in": 58.58,
-  "cut_out": 59.79,
-  "len": 1.21
+  "cut_in": 56.6667,
+  "cut_out": 59.75,
+  "start": 56.6667,
+  "end": 59.75,
+  "len": 3.0833,
+  "frames": 37,
+  "text": "So I went home and looked at my bed real close."
  },
  {
-  "text": "I been sleeping on unc's hairline.\nAnd now she want a guest room.",
-  "start": 60.0,
-  "end": 63.0,
-  "cut_in": 59.79,
-  "cut_out": 63.19,
-  "len": 3.4
+  "cut_in": 59.75,
+  "cut_out": 61.5833,
+  "start": 59.75,
+  "end": 61.5833,
+  "len": 1.8333,
+  "frames": 22,
+  "text": "I've been sleeping on Unc's hairline,"
  },
  {
-  "text": "So, who next in the chair?",
-  "start": 63.38,
-  "end": 64.74,
-  "cut_in": 63.19,
+  "cut_in": 61.5833,
+  "cut_out": 63.25,
+  "start": 61.5833,
+  "end": 63.25,
+  "len": 1.6667,
+  "frames": 20,
+  "text": "and now she want a guest room."
+ },
+ {
+  "cut_in": 63.25,
   "cut_out": 65.47,
-  "len": 2.28
+  "start": 63.25,
+  "end": 65.47,
+  "len": 2.22,
+  "frames": 27,
+  "text": "So, who next in the chair?"
  }
 ]
