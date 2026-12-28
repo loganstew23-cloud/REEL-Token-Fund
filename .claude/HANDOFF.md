@@ -1,41 +1,37 @@
-# Handoff, 2026-12-28: Pigeon 04 (part 15 -> 16)
+# Handoff, 2026-12-28: Pigeon 04 (part 16 -> 17)
 ## Goal
-Make the fourth PIGEON Short. The user's last message, word for word: "Good, Keep it looking like that, New pigeon video". So pigeon 03 is accepted, the look stays, and a new video starts.
-Other user messages in part 15: "Bro yes fuck i thought you were making ot while i was asleep" (= yes to faces and beak; annoyed that the build stopped to ask).
+Make the fourth PIGEON Short, "The Statue", to the finished video. User's words, all typed in the part 15 chat and passed on by it: "Good, Keep it looking like that, New pigeon video", then "New crazy ideas pls", then "I like 3 but incorporate some of the ideas from the other numbers" (3 = The Statue). In part 16 the user typed nothing.
 ## Where it stands
-Branch `claude/cool-davinci-0x0ryr`, all pushed, merged to main. V = `.claude/skills/shorts-video`.
-- Pigeon 03 "The Dog Park": DELIVERED and liked. Nothing open.
-- Pigeon 04: only the ideas below exist. No idea picked, no script, no files.
+Branch `claude/cool-davinci-0x0ryr`, all pushed. V = `.claude/skills/shorts-video`, D = `V/out/pigeon-04`.
+- Done: script draft 1 (`D/script.md`, shown to the user in part 16, no answer after 15 min = go, standing rule in `V/PIGEON.md`). Voice Jamal `D/voice.mp3`, 68.4 s: every word matches the script, tone measured, NOT listened to. `words.json`, `chars.json`, `mouth.json`, `shots.json` (33 shots, 1642 frames).
+- Done: `D/SHOTPLAN.md` = places, new cast, props, picture for every shot.
+- Not started: `D/blender/` (no world.py, no shots), `AGENT_BRIEF.md`, sound effects, renders.
 ## Next step
-1. Send the user the idea list below at once (short, numbered), with the pick as recommendation, and ask which one. That is the one question that is really the user's (last time the answer was just "4." plus a wish for the hook).
-2. After the pick: write the script (rules in `V/PIGEON.md`: hook = something happens to HIM or an odd human, 3-4 weird humans, one who is really wrong, twist planted in shot 1, last line loops into the first), about 60-66 s, swearing and slang as in `V/out/pigeon-03/script.md`. The user normally sees the script once; if they are away, take silence as go and keep building.
-3. New machine: `cd V && bash scripts/pigeon_setup.sh <hdri names> && pip install elevenlabs`. Voice Jamal `gEbPipggTRT0KI7IMYvs` with `scripts/eleven.py voice`, then `scripts/voice_clear.py` if dull, `scripts/mouth_curve.py out/pigeon-04` (beak), `words.json`, `scripts/shots_from_cuts.py`.
-4. Copy `V/out/pigeon-03/{AGENT_BRIEF.md,blender/world.py}` as the start; new place = Poly Haven hdri (dl.polyhaven.org works; look at 1k versions first), new cast colours in `claybody.WEAR`, new heads in `clay.WHO`.
-5. Lead makes shot 01, then 6 build agents in worktrees (`git worktree add -b agent-rN /home/user/wt/rN HEAD`, one commit per shot, own scratch subfolder each), review stills, merge, 8 render helpers on claude/frames-a..h (`V/HELPERS.md`; model sonnet), sfx, `assemble.py`, `CRF=20 STYLE=slight scripts/subtitles.py`, checks, send with post text, STATUS + KNOWLEDGE, one merge to main, archive helpers.
-### Ideas to offer (new place each, none used before)
-1. **The Gym** (recommended): "Bro picked up the heaviest thing in the building... and put it BACK." Woman runs full speed on a road that ain't going nowhere. Man yells at the man in the mirror, and the mirror man yells back. Big dude drinks his lunch out a bottle like a baby. Twist: the biggest man there is scared to death of the pigeon, so now it's the pigeon's gym.
-2. **The Airport**: humans line up to get eaten by a giant bird, take their shoes off for it, hand it their bags first. Twist: he gets on, seat 14A, flying, with wings, and he's scared.
-3. **The Beach**: humans cook themselves on both sides, bury a man alive, run from water then right back at it. Seagulls run the block like a gang. Twist: they jump him for one fry, and the leader is Kevin.
-4. **The Wedding**: they threw FOOD at two people and nobody ate it. Everybody cries, then dances. Twist: the "white doves" they let out the box are his cousins painted white, on the clock.
-5. **The Supermarket**: the door opens by itself for him, so he figures he's the king. Humans push cages of food around and then PAY to leave. Twist: he gets locked in overnight with the bread.
+1. New machine: `cd V && bash scripts/pigeon_setup.sh palermo_square konzerthaus debris_basement_corridor && pip install elevenlabs`.
+2. Write `D/blender/world.py`. Start from `V/out/pigeon-03/blender/world.py` (57 lines), change PLACE, add `cast=` to `put()`, then `stone()`, the new WHO / WEAR entries, cat, hats, plinth, splat, notebook, bars, bunk, podium, all listed in `D/SHOTPLAN.md`. Look at one sheet of the new heads and bodies, and one still per place, and fix yaw / sun.
+3. Shot 01 by the lead: `cd D/blender && /opt/bpy/bin/python shot01.py -- still 35 8 0.1,1.3,2.4` (pictures in `D/renders/tmp/still/`).
+4. `D/AGENT_BRIEF.md`: rules from `V/out/pigeon-03/AGENT_BRIEF.md` + the table of `SHOTPLAN.md` with word times inside each shot. Commit, push.
+5. 6 build agents in worktrees (`git worktree add -b agent-rN /home/user/wt/rN HEAD`; type `shorts-render`; one commit per shot; own scratch subfolder each). Review stills, merge.
+6. 8 render helpers on `claude/frames-a..h` (`V/HELPERS.md`, model sonnet), `sfx.json`, `blender/assemble.py`, `CRF=20 STYLE=slight scripts/subtitles.py`, checks, send with post text, STATUS + KNOWLEDGE, one merge to main, archive helpers.
 ## Waiting on the user
-Which idea (1-5, or their own). Ask it in the first reply. Everything after the pick runs without questions.
+Nothing, carry on. If the user sends script changes, make them first: voice again, then words, mouth and cuts.
 ## Decisions
-- Look final, see `V/PIGEON.md` (last lines). No design choices, no test clip that blocks.
-- Swearing stays; told the user twice about ads / age limit, no need to repeat at length.
-- Old jokes to call back if they fit: Kevin (01), Denise his wife (02), the fluffy dog as his "brother" and the old man (03).
+- Idea blend: statue is a street performer -> counted every shit -> "raised from the dead" -> ticket, jail -> mayor -> he stands as his own statue -> Kevin. Last line loops: the first line is then Kevin's.
+- Voice sped up x1.07 (73 s was too long), then `voice_clear.py`.
+- Places: `palermo_square` (only the pale-house side, the school has big letters), `konzerthaus`, `debris_basement_corridor` (blank wall).
+- Look final, no design choices, no test that blocks. Swearing stays.
 ## User rules said in this chat
-Saved in `V/PIGEON.md`: keep building to the finished video once idea and look are picked; look is final.
+None new.
 ## Files that matter
-`V/PIGEON.md` (style + rules), `V/pigeon2d/clay.py` (heads), `V/pigeon2d/claybody.py` (bodies, poses, props), `V/out/pigeon-03/` (`script.md`, `AGENT_BRIEF.md`, `blender/world.py`, `kit_r1..r6.py`, `sfx.json`, `POST.md`), `V/HELPERS.md`, `V/scripts/lead_pull.sh`, `V/scripts/render_slice.sh`.
+`D/SHOTPLAN.md`, `D/STATUS.md`, `D/script.md`; `V/PIGEON.md` (style + rules); `V/pigeon2d/clay.py` (heads, WHO, DOG, Fig), `V/pigeon2d/claybody.py` (bodies, WEAR, BR, props); `V/out/pigeon-03/blender/` (`world.py`, `kit_r1..r6.py`: crowd helpers in r4, lamp glow in r5); `V/HELPERS.md`, `V/scripts/lead_pull.sh`, `V/scripts/render_slice.sh`.
 ## Still running
-Nothing. Helpers archived, no reminders, no worktrees.
+Nothing. No helpers, no reminders, no worktrees.
 ## Traps
-- The context watcher is not loaded when a session starts in `/home/user`: run `used()` from `.claude/hooks/context_watch.py` on the transcript at every milestone. Part 15 went to 463k because nobody did.
-- `lens` counts on the picture WIDTH (36 mm). Photo ground is only true with the camera within 1 m of the origin.
-- Each render helper message wakes the lead and costs context: ask helpers to report once at the end, and give each helper its full list of shots at the start.
-- ElevenLabs key has no forced_alignment right; `mouth_curve.py` already works round it. The lead cannot hear: say so.
-- `lead_pull.sh` trips over test shots numbered 90+: move them out of `renders/tmp`.
-- Repo is public. Never `cd` into an agent's worktree.
+- Reading: print `clay.py` and `claybody.py` ONCE, not in pieces twice; big prints filled part 16 before any building. World and body code together is about 40k tokens.
+- `words.json` holds the words as HEARD ("I've", "2,104"); `subtitles.py` takes the spelling from `script.md`. Check the caption on "Two thousand, one hundred and four" (one number heard for six words).
+- `mouth_curve.py ... | head` ends in a harmless BrokenPipe error; the file is written before.
+- The context watcher may not load: run `used()` from `.claude/hooks/context_watch.py` on the transcript at every milestone.
+- `lens` counts on the picture WIDTH (36 mm). Photo ground is only true with the camera within 1 m of the origin, .4 to 1.8 m high. A stone man on a 45 cm plinth is about 2.4 m high.
+- Ask helpers to report once at the end, give each its full list at the start. `lead_pull.sh` trips over test shots numbered 90+. Repo is public. Never `cd` into an agent's worktree.
 ## How to check it works
-Final: 1080x1920, about 65 s, about -15 LUFS, no black / frozen / silent parts (blackdetect, freezedetect, silencedetect), `lead_check` clean, a 30-picture sheet with captions looked at.
+Final: 1080x1920, about 68 s, about -15 LUFS, no black / frozen / silent parts (blackdetect, freezedetect, silencedetect), `lead_check` clean, a 33-picture sheet with captions looked at, last frame matches the first.
