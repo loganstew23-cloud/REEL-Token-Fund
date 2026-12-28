@@ -24,6 +24,14 @@ WEAR = dict(
  poopman=dict(top='#35c06a', st='#f7f7f2', pant='#7a5a3c', shoe='#e8443a', fat=5),
  lady=dict(top='#ff4f9a', st='#ffe14a', pant='#3a2c66', shoe='#f4f4f2', fat=-2),
  staff=dict(top='#22b4d8', st='#ffffff', pant='#22242e', shoe='#ffcf3a', fat=0),
+ stoneman=dict(top='#8a8a8a', st='#a0a0a0', pant='#8a8a8a', shoe='#777777', fat=1),
+ cop=dict(top='#1f3566', st='#16264a', pant='#16203a', shoe='#15161a', fat=4),
+ auntie=dict(top='#7a2fb8', st='#ffd24a', pant='#5a2090', shoe='#ffd24a', fat=5),
+ tank=dict(top='#ff7a1e', st='#f0660e', pant='#ff7a1e', shoe='#f4f4f2', fat=12),
+ sculptor=dict(top='#e9e2d2', st='#c9543a', pant='#4a5a72', shoe='#8a5a34', fat=-1),
+ teen=dict(top='#c8ff3a', st='#111318', pant='#3a2c66', shoe='#ff4f9a', fat=-3),
+ tourist=dict(top='#ff5a4a', st='#ffd24a', pant='#d8c49a', shoe='#7a5a3c', fat=4),
+ gran=dict(top='#2fb8a8', st='#f7f7f2', pant='#4a5a9a', shoe='#7a4a8a', fat=2),
  jogger=dict(top='#8a4fd0', st='#c8ff4a', pant='#1f2a3a', shoe='#ff7a2e', fat=-2))
 def hand(F, w, R, col, s, grip=.4):
     """w = wrist, R = 3x3 (x fingers, z back of the hand), s = side of the thumb (+1/-1 along y), grip 0 flat .. 1 fist"""
@@ -43,7 +51,7 @@ def person(F, who='oldman', hip=(0, 0, 63), lean=3, twist=0, feet=((0, 9, 0, 0),
     F.blob((0, 0, -1), (12.4 + fat, 16.4 + fat, 11), W['pant'], 2, .03, T0, seed=5); F.tube([(0, 0, -3), (.6, 0, 7), (1.6 + fat * .3, 0, 18), (1.2, 0, 32), (-.6, 0, 43), (-.6, 0, 48.5), (-.6, 0, 50)], (13.6 + fat, 14.4 + fat, 14.6 + fat, 14.4, 12.2, 7.5, 2), W['top'], 12, 1.32, T0, seed=2, lump=.03, ends=False)
     F.tube([(1.3 + fat * .2, 0, 21), (1.3 + fat * .15, 0, 27)], 15.5 + fat * 1.02, W['st'], 12, 1.32, T0, seed=8, lump=0, ends=False); F.tube([(0, 0, -5.5), (0, 0, -1.5)], 14.3 + fat, W['st'], 12, 1.32, T0, seed=8, lump=0, ends=False)
     ny = ap(T0, (2.2, 0, 51.5)); HM = Tr(*ny) @ Rz(twist + head[0]) @ Ry(head[1]) @ Rx(head[2]) @ Sc(1.95) @ Tr(2.4, 0, 11.2); F.tube([ap(T0, (-.8, 0, 46)), ap(T0, (0, 0, 52)), ap(HM, (-1.8, 0, -7))], (8.6, 8.4, 9.0), S, 10, seed=3); F.tube([ap(T0, (-.8, 0, 48)), ap(T0, (-.4, 0, 51.5))], 9.8, W['st'], 12, 1.12, seed=8, ends=False, side=(0, 1, 0))
-    human_head(F, HM, who, hat=hat, st=st, **face); out['head'] = HM; out['wrist'] = []; out['hold'] = []
+    human_head(F, HM, who, hat=hat, st=st, **face); out['head'] = HM; out['torso'] = T0; out['wrist'] = []; out['hold'] = []
     for i, s in enumerate((1, -1)):                                          # arms
         sh = ap(T0, (-.5, (17.5 + fat * .3) * s, 41)); tg = hands[i]; pl = palm[i]
         if tg is None: tg = ap(T0, (5 , (26 + fat) * s, -9)); tg = A3(tg); pl = (0, -s, 0) if pl is None else pl; fw = unit(tg - sh + [6, 0, 0])
@@ -72,6 +80,7 @@ BR = dict(
  poodle=dict(le=34, ln=30, r=12, hs=1.45, nk=23, lr=3.6, tail='pom', leg='#e8b6a8'),
  spotty=dict(le=33, ln=38, r=13.5, hs=1.6, nk=20, lr=4.4, tail='thin', leg='#f7f5f0'),
  ugly=dict(le=13, ln=20, r=8, hs=1.35, nk=12, lr=2.7, tail='wisp', leg='#b98f80'),
+ cat=dict(le=19, ln=27, r=9.5, hs=1.3, nk=11, lr=3.1, tail='thin', leg='#f3d3a8'),
  shiba=dict(le=22, ln=30, r=13, hs=1.55, nk=15, lr=4.6, tail='curl', leg='#fdf1df'))
 def dstride(breed, run=False, k=1.0): b = BR[breed]; return 2 * (b['le'] * 1.15 + 4) * k / (.32 if run else .62)
 def clamp_(x, a, b): return max(a, min(b, x))
@@ -125,7 +134,7 @@ def dog(F, breed='fluffy', p=None, head=(0, 0, 0), wag=0, st=.36, collar='#e0342
     else: F.tube([(2, 0, -1), (-6, 0, 9), (-3, tw * .04, 18), (6, tw * .08, 19), (9, tw * .08, 13)], (4.6, 5.6, 5.6, 4.6, 2), C, 8, M=TM); F.tube([(-1, 0, 13), (5, tw * .08, 14.5)], (3.6, 3), C2, 7, M=TM)
     dog_head(F, HM, breed, st=st, **face); return dict(head=HM, collar=cp - unit([d[2], 0, -d[0]]) * cr * .9, bum=ap(B, (-ln * .5 - r * .6, 0, -r * .1)))
 # ------------------------------------------------------------------ the pigeon (drawn 100 units high, scale s; s = .5 -> 50 cm)
-def pigeon(F, s=.5, pitch=0, z=0, feet=((-2, 7, 0), (6, -7, 0)), wings=None, head=(0, 0, 0), hx=(0, 0), tail=0, puff=1.0, st=.055, leash=False, legs=True, roll=0, **face):
+def pigeon(F, s=.5, pitch=0, z=0, feet=((-2, 7, 0), (6, -7, 0)), wings=None, head=(0, 0, 0), hx=(0, 0), tail=0, puff=1.0, st=.055, leash=False, chain=False, legs=True, roll=0, **face):
     """wings = None folded or (angle, angle) of the left / right wing in degrees above level; head = (yaw, pitch, roll); hx = head pushed (ahead, up)"""
     g, d, d2 = '#8f9bb8', '#5d6884', '#454e68'; K = Sc(s); B = K @ Tr(0, 0, 40 + z) @ Rx(roll) @ Ry(pitch)
     if legs:
@@ -145,7 +154,9 @@ def pigeon(F, s=.5, pitch=0, z=0, feet=((-2, 7, 0), (6, -7, 0)), wings=None, hea
     Bi = np.linalg.inv(K) @ B; n0 = ap(Bi, (17, 0, 6)); hc = ap(Bi, (24, 0, 47)) * [1, 1, 1] + [hx[0], 0, hx[1]]; HM = K @ Tr(*hc) @ Rz(head[0]) @ Ry(head[1]) @ Rx(head[2]) @ Sc(15.5); e = ap(np.linalg.inv(K) @ HM, (-.28, 0, -1.25)); F.tube([n0, (n0 + e) / 2, e], (11.5 * puff, 13.4, 13.6), '#22a07f', 12, M=K, seed=6, lump=.03)
     m = n0 * .72 + e * .28; u = unit(e - n0); F.tube([m - u * 3.4, m, m + u * 3.4], (15.6 * puff, 16.4 * puff, 15.0), '#8a4fd0', 12, M=K, seed=7, lump=.05, ends=False)
     if leash: m = n0 * .45 + e * .55; F.tube([m - u * 1.8, m + u * 1.8], 15.4, '#e0342e', 12, M=K, seed=7, lump=.02, ends=False); F.blob(m + [15.5, 0, -5], (3, 2.4, 3.4), '#ffd24a', 1, M=K)
-    pigeon_head(F, HM, st=st, **face); return dict(head=HM, collar=ap(K, n0 * .45 + e * .55 + [-15, 0, 0]))
+    if chain:                                                              # Kevin's thin gold chain, hangs lower in front
+        m = n0 * .62 + e * .38; a_ = unit(np.cross(u, (0, 1, 0))); a_ = a_ if a_[0] > 0 else -a_; P_ = [m + 17.4 * (a_ * math.cos(q) + A3((0, math.sin(q), 0))) - A3((0, 0, 5.5)) * (.5 + .5 * math.cos(q)) for q in np.linspace(0, 2 * math.pi, 27)]; F.tube(P_, 1.15, '#ffc52e', 6, M=K, lump=.12, mat='horn', side=(0, 0, 1), ends=False); F.blob(P_[0] + [1.2, 0, -3], (1.6, 2.6, 3), '#ffc52e', 2, .02, K, mat='horn')
+    pigeon_head(F, HM, st=st, **face); return dict(body=B, head=HM, collar=ap(K, n0 * .45 + e * .55 + [-15, 0, 0]))
 # ------------------------------------------------------------------ props (cm)
 def bench(F, w=150):
     for i in range(4): bx(F, (-18 + 12 * i, 0, 41), (10.5, w, 3.5), ('#a86a3a', '#9a5e32')[i % 2], seed=i)

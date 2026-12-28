@@ -67,7 +67,7 @@ def ico(n):
             t = q
         _ICO[n] = np.array(v), np.array(t)
     return _ICO[n]
-MATS = 'clay skin wet horn hair'.split()
+MATS = 'clay skin wet horn hair glow'.split()
 class Fig:
     def __init__(s, cast=(1, 1, 1)): s.P = []; s.cast = np.array(cast, float); s.M = np.eye(4)
     def add(s, v, t, col, mat='clay', M=None, jit=0, seed=1):
@@ -130,7 +130,8 @@ def material(kind):
     m = bpy.data.materials.get('clay_' + kind)
     if m: return m
     m = bpy.data.materials.new('clay_' + kind); m.use_fake_user = True; m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; p = N['Principled BSDF']; a = N.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; K.new(a.outputs[0], p.inputs['Base Color'])
-    p.inputs['Roughness'].default_value = dict(clay=.6, skin=.5, wet=.06, horn=.32, hair=.55)[kind]; p.inputs['Specular IOR Level'].default_value = dict(clay=.3, skin=.4, wet=.6, horn=.5, hair=.25)[kind]
+    p.inputs['Roughness'].default_value = dict(clay=.6, skin=.5, wet=.06, horn=.32, hair=.55, glow=.5)[kind]; p.inputs['Specular IOR Level'].default_value = dict(clay=.3, skin=.4, wet=.6, horn=.5, hair=.25, glow=0)[kind]
+    if kind == 'glow': K.new(a.outputs[0], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 5      # flames, lamps
     if kind == 'skin':                                                     # pores and tiny folds
         p.inputs['Subsurface Weight'].default_value = .12; p.inputs['Subsurface Radius'].default_value = (1, .35, .2); p.inputs['Subsurface Scale'].default_value = .012
         r = N.new('ShaderNodeAttribute'); r.attribute_name = 'rest'; n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 3.2; n.inputs['Detail'].default_value = 5; n.inputs['Roughness'].default_value = .65; b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .28; b.inputs['Distance'].default_value = .004
@@ -176,6 +177,14 @@ WHO = dict(
  poopman=dict(skin='#e0a884', hair='#5a3520', brow='#4e2e1c', stub=1, fat=.8, nose=1.1, lips=.8, iris='#4f7f9a', cut='short', w=1.04),
  lady=dict(skin='#c98d66', hair='#2a1a16', brow='#2a1a16', w=.93, jaw=.88, nose=.86, lips=1.2, iris='#5b3a1e', cut='long', lash=1),
  staff=dict(skin='#6b432f', hair='#17110f', brow='#17110f', w=.95, jaw=.92, nose=1.05, lips=1.25, iris='#3a2214', cut='bun', lash=1),
+ stoneman=dict(skin='#7a4a30', hair='#2a1a14', brow='#2a1a14', beard='mous', nose=1.05, lips=1.1, iris='#5a3418', cut='short', jaw=1.05),
+ cop=dict(skin='#e3ac8a', hair='#6a3a20', brow='#5a3018', beard='mous', fat=.5, nose=1.15, lips=.85, iris='#4a6f8f', cut='short', w=1.02),
+ auntie=dict(skin='#5e3826', hair='#1a1210', brow='#1a1210', fat=.6, old=.5, w=1.0, jaw=.95, nose=1.05, lips=1.3, iris='#3a2214', cut='bun', lash=1),
+ tank=dict(skin='#c08a66', hair='#15100e', brow='#15100e', beard=1, fat=.9, nose=1.25, lips=1.0, iris='#3a2a1a', cut='bald', w=1.08, jaw=1.15),
+ sculptor=dict(skin='#e8b896', hair='#d8d4cc', brow='#cfcac0', beard=1, old=1, nose=1.2, lips=.85, iris='#5a7a8a', cut='bun', w=.96),
+ teen=dict(skin='#9a6240', hair='#120d0c', brow='#120d0c', w=.94, jaw=.9, nose=.95, lips=1.15, iris='#3a2214', cut='bun'),
+ tourist=dict(skin='#f0bfa2', hair='#d9b25a', brow='#b88f45', fat=.5, nose=1.05, lips=.9, iris='#5a8fb0', cut='short', w=1.02),
+ gran=dict(skin='#c99a78', hair='#e6e4e6', brow='#c9c6c6', old=1, w=.95, nose=1.0, lips=.95, iris='#4a3a28', cut='bun', lash=1),
  jogger=dict(skin='#edbd9b', hair='#c0622c', brow='#a5532a', w=.98, nose=.95, lips=.9, iris='#5d8a55', cut='short', stub=.3))
 _HC = {}
 def _hline(x, y): return np.interp(x, (-9, -4.6, -3.2, -1.6, .8, 2.6, 4.2, 6.4, 9), (-6.5, -6.0, -1.0, 3.0, 2.6, 2.2, 4.6, 6.3, 6.9)) - .05 * np.minimum(y, 5) ** 2 * (x > 5)
@@ -190,7 +199,9 @@ def hair_field(P, hat=False):
         return np.maximum(d, q[:, 2] - 5.6) if hat else d
     return f
 def hair(F, M, who, st, den, hat=False):
-    P = WHO[who]; f = hair_field(P, hat); C_ = P['cut']; bx = ((-13, -11, -20), (9.5, 11, 17.5)); H = L(P['hair']); q = 1 / math.sqrt(den); pole = np.array(dict(short=(-4.5, 1.0, 12.5), long=(2.5, 0, 14.0), bun=(-6.6, 0, 11.0))[C_])
+    P = WHO[who]
+    if P['cut'] == 'bald': return
+    f = hair_field(P, hat); C_ = P['cut']; bx = ((-13, -11, -20), (9.5, 11, 17.5)); H = L(P['hair']); q = 1 / math.sqrt(den); pole = np.array(dict(short=(-4.5, 1.0, 12.5), long=(2.5, 0, 14.0), bun=(-6.6, 0, 11.0))[C_])
     if ('hs', who, st, hat) not in _HC:
         v, t, n = surf(f, *bx, max(st, .25)); an = np.arctan2(v[:, 1], v[:, 0] - pole[0]); c = H * (.62 + .22 * np.sin(an * 61 + 2 * noise(v, .5, 4)) + .10 * np.sin(an * 23))[:, None]; _HC['hs', who, st] = v, t, c
     v, t, c = _HC['hs', who, st]; F.add(v, t, c, 'hair', M)
@@ -245,10 +256,12 @@ def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze
     def lipd(p): return rest(p.astype(f32), 1)[1]
     r = roots('brow', 60000, lambda p: ((p[:, 0] > 5) & (np.abs(p[:, 2] - 2.25 + .12 * (np.abs(p[:, 1]) / w - 3) ** 2) < .42) & (np.abs(np.abs(p[:, 1]) / w - 3.3) < 2.0)) * .5); r = near(r + [0, 0, .45 * brow]); F.strands(r, np.stack([.6 + 0 * r[:, 0], np.sign(r[:, 1]) * .9, .25 + 0 * r[:, 0]], 1), .75 if not P.get('old') else 1.05, .07, P['brow'], M, (0, 0, -.35), .22, 2)
     if P.get('beard'):
-        def kb(p): y = np.abs(p[:, 1]) / w; a = np.maximum(ss(-5.0, -6.0, p[:, 2]) * (p[:, 0] > -2.5), ((np.abs(y - 6.2) < 2.2) & (p[:, 2] < 1) & (np.abs(p[:, 0] - 1.2) < 1.9))); return a * (lipd(p) > .16) * (p[:, 2] > -12.4) * ~((y < .5) & (np.abs(p[:, 2] + 8.6) < .3))
-        r = jawed(roots('beard', int(9000 * den), kb)); g = grad(f, r); F.strands(r, g * .75 + [0, 0, -.55], 1.0 + 1.9 * ss(-7, -11, r[:, 2]), .15 * q, P['hair'], M, (0, 0, -.5), .28, 3, cj=.32)
+        def kb(p): y = np.abs(p[:, 1]) / w; a = np.maximum(ss(-5.0, -6.0, p[:, 2]) * (p[:, 0] > -2.5), ((np.abs(y - 6.2) < 2.2) & (p[:, 2] < 1) & (np.abs(p[:, 0] - 1.2) < 1.9))); a = a if P['beard'] != 'mous' else a * (p[:, 2] > -6.3) * (y < 3.0) * (p[:, 0] > 6); return a * (lipd(p) > .16) * (p[:, 2] > -12.4) * ~((y < .5) & (np.abs(p[:, 2] + 8.6) < .3))
+        mo = P['beard'] == 'mous'; r = jawed(roots('beard', int((70000 if mo else 9000) * den), kb)); g = grad(f, r)
+        if mo: F.strands(r, g * .55 + np.stack([0 * r[:, 0], np.sign(r[:, 1]) * .75, -.35 + 0 * r[:, 0]], 1), 1.5, .16 * q, P['hair'], M, (0, 0, -.25), .18, 3, cj=.32)
+        else: F.strands(r, g * .75 + [0, 0, -.55], 1.0 + 1.9 * ss(-7, -11, r[:, 2]), .15 * q, P['hair'], M, (0, 0, -.5), .28, 3, cj=.32)
     hair(F, M, who, st, den, hat)
-    if hat: capp(F, M)
+    if hat: (hat if callable(hat) else capp)(F, M)                          # hat = True (cap) or a function(F, M head matrix)
     if P.get('lash'):
         for s in (1, -1): a = np.linspace(-.95, .95, 22); th = np.radians(up * (1 - (a / 1.22) ** 2 * .9)); r = np.stack([EYE[0] + ER * 1.2 * np.cos(th) * np.sqrt(1 - (a * .8) ** 2), s * w * EYE[1] + a * ER * s, ER * 1.2 * np.sin(th)], 1); F.strands(r, np.stack([.8 + 0 * a, s * (.25 + .5 * a), .35 + 0 * a], 1), .75, .09, '#0c0809', M, (0, 0, .6), .06, 3)
 def round_(x, n=12): return int(np.round(float(x) * n))
@@ -261,6 +274,7 @@ DOG = dict(                                                                 # le
  poodle=dict(ln=9.2, wd=.72, sk=.86, ear='pom', earc='#c78c7c', fur=1.0, col='#e2aa9b', c2='#e8b6a8', n=6000, iris='#2c1a12', curl=1, size=.86),
  spotty=dict(ln=9.0, wd=.95, sk=.98, ear='flop', earc='#1b191d', fur=.5, col='#f7f5f0', c2='#f7f5f0', n=9000, iris='#6a4422', spots=1, size=.95),
  ugly=dict(ln=3.0, wd=.92, sk=1.0, ear='bat', earc='#a77f74', fur=.5, col='#b98f80', c2='#8d7471', n=1500, iris='#3a2a20', bug=1, under=1, wisp=1, size=.62),
+ cat=dict(ln=2.4, wd=.82, sk=.98, ear='prick', earc='#e08a3a', fur=1.0, col='#e8923e', c2='#fbeeda', n=9000, iris='#b7d63a', size=.7),
  shiba=dict(ln=6.6, wd=.92, sk=1.05, ear='prick', earc='#c9742f', fur=1.2, col='#d98438', c2='#fdf1df', n=9000, iris='#3a2010', size=.85))
 DH = (-3.4, 0, -3.2)
 def dog_field(P, o=0, up=38, lo=-34, ang=0):
