@@ -1,0 +1,299 @@
+[
+ {
+  "cut_in": 0.0,
+  "cut_out": 2.5833,
+  "start": 0.0,
+  "end": 2.5833,
+  "len": 2.5833,
+  "frames": 31,
+  "text": ""
+ },
+ {
+  "cut_in": 2.5833,
+  "cut_out": 4.8333,
+  "start": 2.5833,
+  "end": 4.8333,
+  "len": 2.25,
+  "frames": 27,
+  "text": ""
+ },
+ {
+  "cut_in": 4.8333,
+  "cut_out": 6.9167,
+  "start": 4.8333,
+  "end": 6.9167,
+  "len": 2.0834,
+  "frames": 25,
+  "text": ""
+ },
+ {
+  "cut_in": 6.9167,
+  "cut_out": 9.5,
+  "start": 6.9167,
+  "end": 9.5,
+  "len": 2.5833,
+  "frames": 31,
+  "text": ""
+ },
+ {
+  "cut_in": 9.5,
+  "cut_out": 11.0,
+  "start": 9.5,
+  "end": 11.0,
+  "len": 1.5,
+  "frames": 18,
+  "text": ""
+ },
+ {
+  "cut_in": 11.0,
+  "cut_out": 14.3333,
+  "start": 11.0,
+  "end": 14.3333,
+  "len": 3.3333,
+  "frames": 40,
+  "text": ""
+ },
+ {
+  "cut_in": 14.3333,
+  "cut_out": 15.6667,
+  "start": 14.3333,
+  "end": 15.6667,
+  "len": 1.3334,
+  "frames": 16,
+  "text": ""
+ },
+ {
+  "cut_in": 15.6667,
+  "cut_out": 18.0833,
+  "start": 15.6667,
+  "end": 18.0833,
+  "len": 2.4166,
+  "frames": 29,
+  "text": ""
+ },
+ {
+  "cut_in": 18.0833,
+  "cut_out": 20.0833,
+  "start": 18.0833,
+  "end": 20.0833,
+  "len": 2.0,
+  "frames": 24,
+  "text": ""
+ },
+ {
+  "cut_in": 20.0833,
+  "cut_out": 21.5833,
+  "start": 20.0833,
+  "end": 21.5833,
+  "len": 1.5,
+  "frames": 18,
+  "text": ""
+ },
+ {
+  "cut_in": 21.5833,
+  "cut_out": 23.0,
+  "start": 21.5833,
+  "end": 23.0,
+  "len": 1.4167,
+  "frames": 17,
+  "text": ""
+ },
+ {
+  "cut_in": 23.0,
+  "cut_out": 25.0833,
+  "start": 23.0,
+  "end": 25.0833,
+  "len": 2.0833,
+  "frames": 25,
+  "text": ""
+ },
+ {
+  "cut_in": 25.0833,
+  "cut_out": 26.0833,
+  "start": 25.0833,
+  "end": 26.0833,
+  "len": 1.0,
+  "frames": 12,
+  "text": ""
+ },
+ {
+  "cut_in": 26.0833,
+  "cut_out": 27.9167,
+  "start": 26.0833,
+  "end": 27.9167,
+  "len": 1.8334,
+  "frames": 22,
+  "text": ""
+ },
+ {
+  "cut_in": 27.9167,
+  "cut_out": 29.5,
+  "start": 27.9167,
+  "end": 29.5,
+  "len": 1.5833,
+  "frames": 19,
+  "text": ""
+ },
+ {
+  "cut_in": 29.5,
+  "cut_out": 31.0,
+  "start": 29.5,
+  "end": 31.0,
+  "len": 1.5,
+  "frames": 18,
+  "text": ""
+ },
+ {
+  "cut_in": 31.0,
+  "cut_out": 33.0833,
+  "start": 31.0,
+  "end": 33.0833,
+  "len": 2.0833,
+  "frames": 25,
+  "text": ""
+ },
+ {
+  "cut_in": 33.0833,
+  "cut_out": 35.75,
+  "start": 33.0833,
+  "end": 35.75,
+  "len": 2.6667,
+  "frames": 32,
+  "text": ""
+ },
+ {
+  "cut_in": 35.75,
+  "cut_out": 37.5833,
+  "start": 35.75,
+  "end": 37.5833,
+  "len": 1.8333,
+  "frames": 22,
+  "text": ""
+ },
+ {
+  "cut_in": 37.5833,
+  "cut_out": 39.4167,
+  "start": 37.5833,
+  "end": 39.4167,
+  "len": 1.8334,
+  "frames": 22,
+  "text": ""
+ },
+ {
+  "cut_in": 39.4167,
+  "cut_out": 42.9167,
+  "start": 39.4167,
+  "end": 42.9167,
+  "len": 3.5,
+  "frames": 42,
+  "text": ""
+ },
+ {
+  "cut_in": 42.9167,
+  "cut_out": 45.0,
+  "start": 42.9167,
+  "end": 45.0,
+  "len": 2.0833,
+  "frames": 25,
+  "text": ""
+ },
+ {
+  "cut_in": 45.0,
+  "cut_out": 47.75,
+  "start": 45.0,
+  "end": 47.75,
+  "len": 2.75,
+  "frames": 33,
+  "text": ""
+ },
+ {
+  "cut_in": 47.75,
+  "cut_out": 49.3333,
+  "start": 47.75,
+  "end": 49.3333,
+  "len": 1.5833,
+  "frames": 19,
+  "text": ""
+ },
+ {
+  "cut_in": 49.3333,
+  "cut_out": 51.25,
+  "start": 49.3333,
+  "end": 51.25,
+  "len": 1.9167,
+  "frames": 23,
+  "text": ""
+ },
+ {
+  "cut_in": 51.25,
+  "cut_out": 52.9167,
+  "start": 51.25,
+  "end": 52.9167,
+  "len": 1.6667,
+  "frames": 20,
+  "text": ""
+ },
+ {
+  "cut_in": 52.9167,
+  "cut_out": 56.0,
+  "start": 52.9167,
+  "end": 56.0,
+  "len": 3.0833,
+  "frames": 37,
+  "text": ""
+ },
+ {
+  "cut_in": 56.0,
+  "cut_out": 59.5,
+  "start": 56.0,
+  "end": 59.5,
+  "len": 3.5,
+  "frames": 42,
+  "text": ""
+ },
+ {
+  "cut_in": 59.5,
+  "cut_out": 61.5833,
+  "start": 59.5,
+  "end": 61.5833,
+  "len": 2.0833,
+  "frames": 25,
+  "text": ""
+ },
+ {
+  "cut_in": 61.5833,
+  "cut_out": 63.75,
+  "start": 61.5833,
+  "end": 63.75,
+  "len": 2.1667,
+  "frames": 26,
+  "text": ""
+ },
+ {
+  "cut_in": 63.75,
+  "cut_out": 65.3333,
+  "start": 63.75,
+  "end": 65.3333,
+  "len": 1.5833,
+  "frames": 19,
+  "text": ""
+ },
+ {
+  "cut_in": 65.3333,
+  "cut_out": 66.5,
+  "start": 65.3333,
+  "end": 66.5,
+  "len": 1.1667,
+  "frames": 14,
+  "text": ""
+ },
+ {
+  "cut_in": 66.5,
+  "cut_out": 68.42,
+  "start": 66.5,
+  "end": 68.42,
+  "len": 1.92,
+  "frames": 23,
+  "text": ""
+ }
+]
