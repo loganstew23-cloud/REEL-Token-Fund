@@ -190,7 +190,7 @@ def hairnest(x, y, z, k=.62, front=0, seed=5, grey=5):
     n = 90 if front else 34
     for j in range(n):
         a = rr.uniform(-1, 1); b = rr.uniform(0, 1); w = math.sqrt(1 - (b * .62) ** 2); xx = a * r0[0] * .96 * w; yy = (-10 + 22 * b) if front else rr.uniform(-16, -9); g = front and j % (n // grey) == 3
-        curl(F, chain(T(xx, yy), Rot(rr.uniform(0, 360))), '#c9c9cf' if g else C[j % 5], r0=(2.4, 3.2, 4.0)[j % 3], w=.62, turns=1.5)
+        curl(F, chain(T(xx, yy), Rot(rr.uniform(0, 360))), '#c9c9cf' if g else C[j % 5], r0=3.6 if g else (2.4, 3.2, 4.0)[j % 3], w=.38 if g else .62, turns=1.15 if g else 1.5)
     return F.build('hnest%d' % front, (x, y, z), k)
 import kit_q4 as P4
 FK_c['wall'] = mesh([(-1, 14), (1, 14), (1, 15), (-1, 15)], '#5c6f78', puff=.1, rings=1)
