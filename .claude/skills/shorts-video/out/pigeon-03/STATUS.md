@@ -9,3 +9,4 @@
 - 2026-12-28 Faces v2 (`pics/faces_v2.jpg`), clay bodies + props (`pigeon2d/claybody.py`), `blender/world.py` with a busy park crowd, home + couch + bowl, `sfx/` (21 sounds, not listened to), `shots.json` (27 shots, 1572 frames), `AGENT_BRIEF.md` DONE. Sent to the user: `pics/park_v1.jpg`, faces_v2, a 4.3 s talking clip (`shot90.py -- anim`, NF=104). About 17 s a frame on this machine (75%/16 spp).
 - Open: the couch in `shot91.py` floats over the photo's own couch (put it nearer, about y 2.05, x -.9, or turn the photo).
 - NEXT: user's yes on the faces -> 6 build agents, helpers, sound, assemble.
+- 2026-12-28 User said yes to faces and beak ("Bro yes"). Six agents built the shots in worktrees /home/user/wt/r1..r6 (branches agent-r1..6), merged when accepted. Render helpers a..h (sessions tagged pigeon-03-render): a 19 09 | b 15 18 17 | c 23 25 26 | d 06 24 08 12 | e 02 03 04 | f 11 10 | g 07 16 22 | h 20 21 13. Still open: 05 14 27. sfx.json + mix.wav done.
