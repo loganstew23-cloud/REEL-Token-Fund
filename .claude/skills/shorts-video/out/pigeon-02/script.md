@@ -1,5 +1,5 @@
 # Pigeon 02: Who Next In The Chair
-Draft 2 (user: "I need swear words, relevant language"), waiting for the user's OK. About 60-65 s. Voice Jamal `gEbPipggTRT0KI7IMYvs`. Place: a corner barbershop (new), window sill, alley at night, nest in the gutter.
+FINAL (draft 2, approved 2026-12-28: "yes bro, build the barbershop one"). About 60-65 s. Voice Jamal `gEbPipggTRT0KI7IMYvs`. Place: a corner barbershop (new), window sill, alley at night, nest in the gutter.
 Clue in shot 1: Denise is on the window sill behind the pigeon, with one curl of black hair in her beak. The nest in shot 3 is dark and curly.
 Loop: "who next in the chair?" -> the barber plucking in shot 1.
 
