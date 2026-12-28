@@ -274,7 +274,7 @@ DOG = dict(                                                                 # le
  poodle=dict(ln=9.2, wd=.72, sk=.86, ear='pom', earc='#c78c7c', fur=1.0, col='#e2aa9b', c2='#e8b6a8', n=6000, iris='#2c1a12', curl=1, size=.86),
  spotty=dict(ln=9.0, wd=.95, sk=.98, ear='flop', earc='#1b191d', fur=.5, col='#f7f5f0', c2='#f7f5f0', n=9000, iris='#6a4422', spots=1, size=.95),
  ugly=dict(ln=3.0, wd=.92, sk=1.0, ear='bat', earc='#a77f74', fur=.5, col='#b98f80', c2='#8d7471', n=1500, iris='#3a2a20', bug=1, under=1, wisp=1, size=.62),
- cat=dict(ln=2.4, wd=.82, sk=.98, ear='prick', earc='#e08a3a', fur=1.0, col='#e8923e', c2='#fbeeda', n=9000, iris='#b7d63a', size=.7),
+ cat=dict(ln=1.7, wd=.80, sk=1.02, ear='prick', earc='#4a4c58', fur=.8, col='#5a5d6b', c2='#eceaf0', n=9000, iris='#b7d63a', size=.7),
  shiba=dict(ln=6.6, wd=.92, sk=1.05, ear='prick', earc='#c9742f', fur=1.2, col='#d98438', c2='#fdf1df', n=9000, iris='#3a2010', size=.85))
 DH = (-3.4, 0, -3.2)
 def dog_field(P, o=0, up=38, lo=-34, ang=0):
@@ -310,7 +310,7 @@ def dog_head(F, M, breed='fluffy', open=0, lid=0, gaze=(0, 0), ear=0, st=.32, to
     for s in (1, -1): e = f.e; F.eyeball((e[0], s * e[1], e[2]), f.er, (1, s * (.32 + .35 * bug) + .5 * gaze[0], .4 * gaze[1] + .04), P['iris'], M, ir=.74 if not bug else .60, pr=.42 if not bug else .30)
     nz = lambda p: cut(sm(ell(p, (ln + 1.75, 0, -1.15), (1.15, 1.55 * (.7 + .3 * wd), 1.05)), ell(p, (ln + 1.3, 0, -1.9), (1.0, .8, .9)), .5), np.minimum(ell(p, (ln + 2.75, .62, -1.2), (.75, .34, .36)), ell(p, (ln + 2.75, -.62, -1.2), (.75, .34, .36))), .2)
     if ('nose', breed) not in _HC: _HC['nose', breed] = surf(nz, (ln, -2.2, -3.4), (ln + 3.4, 2.2, .6), .14)[:2]
-    nv, nt = _HC['nose', breed]; F.add(nv, nt, '#19161a' if breed != 'ugly' else '#4a3537', 'horn', M)
+    nv, nt = _HC['nose', breed]; F.add(nv, nt, dict(ugly='#4a3537', cat='#e58a98').get(breed, '#19161a'), 'horn', M)
     if open > .06 or P.get('under'):
         for s in (1, -1):
             for x, z, h, jj in ((ln - .1, -3.3, -1.5, 0), (ln - .5 + 1.3 * P.get('under', 0), -4.2, 1.5, 1), (ln - 2.2, -3.5, -.7, 0), (ln - 2.6, -4.3, .7, 1)):

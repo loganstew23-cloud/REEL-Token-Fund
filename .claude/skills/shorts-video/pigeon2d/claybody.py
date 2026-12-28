@@ -80,7 +80,7 @@ BR = dict(
  poodle=dict(le=34, ln=30, r=12, hs=1.45, nk=23, lr=3.6, tail='pom', leg='#e8b6a8'),
  spotty=dict(le=33, ln=38, r=13.5, hs=1.6, nk=20, lr=4.4, tail='thin', leg='#f7f5f0'),
  ugly=dict(le=13, ln=20, r=8, hs=1.35, nk=12, lr=2.7, tail='wisp', leg='#b98f80'),
- cat=dict(le=19, ln=27, r=9.5, hs=1.3, nk=11, lr=3.1, tail='thin', leg='#f3d3a8'),
+ cat=dict(le=19, ln=27, r=9.5, hs=1.3, nk=11, lr=3.1, tail='thin', leg='#d9d8e0'),
  shiba=dict(le=22, ln=30, r=13, hs=1.55, nk=15, lr=4.6, tail='curl', leg='#fdf1df'))
 def dstride(breed, run=False, k=1.0): b = BR[breed]; return 2 * (b['le'] * 1.15 + 4) * k / (.32 if run else .62)
 def clamp_(x, a, b): return max(a, min(b, x))
