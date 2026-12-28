@@ -1,4 +1,6 @@
 # Pigeon 03 status
-- 2026-12-28 idea 4 (dog park) picked, script draft 2 taken as go (`script.md`). User wants: first line a slight yell, look a bit worse ("i'll make the final call").
-- Made: `voice_take1.mp3`, `voice_take2.mp3` (65.5 s, all words right; the first line gets +2 dB when chosen), starts in `pics/voice_start_*.mp3`, look choice in `pics/look_choice.jpg` (1 pixel photo, 2 old game, 3 flat cartoon = lead's pick).
-- WAITING on the user: look 1 / 2 / 3 and voice take 1 / 2. Then: plan, world, 6 build agents, 8 helpers.
+- 2026-12-28 idea 4 (dog park) picked, script draft 2 taken as go (`script.md`). First line = a slight yell.
+- Voice DONE: user "voice 1 is good" -> `voice.mp3` (65.5 s; first line +2 dB).
+- Look: photo world, light, camera stay as in pigeon-02; only people + animals get a cruder design ("i'll make the final call"). Three designs in `pics/design_choice.jpg`, code `blender/designs.py` (DES=blob 1, wonky 2, kid 3 = lead's pick; run writes to pigeon-02/renders/tmp/still).
+- Old man: full grey beard, never a white shape round the mouth.
+- WAITING on the user: design 1 / 2 / 3. Then: new park photo world (no cars, grass), all figures in that design with poses, plan, 6 build agents, 8 helpers.
