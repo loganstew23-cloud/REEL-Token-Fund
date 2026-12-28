@@ -6,4 +6,6 @@
 - 2026-12-28 user chose design 1 (clay) with changes: "I like 1, just change the faces, make the faces more realistic and in sync with the voice, show the movement on the mouth. Make sure you have multiple dogs n shit so it looks like an active dog park".
 - 2026-12-28 Park = `noon_grass`, home = `anniversary_lounge` (green couches). `words.json`, `chars.json`, `mouth.json` DONE (`scripts/mouth_curve.py`).
 - 2026-12-28 Heads v1 built in `pigeon2d/clay.py`: 5 people, 7 dogs, pigeon, all with a mouth that opens; seen in `pics/faces_v1.jpg` (sheet: `blender/facetest.py h|d|p`). NOT yet shown to the user. No bodies, no world.py yet.
-- NEXT: hair and ear fixes, clay bodies, park scene, one picture + talking clip to the user (list in `.claude/HANDOFF.md`).
+- 2026-12-28 Faces v2 (`pics/faces_v2.jpg`), clay bodies + props (`pigeon2d/claybody.py`), `blender/world.py` with a busy park crowd, home + couch + bowl, `sfx/` (21 sounds, not listened to), `shots.json` (27 shots, 1572 frames), `AGENT_BRIEF.md` DONE. Sent to the user: `pics/park_v1.jpg`, faces_v2, a 4.3 s talking clip (`shot90.py -- anim`, NF=104). About 17 s a frame on this machine (75%/16 spp).
+- Open: the couch in `shot91.py` floats over the photo's own couch (put it nearer, about y 2.05, x -.9, or turn the photo).
+- NEXT: user's yes on the faces -> 6 build agents, helpers, sound, assemble.
