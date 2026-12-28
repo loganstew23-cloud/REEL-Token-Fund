@@ -164,7 +164,9 @@ def head_field(P, o=0, rd=0, sml=0, up=26, lo=-20, brow=0):
         x0 = 9.05 + .55 * rd - 1.55 * y * y; U = np.sqrt((q[:, 0] - x0 + .1) ** 2 + ((q[:, 2] + 6.35 - cz - bow * lp) * 1.0) ** 2) - .52 * lp * np.sqrt(np.clip(1 - y * y, .02, 1)); U = np.maximum(U, (np.abs(y) - 1.02) * mw)
         LL = np.sqrt((j[:, 0] - x0 + .25) ** 2 + (j[:, 2] + 7.35 - cz * .8) ** 2) - .60 * lp * np.sqrt(np.clip(1 - y * y, .02, 1)); LL = np.maximum(LL, (np.abs(y) - 1.02) * mw); lips = np.minimum(U, LL)
         gap = 9.2 * math.sin(math.radians(J)); mz = -6.86 - gap * .5; cav = ell(q, (7.9, 0, mz), (3.4, mw * .93, .07 + gap * .52)); d = sm(d, lips, .35); d = cut(d, cav, .12)
-        E = sm(cap(q, (-1.6, 7.3, 1.2), (-.9, 7.2, -2.6), 1.0, .75, .55), ell(q, (-1.6, 8.0, -.2), (1.9, .55, 2.9)), .4); E = cut(E, ell(q, (-1.1, 8.5, -.1), (1.05, .55, 1.8)), .3); d = sm(d, E, .5)
+        a_ = .50; u, v_ = q[:, 0] + .9, q[:, 1] - 7.15; l = np.stack([u * math.cos(a_) - v_ * math.sin(a_), u * math.sin(a_) + v_ * math.cos(a_), q[:, 2] + .1], 1); l[:, 0] += .28 * (l[:, 2] - 0) * .5      # ear: leans back, stands off a little
+        E = sm(ell(l, (-1.0, .1, .5), (1.55, .42, 2.25)), ell(l, (-.55, .05, -1.9), (.75, .36, .95)), .5); hx = np.sqrt(((l[:, 0] + 1.05) / 1.12) ** 2 + ((l[:, 2] - .55) / 1.72) ** 2); E = cut(E, np.sqrt(((hx - 1) * 1.1) ** 2 + (l[:, 1] - .56) ** 2) - .20 + .3 * ss(-.6, -1.4, l[:, 2]), .12)
+        E = cut(E, ell(l, (-.45, .62, -.35), (.62, .50, .95)), .18); E = sm(E, ell(l, (.25, .30, -.45), (.30, .28, .5)), .15); d = sm(d, E, .35) if not P.get('noear') else d
         a, b = _lids(q, EYE, ER, up, lo, 1.22, tw=8); d = sm(d, a, .55); d = np.maximum(d, -b)
         if part: return d, lips, cav, b, E
         return d
@@ -176,13 +178,54 @@ WHO = dict(
  staff=dict(skin='#6b432f', hair='#17110f', brow='#17110f', w=.95, jaw=.92, nose=1.05, lips=1.25, iris='#3a2214', cut='bun', lash=1),
  jogger=dict(skin='#edbd9b', hair='#c0622c', brow='#a5532a', w=.98, nose=.95, lips=.9, iris='#5d8a55', cut='short', stub=.3))
 _HC = {}
+def _hline(x, y): return np.interp(x, (-9, -4.6, -3.2, -1.6, .8, 2.6, 4.2, 6.4, 9), (-6.5, -6.0, -1.0, 3.0, 2.6, 2.2, 4.6, 6.3, 6.9)) - .05 * np.minimum(y, 5) ** 2 * (x > 5)
+def hair_field(P, hat=False):
+    """the hair as one solid shape over the skull; strands lie on it"""
+    h = head_field({**P, 'noear': 1}); w = P.get('w', 1.0); C_ = P['cut']
+    def f(p):
+        q = p.copy(); q[:, 1] = np.abs(q[:, 1]) / w; up = q[:, 2] - _hline(q[:, 0], q[:, 1]); d = np.maximum(h(p) - np.minimum(dict(short=.95, long=.9, bun=.55)[C_], .12 + .45 * np.maximum(up, 0)), -up * .7)
+        if C_ == 'long':
+            k = ell(q, (-2.4, 0, 4.4), (9.7, 8.7, 9.2)); k = sm(k, ell(q, (-4.6, 0, -6.5), (5.2, 7.9, 12.5)), 3.0); k = cut(k, ell(q, (10.2, 0, -3.8), (9.6, 6.9, 11.6)), .8); k = cut(k, cap(q, (6, 0, 12.9), (-4, 0, 14.4), .45, .3), .8); d = sm(d, k, .5)
+        if C_ == 'bun': d = sm(d, ell(q, (-6.6, 0, 13.2), (3.7, 3.9, 3.5)), .5)
+        return np.maximum(d, q[:, 2] - 5.6) if hat else d
+    return f
+def hair(F, M, who, st, den, hat=False):
+    P = WHO[who]; f = hair_field(P, hat); C_ = P['cut']; bx = ((-13, -11, -20), (9.5, 11, 17.5)); H = L(P['hair']); q = 1 / math.sqrt(den); pole = np.array(dict(short=(-4.5, 1.0, 12.5), long=(2.5, 0, 14.0), bun=(-6.6, 0, 11.0))[C_])
+    if ('hs', who, st, hat) not in _HC:
+        v, t, n = surf(f, *bx, max(st, .25)); an = np.arctan2(v[:, 1], v[:, 0] - pole[0]); c = H * (.62 + .22 * np.sin(an * 61 + 2 * noise(v, .5, 4)) + .10 * np.sin(an * 23))[:, None]; _HC['hs', who, st] = v, t, c
+    v, t, c = _HC['hs', who, st]; F.add(v, t, c, 'hair', M)
+    if hat: return
+    r = seeds((who, 'hs'), f, *bx, int(dict(short=15000, long=12000, bun=9000)[C_]), .5)[:int(dict(short=15000, long=12000, bun=9000)[C_] * den)]; k_ = (who, 'flow', len(r))
+    if k_ not in _HC:
+        r2 = snapto(f, r, 2); g = grad(f, r2); d = r2 - pole; d = d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-6); d = -d if C_ == 'bun' else d
+        if C_ == 'long': d = d * .5 + [-.25, 0, -.9]
+        if C_ == 'bun': b = np.linalg.norm(r2 - [-6.6, 0, 13.2], axis=1) < 4.6; d[b] = np.cross(r2[b] - [-6.6, 0, 13.2], (.35, .2, 1.0)) / 3.8
+        d = d - g * (d * g).sum(1, keepdims=True); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-6; _HC[k_] = r2, d, g
+    r2, d, g = _HC[k_]; F.strands(r2 - g * .05, d + g * dict(short=.30, long=.06, bun=.05)[C_], dict(short=1.5, long=4.5, bun=2.6)[C_], .15 * q, P['hair'], M, g * -.18, dict(short=.22, long=.06, bun=.06)[C_], 3, cj=.35)
+def capp(F, M, col='#c8343c'):
+    """baseball cap in clay"""
+    N = 14; V = [(-1.4, 0, 14.6)]; T_ = []
+    for i in range(1, 5):
+        a = i / 4 * math.pi / 2
+        for j in range(N): b = 2 * math.pi * (j + .5 * (i % 2)) / N; V.append((-1.4 + 10.2 * math.sin(a) ** .8 * math.cos(b), 9.0 * math.sin(a) ** .8 * math.sin(b), 5.0 + 9.4 * math.cos(a) ** .9 - .9 * (math.cos(b) < 0) * (i == 4)))
+    for j in range(N): T_.append((0, 1 + j, 1 + (j + 1) % N))
+    for i in range(3):
+        for j in range(N):
+            a, b = 1 + i * N + j, 1 + i * N + (j + 1) % N; T_ += [(a, a + N, b), (b, a + N, b + N)] if (i + 1) % 2 == 0 else [(a, a + N, b + N), (a, b + N, b)]
+    F.add(V, T_, col, 'clay', M, seed=3); F.blob((-1.4, 0, 14.5), (.9, .9, .5), col, 1, M=M)
+    B = []; n = 9
+    for z in (0, .55):
+        for k in range(n + 1): y = -7.4 + 14.8 * k / n; e = math.sqrt(max(0, 1 - (y / 7.6) ** 2)); B += [(5.2 + 2.2 * e, y, 5.3 + z), (6.6 + 9.0 * e, y * .98, 5.0 + z - 1.1 * (y / 7.4) ** 2)]
+    m = 2 * (n + 1); T_ = []
+    for k in range(n): a = 2 * k; T_ += [(a, a + 2, a + 1), (a + 1, a + 2, a + 3), (m + a, m + a + 1, m + a + 2), (m + a + 1, m + a + 3, m + a + 2), (a + 1, a + 3, m + a + 1), (a + 3, m + a + 3, m + a + 1)]
+    F.add(B, T_, '#a3262e', 'clay', M, seed=2)
 def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze=(0, 0), st=.27, tongue=0, hat=False):
     """open = mouth 0..1, round = lips pushed out (o, u), lid 0 awake .. 1 shut, gaze = (left/right, up/down) -1..1. st = mesh step in cm: .2 close-up, .3 mid, .45 far"""
     P = WHO[who]; o = f32(open); up = (27 + 6 * max(0, brow)) * (1 - lid) - 19 * lid; lo = -19 + 1.5 * smile; f = head_field(P, open, round, smile, up, lo, brow); bx = ((-11.5, -10, -14.6), (12.6, 10, 13.4)); key = (who, st, round_(open), round_(round), round_(smile), round_(up, 30), round_(brow))
     if key not in _HC:
         if len(_HC) > 60: _HC.clear()
         v, t, n = surf(f, *bx, st); d, lips, cav, b, E = f(v.astype(f32), 1); S = L(P['skin']); w = P.get('w', 1); y = np.abs(v[:, 1]) / w; c = np.tile(S, (len(v), 1)); R = S * np.array([1.12, .62, .55])
-        c = lerp(c, R, .38 * np.exp(-((v[:, 0] - 10) ** 2 + y ** 2 + (v[:, 2] + 3.6) ** 2) / 3.5) + .30 * np.exp(-((y - 4.6) ** 2 + (v[:, 2] + 3) ** 2) / 5) * (v[:, 0] > 2) + .3 * ss(.4, 0, E)); c = lerp(c, S * .60, .55 * np.exp(-(((v[:, 0] - 8) ** 2 + (y - 3.2) ** 2 + ((v[:, 2] + .3) * 1.1) ** 2) / 3.2)))
+        c = lerp(c, R, .38 * np.exp(-((v[:, 0] - 10) ** 2 + y ** 2 + (v[:, 2] + 3.6) ** 2) / 3.5) + .30 * np.exp(-((y - 4.6) ** 2 + (v[:, 2] + 3) ** 2) / 5) * (v[:, 0] > 2) + .16 * ss(.3, 0, E)); c = lerp(c, S * .60, .55 * np.exp(-(((v[:, 0] - 8) ** 2 + (y - 3.2) ** 2 + ((v[:, 2] + .3) * 1.1) ** 2) / 3.2)))
         c *= (1 + .07 * noise(v, .55, 3) + .05 * noise(v, 2.2, 5))[:, None]
         if P.get('stub'): c = lerp(c, S * .45 + L(P['hair']) * .2, .5 * P['stub'] * ss(-4.4, -6.2, v[:, 2]) * ss(1.5, 5, v[:, 0] + .3 * -v[:, 2]) * ss(.3, .8, lips))
         lc = S * np.array([.80, .42, .42]) if P.get('lash') is None else S * .4 + L('#a8303c') * .6; c = lerp(c, lc, .9 * ss(.16, -.02, lips) * (v[:, 0] > 5)); inn = ss(.22, .0, cav) * ss(9.2, 8.3, v[:, 0]); c = lerp(c, np.array([.10, .012, .014]), inn)
@@ -191,9 +234,9 @@ def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze
     v, t, c = _HC[key]; F.add(v, t, c, 'skin', M); w = P.get('w', 1); J = 17 * open; jr = lambda p: rotp(np.asarray(p, f32), HINGE, -J)
     for s in (1, -1): F.eyeball((EYE[0], s * EYE[1] * w, EYE[2]), ER, (1, .55 * gaze[0] - s * .02, .45 * gaze[1]), P['iris'], M)
     if open > .04:                                                          # teeth and tongue
-        for z, x0, h, jj in ((-6.75, 8.35, .55, 0), (-7.05, 8.05, .45, 1)):
+        for z, x0, h, jj in ((-6.72, 8.35, .62, 0), (-7.15, 8.05, .50, 1)):
             for i in range(-4, 5):
-                a = i * .50; q = np.array([x0 - .16 * a * a, a * (1 - .2 * round), z]); q = jr(q[None])[0] if jj else q; V, T_ = ico(1); F.add(V * (.26, .245, h * (1 - .05 * abs(i))) + q, T_, '#efe6d6', 'horn', M)
+                a = i * .50; q = np.array([x0 - .16 * a * a, a * (1 - .2 * round), z]); q = jr(q[None])[0] if jj else q; V, T_ = ico(2); V = np.sign(V) * np.abs(V) ** .45; F.add(V * (.17, .235, h * .62 * (1 - .04 * abs(i))) + q, T_, '#efe6d6', 'horn', M)
         q = jr([[6.4, 0, -7.7 + .3 * tongue]])[0]; V, T_ = ico(2); F.add(V * (2.0, 1.55, .5) + q, T_, '#c8566a', 'wet', M)
     rest = head_field(P); near = lambda p, n=3: snapto(f, p, n)
     def roots(tag, n, keep, st_=.5): return seeds((who, tag), rest, *bx, n, st_, keep)
@@ -204,21 +247,15 @@ def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze
     if P.get('beard'):
         def kb(p): y = np.abs(p[:, 1]) / w; a = np.maximum(ss(-5.0, -6.0, p[:, 2]) * (p[:, 0] > -2.5), ((np.abs(y - 6.2) < 2.2) & (p[:, 2] < 1) & (np.abs(p[:, 0] - 1.2) < 1.9))); return a * (lipd(p) > .16) * (p[:, 2] > -12.4) * ~((y < .5) & (np.abs(p[:, 2] + 8.6) < .3))
         r = jawed(roots('beard', int(9000 * den), kb)); g = grad(f, r); F.strands(r, g * .75 + [0, 0, -.55], 1.0 + 1.9 * ss(-7, -11, r[:, 2]), .15 * q, P['hair'], M, (0, 0, -.5), .28, 3, cj=.32)
-    if P['cut'] == 'short' or hat:
-        def kh(p): y = np.abs(p[:, 1]) / w; return ((p[:, 2] > 6.0 - .35 * np.maximum(0, 5 - p[:, 0])) & (p[:, 0] < 7.2) | (p[:, 0] < -1.8) & (p[:, 2] > -5.5)) * (y < 8.2) * ((p[:, 2] < 5.5) if hat else 1)
-        r = near(roots('hair%d' % hat, int(11000 * den), kh), 1); g = grad(f, r); F.strands(r, g * .55 + [-.15, 0, .25], 1.7 if hat else 2.6, .16 * q, P['hair'], M, (-.25, 0, -.5), .3, 3, cj=.25)
-    elif P['cut'] in ('long', 'bun'):
-        def kl(p): return ((p[:, 2] > 6.3 - .5 * np.maximum(0, 6 - p[:, 0])) & (p[:, 0] < 7.4) & (p[:, 2] > -4))
-        r = near(roots('hair', int(9000 * den), kl), 1); g = grad(f, r); bk = np.stack([-1.0 - 0 * r[:, 0], .75 * np.sign(r[:, 1]) * (np.abs(r[:, 1]) > .2), .15 + 0 * r[:, 0]], 1)
-        if P['cut'] == 'long': F.strands(r, g * .35 + bk * .6, 9 + 11 * ss(9, -2, r[:, 2]), .34 * q, P['hair'], M, (-.12, 0, -1.25), .10, 6, cj=.3)
-        else: F.strands(r, g * .12 + bk + [0, 0, .35], 5.0, .3 * q, P['hair'], M, (-.4, 0, .1), .08, 4, cj=.3); V, T_ = ico(3); b = V * (1 + .05 * noise(V, 9))[:, None] * 4.3 + np.array([-8.2, 0, 11.2]); F.add(b, T_, P['hair'], 'hair', M); F.strands(b, V * .35 + np.cross(V, (0, .6, 1)), 3.0, .3 * q, P['hair'], M, (0, 0, 0), .15, 3, cj=.35)
+    hair(F, M, who, st, den, hat)
+    if hat: capp(F, M)
     if P.get('lash'):
         for s in (1, -1): a = np.linspace(-.95, .95, 22); th = np.radians(up * (1 - (a / 1.22) ** 2 * .9)); r = np.stack([EYE[0] + ER * 1.2 * np.cos(th) * np.sqrt(1 - (a * .8) ** 2), s * w * EYE[1] + a * ER * s, ER * 1.2 * np.sin(th)], 1); F.strands(r, np.stack([.8 + 0 * a, s * (.25 + .5 * a), .35 + 0 * a], 1), .75, .09, '#0c0809', M, (0, 0, .6), .06, 3)
 def round_(x, n=12): return int(np.round(float(x) * n))
 # ------------------------------------------------------------------ DOG HEAD (cm; 0 = between the eyes)
 def _two(a, b, f): return lambda v: lerp(np.tile(L(a), (len(v), 1)), L(b), f(v))
 DOG = dict(                                                                 # len / wid / hgt of the muzzle, skull width, ear kind, fur (cm), colours
- fluffy=dict(ln=8.0, wd=1.12, sk=1.08, ear='flop', earc='#d99a52', fur=4.6, col='#f6eedd', c2='#fffaf0', n=9000, iris='#4a2a14', size=1.0),
+ fluffy=dict(ln=8.0, wd=1.12, sk=1.08, ear='flop', earc='#d99a52', fur=3.9, col='#fbf5e6', c2='#fffdf6', n=20000, iris='#4a2a14', size=1.0),
  sausage=dict(ln=10.2, wd=.78, sk=.90, ear='long', earc='#6e3418', fur=.55, col='#8c4522', c2='#c98448', n=9000, iris='#4a2412', size=.72),
  bulldog=dict(ln=3.6, wd=1.55, sk=1.28, ear='rose', earc='#b98a62', fur=.45, col='#d9b088', c2='#fbf3e6', n=9000, iris='#4a2814', under=1, wr=1, size=.95),
  poodle=dict(ln=9.2, wd=.72, sk=.86, ear='pom', earc='#c78c7c', fur=1.0, col='#e2aa9b', c2='#e8b6a8', n=6000, iris='#2c1a12', curl=1, size=.86),
@@ -266,11 +303,12 @@ def dog_head(F, M, breed='fluffy', open=0, lid=0, gaze=(0, 0), ear=0, st=.32, to
                 if open <= .06 and not jj: continue
                 b = np.array([[x, s * 1.12 * wd, z], [x + .1, s * 1.12 * wd, z + h]]); b = jr(b) if jj else b; F.tube(b, (.30, .04), '#f3ead8', 6, M=M, mat='horn', lump=0)
     if open > .06 or bug:
-        a = jr([[1, 0, -4.3], [ln * .6, 0, -4.1], [ln + .6, 0, -4.25]]); g = 5.5 * tongue; e = a[-1]; F.tube([*a, e + [.9, sway * .3, -.35 - .2 * g], e + [1.2, sway * .7, -.65 * g - .4], e + [1.0, sway, -1.1 * g - .5]], np.array([1.2, 1.35, 1.35, 1.3, 1.35, .95]) * (.65 + .35 * wd), '#e8677c', 12, sq=1.0, M=M, mat='wet', lump=.02) if tongue else None
+        a = jr([[1, 0, -4.3], [ln * .6, 0, -4.1], [ln + .6, 0, -4.25]]); g = 3.6 * tongue; e = a[-1]; F.tube([*a, e + [.9, sway * .3, -.35 - .2 * g], e + [1.2, sway * .7, -.65 * g - .4], e + [1.0, sway, -1.1 * g - .5]], np.array([1.2, 1.35, 1.35, 1.3, 1.35, .95]) * (.65 + .35 * wd), '#e8677c', 12, sq=1.0, M=M, mat='wet', lump=.02) if tongue else None
+        if tongue: F.tube([a[-1] + [-1.5, 0, 1.0], e + [.95, sway * .3, .85 - .2 * g], e + [2.35, sway * .7, -.6 * g - .2], e + [1.95, sway, -.95 * g - .5]], (.16, .2, .2, .1), '#b8485c', 6, M=M, mat='wet', lump=0)
     rest = dog_field(P); r = seeds((breed, 'fur'), rest, *bx, P['n'], .5, lambda p: ((rest(p.astype(f32), 1)[1] > .5) & (np.abs(rest(p.astype(f32), 1)[2]) > .25) & (np.linalg.norm(p - [ln + 1.6, 0, -1.3], axis=1) > 1.7)) * 1.0)
     k = ss(-3.2, -4.6, r[:, 2]) * ss(-3, 1, r[:, 0]); c = coat(r); p = snapto(f, r + (jr(r) - r) * k[:, None], 2); g = grad(f, p); d = np.stack([-1.0 + 0 * r[:, 0], .25 * np.sign(r[:, 1]), -.25 + 0 * r[:, 0]], 1); far = np.linalg.norm(p - [ln, 0, -2], axis=1); fl = P['fur'] * (.28 + .72 * ss(2.5, 11.5, far)) if P['fur'] > 2 else P['fur']
     e = np.min([np.linalg.norm(p - [f.e[0] + .8, s * f.e[1], f.e[2]], axis=1) for s in (1, -1)], 0); fl = fl * (.25 + .75 * ss(1.6, 4.0, e))
-    F.strands(p, g * (.45 if P['fur'] < 2 else .8) + d * .8, fl, np.clip(.10 + .05 * fl, .1, .34), c, M, (-.1, 0, -.35), .22, 3, cj=.12)
+    F.strands(p, g * (.45 if P['fur'] < 2 else .8) + d * .8, fl, np.clip(.10 + .032 * fl, .1, .22), c, M, (-.1, 0, -.5), .22, 3, cj=.12)
     if P.get('wisp'): q = p[p[:, 2] > 4.6][:110]; F.strands(q, np.stack([.1 * q[:, 0], .25 * q[:, 1], 1 + 0 * q[:, 0]], 1), 6.5, .16, '#efe6d8', M, (-.4, 0, -.3), .22, 5)
     ec = P['earc']; fur_e = lambda b, n=900, ln_=.7: None
     for s in (1, -1):                                                       # ears: clay slabs like in the chosen design, with a furry edge
@@ -296,7 +334,7 @@ def pigeon_head(F, M, open=0, lid=.4, gaze=(0, 0), st=.055, tuft=0, cast=None):
     """open = beak 0..1 (follow mouth.json), lid .4 = his usual unimpressed half-shut eye, gaze -1..1"""
     up = 48 * (1 - lid) - 52 * lid; f = _pf(open, up); key = ('p', st, round_(up, .25)); G = lambda v: lerp(np.tile(L('#8493bd'), (len(v), 1)), L('#5f6f9c'), ss(-.2, .9, v[:, 2])) * (1 + .10 * noise(v, 5, 2))[:, None]
     if key not in _HC:
-        v, t, n = surf(f, (-1.7, -1.6, -1.55), (1.7, 1.6, 1.4), st); d, b, a = f(v.astype(f32), 1); c = G(v); g = ss(-.55, -1.15, v[:, 2]); c = lerp(c, L('#22a07f'), g); rg = ss(.17, .03, a) * ss(.03, .012, np.abs(v[:, 1]) * 0); hd = v[:, 0] > .3; c = lerp(c, L('#cfc6cf'), .85 * ss(.13, .05, a) * hd * (np.abs(v[:, 1]) > .3)); c = lerp(c, np.array([.02, .014, .018]), .9 * ss(.05, .012, np.abs(b)) * ss(.10, .02, a) * (np.abs(v[:, 1]) > .3)); _HC[key] = v, t, c
+        v, t, n = surf(f, (-1.7, -1.6, -1.55), (1.7, 1.6, 1.4), st); d, b, a = f(v.astype(f32), 1); c = G(v); g = ss(-.35, -1.2, v[:, 2]); c = lerp(c, L('#22a07f'), g); rg = ss(.17, .03, a) * ss(.03, .012, np.abs(v[:, 1]) * 0); hd = v[:, 0] > .3; c = lerp(c, L('#cfc6cf'), .85 * ss(.13, .05, a) * hd * (np.abs(v[:, 1]) > .3)); c = lerp(c, np.array([.02, .014, .018]), .9 * ss(.05, .012, np.abs(b)) * ss(.10, .02, a) * (np.abs(v[:, 1]) > .3)); _HC[key] = v, t, c
     v, t, c = _HC[key]; F.add(v, t, c, 'skin', M)
     for s in (1, -1): F.eyeball((.50, s * .60, .16), .34, (.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1]), '#ff7a12', M, ir=.80, pr=.40, white='#f3e6d8')
     J = 30 * open; H = (.55, 0, -.16)
@@ -307,5 +345,5 @@ def pigeon_head(F, M, open=0, lid=.4, gaze=(0, 0), st=.055, tuft=0, cast=None):
         if k == 2: cc = lerp(np.tile(L(cc), (len(bv), 1)), L('#c2566a'), ss(-.21, -.178, bv[:, 2]) * ss(1.8, 1.6, bv[:, 0])); bv = rotp(bv.astype(f32), H, -J)
         F.add(bv, bt, cc, m, M)
     if open > .03: q = rotp(np.array([[.8, 0, -.17], [1.2, 0, -.13], [1.62, 0, -.15 + .1 * open]], f32), H, -J * .8); F.tube(q, (.12, .11, .03), '#e07488', 8, M=M, mat='wet', lump=0); g = rotp(np.array([[.75, 0, -.2]], f32), H, -J * .5)[0]; V, T_ = ico(2); F.add(V * (.30, .24, .06 + .28 * open) + g, T_, '#6e1f2c', 'skin', M)
-    r = seeds(('p', 'fe'), _pf(), (-1.7, -1.6, -1.5), (1.7, 1.6, 1.4), 5200, .09, lambda p: (_pf()(p.astype(f32), 1)[2] > .12) & (p[:, 0] < 1.02)); c = lerp(G(r), L('#27b08c'), ss(-.55, -1.1, r[:, 2])); g = grad(f, r, .01); F.strands(r, g * .28 + [-.75, 0, -.45], .19 + .10 * ss(.8, -.6, r[:, 0]), .085, c * 1.04, M, (0, 0, -.2), .10, 2, cj=.16)      # small feathers
+    r = seeds(('p', 'fe'), _pf(), (-1.7, -1.6, -1.5), (1.7, 1.6, 1.4), 9000, .09, lambda p: (_pf()(p.astype(f32), 1)[2] > .055) & (np.linalg.norm(p - [1.12, 0, .1], axis=1) > .36)); c = lerp(G(r), L('#27b08c'), ss(-.35, -1.15, r[:, 2] + .16 * np.random.RandomState(2).normal(0, 1, len(r)))); g = grad(f, r, .01); F.strands(r, g * .22 + [-.75, 0, -.45], .11 + .17 * ss(.9, -.4, r[:, 0]), .055 + .03 * ss(.9, .2, r[:, 0]), c * 1.04, M, (0, 0, -.2), .10, 2, cj=.16)      # small feathers
     for i, (a, l) in enumerate(((-34, .55), (-14, .72), (8, .62), (26, .42))): a = math.radians(a - 8 - 16 * tuft); b = np.array([-.12 + .09 * i, .04 * (-1) ** i, .92]); F.tube([b, b + [math.sin(a) * l * .5, .03, math.cos(a) * l * .5], b + [math.sin(a) * l - .08, .05 * (-1) ** i, math.cos(a) * l]], (.075, .10, .02), '#a9b6dc', 5, .4, M, mat='clay', lump=.02, side=(0, 1, 0))

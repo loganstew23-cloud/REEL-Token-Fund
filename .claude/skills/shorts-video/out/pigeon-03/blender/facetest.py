@@ -5,7 +5,7 @@ s=Q.world('noon_grass_8k',float(sys.argv[2]) if len(sys.argv)>2 else 0,samples=1
 which=sys.argv[1]; t=time.time()
 if which=='h':
     for i,(w,o) in enumerate((('oldman',.0),('lady',.6),('poopman',.9),('staff',.25))):
-        F=Fig(); human_head(F,np.eye(4),w,open=o,smile=.4*(i==1),st=.2); F.build(w,(-.52+.35*i,2.2,1.6),.0125,-90+(35 if i%2==0 else -30)); print(w,time.time()-t)
+        F=Fig(); human_head(F,np.eye(4),w,open=o,smile=.4*(i==1),st=.2,hat=w=='oldman'); F.build(w,(-.52+.35*i,2.2,1.6),.0125,-90+(35 if i%2==0 else -30)); print(w,time.time()-t)
     Q.aim((0,.2,1.6),(0,2.2,1.6),50,1.95,8)
 if which=='d':
     for i,(w,o) in enumerate((('fluffy',.8),('sausage',.0),('bulldog',.2),('poodle',.4),('spotty',.6),('ugly',.3),('shiba',.7))):
