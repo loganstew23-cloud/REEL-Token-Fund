@@ -15,3 +15,4 @@ def pwalk(ph, A=13, k=1.0):
         fe.append((2 + x * k + (x0 - 2) * (1 - k), y, z * k))
     b = (ph * 2) % 1; hx = (-5 + 10 * b / .7) if b < .7 else 5 - 10 * float(ss(.7, 1, b))
     return dict(feet=fe, hx=(-hx * k, 0), z=1.2 * k * math.cos(4 * math.pi * ph), roll=3 * k * math.sin(2 * math.pi * ph))
+def couch_(): home_couch(); put('couchfill', lambda F: bx(F, (-26, 0, 36), (18, 176, 20), '#1f5238'), -.82, 2.06, 0, -90)     # closes the slit behind the seat cushions
