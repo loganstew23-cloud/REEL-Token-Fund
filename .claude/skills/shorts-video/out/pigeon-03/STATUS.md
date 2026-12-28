@@ -10,3 +10,4 @@
 - Open: the couch in `shot91.py` floats over the photo's own couch (put it nearer, about y 2.05, x -.9, or turn the photo).
 - NEXT: user's yes on the faces -> 6 build agents, helpers, sound, assemble.
 - 2026-12-28 User said yes to faces and beak ("Bro yes"). Six agents built the shots in worktrees /home/user/wt/r1..r6 (branches agent-r1..6), merged when accepted. Render helpers a..h (sessions tagged pigeon-03-render): a 19 09 | b 15 18 17 | c 23 25 26 | d 06 24 08 12 | e 02 03 04 | f 11 10 | g 07 16 22 | h 20 21 13. Still open: 05 14 27. sfx.json + mix.wav done.
+- 2026-12-28 DELIVERED: `short_phone_subs.mp4` (65.4 s, -15 LUFS, no black / frozen / silent parts), text in `POST.md`. Frames are on claude/frames-a..h (`scripts/pull_history.sh pigeon-03`; shot 01 = first 54 frames of shot90 anim, only on the lead's machine: render shot01.py again). Waiting for feedback.
