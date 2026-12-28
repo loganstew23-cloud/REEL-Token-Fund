@@ -8,12 +8,15 @@ def ramp(t, *k):
         if t < b: return u + (v - u) * ease((t - a) / (b - a))
     return k[-1][1]
 def lin(t, *k): return float(np.interp(t, [a for a, _ in k], [b for _, b in k]))
-def wind_tongue(F, HM, open, t, side=-1, back=1.0, f=3.4, n=9, L_=11.0):
-    """long wet tongue out of the open mouth, blown back along the cheek `side`; back 0 = hangs down, 1 = flat in the wind"""
-    J = 27 * open; ro = lambda p: rotp(np.array(p, np.float32), DH, -J).astype(float); a = ro([[2.5, 0, -4.1], [6.0, side * .3, -3.95], [8.3, side * 1.0, -3.9]]); P = [*a]; p = a[-1].copy(); l = L_ / n
+def wind_tongue(F, HM, open, t, side=-1, back=1.0, f=3.2, n=12, L_=15.0, slap=None):
+    """long wet tongue. back 0 = hangs over the front lip, 1 = a ribbon in the wind: out at the side of the mouth, back past the cheek, tip free and waving. slap = time it hits the cheek (2-3 frames)"""
+    J = 27 * open; ro = lambda p: rotp(np.array(p, np.float32), DH, -J).astype(float); s = side; hit = max(0, 1 - abs(t - slap) / .07) if slap is not None else 0
+    A = [*ro([[2.5, 0, -4.0], [5.6, s * .2, -3.8], [8.3, s * .4, -3.8]])]; B = [*ro([[2.5, 0, -4.0], [5.4, s * 1.0, -3.6], [6.6, s * 2.9, -3.5]])]; l = L_ / n; pa, pb = A[-1].copy(), B[-1].copy()
     for i in range(n):
-        u = (i + 1) / n; w = u ** .8 * math.sin(2 * math.pi * (f * t - .75 * u)); h = np.array([.9 - 2.4 * u * back, 0, 0]) if u < .35 else np.array([-.85 * back, 0, 0]); d = unit(h + [0, side * (1.25 * (1 - u) ** 1.5 + .16 + .22 * w), -.30 - (1 - back) * 1.3 + (.50 * u + 1.0 * w) * back]); p = p + l * d; P.append(p.copy())
-    r = [1.1, 1.3, 1.45] + [1.55 + .45 * math.sin(math.pi * min(1, (i + 1) / n * 1.05)) for i in range(n - 1)] + [1.0]; F.tube(P, r, '#e8677c', 12, sq=.36, M=HM, mat='wet', lump=.015, side=(0, 1, .25))
+        u = (i + 1) / n; w = math.sin(2 * math.pi * (f * t - .95 * u)); pa = pa + l * .62 * unit([1.3 * (1 - u) ** 2 - .15, s * .5 * w * u, -.9 * min(1, 3 * u)]); A.append(pa)
+        pb = pb + l * unit([-.85 * min(1, .15 + 2.6 * u), s * (.80 + .25 * w * u - .75 * hit * u), .05 + .42 * u + .80 * u * w]); B.append(pb)
+    P = [p * (1 - back) + q * back for p, q in zip(A, B)]; r = [1.1, 1.3, 1.45] + [1.55 * (1 - ((i + 1) / n) ** 5) ** .5 + .12 for i in range(n)]
+    v = (1 - back) * A3((.5, 0, .85)) + back * A3((.75, s * .65, 0)); F.tube(P, r, '#e8677c', 12, sq=.32, M=HM, mat='wet', lump=.01, side=v)
 def rundog(x, y, yaw, ph, t, st=.33, k=1.0, z=0, wind=None, head=(0, 0, 0), mode='run', wag=None, p=None, **face):
     """the running fluffy: ph = distance / (dstride / 100). wind = dict for wind_tongue"""
     f_ = dict(open=.75 + .2 * wave(ph, 1), sway=2.5 * wave(ph, 1, .2), ear=.35 + .4 * wave(ph, 1, .1)) | face
