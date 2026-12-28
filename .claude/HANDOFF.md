@@ -1,38 +1,47 @@
-# Handoff, 2026-12-28: Pigeon 04 (part 17 -> 18)
+# Handoff, 2026-12-28: Pigeon 04 (part 18 -> 19)
 ## Goal
-Make the fourth PIGEON Short, "The Statue", to the finished video. User's words, typed in the part 15 chat and passed on: "Good, Keep it looking like that, New pigeon video", "New crazy ideas pls", "I like 3 but incorporate some of the ideas from the other numbers" (3 = The Statue). In part 17 the user typed nothing.
+Make the fourth PIGEON Short, "The Statue", to the finished video. User's words, typed in the part 15 chat and passed on: "Good, Keep it looking like that, New pigeon video", "New crazy ideas pls", "I like 3 but incorporate some of the ideas from the other numbers" (3 = The Statue). In parts 17 and 18 the user typed nothing.
 ## Where it stands
 Branch `claude/cool-davinci-0x0ryr`. V = `.claude/skills/shorts-video`, D = `V/out/pigeon-04`.
-- Done and looked at (stills): shots 01, 13-18, 29-33. World, props, cast, `D/AGENT_BRIEF.md` done.
-- Being finished by 4 build agents inside the OLD chat (part 17, session_01CmyU1qGsnDnv25T7tVmBLF): 02-07 (r1), 08-12 (r2), 19-23 (r4), 24-28 (r5). Each agent pushes its own shots to the session branch when done (commit "Pigeon 04: sheets of agent rN") with pictures in `D/pics/sheet_NN.jpg`. Expected by about 21:20 UTC. NOT yet looked at by the lead.
-- Rendering now on 4 helpers, see "Still running". Not started: sound effects, assembly, captions.
+- Done and checked: all 33 shots built and accepted from stills. Sound: `D/make_sfx.py` writes `D/sfx.json`; clips in `D/sfx/`; mix made and measured, not heard.
+- Frames rendered, pushed, contact sheet looked at, clean: 01 13 15 16 17 18 24 33. The loop 33 -> 01 matches.
+- Rendering on helpers (below): all other shots. Every shot has a machine, nothing left to hand out.
+- Not started: assembly, captions, final checks.
 ## Next step
-1. `git fetch origin claude/cool-davinci-0x0ryr && git merge --ff-only FETCH_HEAD`, `cd V && bash scripts/pigeon_setup.sh palermo_square konzerthaus debris_basement_corridor && pip install elevenlabs`.
-2. While waiting for the agents: write `D/sfx.json` (format: `V/out/pigeon-03/sfx.json`; about 1 effect per shot, 13-20 dB under the voice).
-3. For each agent delivery: look at `D/pics/sheet_NN.jpg`, fix small faults yourself, push, then hand the shots to helpers. No delivery by 21:30 UTC: send a message to the old chat; if it is dead, write the missing shots yourself from the brief.
-4. Frames left to hand out (frames per shot): 02:54 03:50 04:62 05:36 06:80 07:32 08:58 09:48 10:36 11:34 12:50 19:44 20:44 21:84 22:50 23:66 24:38 25:46 26:40 27:74 28:84. Start helpers e-h with `create_session` (prompt = the template in `V/HELPERS.md` + the `pigeon_setup.sh` line of step 1 above, model sonnet, `claude/frames-e..h`, tag pigeon-04-render). If starting is refused, give more shots to helpers a-d by `send_message`. Render some here too.
-5. `bash V/scripts/lead_pull.sh pigeon-04`, read the contact sheets, `python3 blender/assemble.py out/pigeon-04`, `CRF=20 STYLE=slight python3 scripts/subtitles.py out/pigeon-04`, checks below, send to the user with post text, STATUS + KNOWLEDGE lines, one merge to main, archive the helpers.
+1. `git fetch origin claude/cool-davinci-0x0ryr && git merge --ff-only FETCH_HEAD`, `cd V`. Frames of this chat's machine are gone but all are on the frames branches. `python3 blender/mix_sfx.py out/pigeon-04` makes `mix.wav` (gitignored) again.
+2. `bash scripts/lead_pull.sh pigeon-04` now and after each helper report (each run fetches all new branches). Read every new `D/renders/tmp/chk/chk_shotNN.jpg` (join 3-4 with ffmpeg vstack, 1800 px wide). Skip the ones listed clean above.
+3. When all 33 are full: `python3 blender/assemble.py out/pigeon-04`, `CRF=20 STYLE=slight python3 scripts/subtitles.py out/pigeon-04`, the checks below.
+4. Send the video to the user with post text, add STATUS + KNOWLEDGE lines, one merge to main (user rule: at delivery, no question), archive the helpers (`archive_session`).
 ## Waiting on the user
 Nothing, carry on.
 ## Decisions
-- Shots 27-33: hero stands as a statue on a column on the plinth; heights are set so shot 33 = the picture of shot 01 (loop checked in stills, `D/pics/look.jpg`).
-- Cat is grey and white with a pink nose (the orange one looked like a fox).
+- Mayor's sash (`D/blender/props.py`, `sash`) is now a flat diagonal ribbon; the old one looked like a hoop. Shots 23-33 must be rendered with it (props.py contains "flat ribbon").
+- Shot 14: the bird-foot sign on the mugshot board looked like a rune used by extremists, changed to tally marks. Shot 28: smaller snowflakes.
+- Pigeon's head partly cut off at the top in 02, 05, 06: accepted, the man is the star there.
 - Look final, no design questions, no test that blocks. Swearing stays.
 ## User rules said in this chat
 None new.
 ## Files that matter
-`D/STATUS.md`, `D/AGENT_BRIEF.md` (rules, continuity, table with word times), `D/blender/world.py`, `props.py`, `shot01.py`; `V/PIGEON.md`, `V/HELPERS.md`.
+`D/STATUS.md`, `D/AGENT_BRIEF.md` (table with word times), `D/make_sfx.py`, `V/PIGEON.md`, `V/HELPERS.md`.
 ## Still running
-- Helpers (branch = `claude/frames-x`; they answer to the old chat, so tell them the new session id): a session_01CmyU1pLZFxdXh2XyRuKpWo 01 29 30 · b session_01CmyU1pjriycF49AWpkWeEf 31 32 33 · c session_01CmyU1nX4VFQ1Fc7MmTwPyL 13 14 15 16 · d session_01CmyU1rHjuHtv9H4K6EQqnn 17 18.
-- The 4 build agents above, in the old chat. No reminders.
+Helpers (sonnet, branch `claude/frames-<letter>`), jobs in order; each pushes and reports after each job. They were told this chat's id, so the new chat must be told to them (done by part 18 at the handoff).
+- a session_01CmyU1pLZFxdXh2XyRuKpWo: 27 07 25 12
+- b session_01CmyU1pjriycF49AWpkWeEf: 31 32, 21 (44-85), 02
+- c session_01CmyU1nX4VFQ1Fc7MmTwPyL: 19 23, then 14 AGAIN
+- d session_01CmyU1rHjuHtv9H4K6EQqnn: 28 (44-85), 06
+- e session_01CmyU1pWihmaZP9aeV6qE1N: 29 30 04 26 11
+- f session_01CmyU1qo5yqd92u1CbgUZj6: 28 (2-43), 03 05
+- g session_01CmyU1rBFUyKP2jUtdLXZjh: 20 22 10
+- h session_01CmyU1nm7aLRfGqKZo7RbBQ: 21 (2-43), 08 09
+- `claude/frames-i` holds shot 24, from this chat's machine; nobody works on it. No reminders, no jobs here.
+Speed: about 60 frames per 10-20 minutes per helper. When one is free, move work from the slowest to it.
 ## Traps
-- Do NOT print `clay.py`, `claybody.py` whole: about 40k tokens. The brief and the docstrings are enough.
-- Photo yaw: picture x (0..1) straight ahead = .25 - yaw/360.
-- `rm` with a shell variable in the path is blocked by a safety check: use literal paths, or do not delete.
-- Old agents may still push to the branch: always fetch + merge before you push, never force.
-- 17 and 18 use `yaw=CORR` (-205) for the view out of the cell; 19 / 20 should match if they look out.
-- Known small faults: thin rim under his head when he looks up (30-32), 16 tail cut at the left edge at the end.
-- `words.json` = words as HEARD; `subtitles.py` spells from `script.md`; check the caption on "Two thousand, one hundred and four".
-- The context watcher may not load: run `used()` from `.claude/hooks/context_watch.py` at every milestone. `lead_pull.sh` trips over test shots numbered 90+ (sheet.py, sheet2.py use 95, 96). Repo is public.
+- SHOT 14: `claude/frames-c` holds the OLD frames until helper c reports "14 NEW done". lead_pull will copy the old ones and then keep them. After c's report: move `D/renders/tmp/shot14/f_*.jpg` to `D/renders/tmp/old/shot14/`, delete `chk/chk_shot14.jpg`, pull again, and see tally marks on the board in the sheet.
+- lead_check "jump" is no fault in 15 (cell door slides) and 14 (camera flash, turn to profile).
+- This chat could still start sessions, but it was at depth 7 of 8: a new chat may not be able to. Reuse the 8 helpers.
+- Do not run or import `.claude/hooks/context_watch.py` without input: it hangs. The watcher did load in this chat.
+- Do NOT print `clay.py`, `claybody.py` whole. `rm` with a shell variable is blocked. Never force push.
+- `words.json` = words as HEARD; `subtitles.py` spells from `script.md`; look at the caption on "Two thousand, one hundred and four".
+- Repo is public.
 ## How to check it works
-1080x1920, about 68 s, about -15 LUFS, no black / frozen / silent parts (blackdetect, freezedetect, silencedetect), `lead_check` clean, a 33-picture sheet with captions looked at, last frame matches the first.
+1080x1920, about 68 s, about -15 to -16.5 LUFS, no black / frozen / silent parts (blackdetect, freezedetect, silencedetect), `lead_check` clean, a 33-picture sheet with captions looked at, last frame matches the first.
