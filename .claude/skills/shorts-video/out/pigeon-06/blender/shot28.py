@@ -25,8 +25,8 @@ def draw(t):
             u = (t * (.75 + .5 * rnd(i, 1)) + rnd(i, 2)) % 1; a = 6.28 * rnd(i, 3) + 4.5 * u; r = 14 + 52 * u + 14 * rnd(i, 4)
             if rnd(i, 2) + t * (.75 + .5 * rnd(i, 1)) < .25: continue
             x, y, z = r * math.cos(a) * .45 - 26 * u + 4, r * math.sin(a) * .95, 24 + 92 * u + 12 * rnd(i, 5)
-            if abs(y) < 24 and 28 < z < 84 and x > -44: y += math.copysign(26, y)                    # never over his face
-            sheet(F, (x, y, z), 360 * rnd(i, 6) + 200 * u, 60 * wave(u, 1.5, rnd(i, 7)), 70 * wave(u, 1.2, rnd(i, 8)), .95 * min(1, 6 * u, 6 * (1 - u)) + .01, seed=i)
+            near = ease((z - 16) / 16) * ease((96 - z) / 16) * ease((x + 58) / 16); face = 1 - near * (1 - ease((abs(y) - 17) / 15))      # smaller when it passes his face, so it never jumps or covers him
+            sheet(F, (x, y, z), 360 * rnd(i, 6) + 200 * u, 60 * wave(u, 1.5, rnd(i, 7)), 70 * wave(u, 1.2, rnd(i, 8)), .95 * face * min(1, 6 * u, 6 * (1 - u)) + .01, seed=i)
     put('pages', g, 0, BY + .14, 1.58, -90)
 def cam(t): k = t / 1.42; aim((-.48 + .16 * k, .22 + .16 * k, 2.02 - .03 * k), (.02, 3.1, 1.80), 67 + 3 * k, 2.8, 5.6)
 if __name__ == '__main__': import world as W; W.run(28, draw, cam, fill=(1.6, -32, 26))
