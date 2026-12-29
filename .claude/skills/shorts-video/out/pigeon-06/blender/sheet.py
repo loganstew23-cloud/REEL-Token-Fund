@@ -14,7 +14,7 @@ def d(t):
 def e(t):
     court(); put('hero', lambda F: bird_robe(F, hero(F, .6, open=.5, st=.05, z=10), s=.6), 0, BY + .10, 1.58, -88)
 def f(t):
-    sill_(); put('kevin', lambda F: hero(F, .55, chain=True, puff=1.12, st=.05), -.20, .98, 1.22, -70, cast=KEVIN); put('wife', lambda F: bow(F, hero(F, .42, st=.05, lid=.2)['head']), .18, .98, 1.22, -110, cast=(1.45, 1.4, 1.38)); court(y=4.9)
+    sill_(); put('kevin', lambda F: hero(F, .55, chain=True, puff=1.12, st=.05), -.20, .98, 1.22, -70, cast=KEVIN); put('wife', lambda F: bow(F, hero(F, .42, st=.05, lid=.2)['head']), .18, .98, 1.22, -110, cast=WIFE); court(y=4.9)
 CAM = dict(a=((0, -.55, 1.55), (0, 3.2, 1.42), 30), b=((0, -.5, 1.5), (0, 3.0, 1.0), 30), c=((0, -.6, 1.4), (.35, 2.4, 1.1), 32), d=((.02, -.25, 1.62), (0, 1.2, 1.50), 42), e=((0, .5, 1.75), (0, 3.1, 1.85), 50), f=((.02, -.25, 1.62), (0, 1.2, 1.48), 42))
 def cam(t): l, at, mm = CAM[P]; aim(l, at, mm, None)
 W.run({'a': 91, 'b': 92, 'c': 93, 'd': 94, 'e': 95, 'f': 96}[P], globals()[P], cam, place='room' if P in 'bc' else 'bench', yaw=float(os.environ['YAW']) if 'YAW' in os.environ else None)

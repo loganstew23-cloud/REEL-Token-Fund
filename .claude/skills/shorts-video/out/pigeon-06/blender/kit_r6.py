@@ -55,5 +55,5 @@ def kevin(t, X, yaw, **k): x, y, z = X; put('kevin', lambda F: hero(F, .5, chain
 def wife(t, X, yaw, s=.44, **k):
     x, y, z = X
     def g(F): o = hero(F, s, **(dict(st=.045, lid=.2) | k)); bow(F, o['head'])
-    put('wife', g, x, y, z, yaw, cast=(1.45, 1.4, 1.38))
+    put('wife', g, x, y, z, yaw, cast=WIFE)
 def jblock(): put('blk', lambda F: block(F, (0, 0, 0)), -.43, S.JY + .08, 1.58)
