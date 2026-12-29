@@ -1,3 +1,5 @@
+> **DONE 2026-12-29: Pigeon 05 is delivered and merged. The text below is history. Open: which profile picture 1-6 (`V/out/pigeon-pfp/v2/options.png`), and should it move.**
+
 # Handoff, 2026-12-29: Pigeon 05 "The Funeral", building + rendering (part 21 -> 22)
 ## Goal
 Make the fifth PIGEON Short to the finished, sent video. User's last message, word for word: "5. Have other things from the other ideas incorporated into this video tho, Make sure to include swear words and shit" (5 = The Funeral).
