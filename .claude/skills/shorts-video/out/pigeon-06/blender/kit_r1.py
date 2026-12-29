@@ -23,3 +23,15 @@ def sheet(F, p, a, b, k=1.0, col='#ffffff'):
     """one loose paper in the air"""
     F.tube([(-14, 0, 2), (-5, 0, 0), (5, 0, 0), (14, 0, 2.5)], 10, col, 6, .03, Tr(*p) @ Rz(a) @ Ry(b) @ Rx(b * .7) @ Sc(k), side=(0, 0, 1), lump=.01)
 def strap(F, P, w, col): F.tube(P, w, col, 6, .25, side=(0, 1, 0), lump=.02, seed=3)
+def eye_hammer(F, HM, k=1.0, turn=0, gaze=(0, 0)):
+    """the hammer mirrored in both eyes of the hero (HM = pigeon()['head']), painted on the ball of the eye. k = size, 1 = as wide as the iris"""
+    T = Fig(); a = dict(lump=0, mat='horn'); ln = lambda a, b: [mixp(a, b, i / 9) for i in range(10)]; T.tube(ln((-15, -13, 0), (3, 3, 0)), 2.4, '#ffd9a8', 8, **a); T.tube(ln((-4, 14, 0), (14, -4, 0)), 7.0, '#e8843c', 12, **a)
+    for q in (0, 1): c = A3((-4, 14, 0)) if q == 0 else A3((14, -4, 0)); d = A3((1, -1, 0)) * .7; T.tube([c - d * 1.6, c + d * 1.6], 8.8, '#ffd23a', 12, **a)
+    T.P.insert(0, None)
+    for s in (1, -1):
+        n = unit((.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1])); u = unit(np.cross((0, 0, 1), n)); v = np.cross(n, u); r = math.radians(turn); C = A3((.50, s * .60, .16))
+        for i, q in enumerate(T.P):
+            if q is None: D = 28; A = np.linspace(0, 2 * math.pi, D, endpoint=False); d = [n] + [unit(n + .85 * (j / 5) * (math.cos(b) * u + math.sin(b) * v)) for j in range(1, 6) for b in A]; F.add([C + .3535 * e for e in d], [(0, 1 + j, 1 + (j + 1) % D) for j in range(D)] + [f for r_ in range(4) for j in range(D) for f in ((1 + r_ * D + j, 1 + r_ * D + D + j, 1 + r_ * D + (j + 1) % D), (1 + r_ * D + (j + 1) % D, 1 + r_ * D + D + j, 1 + r_ * D + D + (j + 1) % D))], '#0c0a10', 'horn', HM); continue
+            w, t, c, m, _ = q
+            x = (w[:, :1] * math.cos(r) - w[:, 1:2] * math.sin(r)) * .034 * k; y = (w[:, :1] * math.sin(r) + w[:, 1:2] * math.cos(r)) * .034 * k; d = n + x * u + y * v; d = d / np.linalg.norm(d, axis=1)[:, None]
+            F.add(C + d * (.361 + .0012 * w[:, 2:3] + .002 * i), t, c, 'horn', HM)
