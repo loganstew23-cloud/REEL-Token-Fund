@@ -1,0 +1,36 @@
+01 F36 This@2 motherfucker@5 in@12 a@13 black@15 dress@19 hit@23 the@25 table@26 with@30 a@31 hammer,@32
+02 F24 and@1 everybody@4 shut@10 the@13 fuck@17 up.@20
+03 F18 I@2 want@6 that@9 hammer.@11
+04 F14 So@2 this@5 is@7 court.@9
+05 F26 Whoever@3 sit@7 the@9 highest@10 run@16 this@18 bitch.@21
+06 F35 Two@2 dudes@5 in@9 suits@11 been@14 fighting@16 all@22 damn@25 morning.@29
+07 F29 One@3 of@4 them@5 lose,@7 he@12 holler,@13 "Objection."@19
+08 F29 That@3 don't@5 mean@6 shit.@10 That's@17 just@19 his@21 call.@23
+09 F33 12@3 people@8 stuck@13 in@15 a@17 box@18 since@22 breakfast.@25
+10 F20 Not@2 one@6 damn@10 egg.@15
+11 F20 Lady@3 in@6 the@7 corner@8 just@12 pecking.@14
+12 F20 No@2 food,@5 just@11 pecking.@14
+13 F16 Girl,@3 same.@10
+14 F22 Then@2 they@4 call@6 my@11 ass@14 up.@18
+15 F29 Dude@2 said,@6 "Do@11 you@13 swear@15 to@19 tell@21 the@23 truth?"@24
+16 F30 I@3 said,@5 "Bitch,@8 I@12 swear@14 all@18 the@20 damn@21 time."@25
+17 F31 He@2 said,@4 "Somebody@9 stole@15 40@20 loaves@23 of@26 bread,@28
+18 F23 and@2 Big@4 Tony@7 looking@10 at@13 nine@15 years."@19
+19 F17 Tony@3 crying@7 and@11 shit.@13
+20 F29 He@2 said,@4 "Do@10 you@12 see@14 the@16 thief@17 in@21 this@22 room?"@25
+21 F23 I@3 looked@4 left,@7 I@14 looked@15 right.@19
+22 F32 I@3 said,@5 "Nah,@10 ain't@17 no@19 mirror@21 in@23 this@25 bitch."@27
+23 F16 Whole@2 room@5 gasped.@9
+24 F25 Oh,@4 shit.@8 Was@14 that@16 out@17 loud?@19
+25 F18 Judge@2 hollered,@5 "Guilty."@12
+26 F25 I@3 said,@4 "Motherfucker,@6 I'm@13 a@15 bird."@17
+27 F21 So@2 he@3 checked@5 his@7 big-ass@10 book,@16
+28 F17 900@2 pages.@11
+29 F26 Not@3 one@7 damn@10 law@14 about@17 birds.@20
+30 F13 Tony@2 went@6 home.@8
+31 F22 Judge@2 threw@5 his@7 dress@9 at@12 me@14 and@15 quit.@17
+32 F26 So@2 guess@6 who@8 got@10 the@13 fucking@16 hammer?@20
+33 F20 First@2 law,@6 free@12 bread.@15
+34 F21 Second@3 law,@7 fuck@13 cats.@16
+35 F26 And@3 up@4 in@6 the@7 window,@8 Kevin@15 just@19 showed@21 up,@25
+36 F26 looked@2 at@5 me,@7 and@9 told@11 his@13 wife...@15
