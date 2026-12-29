@@ -79,4 +79,4 @@ def jury(t, y=2.9, x=0, st=.45, who=JURY, dx=.50, kw=None):
     put('jbox', jurybox, x, y, 0, -90)
     for i, w in enumerate(who): r = i // 6; c = i % 6; sitter(t, w, x + (c - 2.5) * dx, y + .78 * r, -90 + (6, -5, 3, -7, 5, -3)[c], st, .3 + .37 * i, name='j%02d' % i, z=.26 * r, **((kw or {}).get(i, {})))
 def sill_(x=0, y=1.0, z=1.22, yaw=90, w=200): put('sill', lambda F: sill(F, w), x, y, z, yaw)
-KEVIN = (1.10, .92, .74)                                                   # cast= for Kevin (light brown); his wife = (1.45, 1.4, 1.38)
+KEVIN = (2.1, 1.15, .50); WIFE = (2.5, 2.1, 1.55)                                 # cast= for Kevin (brown) and his wife (cream white)
