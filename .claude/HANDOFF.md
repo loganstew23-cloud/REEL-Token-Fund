@@ -1,47 +1,36 @@
-# Handoff, 2026-12-28: Pigeon 04 (part 18 -> 19)
+# Handoff, 2026-12-29: Pigeon 05, idea to be picked (part 19 -> 20)
 ## Goal
-Make the fourth PIGEON Short, "The Statue", to the finished video. User's words, typed in the part 15 chat and passed on: "Good, Keep it looking like that, New pigeon video", "New crazy ideas pls", "I like 3 but incorporate some of the ideas from the other numbers" (3 = The Statue). In parts 17 and 18 the user typed nothing.
+Make the fifth PIGEON Short, to the finished video. User's last message, word for word: "New pigeon vid". It came right after Pigeon 04 was delivered; they gave no feedback on 04.
 ## Where it stands
-Branch `claude/cool-davinci-0x0ryr`. V = `.claude/skills/shorts-video`, D = `V/out/pigeon-04`.
-- Done and checked: all 33 shots built and accepted from stills. Sound: `D/make_sfx.py` writes `D/sfx.json`; clips in `D/sfx/`; mix made and measured, not heard.
-- Frames rendered, pushed, contact sheet looked at, clean: 01 13 15 16 17 18 24 33. The loop 33 -> 01 matches.
-- Rendering on helpers (below): all other shots. Every shot has a machine, nothing left to hand out.
-- Not started: assembly, captions, final checks.
+Branch `claude/cool-davinci-0x0ryr`, same content as `main` (merged at the 04 delivery) plus this file. V = `.claude/skills/shorts-video`.
+- Pigeon 04 "The Statue": done, checked, sent, merged, 8 helpers archived. `V/out/pigeon-04/STATUS.md`.
+- Pigeon 05: five ideas written (below). Nothing built, no folder yet.
 ## Next step
-1. `git fetch origin claude/cool-davinci-0x0ryr && git merge --ff-only FETCH_HEAD`, `cd V`. Frames of this chat's machine are gone but all are on the frames branches. `python3 blender/mix_sfx.py out/pigeon-04` makes `mix.wav` (gitignored) again.
-2. `bash scripts/lead_pull.sh pigeon-04` now and after each helper report (each run fetches all new branches). Read every new `D/renders/tmp/chk/chk_shotNN.jpg` (join 3-4 with ffmpeg vstack, 1800 px wide). Skip the ones listed clean above.
-3. When all 33 are full: `python3 blender/assemble.py out/pigeon-04`, `CRF=20 STYLE=slight python3 scripts/subtitles.py out/pigeon-04`, the checks below.
-4. Send the video to the user with post text, add STATUS + KNOWLEDGE lines, one merge to main (user rule: at delivery, no question), archive the helpers (`archive_session`).
+1. Show the user the five ideas below and ask which one. Stop there.
+2. After the pick: write `V/out/pigeon-05/script.md` (about 65-70 s, first person, loop ending), show it, carry on without waiting for a yes.
+3. Voice, `shots.json`, world + look shot, `AGENT_BRIEF.md`, 6 build agents, 8 render helpers, sound, assemble, captions, checks, send, one merge to main. Read `V/PIGEON.md`, `V/SKILL.md`, `V/HELPERS.md` first; copy the way of `V/out/pigeon-04/`.
 ## Waiting on the user
-Nothing, carry on.
+Which idea? (mixing is fine: for 04 they took one and added bits of others)
+1. **The Wedding.** People throw rice at two humans. He thinks it is a feeding and the bride is the bowl. He eats all of it, gets carried off in the bouquet, lady catches him. Now he is engaged. Ends at the next wedding, his own. Loop: "They throwing food at her again."
+2. **The Airport.** He finds the nest of the giant metal birds. Birds that eat people and spit them out somewhere else. He gets in line, gets scanned, gets a window seat, and is angry: "Six hours. Bird ain't flap ONCE." Lands, walks out: same block, plane had turned round.
+3. **The Gym.** Humans lift heavy things, put them back, and pay for it. He thinks they are too fat to fly and train for it. He becomes coach. Biggest man runs off the roof ramp flapping, and for one second he flies.
+4. **The Museum.** Everybody stares at a wall in silence. He leaves his own work on a white canvas. It sells for four million. He is a famous artist now and has to "do it again" in front of a crowd, and he can't go.
+5. **The Hospital.** He flies into a window, wakes up with a tiny cast. Free bed, soup, button that brings a lady. He fakes being sick to stay. Then the man in the next bed looks at him: under the bandages it is a pigeon doing the same thing.
+Lead's own pick: 1 or 2.
 ## Decisions
-- Mayor's sash (`D/blender/props.py`, `sash`) is now a flat diagonal ribbon; the old one looked like a hoop. Shots 23-33 must be rendered with it (props.py contains "flat ribbon").
-- Shot 14: the bird-foot sign on the mugshot board looked like a rune used by extremists, changed to tally marks. Shot 28: smaller snowflakes.
-- Pigeon's head partly cut off at the top in 02, 05, 06: accepted, the man is the star there.
-- Look final, no design questions, no test that blocks. Swearing stays.
+- Look is final (clay bodies, realistic faces, beak moves with the voice). No design questions. User on 03: "Good, Keep it looking like that". Swearing stays. New place every video.
+- Kevin was the twist in 01 and 04, Denise in 02: give him a small part at most in 05.
 ## User rules said in this chat
 None new.
 ## Files that matter
-`D/STATUS.md`, `D/AGENT_BRIEF.md` (table with word times), `D/make_sfx.py`, `V/PIGEON.md`, `V/HELPERS.md`.
+`V/PIGEON.md` (series rules), `V/out/pigeon-04/` (script.md, SHOTPLAN.md, brief_text.md, make_brief.py, make_sfx.py, blender/world.py + props.py, POST.md) = the pattern to copy, `V/pigeon2d/clay.py` + `claybody.py` (do not print whole), `V/HELPERS.md`, `.claude/KNOWLEDGE.md`.
 ## Still running
-Helpers (sonnet, branch `claude/frames-<letter>`), jobs in order; each pushes and reports after each job. They were told this chat's id, so the new chat must be told to them (done by part 18 at the handoff).
-- a session_01CmyU1pLZFxdXh2XyRuKpWo: 27 07 25 12
-- b session_01CmyU1pjriycF49AWpkWeEf: 31 32, 21 (44-85), 02
-- c session_01CmyU1nX4VFQ1Fc7MmTwPyL: 19 23, then 14 AGAIN
-- d session_01CmyU1rHjuHtv9H4K6EQqnn: 28 (44-85), 06
-- e session_01CmyU1pWihmaZP9aeV6qE1N: 29 30 04 26 11
-- f session_01CmyU1qo5yqd92u1CbgUZj6: 28 (2-43), 03 05
-- g session_01CmyU1rBFUyKP2jUtdLXZjh: 20 22 10
-- h session_01CmyU1nm7aLRfGqKZo7RbBQ: 21 (2-43), 08 09
-- `claude/frames-i` holds shot 24, from this chat's machine; nobody works on it. No reminders, no jobs here.
-Speed: about 60 frames per 10-20 minutes per helper. When one is free, move work from the slowest to it.
+Nothing. No helpers, reminders, PRs or jobs.
 ## Traps
-- SHOT 14: `claude/frames-c` holds the OLD frames until helper c reports "14 NEW done". lead_pull will copy the old ones and then keep them. After c's report: move `D/renders/tmp/shot14/f_*.jpg` to `D/renders/tmp/old/shot14/`, delete `chk/chk_shot14.jpg`, pull again, and see tally marks on the board in the sheet.
-- lead_check "jump" is no fault in 15 (cell door slides) and 14 (camera flash, turn to profile).
-- This chat could still start sessions, but it was at depth 7 of 8: a new chat may not be able to. Reuse the 8 helpers.
-- Do not run or import `.claude/hooks/context_watch.py` without input: it hangs. The watcher did load in this chat.
-- Do NOT print `clay.py`, `claybody.py` whole. `rm` with a shell variable is blocked. Never force push.
-- `words.json` = words as HEARD; `subtitles.py` spells from `script.md`; look at the caption on "Two thousand, one hundred and four".
+- Pigeon 04 frames of shots 11, 26 and 14 (32-45) and its mp4s existed only on this machine: the user has the finished video, render again only if 04 must be changed.
+- A chat about 8 handoffs deep may not be able to start sessions. Test `create_session` with the first render helper early; if refused, tell the user to open a fresh chat on this branch.
+- Never `git push --force`; helper branches `claude/frames-a..i` are fixed and reused.
+- Do not run `.claude/hooks/context_watch.py` without input: it hangs.
 - Repo is public.
 ## How to check it works
-1080x1920, about 68 s, about -15 to -16.5 LUFS, no black / frozen / silent parts (blackdetect, freezedetect, silencedetect), `lead_check` clean, a 33-picture sheet with captions looked at, last frame matches the first.
+Same as 04: 1080x1920, 24 fps, about -15 to -16.5 LUFS, no black / frozen / silent parts, `lead_check` clean, one picture per shot with captions looked at, last frame matches the first.
