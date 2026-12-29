@@ -17,12 +17,18 @@ def lawbook(F, M, f=0, W=46, D=44, T=9, col='#8c1f2c', flips=()):
         for x in (D / 2 - 3.5, -D / 2 + 3.5): bx(F, (x, s * (W - 3.5), .7), (7.6, 7.6, 2.4), '#f0b428', m, seed=4)
     F.tube([(-D / 2, -.6, 1 + (T + 1) * f), (D / 2, -.6, 1 + (T + 1) * f)], 2.2 + (T - .6) * f, col, 10, .45 if f > .5 else 1, M, side=(0, 1, 0), lump=0)
     for i, q in enumerate(flips):
-        b = 9 * math.sin(math.pi * q); m = M @ Tr(0, 0, 2 + T) @ Rx(180 - 180 * q); F.tube([(0, .5, 0), (0, W * .35, b * .7), (0, W * .7, b), (0, W - 3, b * .3)], D / 2 - 3, '#fffaf0', 6, .02, m, side=(0, 0, 1), lump=.01, seed=i)
+        b = 9 * math.sin(math.pi * q); m = M @ Tr(0, 0, 2 + T) @ Rx(180 - 180 * q) @ Rz(90); page(F, m, [((W - 3) * u, b * math.sin(math.pi * u ** .8) * (1 if q < .5 else 1)) for u in (0, .12, .25, .4, .55, .7, .85, 1)], D - 5, seed=i)
 def feather(F, p, a=0, b=0, k=1.0, col='#5d6884'):
     m = Tr(*p) @ Rz(a) @ Ry(b) @ Sc(k); F.tube([(-7, 0, .8), (-3, 0, 0), (3, 0, 0), (8, 0, 1.4)], (1.0, 2.6, 2.8, .7), col, 7, .16, m, side=(0, 0, 1), lump=.05); F.tube([(-11, 0, 2), (-3, 0, .5), (7, 0, 1.4)], .32, '#e9e6de', 5, M=m, lump=0)
-def sheet(F, p, a, b, c, k=1.0, col='#fffaf0', seed=0):
-    """one loose page, bent"""
-    m = Tr(*p) @ Rz(a) @ Ry(b) @ Rx(c) @ Sc(k); F.tube([(-13, 0, 2.5), (-5, 0, 0), (5, 0, 0), (13, 0, 3)], 9.5, col, 4, .03, m, side=(0, 0, 1), lump=.01, seed=seed)
+def sheet(F, p, a, b, c, k=1.0, col='#fffaf0', seed=0, w=19, l=26, bend=4):
+    """one loose page (w x l cm), softly bent"""
+    m = Tr(*p) @ Rz(a) @ Ry(b) @ Rx(c) @ Sc(k); page(F, m, [(l * (i / 6 - .5), bend * math.sin(3.6 * (i / 6 - .5) + seed)) for i in range(7)], w, col, seed)
+def page(F, m, prof, w, col='#fffaf0', seed=0):
+    """strip along the profile [(x, z)], w wide along y, .35 thick, with faint lines of print"""
+    V, T_ = [], []
+    for x, z in prof: V += [(x, -w / 2, z), (x, w / 2, z), (x, -w / 2, z + .35), (x, w / 2, z + .35)]
+    for i in range(len(prof) - 1): a = 4 * i; b = a + 4; T_ += [(a, a + 1, b + 1), (a, b + 1, b), (a + 2, b + 3, a + 3), (a + 2, b + 2, b + 3)]
+    F.add(V, T_, col, 'clay', m, jit=.015, seed=seed)
 def puff_mat():
     m = bpy.data.materials.get('r5_puff')
     if m: return m
