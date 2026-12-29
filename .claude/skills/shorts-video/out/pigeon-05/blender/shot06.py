@@ -6,7 +6,15 @@ def cam(t): k = ease(t / 2.42); aim((.36 - .03 * k, .98 + .10 * k, 1.74), (-.60 
 def draw(t):
     m = talk(T0 + t)['open']; box(dip=2); bed_unc(t + 9.83, st=.35); jet = ease((t - 1.62) / .12); T = t + 9.8
     row(3.62); row(4.75)
-    def gush(p): return lambda F, o: jet > .05 and tears(F, o['head'], T + p, 1.5 * jet, 9, jet=1)
+    def gush(p):                                                            # loose drops of different sizes, up and out over the hanky, so they do not read as a string of beads
+        def f(F, o):
+            if jet < .05: return
+            for s in (1, -1):
+                for i in range(6):
+                    r = lambda j: (math.sin(12.9 * i + 78.2 * j + 5 * s + 31 * p) * 43758.5) % 1
+                    u = (T * 1.7 + p + i / 6 + .10 * r(1)) % 1; w = 9 + 7 * r(2); h = 20 + 9 * r(3); z = (1.3 + 1.1 * r(4)) * jet * min(1, 8 * u, 5 * (1 - u))
+                    F.blob(ap(o['head'], (9 + 5 * u, s * (4 + w * u), h * u - 34 * u * u)), (z, z, z * 1.35), '#9fdcff', 1, .02, mat='wet')
+        return f
     for i, (w, x, c) in enumerate((('niece', -2.12, .8), ('sister', -1.58, 1), ('mother', -1.04, .9), ('cousin', -.50, 1))):
         a = clamp(c * (.75 + .25 * jet)); sitter(T, w, x, 3.62, -90 + (22, 14, 16, 8)[i], .28, .3 + .37 * i, cry=a, f=gush(i * .3))
     for i, (w, x, c) in enumerate((('deacon', -2.75, .9), ('cousin', -2.12, 0), ('preacher', -1.5, .7), ('niece', -.9, 1))): sitter(T + 1.1, w, x, 4.75, -80, .42, .2 + .43 * i, cry=c, name='b' + w)
