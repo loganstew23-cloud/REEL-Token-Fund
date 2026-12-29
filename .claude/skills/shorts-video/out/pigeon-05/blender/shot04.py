@@ -1,9 +1,10 @@
 """04: He ain't say shit. (T0 6.67, 1.42 s)  Two heads on one pillow, from the foot end. A loose feather lands on unc's nose, he puffs it away; hero looks at us and misses it"""
 from kit_r1 import *
+from kit_r5 import shave
 T0 = 6.67
 UNC_HEAD = (-44, 0, 0)                                                     # face up while he has company
 def bed_unc(t, **k):
-    k = dict(st=.2, head=UNC_HEAD, hip=(0, 0, 63 + .6 * wave(t, .3))) | k; return unc(t, at=UAT, **k)
+    k = dict(st=.2, f=shave, head=UNC_HEAD, hip=(0, 0, 63 + .6 * wave(t, .3))) | k; return unc(t, at=UAT, **k)
 def cam(t): k = t / 1.42; aim((-.24 + .03 * k, 2.17, 2.12), (.52, 2.215, 1.00), 61 + 3 * k, 1.28, 5.6)
 def draw(t):
     m = talk(T0 + t)['open']; box(dip=2); o = bed_unc(t + 6.67)
