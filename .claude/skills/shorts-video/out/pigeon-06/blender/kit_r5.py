@@ -49,3 +49,31 @@ def smoke(F, p, u, n=40, R=70, r=12, seed=0, up=.6, flat=.35, col='#c9b185'):
     for i in range(n):
         a = 6.283 * (i + rnd(i, seed)) / n; d = R * (.35 + .75 * rnd(i, seed + 1)) * e; k = r * (.6 + .8 * rnd(i, seed + 2)) * (.35 + .75 * e) * min(1, (1 - u) * 2.5); v, tt = ico(3)
         F.add(v * np.array((k, k, k * .8)) * (1 + .13 * np.sin(v @ np.array((3.1, 4.3, 2.7)) + i))[:, None] + np.array((p[0] + d * math.cos(a) * flat * 1.6, p[1] + d * math.sin(a), p[2] + R * up * rnd(i, seed + 3) * e + 2)), tt, mix(col, '#ffffff', .4 * rnd(i, seed + 4)), 'skin')
+# ------------------------------------------------------------------ the judge without his robe (31)
+clay.WHO['judge31'] = clay.WHO['judge']; claybody.WEAR['judge31'] = dict(top='#7a4a30', st='#7a4a30', pant='#7a4a30', shoe='#c8ff3a', fat=5)
+def undies(F, o, kw):
+    """white vest, knee-long pink boxer shorts with yellow dots, long lime socks, curls + glasses. kw = the pose given to person()"""
+    T = o['torso']; pk, ye = '#ff3f8e', '#ffd21f'; fat = 5
+    F.tube([(0, 0, -1), (.8, 0, 7), (2.4, 0, 17), (2.6, 0, 29), (.2, 0, 38)], (21.4, 22.4, 23.6, 22.6, 16.2), '#ffffff', 16, 1.32, T, seed=2, lump=.02, ends=False)
+    for s in (1, -1): F.tube([(15.5, 9.5 * s, 35), (11.2, 9.6 * s, 42.5), (2, 9.6 * s, 47.6), (-8, 9.5 * s, 42.5), (-13, 9.5 * s, 35)], 2.9, '#ffffff', 7, .45, T, side=(1, 0, .3), lump=.02)
+    F.tube([(0, 0, -11), (0, 0, -5), (0, 0, 2.5)], (18.4, 20.0, 20.4), pk, 16, 1.25, T, seed=5, lump=.02); F.tube([(0, 0, 1.5), (0, 0, 5)], 20.9, ye, 16, 1.25, T, lump=0, ends=False)
+    fyaw = kw.get('foot_yaw', (8, -8))
+    for i, s in enumerate((1, -1)):
+        h = ap(T, (0, 7.5 * s, -1)); fx, fy, fz, tp = kw['feet'][i]; RF = Tr(fx, fy, fz) @ Rz(fyaw[i]) @ Tr(7, 0, 0) @ Ry(tp) @ Tr(-7, 0, 0); an = ap(RF, (-3, 0, 8)); k, an = ik(h, an, 29.5, 28, (1, .10 * s, .15)); d = unit(k - h); e = k + unit(an - k) * 2
+        F.tube([h, (h + k) / 2, k - d * 3, e], (13.5, 13.8, 13.4, 14.2), pk, 14, 1, seed=6 + i, lump=.02, ends=False); u = unit(an - k); F.tube([e - u * 1.2, e + u * 2.2], 14.6, ye, 14, lump=0, ends=False)
+        a = unit(np.cross(d, (0, 1, 0))); b = np.cross(d, a)
+        for r in range(3):
+            for c in range(7): q = 6.283 * (c + .5 * (r % 2)) / 7; F.blob(h + (k - h) * (.32 + .27 * r) + 13.7 * (a * math.cos(q) + b * math.sin(q)), (2.5, 2.5, 2.5), ye, 2, .02, seed=c)
+        F.tube([an - u * 13, an - u * 7, an + u * 1], (8.2, 8.0, 7.6), '#c8ff3a', 10, lump=.04, ends=False); F.tube([an - u * 14.5, an - u * 12], 8.7, '#ff7a1e', 10, lump=.02, ends=False); F.blob(ap(RF, (3.6, 0, 4.0)), (13.6, 7.2, 6.4), '#c8ff3a', 2, .04, RF @ np.linalg.inv(RF), seed=6)
+    curls(F, o['head']); glasses(F, o['head'])
+def fly_robe(F, u, k=1.0):
+    """empty robe in the air, u = 0..1 of its flight: opens, sleeves flap"""
+    f = lambda a: math.sin(9 * u + a); c = '#23222c'; w = .55 + .45 * u; M = Sc(k); F.tube([(-34, 0, 3 * f(0)), (-18, 0, 4 * f(1)), (0, 0, 3 * f(2)), (18, 0, 0), (28, 0, 0)], (27 * w, 24 * w, 19 * w, 15 * w, 7), c, 16, .42, M, side=(0, 0, 1), lump=.08, seed=4, ends=False)
+    for s in (1, -1):
+        F.tube([(20, 12 * s * w, 0), (17, 27 * s * w, 5 * f(s)), (9, 42 * s * w, 11 * f(1.5 * s))], (6.5, 7.5, 10), c, 9, .6, M, side=(0, 0, 1), seed=6, lump=.05, ends=False); F.tube([(28, 2.5 * s, 5), (8, 3.5 * s, 10 * w), (-32, 4 * s, 11 * w + 3 * f(0))], 2.0, '#c8ff3a', 6, .4, M, side=(0, 0, 1), lump=.02)
+def drape(F, k, sq=0, s=.5):
+    """robe on the pigeon: k 0 = lies over him like a tent .. 1 = his head is out (bird_robe). sq = squash of the landing"""
+    H = (52 * (1 - k) + 44 * k) * s / .5 * (1 - .22 * sq); w = 1 + .28 * sq; m = Tr(4 + 3 * (1 - k), 0, 0); g = lambda a, b: a + (b - a) * k; r = [g(23, 25) * w, g(19.5, 21) * w, g(16, 15.5) * w, g(14, 12.2), g(11.5, 9), g(5.5, 7.6)]
+    F.tube([(0, 0, -11), (0, 0, 0), (0, 0, H * .35), (1.5, 0, H * .68), (3, 0, H * .86), (3.5, 0, H * .97)], r, '#23222c', 18, 1.05, m, seed=4, lump=.07, ends=False)
+    if k < .6: F.blob((3.5, 0, H * .95), (r[5] * 1.35, r[5] * 1.25, 5), '#23222c', 2, .04, m)
+    for q in (1, -1): F.tube([(3.5 + r[4] * .98, 2.4 * q, H * .88), (2.5 + r[3] * 1.0, 2.0 * q, H * .66), (r[2] * 1.04, 1.6 * q, H * .34), (r[1] * 1.03, 1.6 * q, 1), (r[0] * 1.02, 1.6 * q, -10)], 1.3, '#c8ff3a', 6, .5, m, side=(1, 0, 0), lump=.02, seed=5)
