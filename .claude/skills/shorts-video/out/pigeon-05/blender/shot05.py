@@ -4,7 +4,7 @@ from shot04 import bed_unc
 T0 = 8.08; PATS = (.80, 1.12, 1.42)
 def cam(t): k = t / 1.75; aim((-.40 + .05 * k, 1.36 + .04 * k, 1.99), (.43 + .02 * k, 2.17, 1.045), 68 + 4 * k, 1.42, 5.6)
 def draw(t):
-    m = talk(T0 + t)['open']; pull = .35 * ease((t + .06) / .16) + .65 * ease((t - .16) / .22); dn = ease((t - .42) / .14); pat = max(1 - abs(t - a) / .10 if abs(t - a) < .10 else 0 for a in PATS); arm = ease((t - .56) / .14)
+    m = talk(T0 + t)['open'] * (.25 + .75 * ease((t - .49) / .06)); pull = .35 * ease((t + .06) / .16) + .65 * ease((t - .16) / .22); dn = ease((t - .42) / .14); pat = max(1 - abs(t - a) / .10 if abs(t - a) < .10 else 0 for a in PATS); arm = ease((t - .56) / .14)
     box(dip=2); bed_unc(t + 8.08, st=.22, hip=(0, 0, 63 + .6 * wave(t + 8.08, .3) - 1.2 * ease(pat)), head=(-24, -3 * ease(pat), 0))
     up = .34 * (1 - dn); xh = 20 + 15 * pull; xu = 17 + 13 * pull; H = {}
     def f(F):
