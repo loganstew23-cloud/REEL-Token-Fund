@@ -17,4 +17,4 @@ def draw(t):
     for i, (x, y, who, c) in enumerate(((-1.35, 4.4, 'sister', 1), (-.62, 4.45, 'cousin', 0), (.10, 4.4, 'niece', 1), (.78, 4.42, 'mother', .8), (1.4, 4.45, 'deacon', 0))): sitter(t, who, x, y, -90 + 4 * (i % 3) - 4, .45, .43 * i, name=f'm{i}', cry=c)
     row(4.42, 400)
 def cam(t): k = t / 1.58; aim((-.30 + .10 * k, .05 + .05 * k, 1.58), (-.055, 2.4, 1.235), 74 + 3 * k, 2.25, 4)
-if __name__ == '__main__': import world as W; W.run(35, draw, cam, place='church3', fill=(1.6, -32, 26))
+if __name__ == '__main__': import world as W; W.run(35, draw, cam, place='church3', fill=(1.1, -32, 26), sun=(1.6, 45, -40), strength=.6)

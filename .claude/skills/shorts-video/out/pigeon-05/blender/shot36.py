@@ -18,9 +18,10 @@ def draw(t):
 def jets(F, H, t):
     """two fountains out of the eyes: thick arcs of drops, first drop leaves at t = 0"""
     for s in (1, -1):
-        for i in range(48):                                                 # drop i leaves at i / 62 s and is gone after .62 s
-            u = (t + .05 - i / 62) / .34
+        for i in range(34):                                                 # loose drops in three streams, no bead string
+            u = (t + .05 - i / 36) / .40
             if not 0 < u < 1.5: continue
-            j = math.sin(i * 2.4); p = (.74 + .75 * u + .05 * j, s * (.70 + (1.55 + .16 * j) * u), .20 + (2.5 + .22 * j) * u - 2.9 * u * u); r = (.85 + .6 * min(1, 1.6 * u)) * (.8 + .4 * math.sin(i * 1.7) ** 2); F.blob(ap(H, p), (r, r, r * 1.3), ('#4fb0ff', '#7cc8ff')[i % 2], 1, .02, mat='wet')
+            R = lambda n: (math.sin(12.9 * i + 78.2 * n + 5 * s) * 43758.5) % 1 - .5
+            p = (.74 + (.8 + .7 * R(1)) * u, s * (.70 + (1.7 + 1.5 * R(2)) * u), .20 + (2.7 + 1.3 * R(3)) * u - 2.7 * u * u); r = (.75 + .9 * (R(4) + .5)) * min(1, .5 + 2 * u); F.blob(ap(H, p), (r, r, r * 1.4), ('#4fb0ff', '#7cc8ff')[i % 2], 1, .02, mat='wet')
 def cam(t): k = t / 1.92; q = ease((t - .80) / .72); aim((-.02 + .04 * k, .30 + .12 * k, 1.78 - .05 * k), (.155 - .235 * q, 2.2, 1.215 + .045 * q), 63 + 4 * k + 17 * q, 1.95, 4.5)
-if __name__ == '__main__': import world as W; W.run(36, draw, cam, place='church3', fill=(1.6, -32, 26))
+if __name__ == '__main__': import world as W; W.run(36, draw, cam, place='church3', fill=(1.1, -32, 26), sun=(1.6, 45, -40), strength=.6)

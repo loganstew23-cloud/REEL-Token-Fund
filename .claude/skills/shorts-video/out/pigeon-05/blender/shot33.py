@@ -23,4 +23,4 @@ def draw(t):
         H = o['head']; F.tube([ap(H, p) for p in ((1.52, .33, -.24), (1.55, .30, .06), (1.56, .10, .30), (1.56, -.12, .29), (1.55, -.30, .06), (1.5, -.36, -.16))], 1.05, '#ffb31f', 7, lump=.03)
     put('hero', f, -.15, 2.24, TOP / 100, 180)
 def cam(t): k = t / 1.67; aim((.05 - .05 * k, .55 + .06 * k, 1.84), (.0, 2.27, .945), 70 + 3 * k, 1.95, 6)
-if __name__ == '__main__': import world as W; W.run(33, draw, cam, place='food', fill=(1.0, -32, 26), sun=(1.7, 45, -45), strength=.85)
+if __name__ == '__main__': import world as W; W.run(33, draw, cam, place='food', fill=(1.0, -32, 26), sun=(1.6, 45, -45), strength=.62)
