@@ -6,8 +6,8 @@ def boing(t, a=1, f=3.2, d=5): return 0 if t < 0 else a * math.exp(-d * t) * mat
 def draw(t):
     m = talk(T0 + t)['open']; mourners(t + 5, 4.5, x0=-2.15, dx=.66); mourners(t + 6.3, 5.7, seed=2, who=('niece', 'cousin', 'deacon'), x0=-2.9, dx=.8)
     u = clamp((t - UP) / (DN - UP)); b = boing(t - DN, 1); s = ease((t - .45) / .3)      # unc makes room as the bird lands
-    box(dip=5 * max(0, b) + 2 * s); hd = -44 * ease((t - DN) / .16)
-    unc(t, at=(0, 2.2 + US * ease((t - DN + .04) / .12), .055 * abs(boing(t - DN, 1, 1.9, 6)), 0), st=.25, head=(hd - 12 * b, 5 * b, 8 * b), hip=(0, 0, 63 + .5 * wave(t + 5.08, .3)))
+    box(dip=5 * max(0, b) + 2 * s); hd = -44 * ease((t - DN + .10) / .16)
+    unc(t, at=(0, 2.2 + US * ease((t - DN + .13) / .12), .055 * abs(boing(t - DN, 1, 1.9, 6)), 0), st=.25, head=(hd - 12 * b, 5 * b, 8 * b), hip=(0, 0, 63 + .5 * wave(t + 5.08, .3)))
     def g(F):
         cr = ease(t / .12) * (1 - ease((t - UP + .06) / .08)) + 0
         if u <= 0:                                                         # look, squat, wings back
