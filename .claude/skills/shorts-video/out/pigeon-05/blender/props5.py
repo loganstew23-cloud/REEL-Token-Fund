@@ -4,18 +4,18 @@ from props import stone, church_hat, beanie, top_hat, star, drop, pillow
 RIM = 88; UX = -70; UZ = 70                                               # unc's back lies on z about UZ
 LIE_AT = np.eye(4); LIE_AT[:3, :3] = np.array([[0, 0, 1], [0, -1, 0], [1, 0, 0]], float); LIE_AT[:3, 3] = (UX, 0, UZ)      # his standing frame -> box: head to +x, chest up, his left (+y) to the camera
 clay.WHO.update(
- unc=dict(skin='#6a4029', hair='#d9d9de', brow='#cfcfd4', beard=1, old=1, fat=.5, nose=1.2, lips=1.15, iris='#4a2c18', cut='short', w=1.02),
- preacher=dict(skin='#4f2f20', hair='#8d8d94', brow='#6a6a70', beard='mous', old=.8, nose=1.2, lips=1.2, iris='#3a2214', cut='short', w=.98, jaw=1.05),
+ unc=dict(skin='#7a4a30', hair='#d9d9de', brow='#cfcfd4', beard=1, old=1, fat=.5, nose=1.2, lips=1.15, iris='#4a2c18', cut='short', w=1.02),
+ preacher=dict(skin='#5e3826', hair='#8d8d94', brow='#6a6a70', beard='mous', old=.8, nose=1.2, lips=1.2, iris='#3a2214', cut='short', w=.98, jaw=1.05),
  sister=dict(skin='#7a4a30', hair='#1a1210', brow='#1a1210', fat=.9, w=1.05, jaw=1.0, nose=1.0, lips=1.35, iris='#3a2214', cut='bun', lash=1),
- mother=dict(skin='#5e3826', hair='#c9c6c6', brow='#8a8686', old=1, fat=.3, w=.96, nose=1.05, lips=1.25, iris='#3a2214', cut='bun', lash=1),
- deacon=dict(skin='#3f2619', hair='#120d0c', brow='#120d0c', beard='mous', nose=1.15, lips=1.2, iris='#2a1a10', cut='short', w=.97, jaw=1.1),
+ mother=dict(skin='#6b4230', hair='#c9c6c6', brow='#8a8686', old=1, fat=.3, w=.96, nose=1.05, lips=1.25, iris='#3a2214', cut='bun', lash=1),
+ deacon=dict(skin='#54331f', hair='#120d0c', brow='#120d0c', beard='mous', nose=1.15, lips=1.2, iris='#2a1a10', cut='short', w=.97, jaw=1.1),
  cousin=dict(skin='#a06a46', hair='#17110f', brow='#17110f', beard=1, nose=1.0, lips=1.15, iris='#4a2c18', cut='bun', w=.98),
  niece=dict(skin='#8a5636', hair='#1a1210', brow='#1a1210', w=.92, jaw=.88, nose=.92, lips=1.3, iris='#4a2c18', cut='long', lash=1),
  robber=dict(skin='#c98d66', hair='#2a1a16', brow='#2a1a16', nose=1.15, lips=1.15, iris='#4f7f5a', cut='bald', w=1.0, jaw=1.0))
 claybody.WEAR.update(
- unc=dict(top='#f2b51d', st='#f2b51d', pant='#d99a12', shoe='#ffffff', fat=4), preacher=dict(top='#f4f1ea', st='#17171c', pant='#17171c', shoe='#17171c', fat=2),
+ unc=dict(top='#f2b51d', st='#f2b51d', pant='#d99a12', shoe='#ffffff', fat=4), preacher=dict(top='#f4f1ea', st='#f4f1ea', pant='#17171c', shoe='#17171c', fat=2),
  sister=dict(top='#ff4f9a', st='#ffe14a', pant='#d6336c', shoe='#ffe14a', fat=9), mother=dict(top='#e0342e', st='#ffffff', pant='#b3241f', shoe='#ffffff', fat=1),
- deacon=dict(top='#5a2fd0', st='#c8ff3a', pant='#3a1f96', shoe='#c8ff3a', fat=0), cousin=dict(top='#17171c', st='#ff7a1e', pant='#17171c', shoe='#ff7a1e', fat=3),
+ deacon=dict(top='#5a2fd0', st='#5a2fd0', pant='#3a1f96', shoe='#c8ff3a', fat=0), cousin=dict(top='#2b2c36', st='#2b2c36', pant='#17171c', shoe='#ff7a1e', fat=3),
  niece=dict(top='#18a08a', st='#ffffff', pant='#0f6a5c', shoe='#ffd24a', fat=-3), robber=dict(top='#1c1d24', st='#c8ff3a', pant='#2a2c36', shoe='#c8ff3a', fat=2))
 def dress(who): return dict(hat=HATS[who]) if who in HATS else {}
 def extra(F, who, o):
@@ -26,10 +26,10 @@ def extra(F, who, o):
 def _shell(F, x0, x1, y0, y1, z0, z1, th, col, seed=1, mat='clay', ends=(1, 1)):
     ym, zm, xm = (y0 + y1) / 2, (z0 + z1) / 2, (x0 + x1) / 2
     for y in (y0 + th / 2, y1 - th / 2): bx(F, (xm, y, zm), (x1 - x0, th, z1 - z0), col, seed=seed, mat=mat)
-    for x, e in ((x0 + th / 2, ends[0]), (x1 - th / 2, ends[1])): e and bx(F, (x, ym, zm), (th, y1 - y0, z1 - z0), col, seed=seed, mat=mat)
+    for x, e in ((x0 + th / 2, ends[0]), (x1 - th / 2, ends[1])): e and bx(F, (x, ym, zm - .15), (th - .3, y1 - y0 - .8, z1 - z0 - .3), col, seed=seed, mat=mat)
 def coffin(F, lid=1.0, foot=1, flowers=1, wheels=0, col='#f3efe6', satin='#f49ab8', gold='#f0b428', spill=0, dip=0):
     """half-open: the foot half (x < 4) stays shut and carries the flowers, a bird can stand on it (z 101). lid 0 shut .. 1 open = head half, hinged at the back. dip = cm the pillow is pressed down"""
-    W2, L2 = 38, 98; _shell(F, -L2, L2, -W2, W2, 48, RIM, 4.5, col, 2); bx(F, (0, 0, 50), (2 * L2, 2 * W2, 5), col, seed=3); bx(F, (0, 0, 46), (2 * L2 + 8, 2 * W2 + 8, 5), mix(col, '#000000', .06), seed=4)
+    W2, L2 = 38, 98; _shell(F, -L2, L2, -W2, W2, 48, RIM, 4.5, col, 2); bx(F, (0, 0, 51), (2 * L2 - 3, 2 * W2 - 3, 5), col, seed=3); bx(F, (0, 0, 46), (2 * L2 + 8, 2 * W2 + 8, 5), mix(col, '#000000', .06), seed=4)
     for y in (-W2 - 1.2, W2 + 1.2): F.tube([(-L2 - 1, y, RIM - 1), (L2 + 1, y, RIM - 1)], 2.2, gold, 7, mat='horn', lump=0, side=(0, 0, 1))
     for x in (-L2 - 1.2, L2 + 1.2): F.tube([(x, -W2 - 1, RIM - 1), (x, W2 + 1, RIM - 1)], 2.2, gold, 7, mat='horn', lump=0, side=(0, 0, 1))
     for y in (-W2 - 7,) + ((W2 + 7,) if wheels else ()):                    # handle bar
@@ -55,12 +55,12 @@ def coffin(F, lid=1.0, foot=1, flowers=1, wheels=0, col='#f3efe6', satin='#f49ab
     F.tube([(2, 0, 56), (50, 0, 56), (92, 0, 57)], (33, 33, 32), satin, 14, .26, side=(0, 0, 1), lump=.04, seed=7)
     F.tube([(74, -26, 74 - dip), (75, 0, 73 - 1.5 * dip), (74, 26, 74 - dip)], (15, 18, 15), '#ffffff', 14, .55, side=(0, 0, 1), lump=.05, seed=8)
     if foot:
-        bx(F, (-47, 0, RIM + 2), (102, 2 * W2 + 5, 5), col, seed=5); F.tube([(-95, 0, RIM + 4), (-47, 0, RIM + 5.5), (1, 0, RIM + 4)], (36, 37, 36), col, 14, .20, side=(0, 0, 1), lump=.01, seed=6)
+        bx(F, (-47, 0, RIM + 2), (102, 2 * W2 + 5, 5), col, seed=5); F.tube([(-78, 0, RIM + 4), (-47, 0, RIM + 5.5), (-16, 0, RIM + 4)], (36, 37, 36), col, 14, .20, side=(0, 0, 1), lump=.01, seed=6)
         F.tube([(4.6, -W2 - 2, RIM + 2), (4.6, W2 + 2, RIM + 2)], 2.0, gold, 7, mat='horn', lump=0, side=(1, 0, 0))
     if flowers: spray(F, (-52, 0, RIM + 11))
     M = Tr(0, W2 + 1, RIM + 1)  @ Rx(-98 * lid)      # hinge line at the back; lid 0 = flat over the box
     if lid is not None:
-        bx(F, (51.5, -W2 - 1, 2), (93, 2 * W2 + 5, 5), col, M, seed=5); F.tube([(7, -W2 - 1, 4), (51, -W2 - 1, 5.5), (96, -W2 - 1, 4)], (36, 37, 36), col, 14, .20, M, side=(0, 0, 1), lump=.01, seed=6)
+        bx(F, (51.5, -W2 - 1, 2), (93, 2 * W2 + 5, 5), col, M, seed=5); F.tube([(24, -W2 - 1, 4), (51, -W2 - 1, 5.5), (79, -W2 - 1, 4)], (36, 37, 36), col, 14, .20, M, side=(0, 0, 1), lump=.01, seed=6)
         if lid > .05:
             for i in range(6):
                 for j in range(5): F.blob((13 + 15.5 * i, -11 - 14 * j, -1.5), (8.6, 7.8, 3.4), satin, 2, .04, M, seed=i * 7 + j)
@@ -88,12 +88,12 @@ def suit(F, T0, fork=1, shirt='#ffffff', tie='#d6336c', lapel='#d99a12'):
         for s in (1, -1): q = [(s * ya, za), (s * (ya + 5.2 * (1 - .45 * a)), za - 1.5), (s * (yb + 5.2 * (1 - .45 * b)), zb - 1.5), (s * yb, zb)]; patch(q[::-s], lapel, 1.5, seed=i + 7)
     F.tube([(f(0, z) + 1.9, 0, z) for z in (45, 43, 36, 29, 24)], (2.6, 1.6, 2.2, 2.6, .6), tie, 6, .5, T0, side=(1, 0, 0), lump=.02)
     for z in (17, 9): F.blob((f(0, z) + 1.2, 0, z), (.9, 1.5, 1.5), '#fff3c8', 1, .02, T0, mat='horn')
-    z0, y0 = 33, 11.5; M = T0 @ Tr(f(y0, z0) + 1.0, y0, z0) @ Rz(26) @ Ry(-13); bx(F, (0, 0, -2.4), (1.6, 8.6, 5.2), lapel, M)
-    if fork: fork_(F, M @ Tr(.5, 0, 4.2) @ Rx(6))
+    z0, y0 = 30, 10; M = T0 @ Tr(f(y0, z0) + 1.0, y0, z0) @ Rz(26) @ Ry(-8); bx(F, (0, 0, -2.4), (1.6, 8.6, 5.2), lapel, M)
+    if fork: fork_(F, M @ Tr(1.6, 0, 5.5) @ Ry(52) @ Rx(-6) @ Rz(68), 1.7)
 def robe(F, T0, c='#2a1a5e', stole='#ffc52e'):
     """preacher's robe with wide stole"""
-    F.tube([(-2, 0, -50), (-1, 0, -20), (.5, 0, 3), (1.5, 0, 20), (.8, 0, 36), (-.6, 0, 47)], (24, 20, 18, 18, 17.0, 11.0), c, 16, 1.25, T0, seed=4, lump=.04, ends=False)
-    for s in (1, -1): F.tube([(1, 9.5 * s, 47), (15.8, 9 * s, 36), (19.4, 8 * s, 20), (19.5, 7.5 * s, 3), (21, 7.5 * s, -18)], (3.6, 4.2, 4.4, 4.6, 5), stole, 6, .24, T0, side=(1, 0, 0), lump=.02, seed=5); star(F, T0 @ Tr(21.2, 7.8 * s, 8), 3.0, '#ffffff')
+    F.tube([(-2, 0, -50), (-1, 0, -20), (.5, 0, 3), (1.5, 0, 20), (.8, 0, 36), (-.6, 0, 47)], (26, 22.5, 20.5, 20, 17.6, 11.0), c, 16, 1.27, T0, seed=4, lump=.04, ends=False)
+    for s in (1, -1): F.tube([(3, 9.5 * s, 48), (17.4, 9 * s, 36), (21.4, 8 * s, 20), (22, 7.5 * s, 3), (23.5, 7.5 * s, -18)], (3.6, 4.2, 4.4, 4.6, 5), stole, 6, .24, T0, side=(1, 0, 0), lump=.02, seed=5); star(F, T0 @ Tr(23.6, 7.8 * s, 8), 3.0, '#ffffff')
 def bird_hat(F, M):
     """the lady's hat with a whole fake bird on it (pink, stiff)"""
     church_hat(F, M, '#e0342e'); i0 = len(F.P); m = F.M; F.M = m @ M @ Tr(-1.5, 0, 13.6) @ Rz(38); o = pigeon(F, .20, st=.11, lid=.05, legs=False, z=-16, tail=20); F.M = m; stone(F, i0, .92, tint='#ff9ccb')
@@ -132,7 +132,7 @@ def ghost_feet(F, p1, p2):
     for i, f in enumerate((A3(p1), A3(p2))):
         F.tube([f + [-1, 0, 9], f + [0, 0, 1]], 1.3, '#e8697a', 6, seed=i)
         for a, l in ((-32, 6), (0, 7), (32, 6), (180, 3.5)): a = math.radians(a); F.tube([f + [0, 0, 1], f + [math.cos(a) * l, math.sin(a) * l, .4]], (1.0, .5), '#e8697a', 5, seed=i, lump=.08)
-def blanket(F, x0=6, x1=50, z=92, bump=0, bx_=40, col='#fbf8f2', t=0):
+def blanket(F, x0=6, x1=50, z=98, bump=0, bx_=40, col='#fbf8f2', t=0):
     """white blanket over unc inside the box, from x0 to x1; bump 0..1 = something (a bird) under it at bx_, up to 30 cm high"""
     nx, ny = 22, 16; V = []
     for i in range(nx + 1):
@@ -155,18 +155,22 @@ def bird_tears(F, HM, t, k=1.0, n=4, jet=0):
     for s in (1, -1):
         for i in range(n):
             u = (t * 1.6 + i / n + .2 * s) % 1; p = (.55 + .05 * u, s * (.66 + .1 * u), .0 - .9 * u) if not jet else (.5 + .3 * u, s * (.7 + 1.7 * u), .2 + 1.3 * u - 2.6 * u * u); F.blob(ap(HM, p), (.85 * k, .8 * k, 1.3 * k), '#9fdcff', 1, .02, mat='wet')
-def doorwall(F, a=0, w=420, h=330, col='#efe8da', wood='#7a4526', glow=1):
+def doorwall(F, a=0, w=760, h=620, col='#efe8da', wood='#7a4526', glow=1):
     """white wall across y with a double door in the middle, faces -x (towards the people inside: put it with yaw 90 behind them); a = opening of both leaves in deg (swing inwards). Sun outside"""
     for s in (1, -1): bx(F, (0, s * (w / 4 + 36), h / 2), (12, w / 2 - 72, h), col, seed=2 + s); bx(F, (-5, s * 76, 112), (12, 9, 224), wood, seed=4); m = Tr(-4, s * 71, 0) @ Rz(s * a); bx(F, (0, -s * 35.5, 108), (6, 70, 214), mix(wood, '#ffffff', .10), m, seed=5); [bx(F, (-3.6, -s * 35.5, z), (2, 48, 66), wood, m, seed=6) for z in (62, 152)]; F.blob((-5.5, -s * 62, 104), (3, 3, 3), '#f0b428', 2, .02, m, mat='horn')
     bx(F, (0, 0, (h + 222) / 2), (12, 144, h - 222), col, seed=7); bx(F, (-5, 0, 226), (12, 162, 9), wood, seed=8)
+    for s in (1, -1):                                                      # wood panels along the wall
+        bx(F, (-5.5, s * (w / 4 + 42), 60), (3, w / 2 - 84, 120), wood, seed=19)
+        for i in range(5): y = s * (108 + 58 * i); bx(F, (-6.5, y, 60), (4, 55, 120), mix(wood, '#ffffff', .06), seed=20 + i); bx(F, (-9, y, 62), (3, 38, 84), wood, seed=30 + i)
+        bx(F, (-8, s * (w / 4 + 42), 122), (9, w / 2 - 84, 6), mix(wood, '#000000', .1), seed=40)
     if glow: F.add([(9, -72, 0), (9, 72, 0), (9, 72, 222), (9, -72, 222)], [(0, 2, 1), (0, 3, 2), (0, 1, 2), (0, 2, 3)], '#fff2cf', 'glow')
 def mac(F, p, full=1.0, k=1.0, seed=1, yaw=0):
     """one foil pan of mac and cheese, 46 x 30, 8 high; full 1..0 (0 = scraped clean with a few noodles)"""
-    M = Tr(*p) @ Rz(yaw) @ Sc(k); q = np.random.RandomState(seed); s = '#cfd6df'; _M = F.M; F.M = _M @ M; _shell(F, -23, 23, -15, 15, 0, 8, 1.4, s, seed, 'horn'); bx(F, (0, 0, .6), (46, 30, 1.2), s, mat='horn'); [F.tube([(-24, y, 8), (24, y, 8)], 1.2, '#e6ebf2', 5, mat='horn', side=(0, 0, 1), lump=.1) for y in (-15.5, 15.5)]; [F.tube([(x, -16, 8), (x, 16, 8)], 1.2, '#e6ebf2', 5, mat='horn', lump=.1, side=(0, 0, 1)) for x in (-23.5, 23.5)]
-    if full > .04: F.tube([(-21, 0, 5 * full), (0, 0, 5.6 * full), (21, 0, 5 * full)], (13.6, 13.8, 13.6), '#f7a51c', 12, .32 * full, side=(0, 0, 1), lump=.05, seed=seed)
-    n = int(46 * full) + 5
+    M = Tr(*p) @ Rz(yaw) @ Sc(k); q = np.random.RandomState(seed); s = '#eef1f5'; _M = F.M; F.M = _M @ M; _shell(F, -23, 23, -15, 15, 0, 8, 1.4, s, seed, 'horn'); bx(F, (0, 0, .8), (44, 28, 1.2), s, mat='horn'); [F.tube([(-24, y, 8), (24, y, 8)], 1.2, '#e6ebf2', 5, mat='horn', side=(0, 0, 1), lump=.1) for y in (-15.5, 15.5)]; [F.tube([(x, -16, 8), (x, 16, 8)], 1.2, '#e6ebf2', 5, mat='horn', lump=.1, side=(0, 0, 1)) for x in (-23.5, 23.5)]
+    if full > .04: F.tube([(-14, 0, 5 * full), (0, 0, 5.6 * full), (14, 0, 5 * full)], (12.8, 13, 12.8), '#f08a10', 12, .32 * full, side=(0, 0, 1), lump=.05, seed=seed)
+    n = int(60 * full) + 5
     for i in range(n):
-        x, y, a = q.uniform(-19, 19), q.uniform(-11.5, 11.5), q.uniform(0, 6.28); z = 1.6 + 8.0 * full * (1 - .25 * (y / 12) ** 2); r = 2.6; F.tube([(x + r * math.cos(b + a), y + r * math.sin(b + a), z + .5 * math.sin(b * 2)) for b in (0, .8, 1.6, 2.4)], 1.05, ('#ffc23a', '#ffb021', '#ffd257', '#e8871a')[i % 4], 5, seed=i, lump=.04)
+        x, y, a = q.uniform(-16.5, 16.5), q.uniform(-9, 9), q.uniform(0, 6.28); z = 1.6 + 8.0 * full * (1 - .25 * (y / 12) ** 2); r = 3.1; F.tube([(x + r * math.cos(b + a), y + r * math.sin(b + a), z + .5 * math.sin(b * 2)) for b in (0, .8, 1.6, 2.4)], 1.45, ('#ffb31f', '#ff9d10', '#ffc640', '#e8790c')[i % 4], 5, seed=i, lump=.04)
     F.M = _M
 def table(F, L_=230, W_=110, cloth='#ffffff'):
     """long food table, top z 78, long side = y, front faces -x... use yaw 90 to show the long side to the camera"""

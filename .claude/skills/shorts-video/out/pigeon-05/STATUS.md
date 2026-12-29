@@ -3,3 +3,4 @@
 - Voice DONE: `voice.mp3` 69.36 s (take 2 of 3, tempo 1.07, voice_clear, words checked by speech to text, not heard), `words.json`, `chars.json`, `mouth.json`, `shots.json` (37 shots), `SHOTPLAN.md`.
 - `blender/world.py` (places, unc in the box, sitter, mourners), `blender/props5.py` (cast, coffin, suit, robe, mask, ghost, pans, table, door wall), `blender/sheet.py` = first test, all 5 pictures render: `pics/look_test1.jpg`.
 - NEXT: fix the look list in `.claude/HANDOFF.md`, write `shot01.py`, `brief_text.md` + `make_brief.py`, then 6 build agents.
+- Look fixed: fill light on the camera, fork readable, one-eye peek (`peek=`), sit-up pose, door wall, pans. shot01 + AGENT_BRIEF.md done. NEXT: 6 build agents (worktrees /home/user/wt/r1..r6, branches agent-r1..r6), then helpers.

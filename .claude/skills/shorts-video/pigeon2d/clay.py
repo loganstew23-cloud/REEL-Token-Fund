@@ -149,7 +149,7 @@ def _lids(p, e, r, up, lo, w, k=.4, side=1, tw=0):
     """(ball of skin round an eye, opening between the lids). up / lo = degrees of the lid edges, tw turns the slit outwards"""
     q = p - np.array(e, f32); a = math.radians(tw * side); x = q[:, 0] * math.cos(a) + q[:, 1] * math.sin(a); y = -q[:, 0] * math.sin(a) + q[:, 1] * math.cos(a); an = np.degrees(np.arctan2(q[:, 2], np.maximum(x, 1e-3))); b = np.clip(1 - (y / (r * w)) ** 2, -.4, 1)
     o = np.minimum(np.minimum(up * b - an, an - lo * b), 80 * b) * math.pi / 180 * r; return np.sqrt((q * q).sum(1)) - r * 1.16, np.where(x > 0, -o, 1.0)
-def head_field(P, o=0, rd=0, sml=0, up=26, lo=-20, brow=0):
+def head_field(P, o=0, rd=0, sml=0, up=26, lo=-20, brow=0, peek=0):
     w, fat, old, jaw = P.get('w', 1.0), P.get('fat', 0), P.get('old', 0), P.get('jaw', 1.0); nz = P.get('nose', 1.0); lp = P.get('lips', 1.0); J = 17 * o; mw = 2.55 * (1 - .32 * rd) * (1 + .16 * sml)
     def f(p, part=None):
         q = p.copy(); q[:, 1] = np.abs(q[:, 1]) / w; j = rotp(q, HINGE, J)
@@ -168,7 +168,7 @@ def head_field(P, o=0, rd=0, sml=0, up=26, lo=-20, brow=0):
         a_ = .50; u, v_ = q[:, 0] + .9, q[:, 1] - 7.15; l = np.stack([u * math.cos(a_) - v_ * math.sin(a_), u * math.sin(a_) + v_ * math.cos(a_), q[:, 2] + .1], 1); l[:, 0] += .28 * (l[:, 2] - 0) * .5      # ear: leans back, stands off a little
         E = sm(ell(l, (-1.0, .1, .5), (1.55, .42, 2.25)), ell(l, (-.55, .05, -1.9), (.75, .36, .95)), .5); hx = np.sqrt(((l[:, 0] + 1.05) / 1.12) ** 2 + ((l[:, 2] - .55) / 1.72) ** 2); E = cut(E, np.sqrt(((hx - 1) * 1.1) ** 2 + (l[:, 1] - .56) ** 2) - .20 + .3 * ss(-.6, -1.4, l[:, 2]), .12)
         E = cut(E, ell(l, (-.45, .62, -.35), (.62, .50, .95)), .18); E = sm(E, ell(l, (.25, .30, -.45), (.30, .28, .5)), .15); d = sm(d, E, .35) if not P.get('noear') else d
-        a, b = _lids(q, EYE, ER, up, lo, 1.22, tw=8); d = sm(d, a, .55); d = np.maximum(d, -b)
+        a, b = _lids(q, EYE, ER, up + (46 * peek * (p[:, 1] > 0) if peek else 0), lo, 1.22, tw=8); d = sm(d, a, .55); d = np.maximum(d, -b)
         if part: return d, lips, cav, b, E
         return d
     return f
@@ -230,9 +230,9 @@ def capp(F, M, col='#c8343c'):
     m = 2 * (n + 1); T_ = []
     for k in range(n): a = 2 * k; T_ += [(a, a + 2, a + 1), (a + 1, a + 2, a + 3), (m + a, m + a + 1, m + a + 2), (m + a + 1, m + a + 3, m + a + 2), (a + 1, a + 3, m + a + 1), (a + 3, m + a + 3, m + a + 1)]
     F.add(B, T_, '#a3262e', 'clay', M, seed=2)
-def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze=(0, 0), st=.27, tongue=0, hat=False):
-    """open = mouth 0..1, round = lips pushed out (o, u), lid 0 awake .. 1 shut, gaze = (left/right, up/down) -1..1. st = mesh step in cm: .2 close-up, .3 mid, .45 far"""
-    P = WHO[who]; o = f32(open); up = (27 + 6 * max(0, brow)) * (1 - lid) - 19 * lid; lo = -19 + 1.5 * smile; f = head_field(P, open, round, smile, up, lo, brow); bx = ((-11.5, -10, -14.6), (12.6, 10, 13.4)); key = (who, st, round_(open), round_(round), round_(smile), round_(up, 30), round_(brow))
+def human_head(F, M, who='oldman', open=0, round=0, smile=0, brow=0, lid=0, gaze=(0, 0), st=.27, tongue=0, hat=False, peek=0):
+    """open = mouth 0..1, round = lips pushed out (o, u), lid 0 awake .. 1 shut, gaze = (left/right, up/down) -1..1. peek 0..1 = with lid=1 only HIS LEFT eye opens. st = mesh step in cm: .2 close-up, .3 mid, .45 far"""
+    P = WHO[who]; o = f32(open); up = (27 + 6 * max(0, brow)) * (1 - lid) - 19 * lid; lo = -19 + 1.5 * smile; f = head_field(P, open, round, smile, up, lo, brow, peek); bx = ((-11.5, -10, -14.6), (12.6, 10, 13.4)); key = (who, st, round_(peek), round_(open), round_(round), round_(smile), round_(up, 30), round_(brow))
     if key not in _HC:
         if len(_HC) > 60: _HC.clear()
         v, t, n = surf(f, *bx, st); d, lips, cav, b, E = f(v.astype(f32), 1); S = L(P['skin']); w = P.get('w', 1); y = np.abs(v[:, 1]) / w; c = np.tile(S, (len(v), 1)); R = S * np.array([1.12, .62, .55])
