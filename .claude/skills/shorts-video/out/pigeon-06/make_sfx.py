@@ -3,11 +3,16 @@ import json, subprocess, numpy as np
 def hit(n):
     x = np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',f'sfx/{n}.mp3','-ac','1','-ar','16000','-af','highpass=f=150','-f','f32le','-']), 'f4')
     r = np.array([np.abs(x[i:i+320]).max() for i in range(0, len(x)-320, 320)]); return float(np.argmax(r > .5*r.max())*.02)
-A = [('gavel',1.84,-22),('gavel',2.03,-32),('headsnap',5.4,-31),('land',6.7,-31),('ruffle',9.0,-32),('slap',11.2,-31),('flop',13.5,-32),('flap',17.0,-32),('turn',21.0,-32),('plop',21.6,-30),
- ('typeding',24.2,-32),('headsnap',26.1,-31),('loafdrop',27.8,-28),('hop',29.0,-32),('ruffle',32.0,-31),('tray',33.8,-28),('wring',38.6,-30),('headsnap',42.28,-30),('headsnap',43.24,-30),('gulp',46.1,-31),
- ('gasp',47.05,-25),('loafdrop',49.4,-27),('gavel3',50.7,-26),('flap',52.6,-29),('bookslam',54.62,-25),('bookshut',58.15,-26),('doors',59.0,-28),('robe',60.5,-28),('shine',63.0,-31),('gavel',63.5,-26),('meow',66.0,-27),('land',68.75,-29),('turn',70.0,-32)]
-B = [('papers',10.0,-31,1.9,.05,.3),('creakbox',17.8,-32,1.9,.1,.3),('typing',22.1,-30,2.6,.05,.2),('sob',38.0,-32,1.3,.1,.3),('crumbs',42.3,-33,.8,.05,.2),('pages',55.1,-28,1.5,.1,.2),('breadrain',64.7,-31,.9,.1,.2),('cheer',64.7,-33,1.1,.1,.3)]
-Q = [(0,3.75),(6.5,47.0),(53.4,71.5)]                                       # courtroom murmur; dead silent after the hammer and after the gasp
+A = [('gavel',1.82,-21),('gavel',2.17,-33),('headsnap',5.4,-32),('land',6.80,-30),('squeakspring',8.45,-30),
+ ('slap',10.20,-28),('slap',10.66,-28),('slap',11.14,-28),('slap',11.58,-28),('slap',11.88,-28),('slap',12.23,-28),
+ ('slap',13.05,-25),('flop',13.40,-30),('hop',13.67,-30),('flop',13.97,-29),('pop',17.03,-28),('plop',21.31,-30),('typeding',24.6,-32),('headsnap',26.06,-31),
+ ('headsnap',27.10,-31),('loafdrop',27.95,-28),('slap',29.72,-28),('flap',32.60,-29),('tray',34.60,-25),('gulp',35.35,-32),('ruffle',36.4,-33),('wring',38.45,-28),
+ ('headsnap',42.15,-30),('headsnap',43.11,-30),('gasp',47.02,-25),('flop',47.45,-32),('loafdrop',49.45,-26),('gavel',50.68,-21),('gavel',50.98,-32),('flap',52.60,-27),
+ ('bookslam',54.63,-23),('bookshut',58.12,-24),('doors',58.75,-27),('squeakspring',59.25,-30),('robe',60.40,-27),('pop',61.10,-31),('shine',63.25,-29),('gavel',64.18,-26),('loafdrop',65.11,-27),
+ ('meow',65.95,-27),('meow',66.62,-29),('land',68.73,-28),('land',69.05,-30),('headsnap',70.1,-33)]
+B = [('creakbox',17.8,-33,1.9,.1,.3),('typing',22.1,-30,3.0,.05,.15),('typing',25.35,-31,.70,.02,.05),('sob',36.5,-31,2.7,.1,.3),('crumbs',42.18,-32,.8,.02,.2),('crumbs',43.14,-32,.8,.02,.2),('crumbs',32.65,-33,.7,.02,.2),
+ ('pages',55.1,-28,1.4,.1,.15),('breadrain',64.70,-29,1.0,.1,.2),('cheer',64.75,-33,1.2,.1,.4)]
+Q = [(0,3.78),(6.5,47.0),(53.4,71.5)]                                       # courtroom murmur; dead silent after the hammer and after the gasp
 out = []
 for t, d in Q:
     x = 0
