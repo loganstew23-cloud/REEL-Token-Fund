@@ -6,7 +6,7 @@ def draw(t):
     turn = ease((t - TW + .12) / .28); go = max(0, t - TW); v = .62; ph = go * v / (stride(24) / 100) + .18; w = walk(ph, 24); g = ease((t - TW) / .16); base = dict(feet=((0, 10, 0, 0), (0, -10, 0, 0)), hip=(0, 0, 62.5), lean=2, twist=0)
     wq = pose(w); kw = dict(feet=tuple(tuple((1 - g) * A3(c) + g * A3(d)) for c, d in zip(base['feet'], wq['feet'])), hip=(0, 0, 62.5 * (1 - g) + wq['hip'][2] * g))
     th = ease((t - .22) / .17); wind = ease(t / .2) * (1 - th); rec = ease((t - .55) / .25); wv = ease((t - .88) / .2)
-    hr = A3((14, -33 - 3 * wind, 146 + 3 * wave(t, 2))) * (1 - th) ** 2 + A3((44, -44, 150)) * 2 * th * (1 - th) + A3((44, -6, 98)) * th * th; hr = hr * (1 - rec) + A3(swing(w, 1, 14, 60)) * rec
+    hr = A3((14, -33 - 3 * wind, 146 + 3 * wave(t, 2))) * (1 - th) ** 2 + A3((44, -44, 150)) * 2 * th * (1 - th) + A3((44, -6, 98)) * th * th; hr = hr * (1 - rec) + A3(swing(w, 1, 14, 60)) * rec + A3((12, -20, 4)) * 4 * rec * (1 - rec)
     hl = A3((12, 30, 60)) * (1 - wv) + A3((-13 + 9 * wave(t, 2.6), 40, 142)) * wv
     def f(F):
         k2 = kw | dict(lean=2 - 6 * wind + 10 * th * (1 - rec) + 1 * g, twist=-20 * wind + 26 * th * (1 - rec) + wq['twist'] * g); o = person(F, 'judge31', **k2, hands=(tuple(hl), tuple(hr)), palm=((.3, 1, 0) if wv > .2 else None, (1, .2, 0) if t < .5 else None), grip=(.4 - .35 * wv, .7 if t < T1 else .25), elbow=((-.3, 1, -.5), (-.3, -1, -.3)), head=(-8 * wind + 4 - 4 * g - 40 * 0 + 62 * turn * (1 - .3 * ease((t - 1.6) / .2)), 2, 4 * wave(t, .8)), lid=.34 + .9 * blink(t, .72, 1.5), brow=-.3 + .4 * turn, smile=-.4 + 1.2 * turn, st=.26); undies(F, o, k2)
