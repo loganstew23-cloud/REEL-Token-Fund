@@ -1,9 +1,12 @@
 """34: Second law, fuck cats (T0 65.42): the feathered judge points his hammer at the sweetest kitten alive; it blinks; on 'cats' the bailiff lifts it off the pew and carries it out, very politely"""
 from kit_r6 import *
 T0 = 65.42; PT, GR, UP = .98, 1.08, 1.24; KP = A3((.24, 1.50, .42))
+def lowpew(F, w=330, col='#7a4526'):
+    """pew with a low back (top z 58), so his arms reach over it"""
+    bx(F, (0, 0, 39), (44, w, 5), col, seed=1); bx(F, (-23, 0, 48), (4.5, w, 16), mix(col, '#ffffff', .05), seed=2); bx(F, (-23.5, 0, 57), (7, w + 4, 4), mix(col, '#000000', .15), seed=3); bx(F, (18, 0, 20), (3, w, 36), mix(col, '#000000', .08), seed=5)
 def draw(t):
-    m = talk(T0 + t)['open']; row(1.5); row(2.75)
-    sitter(t, 'gran', -.62, 2.75, st=.4, p=.2, head=(-20, 0, 12), smile=.9, brow=.7, hands=((22, 5, 84), (22, -5, 84)), palm=((0, -1, 0), (0, 1, 0))); sitter(t, 'poopman', .78, 2.75, st=.45, p=1.2, head=(25 * wave(t, .4), 18, 0)); sitter(t, 'niece', -.10, 2.8, st=.45, p=.7, head=(14, 4, -10), smile=.8)
+    m = talk(T0 + t)['open']; put('pew', lowpew, 0, 1.5, 0, -90); row(2.75)
+    sitter(t, 'gran', -.62, 2.75, st=.4, p=.2, head=(-20, 0, 12), smile=.9, brow=.7, hands=((22, 5, 84), (22, -5, 84)), palm=((0, -1, 0), (0, 1, 0))); sitter(t, 'oldman', .78, 2.75, st=.45, p=1.2, head=(25 * wave(t, .4), 18, 0)); sitter(t, 'lady', -.10, 2.8, st=.45, p=.7, head=(14, 4, -10), smile=.8)
     g = ease((t - GR + .16) / .16); l = ease((t - UP + .06) / .24); out = max(0, t - UP - .12); ox = 1.15 * out * out + .25 * out; bx_ = KP[0] + .02 + ox; carry = A3((KP[0] + ox, KP[1] + .06 * l, KP[2] + .33 + .17 * l + .008 * wave(t, 3.2) * l))
     # kitten
     def kf(F):
