@@ -18,4 +18,4 @@ def draw(t):
     pk = snap(t, 1.26, .14); stander(t, 'preacher', -.42, 3.35, -78, st=.26, z=.34, name='pre', head=(-14 * 0 + 4 * wave(t, .3), 20 - 9 * pk, -4 * pk), lid=1, peek=pk, brow=.15, hands=((23, 3, 66), (24, -3, 65)), palm=((0, -1, 0), (0, 1, 0)), grip=(.25, .25), twist=0)
     for i, (w, x, y) in enumerate((('deacon', .32, 4.5), ('niece', -1.0, 4.4))): stander(t, w, x, y, -90, z=.30, p=.4 * i + .2, head=(3 * wave(t, .4, i), 24, 0), lid=1, hands=((22, 4, 60), (22, -4, 60)), palm=((0, -1, 0), (0, 1, 0)))
 def cam(t): k = t / 1.67; aim((-.26 + .10 * k, -.10 + .10 * k, 1.60), (-.17, 2.1, 1.20), 86 + 5 * k, 2.1, 5)
-if __name__ == '__main__': import world as W; W.run(14, draw, cam, place='altar')
+if __name__ == '__main__': import world as W; W.run(14, draw, cam, place='altar', yaw=122)
