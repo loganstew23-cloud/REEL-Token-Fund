@@ -5,8 +5,15 @@ Make the fifth PIGEON Short, to the finished video. User's last message, word fo
 Branch `claude/cool-davinci-0x0ryr`, same content as `main` (merged at the 04 delivery) plus this file. V = `.claude/skills/shorts-video`.
 - Pigeon 04 "The Statue": done, checked, sent, merged, 8 helpers archived. `V/out/pigeon-04/STATUS.md`.
 - Pigeon 05: five ideas written (below). Nothing built, no folder yet.
+## Pigeon 05 ideas, batch 2 (2026-12-29; the user answered batch 1 with "New ideas": never offer Wedding, Airport, Gym, Museum, Hospital, Beach, Supermarket again)
+1. The Bank: robber shouts "where the bread at?"; pigeon thinks they want the same thing, becomes the robber boss, demands bread, gets a van of it. The robber's mask comes off: Kevin's cousins or the old man.
+2. My Son The Drone: adopts a crashed drone as his son, teaches it to fly; it flies off at night, he follows: a thousand-drone sky show spells DAD.
+3. The Haunted House: family screams about a ghost, he looks for the ghost; everybody looks through him: he is the ghost, hit a window on Tuesday.
+4. The Hat: a magician pulls him out of a hat, he goes back in to look: a whole city of rabbits and lost doves in there, with rent.
+5. The Funeral: a man in a box, everybody brings food; he climbs in the soft box, sits up on the man's chest during the service, church runs.
+Lead's pick: 1. Profile picture still not picked (set v2, 1-6).
 ## Next step
-1. Show the user the five ideas below and ask which one. Stop there.
+1. DONE. Batch 2 shown, wait for the pick.
 2. After the pick: write `V/out/pigeon-05/script.md` (about 65-70 s, first person, loop ending), show it, carry on without waiting for a yes.
 3. Voice, `shots.json`, world + look shot, `AGENT_BRIEF.md`, 6 build agents, 8 render helpers, sound, assemble, captions, checks, send, one merge to main. Read `V/PIGEON.md`, `V/SKILL.md`, `V/HELPERS.md` first; copy the way of `V/out/pigeon-04/`.
 ## Profile picture (user, 2026-12-29: "Before i pick, make me a cartoony animated pigeon pfp, give me options to choose from")
