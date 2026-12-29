@@ -10,7 +10,7 @@ Branch `claude/cool-davinci-0x0ryr`, same content as `main` (merged at the 04 de
 2. After the pick: write `V/out/pigeon-05/script.md` (about 65-70 s, first person, loop ending), show it, carry on without waiting for a yes.
 3. Voice, `shots.json`, world + look shot, `AGENT_BRIEF.md`, 6 build agents, 8 render helpers, sound, assemble, captions, checks, send, one merge to main. Read `V/PIGEON.md`, `V/SKILL.md`, `V/HELPERS.md` first; copy the way of `V/out/pigeon-04/`.
 ## Profile picture (user, 2026-12-29: "Before i pick, make me a cartoony animated pigeon pfp, give me options to choose from")
-Six options made and sent, stills: `V/out/pigeon-pfp/pfp_1..6.png`, `options.png` (1 classic, 2 beanie, 3 top hat, 4 shades, 5 crown, 6 screaming). Made by `V/out/pigeon-04/blender/pfp.py` (`still 100 24 1,2,3`; needs `scripts/pigeon_setup.sh palermo_square` first), then `V/out/pigeon-pfp/bg.py <still dir> <out dir> 1024`. Offered: the picked one as a moving loop (blink, head turn).
+Six options made and sent, stills: `V/out/pigeon-pfp/pfp_1..6.png`, `options.png` (1 classic, 2 beanie, 3 top hat, 4 shades, 5 crown, 6 screaming). Made by `V/out/pigeon-04/blender/pfp.py` (`still 100 24 1,2,3`; needs `scripts/pigeon_setup.sh palermo_square` first), then `V/out/pigeon-pfp/bg.py <still dir> <out dir> 1024`. User then: "Make it a little more cartoony looking" -> second set in `V/out/pigeon-pfp/v2/` (`toonhead` in pfp.py: round smooth head, big eyes, ink outline; pfp.py now makes only this look, pictures only, NOT the look of the videos). Offered: the picked one as a moving loop (blink, head turn).
 ## Waiting on the user
 Which profile picture, and does it have to move? Then:
 Which idea? (mixing is fine: for 04 they took one and added bits of others)
