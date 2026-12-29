@@ -39,3 +39,22 @@ def flock(t, boom, rows, st=.42, look=None, seats=((-1.22, 'deacon'), (-.66, 'si
             d = boom + .06 + .05 * ((i * 2 + r) % 4); g = snap(t, d, .13); s = 1 if x < 0 else -1; j = bump(t, boom + .02 + .02 * i, .06, .2)
             ang = 112 if look is None else clamp(math.degrees(math.atan2(abs(x), y - look)), 12, 112)
             sitter(t, w, x, y + .02 * (i % 2), -90, st, .4 * i + r, name=f'm{r}{i}', hip=(0, 0, 47 + 5 * j), twist=s * .32 * ang * g, head=(s * .68 * ang * g + 2 * wave(t, .5, i), 26 * (1 - g) - 3 * g, 0), lid=1 - g, brow=.6 * g, lean=5 - 7 * j - 4 * g + wave(t, .4, i), hands=lp((25, 4, 58), (20, 9, 80), g) and (lp((25, 4, 58), (20, 7, 82), g), lp((25, -4, 58), (20, -7, 80), g)), palm=((0, -1, 0), (0, 1, 0)) if g < .5 else ((-1, -.2, 0), (-1, .2, 0)))
+def spook(F, arms=(None, None), pink=1, **k):
+    """ghost() + pink inside of the beak + a wing pushed out under the cloth: arms = angle in degrees above level of his left / right one"""
+    ghost(F, **k); g = lambda n, d: k.get(n, d); H = 54 * g('tall', 1.0); hx = 11 + g('lean', 0) + g('x', 0); o = g('open', 0); hem = g('hem', 0); t = g('t', 0); M = Tr(hx, 0, .752 * H + hem) @ Rz(g('turn', 0))
+    if o > .04: F.blob((0, 0, 0), (5.4, 2.7, .5 + 2.1 * o), '#c2566a', 2, .03, M @ Tr(14.6, 0, -.7 - 1.2 * o) @ Ry(11 * o), mat='wet')
+    for s in (1, -1): F.blob((0, 0, 0), (1.5, 2.5, 1.7), '#6d6678', 3, .02, M @ Rz(s * 35.5) @ Tr(7.6, 0, .092 * H))      # eye dents a bit darker
+    for i, s in enumerate((1, -1)):
+        if arms[i] is None: continue
+        a = math.radians(arms[i]); sh = A3((3.5, s * 6, .56 * H + hem)); d = A3((.25, s * math.cos(a), math.sin(a))); L_ = 31; nu, nv = 16, 8; V = []; F.tube([sh, sh + d * L_ * .5 + [0, 0, 1.2], sh + d * L_], (5.2, 4.2, 2.6), '#fbf8f2', 10, .8, seed=5 + i, lump=.02)
+        for iu in range(nu + 1):
+            u = iu / nu; top = sh + d * L_ * u * 1.05 + [0, 0, 1.2 * math.sin(3.1 * u)]; h = (.42 * (1 - u) ** .8 + .13) * H
+            for iv in range(nv + 1): v = iv / nv; V.append(top + [(1.6 + 2.2 * v) * math.sin(5.2 * u * 3 + 2 * v + t * 3) * v - 4.5 * v * (1 - u) + 1.0, -s * 5 * v * u * u, -h * v + 1.5 * (1 - v)])
+        n = nv + 1; T_ = [q for x in range(nu) for y in range(nv) for b in [x * n + y] for q in ((b, b + n, b + 1), (b + 1, b + n, b + n + 1))]; F.add(V, T_, '#fbf8f2', 'clay', seed=8, jit=.02)
+def feathers(F, t, p, n=5, seed=0, v=60):
+    """his feathers puff out at t = 0 and sink slowly"""
+    if t <= 0: return
+    q = np.random.RandomState(seed)
+    for i in range(n):
+        w = q.uniform(-1, 1, 3); e = 1 - math.exp(-5 * t); c = A3(p) + v * e * A3((.3 + .3 * w[0], w[1], .35 + .45 * w[2])) + [0, 5 * math.sin(4 * t + i), -22 * t * t]; M = Tr(*c) @ Rz(200 * w[0]) @ Rx(60 * w[1] + 60 * math.sin(4 * t + i)) @ Ry(50 * w[2])
+        F.tube([(-5, 0, 0), (-1, 0, .6), (3, 0, .4), (6, 0, 0)], (.8, 1.9, 2.0, .6), ('#8f9bb8', '#5d6884', '#c8d0e4')[i % 3], 6, .25, M, side=(0, 0, 1), seed=i)
