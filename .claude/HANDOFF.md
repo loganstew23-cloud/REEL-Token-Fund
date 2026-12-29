@@ -1,46 +1,44 @@
-# Handoff, 2026-12-29: Pigeon 05, idea to be picked (part 19 -> 20)
+# Handoff, 2026-12-29: Pigeon 05 "The Funeral", look test stage (part 20 -> 21)
 ## Goal
-Make the fifth PIGEON Short, to the finished video. User's last message, word for word: "New pigeon vid". It came right after Pigeon 04 was delivered; they gave no feedback on 04.
+Make the fifth PIGEON Short to the finished, sent video. User's last message, word for word: "5. Have other things from the other ideas incorporated into this video tho, Make sure to include swear words and shit" (5 = The Funeral).
 ## Where it stands
-Branch `claude/cool-davinci-0x0ryr`, same content as `main` (merged at the 04 delivery) plus this file. V = `.claude/skills/shorts-video`.
-- Pigeon 04 "The Statue": done, checked, sent, merged, 8 helpers archived. `V/out/pigeon-04/STATUS.md`.
-- Pigeon 05: five ideas written (below). Nothing built, no folder yet.
-## Pigeon 05 ideas, batch 2 (2026-12-29; the user answered batch 1 with "New ideas": never offer Wedding, Airport, Gym, Museum, Hospital, Beach, Supermarket again)
-1. The Bank: robber shouts "where the bread at?"; pigeon thinks they want the same thing, becomes the robber boss, demands bread, gets a van of it. The robber's mask comes off: Kevin's cousins or the old man.
-2. My Son The Drone: adopts a crashed drone as his son, teaches it to fly; it flies off at night, he follows: a thousand-drone sky show spells DAD.
-3. The Haunted House: family screams about a ghost, he looks for the ghost; everybody looks through him: he is the ghost, hit a window on Tuesday.
-4. The Hat: a magician pulls him out of a hat, he goes back in to look: a whole city of rabbits and lost doves in there, with rent.
-5. The Funeral: a man in a box, everybody brings food; he climbs in the soft box, sits up on the man's chest during the service, church runs.
-Lead's pick: 1. Profile picture still not picked (set v2, 1-6).
+Branch `claude/sweet-hopper-ix10u1` (holds everything of `claude/cool-davinci-0x0ryr`; `main` does not have this work yet). V = `.claude/skills/shorts-video`, P = `V/out/pigeon-05`.
+- Done and checked: script (`P/script.md`, shown to the user), voice 69.36 s + word times + mouth curve, 37 cuts (`P/shots.json`).
+- Done, first look only: `P/blender/world.py`, `props5.py`, `sheet.py`. All 5 test pictures render without errors (`P/pics/look_test1.jpg`, 40 % size).
+- Not started: shot01, brief, agents, render, sound, captions.
 ## Next step
-1. DONE. Batch 2 shown, wait for the pick.
-2. After the pick: write `V/out/pigeon-05/script.md` (about 65-70 s, first person, loop ending), show it, carry on without waiting for a yes.
-3. Voice, `shots.json`, world + look shot, `AGENT_BRIEF.md`, 6 build agents, 8 render helpers, sound, assemble, captions, checks, send, one merge to main. Read `V/PIGEON.md`, `V/SKILL.md`, `V/HELPERS.md` first; copy the way of `V/out/pigeon-04/`.
-## Profile picture (user, 2026-12-29: "Before i pick, make me a cartoony animated pigeon pfp, give me options to choose from")
-Six options made and sent, stills: `V/out/pigeon-pfp/pfp_1..6.png`, `options.png` (1 classic, 2 beanie, 3 top hat, 4 shades, 5 crown, 6 screaming). Made by `V/out/pigeon-04/blender/pfp.py` (`still 100 24 1,2,3`; needs `scripts/pigeon_setup.sh palermo_square` first), then `V/out/pigeon-pfp/bg.py <still dir> <out dir> 1024`. User then: "Make it a little more cartoony looking" -> second set in `V/out/pigeon-pfp/v2/` (`toonhead` in pfp.py: round smooth head, big eyes, ink outline; pfp.py now makes only this look, pictures only, NOT the look of the videos). Offered: the picked one as a moving loop (blink, head turn).
+1. New machine: `cd V && bash scripts/pigeon_setup.sh afrikaans_church_interior church_museum chapel_day white_chapel`.
+2. Fix what the first test showed (`P/pics/look_test1.jpg`):
+   - Faces are far too dark (bright windows behind): more light from the camera side (higher `sun` strength in PLACE, or a soft area light near the camera in `run`), maybe slightly lighter skins.
+   - Unc's face points at the ceiling and is dark: turn it more to the camera (head yaw / roll in `unc()`, `lie` up to about 35). His fork was not readable: check it close up. Blanket over his belly is missing in the test.
+   - Pans: walls look white with a dark front, noodles read as crumbs from far: more yellow-orange, more visible noodles, plain light foil.
+   - `person()` belt stripe (`st` colour) shows through suits: set `st` = `top` for suited people, or cover it. Preacher: check that robe and stole sit outside the body.
+   - Ghost reads well. Robber mask reads well. Door wall works but floats small in the church at y = 4: check scale and that its foot stands on the floor.
+   - Untested: places `altar`, `church2`, `church3`; `unc(up=1)`, `sitter`, `mourners`, `hanky`, `tears`, `blanket`, `spray` close up, `coffin(wheels=1, lid=0)`.
+   Test: `cd P/blender && RTHREADS=1 /opt/bpy/bin/python sheet.py -- still 40 10 1` (1 box, 2 people, 3 ghost + robber, 5 door; 4 food with `PL=food`). Run up to 4 at the same time.
+3. `shot01.py` = the look (pattern: `V/out/pigeon-04/blender/shot01.py`). Look at it at full size. No design question to the user.
+4. `brief_text.md` + `make_brief.py` (copy from `V/out/pigeon-04/`, change names and continuity), commit, push.
+5. 6 `shorts-render` agents in worktrees (r1 02-07, r2 08-13, r3 14-19, r4 20-25, r5 26-31, r6 32-37), then 8 render helpers (`V/HELPERS.md`, branches `claude/frames-a..h`), this session renders too.
+6. `make_sfx.py`, mix, `assemble.py`, `subtitles.py`, checks, send, `POST.md`, one merge to main.
 ## Waiting on the user
-Which profile picture, and does it have to move? Then:
-Which idea? (mixing is fine: for 04 they took one and added bits of others)
-1. **The Wedding.** People throw rice at two humans. He thinks it is a feeding and the bride is the bowl. He eats all of it, gets carried off in the bouquet, lady catches him. Now he is engaged. Ends at the next wedding, his own. Loop: "They throwing food at her again."
-2. **The Airport.** He finds the nest of the giant metal birds. Birds that eat people and spit them out somewhere else. He gets in line, gets scanned, gets a window seat, and is angry: "Six hours. Bird ain't flap ONCE." Lands, walks out: same block, plane had turned round.
-3. **The Gym.** Humans lift heavy things, put them back, and pay for it. He thinks they are too fat to fly and train for it. He becomes coach. Biggest man runs off the roof ramp flapping, and for one second he flies.
-4. **The Museum.** Everybody stares at a wall in silence. He leaves his own work on a white canvas. It sells for four million. He is a famous artist now and has to "do it again" in front of a crowd, and he can't go.
-5. **The Hospital.** He flies into a window, wakes up with a tiny cast. Free bed, soup, button that brings a lady. He fakes being sick to stay. Then the man in the next bed looks at him: under the bandages it is a pigeon doing the same thing.
-Lead's own pick: 1 or 2.
+Nothing for the video: carry on. Open side question, do not stop for it: which profile picture 1-6 (`V/out/pigeon-pfp/v2/options.png`, sent) and should it move.
 ## Decisions
-- Look is final (clay bodies, realistic faces, beak moves with the voice). No design questions. User on 03: "Good, Keep it looking like that". Swearing stays. New place every video.
-- Kevin was the twist in 01 and 04, Denise in 02: give him a small part at most in 05.
+- User turned down all five first ideas (Wedding, Airport, Gym, Museum, Hospital) with "New ideas". Batch 2: Bank, Drone son, Haunted House, Hat, Funeral; picked Funeral. Mixed in: robber yelling "where the bread at" (Bank), ghost (Haunted House), man faking it for free food (Hospital).
+- Look is final (clay bodies, realistic faces, talking beak, photo world). No design questions, no test clips. Swearing stays, no slurs. No Kevin or Denise in 05.
+- Loop: last line "I always open with..." -> first line of the video.
 ## User rules said in this chat
 None new.
 ## Files that matter
-`V/PIGEON.md` (series rules), `V/out/pigeon-04/` (script.md, SHOTPLAN.md, brief_text.md, make_brief.py, make_sfx.py, blender/world.py + props.py, POST.md) = the pattern to copy, `V/pigeon2d/clay.py` + `claybody.py` (do not print whole), `V/HELPERS.md`, `.claude/KNOWLEDGE.md`.
+`P/SHOTPLAN.md` (all 37 shots), `P/STATUS.md`, `P/blender/world.py` + `props5.py`, `V/PIGEON.md` (series rules), `V/HELPERS.md`, `V/out/pigeon-04/` (brief_text.md, make_brief.py, make_sfx.py, POST.md, blender/shot*.py) = the pattern, `V/pigeon2d/clay.py` + `claybody.py` (long: read only the docstrings and the parts you need), `.claude/KNOWLEDGE.md`.
 ## Still running
 Nothing. No helpers, reminders, PRs or jobs.
 ## Traps
-- Pigeon 04 frames of shots 11, 26 and 14 (32-45) and its mp4s existed only on this machine: the user has the finished video, render again only if 04 must be changed.
-- A chat about 8 handoffs deep may not be able to start sessions. Test `create_session` with the first render helper early; if refused, tell the user to open a fresh chat on this branch.
-- Never `git push --force`; helper branches `claude/frames-a..i` are fixed and reused.
-- Do not run `.claude/hooks/context_watch.py` without input: it hangs.
-- Repo is public.
+- `world.py` of 05 imports `props.py` and `p3_r*.py` from `../pigeon-04/blender` by path; those old kits do `from world import *` = 05's world.
+- `cdn.polyhaven.com` is blocked here; `dl.polyhaven.org` works (1k and 8k files), so no permission is needed.
+- `eleven.py` wants a key in the env: `export ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-sk_dummy}` (the proxy puts in the real one).
+- Do not print `clay.py`, `claybody.py`, `props.py` whole: they filled this chat.
+- Memory note "pitched ideas log": a line about batch 2 was sent, not confirmed yet.
+- The chat may be too many handoffs deep to start sessions. Test `create_session` with the first helper early; if refused, ask the user to open a fresh chat on this branch.
+- Never `git push --force`; helper branches `claude/frames-a..i` are fixed and reused. Do not run `.claude/hooks/context_watch.py` without input. Repo is public.
 ## How to check it works
-Same as 04: 1080x1920, 24 fps, about -15 to -16.5 LUFS, no black / frozen / silent parts, `lead_check` clean, one picture per shot with captions looked at, last frame matches the first.
+1080x1920, 24 fps, about 69.4 s, -15 to -16.5 LUFS, no black / frozen / silent parts, `lead_check` clean, one picture per shot with captions looked at, last frame matches the first.

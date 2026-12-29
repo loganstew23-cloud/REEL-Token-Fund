@@ -1,0 +1,33 @@
+01 F31 They@2 put@4 Unc@8 in@11 the@12 softest@15 nest@21 I@24 ever@26 seen,@30
+02 F27 seen,@-1 and@7 this@8 motherfucker@11 ain't@17 even@18 using@22 it.@26
+03 F25 So@4 I@6 got@8 my@10 ass@13 in.@16 He@24
+04 F31 ain't@1 say@4 shit.@8 Best@16 roommate@20 I@24 ever@26 had.@28
+05 F18 Now@7 everybody@11
+06 F40 dressed@0 up,@5 crying,@7 and@17 in@18 the@19 back,@21 nine@29 pans@33 of@36 mac@37 and@39
+07 F16 cheese@1 and@6 nobody@9 touching@15
+08 F29 it.@3 Shit,@9 I'd@14 cry@16 too.@19 Lady@28
+09 F24 Lady@-1 hollered,@2 "He@9 in@11 a@12 better@13 place."@16
+10 F18 Ma'am,@4 he@11 right@13 here.@16
+11 F17 This@6 other@9 lady@12 got@15 a@17
+12 F25 whole@2 bird@6 on@10 her@11 hat,@13 ain't@19 blink@21 at@24
+13 F12 me@0 once.@4
+14 F22 She@1 want@5 me.@8 Then@15 the@17 preacher@18
+15 F19 asked@1 for@3 a@5 moment@6 of@9 silence,@10 so@19
+16 F18 I@2 took@3 a@5 quiet@7 shit.@11
+17 F25 Then@1 boom,@6 dude@14 in@17 a@18 mask@19 kicked@23 the@25
+18 F32 damn@2 door@6 in,@9 hollering,@11 "Where@17 the@19 bread@20 at?"@24 I@30
+19 F22 stood@0 my@4 ass@6 up,@9 blanket@12 and@16 all,@18 and@20
+20 F22 said,@0 "That's@6 what@8 the@10 fuck@12 I'm@15 saying."@18
+21 F42 Whole@4 church@8 screamed,@11 "Ghost."@18 I@29 said,@31 "Where?"@34
+22 F25 Shit,@2 now@6 I'm@10 running.@13 Ten@20 seconds,@24
+23 F33 seconds,@-1 whole@6 place@9 empty.@13 Robber@21 dropped@24 his@27 bag,@30
+24 F19 his@2 shoe,@5 and@10 his@13 attitude.@14
+25 F23 Then@6 something@8 behind@12 me@15 went,@17 "Psst,@22
+26 F20 they@6 gone?"@8 It@16 was@18
+27 F37 UNC.@0 "Motherfucker,@11 you@18 alive?"@20 He@30 said,@32 "Hell@36
+28 F42 "Hell@-1 yeah.@4 You@11 know@12 how@13 good@16 people@18 cook@22 when@24 you@25 dead?"@27 Goddamn@36
+29 F25 genius.@2 We@10 ate@12 all@15 nine@19 pans.@22
+30 F26 Now@6 we@8 do@10 this@11 shit@13 every@17 Saturday.@20
+31 F19 New@3 church,@6 same@12 box.@15
+32 F14 He@3 lay@5 down,@7 I@14
+33 F23 I@0 do@1 the@3 crying,@4 and@12 I@14 always@16 open@21
