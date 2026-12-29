@@ -1,44 +1,38 @@
-# Handoff, 2026-12-29: Pigeon 05 "The Funeral", look test stage (part 20 -> 21)
+# Handoff, 2026-12-29: Pigeon 05 "The Funeral", building + rendering (part 21 -> 22)
 ## Goal
 Make the fifth PIGEON Short to the finished, sent video. User's last message, word for word: "5. Have other things from the other ideas incorporated into this video tho, Make sure to include swear words and shit" (5 = The Funeral).
 ## Where it stands
-Branch `claude/sweet-hopper-ix10u1` (holds everything of `claude/cool-davinci-0x0ryr`; `main` does not have this work yet). V = `.claude/skills/shorts-video`, P = `V/out/pigeon-05`.
-- Done and checked: script (`P/script.md`, shown to the user), voice 69.36 s + word times + mouth curve, 37 cuts (`P/shots.json`).
-- Done, first look only: `P/blender/world.py`, `props5.py`, `sheet.py`. All 5 test pictures render without errors (`P/pics/look_test1.jpg`, 40 % size).
-- Not started: shot01, brief, agents, render, sound, captions.
+Branch `claude/sweet-hopper-ix10u1`. V = `.claude/skills/shorts-video`, P = `V/out/pigeon-05`.
+- Done and checked by eye: voice, plan, look (`P/pics/look_test2.jpg`), `shot01.py`, shots 08-13 (r2, low-res stills only).
+- Done, not checked against the picture: 46 effects (`P/make_sfx.py` -> `sfx.json`, `mix.wav`, -16.2 LUFS; mix.wav is gitignored maybe: remake it with `cd P && python3 make_sfx.py && python3 ../../blender/mix_sfx.py .`). `P/POST.md` written.
+- Being built by agents INSIDE THE OLD CHAT (they cannot be reached from a new one): r1 02-07, r3 14-19, r4 20-25, r5 26-31, r6 32-37. A script in the old chat merges their commits into this branch and pushes about every 2 minutes, and copies their contact sheets to `P/pics/sheets/`. The old chat sends the new chat one message when an agent is finished.
+- Rendering: shots 01, 08-13 (see "Still running"). Not started: all other frames, assembly, captions.
 ## Next step
-1. New machine: `cd V && bash scripts/pigeon_setup.sh afrikaans_church_interior church_museum chapel_day white_chapel`.
-2. Fix what the first test showed (`P/pics/look_test1.jpg`):
-   - Faces are far too dark (bright windows behind): more light from the camera side (higher `sun` strength in PLACE, or a soft area light near the camera in `run`), maybe slightly lighter skins.
-   - Unc's face points at the ceiling and is dark: turn it more to the camera (head yaw / roll in `unc()`, `lie` up to about 35). His fork was not readable: check it close up. Blanket over his belly is missing in the test.
-   - Pans: walls look white with a dark front, noodles read as crumbs from far: more yellow-orange, more visible noodles, plain light foil.
-   - `person()` belt stripe (`st` colour) shows through suits: set `st` = `top` for suited people, or cover it. Preacher: check that robe and stole sit outside the body.
-   - Ghost reads well. Robber mask reads well. Door wall works but floats small in the church at y = 4: check scale and that its foot stands on the floor.
-   - Untested: places `altar`, `church2`, `church3`; `unc(up=1)`, `sitter`, `mourners`, `hanky`, `tears`, `blanket`, `spray` close up, `coffin(wheels=1, lid=0)`.
-   Test: `cd P/blender && RTHREADS=1 /opt/bpy/bin/python sheet.py -- still 40 10 1` (1 box, 2 people, 3 ghost + robber, 5 door; 4 food with `PL=food`). Run up to 4 at the same time.
-3. `shot01.py` = the look (pattern: `V/out/pigeon-04/blender/shot01.py`). Look at it at full size. No design question to the user.
-4. `brief_text.md` + `make_brief.py` (copy from `V/out/pigeon-04/`, change names and continuity), commit, push.
-5. 6 `shorts-render` agents in worktrees (r1 02-07, r2 08-13, r3 14-19, r4 20-25, r5 26-31, r6 32-37), then 8 render helpers (`V/HELPERS.md`, branches `claude/frames-a..h`), this session renders too.
-6. `make_sfx.py`, mix, `assemble.py`, `subtitles.py`, checks, send, `POST.md`, one merge to main.
+1. New machine: `cd V && bash scripts/pigeon_setup.sh afrikaans_church_interior church_museum chapel_day white_chapel` (under 1 minute). Then `git pull --no-edit`.
+2. Start helpers e, f, g, h with `create_session` (prompt template in `V/HELPERS.md`; add the pigeon_setup line of step 1 to it; model sonnet; outcome branches `claude/frames-e..h`) as soon as an agent's shots are in and look good on `P/pics/sheets/sheet_NN.jpg`. Give out about equal frames; frames per shot = `frames * 2` in `P/shots.json` (1664 in all). When a, b, c, d are free, send them more with `send_message`.
+   A shot may be half finished while its agent still works: wait for the "agent rN finished" message, or if none comes for a long time check that `shotNN.py` exists, its sheet exists, and test stills yourself (`cd P/blender && RTHREADS=1 /opt/bpy/bin/python shotNN.py -- still 35 8 0.1,0.8,1.6`). Fix what is wrong yourself.
+3. This machine renders too (`RTHREADS=2 WORKERS=2 PCT=75 SPP=16 bash blender/render_queue.sh out/pigeon-05 <shots>` in V).
+4. Collect: `bash scripts/lead_pull.sh pigeon-05` (look at every sheet), then `python3 blender/assemble.py out/pigeon-05`, `CRF=20 STYLE=slight python3 scripts/subtitles.py out/pigeon-05`; check that effects hit the picture; send the mp4 with SendUserFile + the text of `POST.md`; add one line to `.claude/KNOWLEDGE.md`; one merge to main.
 ## Waiting on the user
 Nothing for the video: carry on. Open side question, do not stop for it: which profile picture 1-6 (`V/out/pigeon-pfp/v2/options.png`, sent) and should it move.
 ## Decisions
-- User turned down all five first ideas (Wedding, Airport, Gym, Museum, Hospital) with "New ideas". Batch 2: Bank, Drone son, Haunted House, Hat, Funeral; picked Funeral. Mixed in: robber yelling "where the bread at" (Bank), ghost (Haunted House), man faking it for free food (Hospital).
-- Look is final (clay bodies, realistic faces, talking beak, photo world). No design questions, no test clips. Swearing stays, no slurs. No Kevin or Denise in 05.
-- Loop: last line "I always open with..." -> first line of the video.
+- User turned down the first five ideas (Wedding, Airport, Gym, Museum, Hospital) with "New ideas", then picked Funeral. Mixed in: robber (Bank), ghost (Haunted House), man faking it for free food (Hospital).
+- Look is final (clay bodies, realistic faces, talking beak, photo world). No design questions, no test clips. Swearing stays, no slurs. Loop: last line -> first line, shot 37 ends on shot 01 at t = 0.
+- Shot 13 uses place 'altar' with yaw=122 so the big cross banner is out of the picture; 14 should match.
+- Accepted small flaws: 10 hero covers part of the sister's face for a moment; 11, 12 mother's hands dip into the subtitle zone.
 ## User rules said in this chat
 None new.
 ## Files that matter
-`P/SHOTPLAN.md` (all 37 shots), `P/STATUS.md`, `P/blender/world.py` + `props5.py`, `V/PIGEON.md` (series rules), `V/HELPERS.md`, `V/out/pigeon-04/` (brief_text.md, make_brief.py, make_sfx.py, POST.md, blender/shot*.py) = the pattern, `V/pigeon2d/clay.py` + `claybody.py` (long: read only the docstrings and the parts you need), `.claude/KNOWLEDGE.md`.
+`P/AGENT_BRIEF.md` (rules, continuity, shot table with word times), `P/STATUS.md`, `P/blender/world.py` + `props5.py` + `kit_r*.py`, `V/HELPERS.md`, `V/PIGEON.md`, `V/out/pigeon-04/` (pattern), `.claude/KNOWLEDGE.md`.
 ## Still running
-Nothing. No helpers, reminders, PRs or jobs.
+- Helpers (cloud sessions, model sonnet, told to message their parent = the old chat): a `session_01CmyU1p5siKTCzyX4m3aXS8` = 01 (74 frames), b `session_01CmyU1njR8AUK1pNQgJJK3h` = 08 10 (70, 40), c `session_01CmyU1pSVTXqD2QBtGFwZj2` = 09 13 (56, 52), d `session_01CmyU1qTR3WRsvtuMAiZy8x` = 11 12 (60, 66). Each pushes to `claude/frames-<letter>`: look there with `git ls-remote origin 'refs/heads/claude/frames-*'`. The branches still hold older videos until the new push. Old tips: a e674539, b a325f14, c a239bf5, d c850209.
+- 5 build agents + the merge script in the old chat.
 ## Traps
-- `world.py` of 05 imports `props.py` and `p3_r*.py` from `../pigeon-04/blender` by path; those old kits do `from world import *` = 05's world.
-- `cdn.polyhaven.com` is blocked here; `dl.polyhaven.org` works (1k and 8k files), so no permission is needed.
-- `eleven.py` wants a key in the env: `export ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-sk_dummy}` (the proxy puts in the real one).
-- Do not print `clay.py`, `claybody.py`, `props.py` whole: they filled this chat.
-- Memory note "pitched ideas log": a line about batch 2 was sent, not confirmed yet.
-- The chat may be too many handoffs deep to start sessions. Test `create_session` with the first helper early; if refused, ask the user to open a fresh chat on this branch.
-- Never `git push --force`; helper branches `claude/frames-a..i` are fixed and reused. Do not run `.claude/hooks/context_watch.py` without input. Repo is public.
+- `list_events` with kind `result` on a helper prints 15k tokens: use kinds `["assistant"]` and limit 10, or git ls-remote.
+- `steam()` in props5.py looks like floating eggs close up: use `vapour()` of `kit_r2.py`. Pigeon `puff` over 1.15 breaks the collar. Food room is bright: strength .75 as in 08 (07 and 33 should match).
+- `rm` with a wildcard on a relative path is blocked: do not clean stills, new ones overwrite.
+- Shot stills from different places with the same number overwrite each other in `renders/tmp/still/`.
+- Pull before every push (the old chat's script pushes too). Never `--force`. Repo is public. `cdn.polyhaven.com` is blocked, `dl.polyhaven.org` works.
+- Do not print `clay.py`, `claybody.py`, pigeon-04 `props.py` whole.
 ## How to check it works
 1080x1920, 24 fps, about 69.4 s, -15 to -16.5 LUFS, no black / frozen / silent parts, `lead_check` clean, one picture per shot with captions looked at, last frame matches the first.
