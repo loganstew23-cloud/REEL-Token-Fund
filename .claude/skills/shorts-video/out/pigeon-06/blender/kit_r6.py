@@ -57,3 +57,26 @@ def wife(t, X, yaw, s=.44, **k):
     def g(F): o = hero(F, s, **(dict(st=.045, lid=.2) | k)); bow(F, o['head'])
     put('wife', g, x, y, z, yaw, cast=WIFE)
 def jblock(): put('blk', lambda F: block(F, (0, 0, 0)), -.43, S.JY + .08, 1.58)
+def rays(p, k, t, r=1.0, n=14, yaw=-90, col='#ffd45a'):
+    """gold sunburst behind the new judge: p = centre in m, k 0..1 grows, turns slowly"""
+    if k < .02: return
+    def g(F):
+        for i in range(n):
+            a = 2 * math.pi * (i + .35 * t) / n; l = r * 100 * k * (1 if i % 2 else .72); d = A3((0, math.cos(a), math.sin(a))); e = A3((0, -math.sin(a), math.cos(a))); w = .13 if i % 2 else .09
+            F.add([d * 16, d * l + e * l * w, d * l - e * l * w], [(0, 1, 2), (0, 2, 1)], col, 'glow')
+    put('rays', g, *p, yaw)
+KIT_BR = dict(ln=17, le=11, r=8.6, hs=1.62, nk=8, lr=2.9); KIT_COL = dict(col='#f2a04a', c2='#fff4e2', iris='#58c23a')
+def kitten(F, p=None, M=None, **k):
+    """tiny ginger kitten: the cat with a big head. p = kpose() / dogpose('cat'), M = extra matrix"""
+    b, d = claybody.BR['cat'], claybody.DOG['cat']; b0, d0 = dict(b), dict(d); b.update(KIT_BR); d.update(KIT_COL); m = F.M; F.M = m if M is None else m @ M
+    try:
+        o = cat(F, p(b) if callable(p) else p or dogpose('cat', 'sit'), **k)
+        if k.get('lid', 0) < .45:                                          # huge baby eyes with a light in them
+            for q in (1, -1):
+                F.eyeball((1.25, 2.95 * q, 1.25), 1.95, (1, .16 * q, .03), '#4fc24a', o['head'], ir=.84, pr=.62)
+                F.blob((3.02, 2.95 * q + .85, 2.0), (.30, .46, .46), '#ffffff', 2, 0, o['head'], mat='glow'); F.tube([(1.5 , (2.95 + 1.9 * math.sin(a)) * q, 1.25 + 1.95 * math.cos(a)) for a in np.linspace(-1.2, 1.5, 7)], .26, '#3a2212', 6, M=o['head'], lump=0, mat='horn')
+    finally: b.clear(); b.update(b0); d.clear(); d.update(d0); F.M = m
+    return o
+def dangle(t):
+    """held under the arms: body hangs straight down, legs swing a little"""
+    w = 1.6 * wave(t, 1.8); return dict(z=0, x=0, pitch=-80, neck=78, nod=0, tail=.1, squash=1, feet=[[13, 6.5, 3 + w], [13, -6.5, 3 - w], [6 + w, 5, -24], [6 - w, -5, -24]])

@@ -5,7 +5,7 @@ def loaf_pose(t):
     """(x sideways out of the wing, z over the rail, tilt) in cm / deg: slides out, tips, drops on the rail, one bounce"""
     u = ease((t - L0) / .20); f = max(0, t - 1.55); z0, zr = 19 - 4 * u, 4.2; z = z0 - 330 * f * f; T = math.sqrt((15 - zr) / 330)
     if f > T: b = f - T; z = zr + 45 * b * (1 - b / .16) if b < .16 else zr
-    ti = 26 * u * (1 - ease((f - .04) / .12)); return 3 + 18 * u + 3.5 * ease(f / .3), max(z, zr), ti
+    ti = 26 * u * (1 - ease((f - .04) / .12)); return 3 + 15 * u + 2.5 * ease(f / .3), max(z, zr), ti
 def draw(t):
     m = talk(T0 + t)['open']; sh = snap(t, .42, .14); ld = ease((t - L0) / .15); dn = snap(t, 1.66, .10) - snap(t, 1.90, .10); sl = snap(t, 1.05) - snap(t, 1.24)
     put('stand', stand, X + .06, Y + .27, 0, -90)

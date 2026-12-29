@@ -54,8 +54,8 @@ clay.WHO['judge31'] = clay.WHO['judge']; claybody.WEAR['judge31'] = dict(top='#7
 def undies(F, o, kw):
     """white vest, knee-long pink boxer shorts with yellow dots, long lime socks, curls + glasses. kw = the pose given to person()"""
     T = o['torso']; pk, ye = '#ff3f8e', '#ffd21f'; fat = 5
-    F.tube([(0, 0, -1), (.6, 0, 7), (2.1, 0, 18), (1.5, 0, 31), (0, 0, 38)], (20.6, 21.2, 22.0, 19.6, 15.9), '#ffffff', 16, 1.32, T, seed=2, lump=.02, ends=False)
-    for s in (1, -1): F.tube([(14.5, 9.5 * s, 35), (10.5, 9.6 * s, 42.5), (2, 9.6 * s, 47.6), (-8, 9.5 * s, 42.5), (-13, 9.5 * s, 35)], 2.9, '#ffffff', 7, .45, T, side=(1, 0, .3), lump=.02)
+    F.tube([(0, 0, -1), (.8, 0, 7), (2.4, 0, 17), (2.6, 0, 29), (.2, 0, 38)], (21.4, 22.4, 23.6, 22.6, 16.2), '#ffffff', 16, 1.32, T, seed=2, lump=.02, ends=False)
+    for s in (1, -1): F.tube([(15.5, 9.5 * s, 35), (11.2, 9.6 * s, 42.5), (2, 9.6 * s, 47.6), (-8, 9.5 * s, 42.5), (-13, 9.5 * s, 35)], 2.9, '#ffffff', 7, .45, T, side=(1, 0, .3), lump=.02)
     F.tube([(0, 0, -11), (0, 0, -5), (0, 0, 2.5)], (18.4, 20.0, 20.4), pk, 16, 1.25, T, seed=5, lump=.02); F.tube([(0, 0, 1.5), (0, 0, 5)], 20.9, ye, 16, 1.25, T, lump=0, ends=False)
     fyaw = kw.get('foot_yaw', (8, -8))
     for i, s in enumerate((1, -1)):
