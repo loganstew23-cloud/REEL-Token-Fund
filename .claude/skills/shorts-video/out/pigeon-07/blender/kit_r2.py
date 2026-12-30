@@ -1,5 +1,13 @@
 """PIGEON 07 helpers of builder r2 (shots 08 to 13)"""
 from world import *
+import world as _w; _extra = _w.extra
+def extra(F, who, o):
+    """extra() of props7, but the earrings hang on the ear lobes (there they float 3 cm beside the head)"""
+    H = o['head']
+    if who == 'boss': suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); glasses(F, H, '#ffffff'); [F.blob(ap(H, (.1, 7.9 * s, -3.7)), (1.9, 1.7, 1.9), GOLD, 2, .02, mat='horn') for s in (1, -1)]
+    elif who == 'water': [ring(F, (.1, 7.5 * s, -6.2), 3.4, .5, GOLD, 'y', H) for s in (1, -1)]
+    else: _extra(F, who, o)
+_w.extra = extra
 def fly(p, v, dt, g=520, floor_=0):
     """thrown thing: start p, speed v (cm/s), dt s after the throw; stays where it lands (z = floor_)"""
     p, v = A3(p), A3(v); T = (v[2] + math.sqrt(max(0, v[2] ** 2 + 2 * g * max(0, p[2] - floor_)))) / g; u = min(dt, T); q = p + v * u - [0, 0, .5 * g * u * u]; q[2] = max(q[2], floor_); return q, u
@@ -43,7 +51,7 @@ def beam(x, y, r=.62, top=3.6, dx=.5, name='beam'):
     m = bpy.data.materials.get('beam_r2')
     if not m:
         m = bpy.data.materials.new('beam_r2'); m.use_fake_user = True; m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; o = N['Material Output']; a = N.new('ShaderNodeBsdfTransparent'); e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (1, .90, .62, 1); e.inputs[1].default_value = .9
-        f = N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; r_ = N.new('ShaderNodeMapRange'); r_.inputs['To Min'].default_value = .16; r_.inputs['To Max'].default_value = 0; r_.inputs['From Max'].default_value = .9; x_ = N.new('ShaderNodeMixShader'); K.new(f.outputs['Facing'], r_.inputs['Value']); K.new(r_.outputs[0], x_.inputs[0]); K.new(a.outputs[0], x_.inputs[1]); K.new(e.outputs[0], x_.inputs[2]); K.new(x_.outputs[0], o.inputs['Surface'])
+        f = N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; r_ = N.new('ShaderNodeMapRange'); r_.inputs['To Min'].default_value = .035; r_.inputs['To Max'].default_value = 0; r_.inputs['From Max'].default_value = .9; x_ = N.new('ShaderNodeMixShader'); K.new(f.outputs['Facing'], r_.inputs['Value']); K.new(r_.outputs[0], x_.inputs[0]); K.new(a.outputs[0], x_.inputs[1]); K.new(e.outputs[0], x_.inputs[2]); K.new(x_.outputs[0], o.inputs['Surface'])
     n = 48; V = [(x + dx + .05 * math.cos(2 * math.pi * i / n), y + .05 * math.sin(2 * math.pi * i / n), top) for i in range(n)] + [(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n), .02) for i in range(n)]; me = bpy.data.meshes.new(name); me.from_pydata(V, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]); me.polygons.foreach_set('use_smooth', [True] * n); me.materials.append(m)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
 def spot(x, y, r=.62, top=3.6, dx=.5, e=260, back=.6):
