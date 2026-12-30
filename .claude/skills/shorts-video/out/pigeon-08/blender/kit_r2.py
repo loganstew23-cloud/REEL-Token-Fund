@@ -39,3 +39,6 @@ def sparks(t, t0, x, y, z, n=26, seed=2, name='sparks', v=1.6, col='#ffd24a', li
 def phone_(F, col, off=1, dot='#23242e', turn=0):
     """props8.phone with a big dial that can be seen from the front"""
     phone(F, (0, 0, 0), col, off=off); m = Tr(8.0, 0, 6.8) @ Ry(58) @ Rz(turn); F.tube([(0, 0, -1.5), (0, 0, 1.0)], (7.0, 6.8), '#fffaf0', 18, M=m, lump=0, mat='horn', ends=False); F.blob((0, 0, 1.0), (6.8, 6.8, .5), '#fffaf0', 3, 0, m, mat='horn'); F.blob((0, 0, 1.4), (2.3, 2.3, .6), col, 2, 0, m, mat='horn'); [F.blob((4.7 * math.cos(a), 4.7 * math.sin(a), 1.35), (1.05, 1.05, .35), dot, 2, 0, m) for a in np.linspace(.5, 5.4, 9)]
+def receiver(F, M, col=RED):
+    """props8.receiver with a clean handle (its tube has side = its own axis: frayed ends)"""
+    F.tube([(0, -11, -1), (0, -6, 1.4), (0, 0, 2.0), (0, 6, 1.4), (0, 11, -1)], (2.0, 1.8, 1.9, 1.8, 2.0), col, 9, M=M, lump=.01, mat='horn', side=(1, 0, 0)); [F.tube([(0, 11 * s, 1.2), (0, 11.4 * s, -3.4)], (3.4, 4.2), col, 14, M=M, lump=0, mat='horn') for s in (1, -1)]
