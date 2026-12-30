@@ -65,3 +65,10 @@ def drops(F, HM, t, n=7, k=1.0, fly=0, seed=2):
         s = 1 if i % 2 else -1; v, p0, a, r, w = q.uniform(.9, 1.7), q.uniform(), q.uniform(-.8, .9), q.uniform(.55, 1.15) * k, q.uniform(.7, 1.2); u = (t * v + p0) % 1; g = u ** 1.5
         p = (9.0 + .7 * u, s * (3.5 + a * .6 + 1.1 * u), -1.2 - 7.5 * g) if not (fly and i % 3 == 0) else (9 + 5 * u, s * (4.5 + 11 * u * w), .5 + 7 * u - 20 * u * u)
         r *= min(1, 5 * u + .2) * min(1, 6 * (1 - u) + .3); F.blob(ap(HM, p), (r * .9, r * .9, r * 1.35), '#9fdcff', 2, .02, mat='wet')
+def look_to(x, y, yaw, at, hz=1.40):
+    """(head yaw, pitch) of somebody at (x, y, yaw) with the head at height hz who looks at the point"""
+    a = math.degrees(math.atan2(at[1] - y, at[0] - x)) - yaw; a = (a + 180) % 360 - 180; return a, math.degrees(math.atan2(hz - at[2], math.hypot(at[0] - x, at[1] - y)))
+def leaner(t, who, x, y, yaw, at, p=0, st=.36, fr=0, nod=1, lean=20, f=None, name=None, hx=36, hw=17, tz=75.5, **k):
+    """stands at the table, both palms on it, looks at the point `at`; fr 0..1 = frozen with huge eyes"""
+    l = lean + (1.2 * wave(t, .4, p) + 2.5 * nod * abs(wave(t, 1.3, p))) * (1 - fr) - 6 * fr; yy, pp = look_to(x + .35 * math.cos(math.radians(yaw)), y + .35 * math.sin(math.radians(yaw)), yaw, at, 1.36)
+    stander(t, who, x, y, yaw, st=st, p=p, f=f, name=name, **(dict(hip=(-4, .6 * wave(t, .25, p) * (1 - fr), 61.5), lean=l, twist=0, hands=((hx, hw, tz), (hx, -hw, tz)), palm=((0, 0, -1), (0, 0, -1)), grip=(.05, .05), head=(yy + 5 * wave(t, .5, p) * (1 - fr), pp - l * 0 + 5 * nod * wave(t, 1.3, p + .1) * (1 - fr), (4 * wave(t, .6, p)) * (1 - fr)), smile=.8 * (1 - fr) - .35 * fr, brow=1.0 * fr, lid=(.08 + .9 * blink((t + p) % 2.7, .35)) * (1 - fr)) | k))
