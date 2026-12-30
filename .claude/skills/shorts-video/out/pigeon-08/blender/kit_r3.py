@@ -115,3 +115,10 @@ def livingroom(t, hole=0, catlook=1):
     put('lamp', lampf, 1.55, 3.85)
     for i, (x, y, h) in enumerate(((-.62, 2.20, 15), (-.52, 1.90, 9), (.18, 1.84, 11), (.38, 2.06, 17), (-.70, 2.55, 11))): put('cnd%d' % i, lambda F: (F.tube([(0, 0, 0), (0, 0, 1.6)], (6.5, 7.5), ('#8a4fd0', '#ffd24a', '#2f63e0')[i % 3], 14, lump=0, side=(1, 0, 0)), candle(F, (0, 0, 1.6), t, i, h)), x, y, .035)
 KNEEL = dict(hip=(0, 0, 34), feet=((-25, 9, 1, 62), (-25, -9, 1, 62)), knees=(1, 1))
+# ------------------------------------------------------------------ THE LITTLE GIRL with a child's head (bigger, rounder, big eyes). Same words as person()
+def kid(F, who='girl', big=1.24, eyes=1.55, **k):
+    import claybody as B
+    h0, e0, y0, w0 = B.human_head, _C.ER, _C.EYE, _C.WHO[who]
+    def hh(F, M, *a, **q): return h0(F, M @ Tr(-.4, 0, 1.4) @ np.diag([big, big * 1.05, big * .92, 1]), *a, **q)
+    try: _C.WHO[who] = {**w0, 'fat': .4, 'jaw': .90, 'nose': .55, 'w': 1.02}; B.human_head, _C.ER, _C.EYE = hh, eyes, (6.75, 3.35, -.1); return person(F, who, **k)
+    finally: B.human_head, _C.ER, _C.EYE = h0, e0, y0; _C.WHO[who] = w0
