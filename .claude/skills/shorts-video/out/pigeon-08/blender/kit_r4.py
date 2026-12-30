@@ -27,3 +27,20 @@ def bigswitch(F, a, w=96, h=150):
 def hbird(F, s=.5, y=0, hroll=14, hpitch=-8, up=1.6, **k):
     """hero8 with free words for the halo (hroll, hpitch), so that roll / pitch stay the body's"""
     o = hero(F, s, **k); halo(F, o['head'], y, hroll, hpitch, up); return o
+def flask(F, M, col, k=1.0, full=.6, kind=0):
+    """lab glass, foot at 0: 0 = cone, 1 = round, 2 = tube. The glass is a solid pale shape with the coloured juice below"""
+    M = M @ Sc(k); g = '#d5ecf2'
+    if kind == 0: F.tube([(0, 0, 0), (0, 0, 14 * full)], (9, 9 - 6 * full), col, 14, M=M, lump=0, mat='horn'); F.tube([(0, 0, 14 * full), (0, 0, 14), (0, 0, 21)], (9 - 6 * full, 3, 2.8), g, 14, M=M, lump=0, mat='horn'); F.tube([(0, 0, 20.4), (0, 0, 22)], 3.6, g, 14, M=M, lump=0, mat='horn', ends=False)
+    elif kind == 1: F.blob((0, 0, 8), (8.4, 8.4, 8.2), col, 3, 0, M, mat='horn'); F.tube([(0, 0, 14), (0, 0, 25)], 2.6, g, 12, M=M, lump=0, mat='horn'); F.tube([(0, 0, 24.4), (0, 0, 26)], 3.5, g, 12, M=M, lump=0, mat='horn', ends=False)
+    else: F.tube([(0, 0, 1), (0, 0, 10)], 2.1, col, 10, M=M, lump=0, mat='horn'); F.tube([(0, 0, 10), (0, 0, 18)], 2.1, g, 10, M=M, lump=0, mat='horn'); F.tube([(0, 0, 17.6), (0, 0, 18.8)], 2.7, g, 10, M=M, lump=0, mat='horn', ends=False)
+def goo(F, p, r, col, t, seed=1):                                           # wobbling ball of juice that hangs in the air
+    a = 1 + .16 * math.sin(6 * t + seed); F.blob(p, (r * a, r / a, r * (1 + .12 * math.sin(5 * t + 2 * seed))), col, 3, 0, mat='wet'); q = np.random.RandomState(seed)
+    for i in range(3): d = q.normal(0, 1, 3); d /= np.linalg.norm(d); F.blob(A3(p) + d * r * (1.5 + .5 * t), (r * q.uniform(.14, .3),) * 3, col, 2, 0, mat='wet')
+def sheet_(F, M, seed=1, bend=5):                                           # sheet of paper 21 x 29 with a drawing, both sides
+    V = []; n = 6
+    for i in range(n + 1): x = -14.5 + 29 * i / n; V += [(x, -10.5, bend * math.sin(.35 * i + seed)), (x, 10.5, bend * math.sin(.35 * i + seed + .5))]
+    T_ = [t for i in range(n) for a in [2 * i] for t in ((a, a + 2, a + 1), (a + 1, a + 2, a + 3))]; F.add(V, T_ + [t[::-1] for t in T_], '#fffdf4', 'clay', M, seed=seed)
+def bigrec(F, M, col=RED):
+    """receiver() for close-ups: smooth, no pinch in the middle, holes in the cups. Lies along y, 28 long, cups look down (-z)"""
+    F.tube([(0, 11.5 * math.sin(a), 2.6 * math.cos(a) - .8) for a in np.linspace(-1.35, 1.35, 11)], (2.3, 2.0, 1.75, 1.6, 1.6, 1.65, 1.6, 1.6, 1.75, 2.0, 2.3), col, 16, M=M, lump=0, mat='horn', side=(1, 0, 0)); d = mix(col, '#000000', .25)
+    for s in (1, -1): F.tube([(0, 11 * s, 1.4), (0, 11.1 * s, .2), (0, 11.3 * s, -2.2), (0, 11.4 * s, -3.2)], (2.2, 3.5, 4.3, 4.4), col, 24, M=M, lump=0, mat='horn', side=(1, 0, 0), ends=False); F.tube([(0, 11.4 * s, -2.9), (0, 11.42 * s, -3.6)], (4.5, 4.2), d, 24, M=M, lump=0, mat='horn', side=(1, 0, 0), ends=False); [F.blob((2.1 * math.cos(a), 11.42 * s + 2.1 * math.sin(a), -3.65), (.42, .42, .2), '#1c1418', 1, 0, M) for a in np.linspace(0, 5.24, 6)]
