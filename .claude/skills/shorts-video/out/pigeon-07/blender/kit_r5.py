@@ -23,6 +23,11 @@ def ktie(F, o, k=1.0, flip=0):
 def kev(F, s=.5, tie=1, face=1, k=1.0, flip=0, **kw):
     """Kevin close up: heavy lids, bags, sleepy flat head feathers, gold chain, tiny red tie"""
     o = pigeon(F, s, **(dict(chain=True, puff=1.12, lid=.60, tuft=-1.6) | kw)); face and bags(F, o['head']); i0 = len(F.P); tie and ktie(F, o, k, flip); raw(F, i0); return o
+def gtie(F, o, flip=0, wob=0):
+    """the hero's gold tie with a hinge at the knot: flip 0 hangs, 1 stands up to his beak. wob = curl of the tip"""
+    B = o['body']; fx = lambda z: _chest(0, z) + 5.0 + max(0, z) * .16; F.tube([(fx(z) + 1.6, 0, z) for z in (16.5, 13.4, 10.6)], (4.4, 3.8, 2.8), '#e09a10', 8, .6, B, side=(1, 0, 0), lump=.03, seed=3); a0 = A3((fx(11) + .5, 0, 11)); P = []; hang = [(0, 11), (.3, 5), (.65, -4), (1, -12.5), (1.12, -16)]
+    for u, z in hang: h = A3((fx(z), 0, z)); L_ = 11 - z; an = math.radians(-90 + 152 * flip + wob * u); v = a0 + L_ * A3((math.cos(an), 0, math.sin(an))); w = min(1, 6 * flip); P.append(h * (1 - w) + v * w)
+    F.tube(P, (2.6, 3.6, 4.8, 5.8, .8), GOLD, 8, .36, B, side=(1, 0, 0), lump=.02, seed=2)
 def kmug(F, o, p, yaw=0, tilt=0, k=1.35, roll=0, at=None):
     """his mug, bottom at p (body units), upright in the world: tilt = tips to his beak. his own picture on the front. at = bottom in cm instead of p"""
     i0 = len(F.P); _M = F.M; F.M = _M @ Tr(*(ap(o['body'], p) if at is None else at)) @ Rz(yaw) @ Ry(-tilt) @ Rx(roll) @ Sc(k); mug(F, (0, 0, 0), 0, '#ffffff', 0); selfie(F); F.M = _M; raw(F, i0)
