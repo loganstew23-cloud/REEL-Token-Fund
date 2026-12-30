@@ -41,3 +41,11 @@ def glassmat():
     m = bpy.data.materials.new(GLASS); m.use_fake_user = True; m.use_nodes = True; N, L_ = m.node_tree.nodes, m.node_tree.links; N.remove(N['Principled BSDF']); t = N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.86, .95, .97, 1); g = N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .02; x = N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .05; L_.new(t.outputs[0], x.inputs[1]); L_.new(g.outputs[0], x.inputs[2]); L_.new(x.outputs[0], N['Material Output'].inputs[0]); return m
 def pane(x0, x1, y, z0, z1):
     me = bpy.data.meshes.new('pane'); me.from_pydata([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [], [(0, 1, 2, 3)]); me.materials.append(glassmat()); o = bpy.data.objects.new('pane', me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False
+def smear(bars, y):
+    """thin half see-through marks on a pane at depth y: (x cm, half width cm, top m, bottom m)"""
+    m = bpy.data.materials.get('r1_smear')
+    if not m: m = bpy.data.materials.new('r1_smear'); m.use_fake_user = True; m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.95, .97, 1, 1); p.inputs['Alpha'].default_value = .45
+    V, T_ = [], []
+    for x, w, a, b in bars:
+        if a - b > .02: n = len(V); x, w = x / 100, w / 100; V += [(x - w * .3, y, a), (x + w * .3, y, a), (x + w, y, b), (x - w, y, b)]; T_.append((n, n + 1, n + 2, n + 3))
+    if V: me = bpy.data.meshes.new('smear'); me.from_pydata(V, [], T_); me.materials.append(m); o = bpy.data.objects.new('smear', me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False
