@@ -16,7 +16,10 @@ def snap(t, t0, d=.12): return ease((t - t0) / d)                          # bir
 def wave(t, f=1, p=0): return math.sin(2 * math.pi * (f * t + p))
 def blink(t, *at): return max([0] + [1 - abs(t - a) / .09 for a in at if abs(t - a) < .09])
 def pose(p): return {k: v for k, v in p.items() if k[0] != '_'}
-def put(name, f, x, y, z=0, yaw=0, k=.01, tilt=0, roll=0, cast=(1, 1, 1)): F = Fig(cast); out = f(F); F.build(name, (x, y, z), k, yaw, tilt, roll); return out
+def put(name, f, x, y, z=0, yaw=0, k=.01, tilt=0, roll=0, cast=(1, 1, 1)):
+    F = Fig(cast); out = f(F)
+    if F.P: F.build(name, (x, y, z), k, yaw, tilt, roll)                   # nothing drawn (e.g. dust that has settled): skip
+    return out
 def fill_light(s, e=2.1, side=-32, up=26):
     """big soft light that rides with the camera, so faces against bright windows stay readable. Skips the photo floor"""
     ld = bpy.data.lights.new('fill', 'SUN'); ld.energy = e; ld.angle = .9; ld.color = (1, .93, .85); l = bpy.data.objects.new('fill', ld); s.collection.objects.link(l); l.parent = s.camera; l.rotation_euler = (math.radians(-up), math.radians(side), 0)
