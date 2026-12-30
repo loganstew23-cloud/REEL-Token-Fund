@@ -26,3 +26,12 @@ def pfeather(F, M, k=1.0, col='#7584ad', dark='#4b5679'):
 def on_face(who, p, **k):
     """point p (head units) pulled onto the skin of that head"""
     return clay.snapto(clay.head_field(clay.WHO[who], **k), np.array([p], np.float32), 6)[0]
+def receiver(F, M, col=RED):
+    """props8.receiver without the pinch in the middle of the grip (tube side ran along the path there)"""
+    F.tube([(0, -11, -1), (0, -6, 1.4), (0, 0, 2.0), (0, 6, 1.4), (0, 11, -1)], (2.0, 1.8, 1.9, 1.8, 2.0), col, 12, M=M, lump=.01, mat='horn', side=(1, 0, 0)); [F.tube([(0, 11 * s, .6), (0, 11.4 * s, -3.4)], (3.2, 4.2), col, 20, M=M, lump=0, mat='horn', side=(1, 0, 0)) for s in (1, -1)]
+def ruffle(F, B, k, t, n=90, seed=4):
+    """hero's body feathers stand on end. B = out['body'], k 0..1"""
+    q = np.random.RandomState(seed)
+    for i in range(n):
+        a, x = q.uniform(0, 2 * math.pi), q.uniform(-20, 27); r = math.sqrt(max(.05, 1 - ((x - 5) / 34) ** 2)) * 21 * (1 + .2 * k); n_ = A3((.35 * (x - 5) / 20, math.cos(a) * .9, math.sin(a))); n_ = unit(n_); p = A3((x, r * .9 * math.cos(a), 1 + r * math.sin(a))); d = unit(n_ + A3((-.5 + .7 * (1 - k), 0, .15 + .1 * math.sin(40 * t + i)))); l = q.uniform(7, 13) * k
+        if k > .02: F.tube([p - d * 2, p + d * l * .55, p + d * l], (2.6, 2.7, .3), ('#8f9bb8', '#a4b0cc', '#6d7896')[i % 3], 6, .4, B, seed=i, lump=.05)
