@@ -113,5 +113,5 @@ def livingroom(t, hole=0, catlook=1):
     put('plant', lambda F: plant(F, 1.25, 3), -1.62, 3.75); put('pic', lambda F: bird_picture(F, np.eye(4)), -.25, 4.20, 1.75, -90)
     def lampf(F): F.tube([(0, 0, 0), (0, 0, 3)], (17, 15), '#8a4fd0', 16, lump=0, side=(1, 0, 0)); F.tube([(0, 0, 2), (0, 0, 138)], 1.8, GOLD, 8, lump=0, mat='horn'); F.tube([(0, 0, 122), (0, 0, 158)], (25, 14), '#ff9cc4', 16, lump=.01, side=(1, 0, 0), ends=False); F.blob((0, 0, 138), (6, 6, 8), '#fff0c0', 2, 0, mat='glow')
     put('lamp', lampf, 1.55, 3.85)
-    for i, (x, y, h) in enumerate(((-.78, 2.12, 15), (-.60, 1.78, 9), (.36, 1.72, 12), (.50, 2.05, 18), (-.92, 2.52, 11))): put('cnd%d' % i, lambda F: (F.tube([(0, 0, 0), (0, 0, 1.6)], (6.5, 7.5), ('#8a4fd0', '#ffd24a', '#2f63e0')[i % 3], 14, lump=0, side=(1, 0, 0)), candle(F, (0, 0, 1.6), t, i, h)), x, y, .035)
+    for i, (x, y, h) in enumerate(((-.62, 2.20, 15), (-.52, 1.90, 9), (.18, 1.84, 11), (.38, 2.06, 17), (-.70, 2.55, 11))): put('cnd%d' % i, lambda F: (F.tube([(0, 0, 0), (0, 0, 1.6)], (6.5, 7.5), ('#8a4fd0', '#ffd24a', '#2f63e0')[i % 3], 14, lump=0, side=(1, 0, 0)), candle(F, (0, 0, 1.6), t, i, h)), x, y, .035)
 KNEEL = dict(hip=(0, 0, 34), feet=((-25, 9, 1, 62), (-25, -9, 1, 62)), knees=(1, 1))
