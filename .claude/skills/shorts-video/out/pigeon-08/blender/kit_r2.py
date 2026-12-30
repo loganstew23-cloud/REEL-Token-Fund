@@ -34,7 +34,7 @@ def sparks(t, t0, x, y, z, n=26, seed=2, name='sparks', v=1.6, col='#ffd24a', li
         q = np.random.RandomState(seed)
         for i in range(n):
             a, e, sp, l, d = q.uniform(0, 6.28), q.uniform(-.1, 1.2), v * q.uniform(.5, 1.4) * 100, life * q.uniform(.5, 1.3), q.uniform(0, .10); u = t - t0 - d
-            if 0 < u < l: w = A3((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * up)) * sp; pos = w * u - A3((0, 0, 330 * u * u)); vel = unit(w - A3((0, 0, 660 * u))); r = q.uniform(.5, 1.1) * (1 - u / l) + .12; F.tube([pos - vel * q.uniform(3, 9), pos], (.1, r), col, 5, lump=0, mat='glow')
+            if 0 < u < l: w = A3((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * up)) * sp; pos = w * u - A3((0, 0, 330 * u * u)); vel = unit(w - A3((0, 0, 660 * u))); r = q.uniform(.7, 1.7) * (1 - u / l) + .15; F.tube([pos - vel * q.uniform(5, 15), pos], (.1, r), col, 5, lump=0, mat='glow')
     put(name, g, x, y, z)
 def phone_(F, col, off=1, dot='#23242e', turn=0):
     """props8.phone with a big dial that can be seen from the front"""
