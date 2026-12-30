@@ -39,12 +39,13 @@ def fan(t, who, x, y, yaw, t0, kind='jump', p=0, st=.42, f=None, name=None, calm
     base = ((24, 7, 78 + wave(t, .4, p)), (24, -7, 78 + wave(t, .4, p)))
     if kind == 'jump': tg = ((9, 30 + 6 * b, 158 + 9 * b), (9, -30 - 6 * b, 158 + 9 * b)); z = .11 * b; k = dict(palm=((1, 0, .2), (1, 0, .2)), grip=(.1, .1))
     elif kind == 'fist': tg = ((6, 34, 130 + 26 * b), (30, -14, 100)); z = .08 * b; k = dict(palm=((1, 0, 0), (0, .4, -1)), grip=(.95, .9))
+    elif kind == 'over': tg = ((13, 1.5 + 13 * cl, 166), (13, -1.5 - 13 * cl, 166)); z = .05 * b; k = dict(palm=((0, -1, 0), (0, 1, 0)), grip=(.05, .05))
     else: tg = ((31, 1.5 + 11 * cl, 112), (31, -1.5 - 11 * cl, 112)); z = .035 * b; k = dict(palm=((0, -1, 0), (0, 1, 0)), grip=(.1, .1))
     q = dict(hip=(0, 1.2 * wave(t, .25, p) * (1 - u), 62.4 + .4 * wave(t, .5, p) - 3 * (1 - b) * u), hands=[tuple(A3(c) * (1 - u) + A3(d) * u) for c, d in zip(base, tg)], smile=.15 + .85 * u, brow=0, head=(look + 9 * wave(t, .19, p) * (1 - u), 1 - 5 * u, 5 * wave(a, 1.1, p) * u)) | (k if u > .5 else {}) | (calm or {} if u < .02 else {})
     stander(t, who, x, y, yaw, st=st, p=p, f=f, name=name, z=z0 + z, **q)
 def boss_extra(F, o, gl=1):
     """the boss without her glasses on when gl = 0"""
-    suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); gl and glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (0, 9.6 * s, -5.8)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
+    suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); gl and glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (.1, 7.9 * s, -3.7)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
 def report(F, z=0, k=1.0):
     """THE BIG REPORT: gold cover, white pages, on a red velvet cushion with tassels. Cushion bottom at z, cover top at z + 21 k; long side = y"""
     cushion(F, (0, 0, z + 8 * k), '#b01848', 1.05 * k); M = Tr(0, 0, z + 15 * k) @ Sc(k); bx(F, (0, 0, 0), (38, 50, 1.4), GOLD, M, seed=1); bx(F, (.8, 0, 2.6), (35, 47, 4), '#fbf6e8', M, seed=2); bx(F, (0, 0, 5.2), (38, 50, 1.5), '#ffc23a', M, seed=3); bx(F, (-19, 0, 2.6), (1.4, 50, 6.4), GOLD, M, seed=4)

@@ -23,4 +23,4 @@ def bird_glasses(F, M, col='#ffffff'):
     F.tube([ap(M, p) for p in ((.98, .22, .36), (1.10, 0, .44), (.98, -.22, .36))], .9, col, 7, lump=0, mat='horn')
 def boss_extra(F, o, gl=1):
     if gl: return extra(F, 'boss', o)
-    suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); [F.blob(ap(o['head'], (0, 9.6 * s, -5.8)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
+    suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); [F.blob(ap(o['head'], (.1, 7.9 * s, -3.7)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
