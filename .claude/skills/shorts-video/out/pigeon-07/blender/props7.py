@@ -14,7 +14,7 @@ clay.WHO.update(
  suit2=dict(skin='#6b432f', hair='#17110f', brow='#17110f', nose=1.1, lips=1.1, iris='#3a2214', cut='short', fat=.8, w=1.08, jaw=1.05))
 claybody.WEAR.update(
  boss=dict(top='#ff3f8e', st='#ff3f8e', pant='#d62a70', shoe='#ffd24a', fat=4), hr=dict(top='#2fc06a', st='#c8ff3a', pant='#d8c49a', shoe='#ffffff', fat=1),
- chart=dict(top='#ffc52e', st='#2b2c36', pant='#2b2c36', shoe='#ff7a1e', fat=-2), bigman=dict(top='#5ab4ff', st='#ffffff', pant='#7a5a3c', shoe='#e0342e', fat=13),
+ chart=dict(top='#ffc52e', st='#2b2c36', pant='#2b2c36', shoe='#ff7a1e', fat=-2), bigman=dict(top='#5ab4ff', st='#4ea6f2', pant='#7a5a3c', shoe='#e0342e', fat=9),
  water=dict(top='#18a08a', st='#ffe14a', pant='#0f6a5c', shoe='#ff4f9a', fat=3), suit1=dict(top='#23242e', st='#23242e', pant='#17181f', shoe='#17181f', fat=-1),
  suit2=dict(top='#30323f', st='#30323f', pant='#1f212b', shoe='#17181f', fat=7))
 def tie_human(F, T0, col, shirt=None):
@@ -24,10 +24,10 @@ OFFICE = ('tourist', 'gran', 'teen', 'poopman', 'auntie', 'jogger', 'sculptor', 
 TIES = dict(tourist='#2f63e0', gran='#e0342e', teen='#ff4f9a', poopman='#ffc52e', auntie='#c8ff3a', jogger='#ff7a1e', sculptor='#18a08a', lady='#2b2c36', staff='#ff4f9a')
 def dress(who): return dict(hat=False) if who == 'oldman' else {}
 def extra(F, who, o):
-    if who == 'boss': suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (0, 9.6 * s, -5.8)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
+    if who == 'boss': suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (.1, 7.9 * s, -3.7)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
     if who == 'suit1': suit(F, o['torso'], fork=0, tie='#6a7080', lapel='#17181f')
     if who == 'suit2': suit(F, o['torso'], fork=0, tie='#6a7080', lapel='#1f212b')
-    if who == 'water': [ring(F, (0, 10.0 * s, -8.2), 3.4, .5, GOLD, 'y', o['head']) for s in (1, -1)]
+    if who == 'water': [ring(F, (.1, 7.5 * s, -6.2), 3.4, .5, GOLD, 'y', o['head']) for s in (1, -1)]
     if who == 'hr': tie_human(F, o['torso'], '#ff4f9a')
     if who == 'bigman': tie_human(F, o['torso'], '#e0342e')
     if who in TIES: tie_human(F, o['torso'], TIES[who])
