@@ -14,7 +14,7 @@ clay.WHO.update(
  suit2=dict(skin='#6b432f', hair='#17110f', brow='#17110f', nose=1.1, lips=1.1, iris='#3a2214', cut='short', fat=.8, w=1.08, jaw=1.05))
 claybody.WEAR.update(
  boss=dict(top='#ff3f8e', st='#ff3f8e', pant='#d62a70', shoe='#ffd24a', fat=4), hr=dict(top='#2fc06a', st='#c8ff3a', pant='#d8c49a', shoe='#ffffff', fat=1),
- chart=dict(top='#ffc52e', st='#2b2c36', pant='#2b2c36', shoe='#ff7a1e', fat=-2), bigman=dict(top='#5ab4ff', st='#ffffff', pant='#7a5a3c', shoe='#e0342e', fat=13),
+ chart=dict(top='#ffc52e', st='#2b2c36', pant='#2b2c36', shoe='#ff7a1e', fat=-2), bigman=dict(top='#5ab4ff', st='#4ea6f2', pant='#7a5a3c', shoe='#e0342e', fat=9),
  water=dict(top='#18a08a', st='#ffe14a', pant='#0f6a5c', shoe='#ff4f9a', fat=3), suit1=dict(top='#23242e', st='#23242e', pant='#17181f', shoe='#17181f', fat=-1),
  suit2=dict(top='#30323f', st='#30323f', pant='#1f212b', shoe='#17181f', fat=7))
 def tie_human(F, T0, col, shirt=None):
