@@ -9,7 +9,7 @@ def draw(t):
     dip = A3(tofig(A3(EP) + DIP + [.015 * wave(t, 3), 0, 0], GP, -90, K)); lip = A3(ap(HM, (11.2 + 5.0 * (1 - m), -1.0 - 1.5 * (1 - m), -6.5 - 2.5 * (1 - m)))); tip = dip * (1 - out) + lip * out + [7 * math.sin(math.pi * out), -5 * math.sin(math.pi * out), 5 * math.sin(math.pi * out)]
     p1 = A3(pl) * (1 - out) + A3((-.75, .55, .15)) * out; tg = tipto(hip, tw, ln, 1, tip, p1)
     def g(F):
-        o = holiday(F, down=.85 * (1 - yum), up=.95 * yum, st=.2, hip=hip, lean=ln, twist=tw, hands=((20, 46, 70), tg), palm=((0, 0, -1), tuple(p1)), grip=(.2, .97), head=hd, brow=-.1 + 1.1 * yum + .3 * out, lid=.30 * (1 - out) + .55 * lick * (1 - yum) + .02, gaze=(0, -.5 * (1 - out)), open=.30 * lick * (1 - yum) + .10 * yum * m + .12 * yum * (1 - m), round=.8 * lick, smile=1.0 * yum * (1 - .7 * m) + .3)
+        o = holiday(F, down=.85 * (1 - yum), up=.66 * yum, st=.2, hip=hip, lean=ln, twist=tw, hands=((20, 46, 70), tg), palm=((0, 0, -1), tuple(p1)), grip=(.2, .97), head=hd, brow=-.1 + 1.1 * yum + .3 * out, lid=.30 * (1 - out) + .55 * lick * (1 - yum) + .02, gaze=(0, -.5 * (1 - out)), open=.30 * lick * (1 - yum) + .10 * yum * m + .12 * yum * (1 - m), round=.8 * lick, smile=1.0 * yum * (1 - .7 * m) + .3)
         T = finger(F, o, 1, tg, p1, clay.WHO[sun_(1)]['skin'], SOUP if m > .2 else None)
         if out > .02 and m > .5: k = 1 - .7 * yum; F.tube([T + [.4, 0, .6], T + [1.6, 1.2, -4 * k], T + [1.2 + 2 * wave(t, 3), 0, -9 * k], T + [1.6 + 3 * wave(t, 3, -.1), -1, -15 * k]], .75, '#ffe08a', 7, lump=.02, seed=2); F.blob(T + [1.9, 0, -.9], (1.2, 1.2, 1.2), '#ff5a1e', 2, .04)
         if .2 < t < .75:
