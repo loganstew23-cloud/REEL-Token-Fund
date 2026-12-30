@@ -1,3 +1,5 @@
+> **2026-12-30: Pigeon 07 "The Job" is delivered and merged (`V/out/pigeon-07/STATUS.md`). Nothing running.**
+
 > **2026-12-29: Pigeon 06 "The Courtroom" is delivered and merged too (`V/out/pigeon-06/STATUS.md`). Nothing running.**
 
 > **DONE 2026-12-29: Pigeon 05 is delivered and merged. The text below is history. Open: which profile picture 1-6 (`V/out/pigeon-pfp/v2/options.png`), and should it move.**
