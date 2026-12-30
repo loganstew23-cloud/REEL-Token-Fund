@@ -23,3 +23,19 @@ def feathers(t, src, n=7, name='ft', seed=3):
                 a, r, vz, sp, k = q.uniform(0, 6.28), q.uniform(25, 70), q.uniform(40, 150), q.uniform(-1, 1), q.uniform(.5, 1.0); u = t - t0 - q.uniform(0, .12)
                 if u > 0: e = 1 - math.exp(-4 * u); feather(F, (100 * x + r * e * math.cos(a) + 6 * math.sin(5 * u + i), 100 * y + r * e * math.sin(a), max(2, 100 * z + vz * e - 70 * u * u - 25 * u)), (90 * sp + 160 * u * sp, 40 * math.sin(6 * u + i), 50 * math.cos(5 * u + 2 * i)), k)
     put(name, g, 0, 0)
+def begging(F, M, t, p=0, skin='#c98a62', cuff='#ff7ab0', arm=16, k=1.0):
+    """two folded hands with sleeves come up out of M (z = out of the hole), beg: rock to and fro"""
+    M0 = F.M; F.M = M0 @ M @ Ry(10 * wave(t, 2.3, p)) @ Rx(5 * wave(t, 1.7, p)) @ Sc(k)
+    for s in (1, -1): F.tube([(0, 2.6 * s, -6), (0, 3.4 * s, arm * .5), (0, 3.0 * s, arm - 2)], (3.0, 3.4, 3.3), cuff, 9, seed=3); F.tube([(0, 3.0 * s, arm - 3), (0, 2.6 * s, arm + 3)], 2.6, skin, 8, seed=4); R = np.stack([A3((0, -.10 * s, 1.)), A3((1., 0, 0)), A3((0, s * 1., .10 * s))], 1); hand(F, A3((0, 2.6 * s, arm + 1)), R, skin, 1 if s > 0 else 1, .12)
+    F.M = M0
+def sparks(t, t0, x, y, z, n=26, seed=2, name='sparks', v=1.6, col='#ffd24a', life=.55, up=1.0):
+    """loose sparks fly off a point"""
+    def g(F):
+        q = np.random.RandomState(seed)
+        for i in range(n):
+            a, e, sp, l, d = q.uniform(0, 6.28), q.uniform(-.1, 1.2), v * q.uniform(.5, 1.4) * 100, life * q.uniform(.5, 1.3), q.uniform(0, .10); u = t - t0 - d
+            if 0 < u < l: w = A3((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * up)) * sp; pos = w * u - A3((0, 0, 330 * u * u)); vel = unit(w - A3((0, 0, 660 * u))); r = q.uniform(.5, 1.1) * (1 - u / l) + .12; F.tube([pos - vel * q.uniform(3, 9), pos], (.1, r), col, 5, lump=0, mat='glow')
+    put(name, g, x, y, z)
+def phone_(F, col, off=1, dot='#23242e', turn=0):
+    """props8.phone with a big dial that can be seen from the front"""
+    phone(F, (0, 0, 0), col, off=off); m = Tr(8.0, 0, 6.8) @ Ry(58) @ Rz(turn); F.tube([(0, 0, -1.5), (0, 0, 1.0)], (7.0, 6.8), '#fffaf0', 18, M=m, lump=0, mat='horn', ends=False); F.blob((0, 0, 1.0), (6.8, 6.8, .5), '#fffaf0', 3, 0, m, mat='horn'); F.blob((0, 0, 1.4), (2.3, 2.3, .6), col, 2, 0, m, mat='horn'); [F.blob((4.7 * math.cos(a), 4.7 * math.sin(a), 1.35), (1.05, 1.05, .35), dot, 2, 0, m) for a in np.linspace(.5, 5.4, 9)]
