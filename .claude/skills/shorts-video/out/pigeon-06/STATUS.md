@@ -4,3 +4,4 @@
 - DONE: courtroom world.py + props6.py (look tested: bench, jury, room, hall, sill), shot01 = THE LOOK (`pics/look01.jpg`), AGENT_BRIEF.md.
 - DONE: all 36 shots built, looked at and merged; sounds first pass (`make_sfx.py`, set times again from the shot code at the end).
 - 2026-12-29 20:35 DELIVERED: `short_phone_subs.mp4` sent (71.5 s, 1080x1920, 24 fps, -16.2 LUFS, no black / frozen / silent parts, one picture per shot with captions looked at). Not heard by ear.
+- 2026-12-30 user: "It looks good but the voice is fucked up ... muffled". Fixed: voice from the plain take with `voice_like.py` (tone of pigeon-03), murmur 6 dB lower, only the sound of the mp4 swapped, sent again.

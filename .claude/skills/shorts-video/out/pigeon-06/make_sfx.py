@@ -17,7 +17,7 @@ out = []
 for t, d in Q:
     x = 0
     d -= t; x = 0
-    while x < d: n = min(9.0, d - x); out.append(dict(sfx='crowd', t=round(t + x, 2), db=-41, dur=round(n, 2), fi=.4, fo=.5)); x += 8.6
+    while x < d: n = min(9.0, d - x); out.append(dict(sfx='crowd', t=round(t + x, 2), db=-47, dur=round(n, 2), fi=.4, fo=.5)); x += 8.6
 out += [dict(sfx=n, t=round(max(0, t-hit(n)), 2), db=db) for n, t, db in A]
 out += [dict(sfx=n, t=t, db=db, dur=d, fi=a, fo=b) for n, t, db, d, a, b in B]
 json.dump(sorted(out, key=lambda e: e['t']), open('sfx.json','w'), indent=0)
