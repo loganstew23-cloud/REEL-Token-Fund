@@ -19,6 +19,7 @@ def cboard(F, w=120, h=120, legs=1, z=125):
     e = z - 125; F.tube([(2.6, -w * .44, 78 + e), (2.6, -w * .44, 178 + e)], .8, '#3a3f4e', 5, lump=0); F.tube([(2.6, -w * .44, 78 + e), (2.6, w * .44, 78 + e)], .8, '#3a3f4e', 5, lump=0)
     for i in range(1, 5): bx(F, (2.1, 0, 78 + e + 20 * i), (.3, w * .88, .6), '#b9c0cc', seed=5)
 def fat(F, P, col, r=2.8, end=1):
+    P = [A3(p) for p in P]
     if len(P) > 1 and np.linalg.norm(P[-1] - P[0]) > .5: F.tube(P, r, col, 9, lump=0, mat='horn'); end and F.blob(P[-1], (r * 1.4,) * 3, col, 2, .02, mat='horn')
 def marker(F, p, d, col='#22b04a', k=1.0):
     """fat pen, tip at p, points along d"""
