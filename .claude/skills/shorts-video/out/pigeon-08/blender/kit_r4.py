@@ -9,3 +9,12 @@ def moons(t, x=-1.6, y=9, z=5, R=60, dx=1.5, dz=.7): put('moonA', lambda F: moon
 def chunk(F, p, r, seed=1):                                                 # a loose bit of cloud
     q = np.random.RandomState(seed)
     for i in range(6): F.blob(A3(p) + q.uniform(-.62, .62, 3) * r * [1.2, 1, .7], (r * q.uniform(.5, .8),) * 3, CLOUD, 3, .04, seed=i)
+def fridge(F, M, col='#8fe0d0', magnets=1):                                 # 58 x 60 x 120, front +x, foot at z 0
+    bx(F, (0, 0, 60), (54, 60, 120), col, M, seed=1); [bx(F, (28.5, 0, z), (4, 57, h), mix(col, '#ffffff', .18), M, seed=2) for z, h in ((38, 72), (98, 42))]; [F.tube([(32, 22, a), (35, 22, a + 2), (35, 22, b - 2), (32, 22, b)], 1.6, '#e6e9ee', 7, M=M, lump=0, mat='horn') for a, b in ((44, 70), (82, 106))]
+    if magnets: [F.blob((31, y, z), (1, 3.4, 3.4), c, 2, .04, M, seed=3) for y, z, c in ((-14, 104, '#ff4f9a'), (-4, 92, '#ffd24a'), (-18, 58, '#e0342e'), (4, 62, '#2f63e0'))]
+def washer(F, M, t=0):                                                      # 56 x 58 x 58
+    bx(F, (0, 0, 29), (54, 58, 58), '#f4f5f8', M, seed=1); bx(F, (27.6, 0, 52), (1.6, 54, 9), '#2f63e0', M, seed=2); ring(F, (28, 0, 25), 17, 3, '#aab2c0', 'x', M, 22); F.blob((27, 0, 25), (3, 15, 15), '#5a86b8', 3, .02, M, mat='horn'); [F.blob((29, 16 - 9 * i, 52), (1.6, 2.6, 2.6), c, 2, 0, M) for i, c in enumerate(('#ffd24a', '#ff4f9a'))]
+def laundry(F, M, seed=1):                                                  # round basket, clothes hang over its rim
+    F.tube([(0, 0, 0), (0, 0, 24)], (19, 24), '#f0c070', 14, M=M, lump=.02, ends=False); q = np.random.RandomState(seed)
+    for i, c in enumerate(('#ff4f9a', '#2f63e0', '#ffd24a', '#ffffff', '#35c06a', '#8a4fd0', '#ff7a1e')): a = 2 * math.pi * i / 7 + .3; r = q.uniform(8, 16); F.blob((r * math.cos(a), r * math.sin(a), 25 + q.uniform(0, 8)), (12, 12, 9), c, 2, .14, M, seed=i)
+    for i, (a, c) in enumerate(((.2, '#ffffff'), (-.75, '#ff4f9a'), (1.3, '#35c06a'))): d = A3((math.cos(a), math.sin(a), 0)); F.tube([d * 18 + [0, 0, 27], d * 27 + [0, 0, 24], d * 27.5 + [0, 0, 8]], (6, 8, 6.5), c, 8, .25, M, side=tuple(d), seed=i)
