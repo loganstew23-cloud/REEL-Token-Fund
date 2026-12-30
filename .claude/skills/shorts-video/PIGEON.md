@@ -10,6 +10,7 @@ Picture: a REAL-looking 3D world (photo square, scanned props, real sun) with ha
 - Hands really touch what they hold, no stiff straight arms, nobody inside a prop or over another person (user's main worry: check stills over the whole shot).
 - Subtitles always: "slight but noticable" = small, clean, clear, lower part, not over faces.
 - Voice (user, 2026-12-24): Black American narrator, talks that way, hood references (the block, unc, the plug, the cookout), funny. The joke is always his bird brain getting humans wrong, told with full confidence; warm neighbourhood comedy, never a joke AT Black people, no slurs.
+- Voice sound (user, 2026-12-30): exactly like pigeon-03 (dog park): plain take + `scripts/voice_like.py`, NEVER `voice_clear.py` ("It sounds all muffled").
 - Swear words and current slang, on purpose (user, 2026-12-28: "I need swear words, relevant language"). Still no slurs.
 - Dogs are called dogs, never "wolf" (user, 2026-12-28: "call them dogs please like they are not wolves, even if the pigeon would think so").
 - He never understands. Each human thing gets a wrong but sensible BIRD reason (food, flock, nest, who is in charge). He never jokes on purpose.
