@@ -24,10 +24,10 @@ OFFICE = ('tourist', 'gran', 'teen', 'poopman', 'auntie', 'jogger', 'sculptor', 
 TIES = dict(tourist='#2f63e0', gran='#e0342e', teen='#ff4f9a', poopman='#ffc52e', auntie='#c8ff3a', jogger='#ff7a1e', sculptor='#18a08a', lady='#2b2c36', staff='#ff4f9a')
 def dress(who): return dict(hat=False) if who == 'oldman' else {}
 def extra(F, who, o):
-    if who == 'boss': suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (0, 9.6 * s, -5.8)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
+    if who == 'boss': suit(F, o['torso'], fork=0, shirt='#fff4c8', tie='#ffd24a', lapel='#d62a70'); glasses(F, o['head'], '#ffffff'); [F.blob(ap(o['head'], (.1, 7.9 * s, -3.7)), (1.6, 1.6, 1.6), GOLD, 2, .02, mat='horn') for s in (1, -1)]
     if who == 'suit1': suit(F, o['torso'], fork=0, tie='#6a7080', lapel='#17181f')
     if who == 'suit2': suit(F, o['torso'], fork=0, tie='#6a7080', lapel='#1f212b')
-    if who == 'water': [ring(F, (0, 10.0 * s, -8.2), 3.4, .5, GOLD, 'y', o['head']) for s in (1, -1)]
+    if who == 'water': [ring(F, (.1, 7.5 * s, -6.2), 3.4, .5, GOLD, 'y', o['head']) for s in (1, -1)]
     if who == 'hr': tie_human(F, o['torso'], '#ff4f9a')
     if who == 'bigman': tie_human(F, o['torso'], '#e0342e')
     if who in TIES: tie_human(F, o['torso'], TIES[who])
