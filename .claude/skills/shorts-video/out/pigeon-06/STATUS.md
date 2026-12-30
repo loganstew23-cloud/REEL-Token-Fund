@@ -3,4 +3,5 @@
 - DONE: `script.md`, `voice.mp3` (take 3 of 3, tempo 1.09, voice_clear, words checked by speech to text, not heard), `words.json`, `mouth.json`, `shots.json` (36 shots, 1716 frames), `SHOTPLAN.md`.
 - DONE: courtroom world.py + props6.py (look tested: bench, jury, room, hall, sill), shot01 = THE LOOK (`pics/look01.jpg`), AGENT_BRIEF.md.
 - DONE: all 36 shots built, looked at and merged; sounds first pass (`make_sfx.py`, set times again from the shot code at the end).
-- NOW: rendering. a 18 25 07 08, b 35 36 32 33, c 20 21 09 10, d 02 26 27 13 19 30, e 03 04 28 22, f 14 15 16, g 05 17 24, h 23 29 34 11 12 (sessions "pigeon-05 render a..h"), lead machine 01 06 31. Then assemble, subtitles, check, send, POST.md, merge to main.
+- 2026-12-29 20:35 DELIVERED: `short_phone_subs.mp4` sent (71.5 s, 1080x1920, 24 fps, -16.2 LUFS, no black / frozen / silent parts, one picture per shot with captions looked at). Not heard by ear.
+- 2026-12-30 user: "It looks good but the voice is fucked up ... muffled". Fixed: voice from the plain take with `voice_like.py` (tone of pigeon-03), murmur 6 dB lower, only the sound of the mp4 swapped, sent again.

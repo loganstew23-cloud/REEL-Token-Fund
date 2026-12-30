@@ -1,0 +1,37 @@
+01 F25 I@2 flew@4 in@7 a@9 window@10 to@14 get@16 out@17 the@19 rain,@21
+02 F26 and@2 these@3 motherfuckers@6 gave@12 me@14 a@16 job.@18
+03 F24 They@2 put@4 a@6 string@8 around@11 my@14 neck@16 and@18 said,@20
+04 F18 "Welcome@2 to@7 the@8 team."@10
+05 F20 I@2 ain't@3 on@5 no@6 fucking@9 team.@14
+06 F19 Everybody@2 sit@8 in@10 a@12 little@13 box@15 and@19
+07 F22 and@0 peck@2 at@4 a@6 light@7 all@10 damn@13 day.@17
+08 F28 I@3 checked,@5 ain't@12 no@14 seeds@16 in@20 that@21 bitch.@23
+09 F30 Then@2 they@4 had@6 a@8 meeting@9 about@17 the@20 next@21 meeting.@24
+10 F21 I@3 slept@5 through@7 the@9 whole@11 shit.@16
+11 F26 Boss@3 said,@6 "See?@11 He@16 listens."@19
+12 F24 So@2 they@3 gave@5 me@7 a@9 chair@10 that@13 spin.@17
+13 F16 I@3 ain't@4 worked@6 since.@9
+14 F35 Dude@2 showed@5 us@8 a@9 line@10 going@14 up,@18 and@21 everybody@23 clapped.@29
+15 F34 Line@3 went@5 down,@8 and@15 a@16 grown-ass@18 man@24 cried.@28
+16 F18 It's@3 a@5 line,@7 bitch.@13
+17 F22 So@2 I@4 took@5 a@7 shit@8 on@11 the@12 big@13 report.@15
+18 F20 Boss@2 hollered,@6 "Bold!"@12
+19 F17 And@2 doubled@5 my@8 bread.@10
+20 F31 Lady@2 by@6 the@7 water@9 told@13 me@15 everybody's@19 business.@26
+21 F17 That's@2 my@5 best@6 friend@9 now.@12
+22 F28 Two@2 weeks@5 later,@8 I'm@13 the@15 damn@17 boss.@21
+23 F20 Big@2 desk,@5 corner@11 window,@15
+24 F13 don't@2 do@5 shit.@8
+25 F36 Then@2 they@4 said,@7 "Boss,@13 you@21 gotta@23 fire@26 somebody."@29
+26 F23 I@3 said,@5 "Bitch,@9 with@14 what?"@17
+27 F39 So@2 the@4 door@6 opened,@9 and@15 in@17 walked@19 this@22 dude@24 in@27 a@28 little@30 tie.@33
+28 F15 It@2 was@4 Kevin.@7
+29 F20 "Kevin,@2 you@8 work@11 here?"@15
+30 F19 He@2 said,@4 "Six@10 years.@14
+31 F19 Got@2 a@4 mug@6 and@9 everything."@10
+32 F25 Damn,@2 I@10 couldn't@12 do@14 that@16 to@18 Kevin.@19
+33 F23 So@2 I@4 fired@6 everybody@11 else.@17
+34 F34 Now@2 it's@4 just@6 us@10 and@14 900@17 chairs@23 that@27 spin.@29
+35 F29 Then@3 this@4 new@7 bird@10 showed@13 up@17 soaking@20 wet.@25
+36 F24 I@3 said,@5 "How@9 the@11 fuck@13 you@15 get@17 in@18 here?"@20
+37 F24 He@3 said,@5 "Man."@11
