@@ -29,7 +29,7 @@ def draw(t):
     def cw(F): H = cow(F, np.eye(4), t, turn=14, nod=6, legs=22, lid=.4); sunglasses(F, H @ Tr(3, 0, 6) @ Ry(12) @ Sc(2.7))
     put('cow', cw, 1.10 - .10 * t, 5.4, 3.02 + .06 * w(t, .5), -118 + 8 * t, k=.0078, tilt=12 + 10 * w(t, .5), roll=14 * w(t, .4) + 14 * j)
     # ---- the others in the air, each its own way
-    flyer_(t, 'gran', -.98 + .10 * t, 5.2, 2.52 + .25 * j, -70, p=.2, st=.36, f=lambda F, o: F.blob(o['hold'][0] + [0, 0, -12], (9, 12, 11), '#e0342e', 3, .04)); flyer_(t, 'cop', -.10 + .16 * t, 7.6, 5.55, -80 + 20 * t, p=.55, st=.42, open=.8); flyer_(t, 'jogger', 1.95 - .2 * t, 8.5, 1.05, -130, p=.8, st=.45); flyer_(t, 'teen', -1.12 + .1 * t, 5.6, 1.12 + .3 * jn, -70, p=.1, st=.4, hands=((8, 40, 150), (8, -40, 146)))
+    flyer_(t, 'gran', -.98 + .10 * t, 5.2, 2.52 + .25 * j, -70, p=.2, st=.36, f=lambda F, o: F.blob(o['hold'][0] + [0, 0, -12], (9, 12, 11), '#e0342e', 3, .04)); flyer_(t, 'cop', -.10 + .16 * t, 7.6, 5.55, -80 + 20 * t, p=.55, st=.42, open=.8); flyer_(t, 'teen', -1.12 + .1 * t, 5.6, 1.12 + .3 * jn, -70, p=.1, st=.4, hands=((8, 40, 150), (8, -40, 146)))
     put('moon1', lambda F: moon(F, (0, 0, 0), 100), -1.75, 13, 8.3, -80); put('moon2', lambda F: moon(F, (0, 0, 0), 66, col='#f4d9c0'), 1.9, 13, 9.0 + .3 * j, -100)
     # ---- peas, carrots and stars go up on 'happy'
     if t > 1.03:
