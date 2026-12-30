@@ -16,8 +16,8 @@ def cboard(F, w=120, h=120, legs=1, z=125):
     bx(F, (0, 0, z), (4, w, h), '#e6e9ee', seed=1); [bx(F, (0, 0, z + s * h / 2), (6, w + 6, 5), '#7d8496', seed=2) for s in (1, -1)]; [bx(F, (0, s * w / 2, z), (6, 5, h + 5), '#7d8496', seed=3) for s in (1, -1)]
     bx(F, (7, 0, z - h / 2 - 1), (13, w * .96, 3), '#7d8496', seed=4)
     for s in (1, -1) if legs else (): F.tube([(-4, s * w * .4, z - h / 2), (-10, s * w * .42, 0)], 2.4, '#7d8496', 7, lump=0)
-    F.tube([(2.6, -w * .44, 78), (2.6, -w * .44, 178)], .8, '#3a3f4e', 5, lump=0); F.tube([(2.6, -w * .44, 78), (2.6, w * .44, 78)], .8, '#3a3f4e', 5, lump=0)
-    for i in range(1, 5): bx(F, (2.1, 0, 78 + 20 * i), (.3, w * .88, .6), '#b9c0cc', seed=5)
+    e = z - 125; F.tube([(2.6, -w * .44, 78 + e), (2.6, -w * .44, 178 + e)], .8, '#3a3f4e', 5, lump=0); F.tube([(2.6, -w * .44, 78 + e), (2.6, w * .44, 78 + e)], .8, '#3a3f4e', 5, lump=0)
+    for i in range(1, 5): bx(F, (2.1, 0, 78 + e + 20 * i), (.3, w * .88, .6), '#b9c0cc', seed=5)
 def fat(F, P, col, r=2.8, end=1):
     if len(P) > 1 and np.linalg.norm(P[-1] - P[0]) > .5: F.tube(P, r, col, 9, lump=0, mat='horn'); end and F.blob(P[-1], (r * 1.4,) * 3, col, 2, .02, mat='horn')
 def marker(F, p, d, col='#22b04a', k=1.0):
@@ -49,3 +49,18 @@ def report(F, z=0, k=1.0):
     cushion(F, (0, 0, z + 8 * k), '#b01848', 1.05 * k); M = Tr(0, 0, z + 15 * k) @ Sc(k); bx(F, (0, 0, 0), (38, 50, 1.4), GOLD, M, seed=1); bx(F, (.8, 0, 2.6), (35, 47, 4), '#fbf6e8', M, seed=2); bx(F, (0, 0, 5.2), (38, 50, 1.5), '#ffc23a', M, seed=3); bx(F, (-19, 0, 2.6), (1.4, 50, 6.4), GOLD, M, seed=4)
     for s in (1, -1): bx(F, (0, s * 21, 6.1), (34, 1.2, .6), '#fff0b0', M, seed=5); bx(F, (s * 15.5, 0, 6.1), (1.2, 43, .6), '#fff0b0', M, seed=5)
     F.tube([(-20, 10, 5.6), (20, 10, 5.6)], 1.0, '#e0342e', 6, .4, M, side=(0, 0, 1), lump=0)
+def cabinet(F, h=104, w=44, d=42, col='#8a4fd0'):
+    """drawer cabinet, faces +x, top at h"""
+    bx(F, (0, 0, h / 2), (d, w, h), col, seed=1); bx(F, (0, 0, h - 1), (d + 3, w + 3, 3), mix(col, '#ffffff', .35), seed=2); n = 3
+    for i in range(n): z = (i + .5) * (h - 6) / n + 1; bx(F, (d / 2 + .6, 0, z), (1.4, w - 5, (h - 6) / n - 3), mix(col, '#ffffff', .15), seed=i); bx(F, (d / 2 + 2.4, 0, z + 5), (2.2, 14, 2), GOLD, seed=5)
+def aghast(t, who, x, y, yaw, t0, p=0, st=.42, look=(0, 0), **k):
+    """listens happily, at t0 both hands fly to the head"""
+    u = ease((t - t0) / .18); b = ((24, 7, 80), (24, -7, 80)); g = ((7, 19, 151), (7, -19, 151))
+    stander(t, who, x, y, yaw, st=st, p=p, **(dict(hands=[tuple(A3(c) * (1 - u) + A3(d) * u) for c, d in zip(b, g)], grip=(.25, .25), smile=.8 * (1 - u) - .5 * u, brow=.9 * u, head=(look[0] + 3 * wave(t, .4, p), look[1] + 2 * wave(t, .5, p), 0), lid=.05 * (1 - u) + .9 * blink((t + p) % 2.7, 1.9)) | (dict(palm=((-.3, -1, 0), (-.3, 1, 0))) if u > .5 else {}) | k))
+def drops(F, HM, t, n=7, k=1.0, fly=0, seed=2):
+    """a few loose tears on human cheeks: each its own size, speed and path. fly = some jump off to the sides"""
+    q = np.random.RandomState(seed)
+    for i in range(n):
+        s = 1 if i % 2 else -1; v, p0, a, r, w = q.uniform(.9, 1.7), q.uniform(), q.uniform(-.8, .9), q.uniform(.55, 1.15) * k, q.uniform(.7, 1.2); u = (t * v + p0) % 1; g = u ** 1.5
+        p = (9.0 + .7 * u, s * (3.5 + a * .6 + 1.1 * u), -1.2 - 7.5 * g) if not (fly and i % 3 == 0) else (9 + 5 * u, s * (4.5 + 11 * u * w), .5 + 7 * u - 20 * u * u)
+        r *= min(1, 5 * u + .2) * min(1, 6 * (1 - u) + .3); F.blob(ap(HM, p), (r * .9, r * .9, r * 1.35), '#9fdcff', 2, .02, mat='wet')
