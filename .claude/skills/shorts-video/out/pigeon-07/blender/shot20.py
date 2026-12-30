@@ -16,7 +16,7 @@ def draw(t):
     crowd(t); m = talk(T0 + t)['open']; w = snap(t, 2.06); lean = .25 * ease(t / .3) + .35 * ease((t - .7) / .25) + .4 * ease((t - 1.45) / .25); water(t, .6 + lean, w)
     psst = wave(t, 2.6) * (t < 2.1)
     def l(F):
-        o = person(F, 'water', **(dict(hip=(0, 0, 63 + .4 * wave(t, .5)), lean=9 + 2 * lean + .6 * psst, twist=3 * wave(t, .3), hands=(loc(LX, LY, LYAW, (-.20, 2.18, .98)), loc(LX, LY, LYAW, (-.205, 2.085, 1.285 + .004 * psst), .04)), palm=(None, (-.88, .47, 0)), grip=(.5, .0), elbow=(None, (-.3, -.8, -.7)),
+        o = person(F, 'water', **(dict(hip=(0, 0, 63 + .4 * wave(t, .5)), lean=9 + 2 * lean + .6 * psst, twist=3 * wave(t, .3), hands=(loc(LX, LY, LYAW, (.13, 2.222, 1.03)), loc(LX, LY, LYAW, (-.205, 2.085, 1.285 + .004 * psst), .04)), palm=((-.1, 1, 0), (-.88, .47, 0)), grip=(.12, .0), elbow=((-.3, .3, -1), (-.3, -.8, -.7)),
             head=(22 + 2 * psst, -10 + 2 * psst, -5), gaze=(.5 - 1.1 * snap(t, 1.0) + 1.1 * snap(t, 1.42), .1), round=.35 + .2 * psst, lid=.08 + .9 * blink(t, .5, 1.75), brow=.3, st=.2) | dress('water'))); extra(F, 'water', o)
     put('lady', l, LX, LY, .04, LYAW)
     put('hero', lambda F: hero7(F, .54, sw=5 * lean * wave(t, .9), st=.045, open=m, pitch=4 + 17 * lean - 14 * w, head=(18 * (1 - w) * lean + 34 * w, 10 * lean - 12 * w - 4 * m, 14 * lean * (1 - w)), hx=(5 * lean * (1 - w), 5 * w), lid=.36 + .9 * blink(t, .62, 1.38) - .36 * w, puff=1 + .1 * w, feet=((-4, 7, 0), (4, -7, 0))), CO[0] + .01, CO[1], 1.18, -150 + 22 * w)
