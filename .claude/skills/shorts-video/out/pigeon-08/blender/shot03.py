@@ -23,13 +23,11 @@ def draw(t):
     put('hero', h, .0, Y + .165, z, -90)
     def press(F):                                                             # what the glass does to him: flat pale belly and cheek, greasy streaks, impact star
         g = 1 + bounce(t, HIT, .16, 5, 6); b = 100 * z + 27; F.blob((0, 1.2, b), (12 * sq * g, 1.0, 13 * sq * g), '#adb7d2', 3, .05, seed=2)
-        for i, x in enumerate((-13.5, -11.2, 11.6, 14.2)):
-            top = 121 - 7 * abs(i - 1.4); bot = b + 11
-            if top - bot > 3: F.add([(x - .5, -.4, top), (x + .5, -.4, top), (x + .7, -.4, bot), (x - .7, -.4, bot)], [(0, 1, 2), (0, 2, 3)], '#e9eef6', 'clay')
         if u < .30:
             for i in range(11): an = 2 * math.pi * i / 11 + .2; r0, r1 = 30 + 90 * u, 30 + 90 * u + 17 * (1 - u / .30); c_, s_ = math.cos(an), math.sin(an); F.tube([(r0 * c_, -2, 118 + r0 * s_), (r1 * c_, -2, 118 + r1 * s_)], (.4, 1.6), '#ffffff' if i % 2 else '#ffd24a', 6, lump=0)
         for i in range(5):                                                      # dizzy stars round his head
-            an = 5.5 * u + 2 * math.pi * i / 5 + .5 * math.sin(3 * i); F.M = Tr(27 * math.cos(an), 14 + 12 * math.sin(an), 100 * z + 66 + 5 * math.sin(2.3 * an + i)) @ Rz(-90 + 40 * math.sin(4 * u + i)); star(F, np.eye(4), 3.6 * min(1, u / .15)); F.M = np.eye(4)
+            an = 5.5 * u + 2 * math.pi * i / 5 + .5 * math.sin(3 * i); F.M = Tr(27 * math.cos(an), 34, 100 * z + 66 + 5 * math.sin(2.3 * an + i)) @ Rz(-90 + 40 * math.sin(4 * u + i)); star(F, np.eye(4), 3.6 * min(1, u / .15)); F.M = np.eye(4)
     put('press', press, 0, Y, 0)
+    smear([(x, w, 1.55 - .016 * abs(x), z + .27 + .50 + .004 * abs(x)) for x, w in ((-8.5, 1.0), (-3, .7), (2.5, 1.1), (8, .6))], Y - .006)   # squeak marks, only above his head
     put('ft', lambda F: feathers(F, t, HIT, (0, 14, 40), 16, 170, k=1.2), 0, Y, .95)
 if __name__ == '__main__': W.run(3, draw, cam)

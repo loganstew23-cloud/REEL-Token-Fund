@@ -98,7 +98,7 @@ def phone(F, p, col=RED, k=1.0, yaw=0, off=0, jump=0, seed=0):
     if not off: receiver(F, M @ Tr(-3, 0, 16.2) @ Sc(1.12), col)
 def receiver(F, M, col=RED):
     """lies along y, 26 long, ear and mouth cup look down (-z)"""
-    F.tube([(0, -11, -1), (0, -6, 1.4), (0, 0, 2.0), (0, 6, 1.4), (0, 11, -1)], (2.0, 1.8, 1.9, 1.8, 2.0), col, 9, M=M, lump=.01, mat='horn'); [F.tube([(0, 11 * s, .6), (0, 11.4 * s, -3.4)], (3.2, 4.2), col, 14, M=M, lump=0, mat='horn') for s in (1, -1)]
+    F.tube([(0, -11, -1), (0, -6, 1.4), (0, 0, 2.0), (0, 6, 1.4), (0, 11, -1)], (2.0, 1.8, 1.9, 1.8, 2.0), col, 9, M=M, lump=.01, mat='horn', side=(1, 0, 0)); [F.tube([(0, 11 * s, .6), (0, 11.4 * s, -3.4)], (3.2, 4.2), col, 14, M=M, lump=0, mat='horn') for s in (1, -1)]
 def cord(F, a, b, turns=16, r=1.6, col='#23242e'):
     """curly phone cord from a to b"""
     a, b = A3(a), A3(b); d = b - a; u = unit(np.cross(d, (0, 0, 1)) + [1e-6, 0, 0]); w = unit(np.cross(d, u)); n = turns * 8; F.tube([a + d * i / n - [0, 0, 9 * math.sin(math.pi * i / n)] + r * (u * math.cos(2 * math.pi * i / 8) + w * math.sin(2 * math.pi * i / 8)) for i in range(n + 1)], .45, col, 5, lump=0, mat='horn')
