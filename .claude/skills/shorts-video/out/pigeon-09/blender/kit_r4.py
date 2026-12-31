@@ -112,9 +112,19 @@ def burger(F, M, r=5):
 def app_phone(F, t, pop=0, blinkk=0, w=25, h=47):
     """the phone in her wing, big: middle at 0, screen +x. Column of three cards: pizza, HIS cardboard hawk picture, burger; the fork-and-knife badge on top, pop 0..1 = it jumps out of the screen, huge"""
     bx(F, (0, 0, 0), (2.0, w, h), INK, mat='horn'); F.tube([(-1.02, 0, 0), (-1.1, 0, 0)], .1, INK, 5); bx(F, (.95, 0, 0), (.5, w - 1.8, h - 1.8), '#ffd9c2', mat='horn'); bx(F, (1.1, 0, h / 2 - 5.6), (.5, w - 1.9, 9.4), mix(APP, '#ffffff', .85 * blinkk), mat='horn')
-    zs, hs = (8.2, -4.6, -17.0), (10.6, 13.6, 9.8)
+    zs, hs = (8.4, -4.6, -17.6), (9.2, 15.4, 9.0)
     for i, (z, k) in enumerate(zip(zs, hs)): bx(F, (1.25, 0, z), (.45, w - 3.4, k), ('#ffffff', '#fff0a8', '#ffffff')[i], mat='horn')
-    pizza(F, Tr(1.6, 3.6, zs[0]) @ Rx(10 * t), 4.7); burger(F, Tr(1.6, 3.6, zs[2] - .2), 4.6)
+    pizza(F, Tr(1.6, 3.6, zs[0]) @ Rx(10 * t), 4.3); burger(F, Tr(1.6, 2.4, zs[2] - .3), 4.2)
     for i in (0, 2): [F.tube([(1.55, -4.0, zs[i] + dz), (1.55, -4.0 - l, zs[i] + dz)], .55, '#c9ced8', 6, .5, side=(1, 0, 0), lump=0) for dz, l in ((1.8, 5.4), (-.2, 4.0))]
-    M = F.M; F.M = M @ Tr(1.65, 0, zs[1] - 6.4) @ Sc(.123); flatpic(F); F.M = M @ Tr(1.55, 0, zs[1] - 6.4 + 80 * .123) @ Sc((.35, 1, 1)); pigeon_head(F, Tr(.2, 0, -.05) @ Sc(1.22), lid=.36, st=.09); F.M = M      # his own small serious face in the hole
+    M = F.M; from kit_r1 import boardhawk; F.M = M @ Tr(1.85, 0, zs[1] - 7.2) @ Sc(.112); boardhawk(F); F.M = M @ Tr(1.55, 0, zs[1] - 7.2 + 80 * .112) @ Sc((.35, 1, 1)); pigeon_head(F, Tr(.2, 0, -.05) @ Sc(1.22), lid=.36, st=.09); F.M = M      # his own small serious face in the hole
     r = 3.5 * (1 + .10 * blinkk) + 5.0 * pop; icon(F, Tr(1.9 + 3.5 * pop, 0, h / 2 - 5.6 + 1.5 * pop), r, RED)
+def grip_edge(F, y=12.5, z=0, n=4, col=('#4f2f1c', '#8a5530')):
+    """her feather fingers round the right edge (+y) of the phone, seen on its front"""
+    for j in range(n): zz = z + 3.6 * (n / 2 - .5 - j); F.tube([(-5, y + 1.5, zz - 1.5), (-1.0, y + 2.4, zz - .4), (2.3, y + .6, zz + .2), (2.9, y - 4.6 + .7 * abs(j - 1.3), zz + 1.0)], (2.2, 2.3, 2.0, .9), col[j % 2], 8, .7, seed=j, side=(1, 0, 0), lump=.04)
+def bristle(F, o, u, puff=1.0, seed=2):
+    """all his feathers stand on end, u 0..1.2: head and neck (long quills) and body"""
+    if u < .03: return
+    r = clay._SEED[('p', 'fe')] if ('p', 'fe') in clay._SEED else None
+    if r is not None:
+        q = np.random.RandomState(seed); r = r[q.permutation(len(r))]; r = r[(r[:, 0] < .52) & (r[:, 2] > -1.45)][:1500]; g = grad(_pf(), r, .02); g[:, 2] += .15; w = ss(-.35, -1.15, r[:, 2]); c = lerp(lerp(np.tile(L('#6f80b0'), (len(r), 1)), L('#4c5a88'), q.rand(len(r))), L('#27b08c'), w); F.strands(r - g * .05, g, (.34 + .22 * ss(.5, -.6, r[:, 0])) * u, .15, c, o['head'], bend=(-.18, 0, .05), jit=.16, seg=2, seed=seed, cj=.2)
+    q = np.random.RandomState(seed + 1); v = q.normal(0, 1, (520, 3)); v /= np.linalg.norm(v, axis=1, keepdims=True); v[(v[:, 0] > .30) & (v[:, 2] > .05)] *= (1, 1, -1); p = v * (31, 18.5 * puff, 20 * puff); n = v / (31, 18.5 * puff, 20 * puff); n /= np.linalg.norm(n, axis=1, keepdims=True); F.strands(p, n, 10.5 * u, 4.6, lerp(np.tile(L('#9aa5c0'), (520, 1)), L('#78849f'), q.rand(520)), o['body'], bend=(-.2, 0, -.1), jit=.16, seg=2, seed=seed, cj=.12)
