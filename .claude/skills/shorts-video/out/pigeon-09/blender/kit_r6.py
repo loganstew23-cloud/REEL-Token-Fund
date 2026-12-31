@@ -11,14 +11,15 @@ def boing(t, t0, f=5, d=5): return 0 if t < t0 else math.exp(-d * (t - t0)) * ma
 def wm(x, y, z=0, yaw=0): return Tr(x, y, z) @ Rz(yaw) @ Sc(.01)
 def inn(p, x, y, z=0, yaw=0): return ap(np.linalg.inv(wm(x, y, z, yaw)), p)
 def lay(M, D): m = np.eye(4); m[:3, 3] = M[:3, 3] if np.ndim(M) == 2 else M; return m @ D
-def paw(F, B, q, to, dirn=(1, 0, .15), el=None, l=(30, 36), n=5, grip=.5, pole=None, flat=0, long=1.0):
-    """a wing as an arm (q = 1 left, -1 right), long feathers hang from it, feather fingers at `to` (body units) pointing along dirn. grip = fingers bend inwards, flat = 1: fingers side by side like an open hand"""
+def paw(F, B, q, to, dirn=(1, 0, .15), el=None, l=(30, 36), n=5, grip=.5, pole=None, flat=0, long=1.0, pn=(0, 0, 1), pad=None, fan=.22):
+    """a wing as an arm (q = 1 left, -1 right), long feathers hang from it, feather fingers at `to` (body units) pointing along dirn. grip = fingers bend inwards, flat = 1: fingers side by side like an open hand whose palm looks to pn"""
     d, d2 = '#5d6884', '#454e68'; a = A3((7, 15 * q, 9)); b = A3(to); e, w = ik(a, b, l[0], l[1], pole or (-.35, .75 * q, -.6)); e = A3(el) if el is not None else e; b = w; u = unit(dirn); wr = b - u * 6
     F.tube([a, a * .45 + e * .55 + [0, 1.5 * q, 1.5], e, e * .4 + wr * .6, wr], (7.4, 8.0, 7.2, 6.0, 4.8), d, 9, .70, B, seed=4, side=(0, 1, 0))
     dn = unit(A3((-.45, .25 * q, -1)))
     for j in range(7): v = j / 6; b_ = e + (wr - e) * (.02 + .86 * v); F.tube([b_, b_ + dn * 8 * long, b_ + dn * (17 + 3 * math.sin(j * 2.1)) * long - u * 2], (3.8, 4.4, 1.6), (d2, d, mix(d, '#ffffff', .15))[j % 3], 7, .36, B, seed=j, side=np.cross(wr - e, dn))
-    s = unit(np.cross(u, (0, 0, 1)) if flat else np.cross(u, np.cross((0, 0, 1), u)) * -1); s = s if np.linalg.norm(s) > .1 else A3((0, 0, 1)); g = A3((0, -q, 0)) if not flat else A3((0, 0, 1))
-    for j in range(n): v = (j - (n - 1) / 2); o = s * v * 3.1; F.tube([wr + o * .55, b + o + u * 2, b + o * (1.15 + .22 * flat) + u * (9 - .9 * abs(v)) + g * 6 * grip], (3.2, 2.9, 1.1), (d2, d, mix(d, '#ffffff', .12))[j % 3], 7, .55, B, seed=j, side=np.cross(s, u))
+    s = unit(np.cross(u, pn) if flat else np.cross(u, np.cross((0, 0, 1), u)) * -1); s = s if np.linalg.norm(s) > .1 else A3((0, 0, 1)); g = A3((0, -q, 0)) if not flat else A3(pn)
+    for j in range(n): v = (j - (n - 1) / 2); o = s * v * 3.1; F.tube([wr + o * .55, b + o + u * 2, b + o * (1.15 + fan * flat) + u * (9 - .9 * abs(v)) + g * 6 * grip], (3.2, 2.9, 1.1), (d2, d, mix(d, '#ffffff', .12))[j % 3], 7, .55, B, seed=j, side=np.cross(s, u))
+    if pad: F.tube([wr + g * 1.2, b + g * 1.9, b + u * 4.5 + g * 1.6 - g * 2 * grip], (3.6, 5.2, 3.6), pad, 9, .30, B, seed=3, side=g, lump=.03)
 def bird(F, who='hero', s=.5, arms=(None, None), hair=None, f=None, **k):
     """who = hero (with bow tie) | kevin (gold chain, brown) | denise (bonnet). arms[i] = dict for paw() (to=...) or None = folded or as wings= says. hair = 0..1 flat helmet hair (1 = the cowlick stands up). f(F, o) draws things before the tint"""
     i0 = len(F.P); base_ = dict(hero=dict(lid=.36), kevin=dict(chain=True, puff=1.12, lid=.55), denise=dict(lid=.2))[who]; k = base_ | k; o = pigeon(F, s, **k); n0 = i0 + (10 if k.get('legs', True) else 0) + 7
@@ -56,3 +57,7 @@ def dust(F, p, u, n=12, seed=1, k=1.0, col='#d8ccb4', v=16):
     q = np.random.RandomState(seed)
     for i in range(n): d = unit(q.normal(0, 1, 3) + [0, 0, .6]); r = k * q.uniform(.4, 1.1) * (1 - u / .9) ** .7; F.blob(A3(p) + d * v * k * q.uniform(.4, 1) * (1 - math.exp(-3 * u)) - [0, 0, 8 * u * u], (r, r, r * .8), col, 1, .06, seed=i)
 def loosehelmet(F, M, k=7.75): helmet(F, seg(M) @ Sc(k) @ Tr(-.42, 0, 1.08))
+def bell(F, M, sw=0, k=1.0, col='#fff3d8'):
+    """fat bell that faces +x, flat enough for a phone screen, 9 k high; sw = swing in deg"""
+    m = seg(M) @ Sc(k) @ Tr(0, 0, 4) @ Rx(sw) @ Tr(0, 0, -4); F.tube([(0, 0, 3.4), (0, 0, 2.6), (0, 0, .6), (0, 0, -1.8), (0, 0, -3.2)], (1.0, 2.2, 2.7, 3.2, 4.5), col, 16, .34, m, side=(1, 0, 0), lump=0, mat='horn', ends=False); F.tube([(0, 0, 3.3), (0, 0, 4.2)], (1.0, .8), col, 10, .5, m, side=(1, 0, 0), lump=0, mat='horn')
+    F.blob((0, 0, 0), (.1, .1, .1), col, 1, 0, m); F.blob((.3, .9 * math.sin(math.radians(sw * 2.5)), -4.2), (.7, 1.25, 1.2), '#ffd24a', 2, 0, m, mat='horn')
