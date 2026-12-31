@@ -107,8 +107,8 @@ def spaghetti(F, p, t, n=7, l=13, seed=1, amp=1.0):
     for i in range(n): a = q.uniform(0, 6.28); r = q.uniform(.4, 1.8); L_ = l * q.uniform(.55, 1.15); f = lambda u: p + [r * math.cos(a) + amp * (2.2 * u * u * math.sin(6.5 * t + i * .5 + 1.5 * u)), r * math.sin(a) + amp * 2.6 * u * u * math.sin(5.2 * t + i * .7 + 1.2 * u), -L_ * u]; F.tube([f(u) for u in (0, .3, .6, .85, 1)], .52, ('#f6d98a', '#f0c868')[i % 2], 6, lump=.02, seed=i, mat='horn')
 def bare(F, r=54, h=78):
     """the same round table without its cloth: wood top, one leg"""
-    F.tube([(0, 0, h - 4), (0, 0, h)], r, '#8a5a34', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(0, 0, h - .1), (0, 0, h + .02)], (r - 5, r - 5), '#9c6a40', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(r * math.cos(a), r * math.sin(a), h - 2) for a in np.linspace(0, 2 * math.pi, 41)], 1.9, '#6e4526', 7, lump=0, ends=False, side=(0, 0, 1))
-    F.tube([(0, 0, 3), (0, 0, 20), (0, 0, 50), (0, 0, h - 3)], (7, 4.5, 5.5, 12), '#5a3620', 12, lump=.02); [F.tube([(0, 0, 12), (18 * math.cos(a), 18 * math.sin(a), 6), (32 * math.cos(a), 32 * math.sin(a), 2)], (5, 4, 3), '#5a3620', 8, lump=.03, seed=i) for i, a in enumerate((.5, 2.07, 3.64, 5.21))]
+    F.tube([(0, 0, h - 4), (0, 0, h)], r, '#8a5a34', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(0, 0, h - .1), (0, 0, h + .02)], (r - 5, r - 5), '#9c6a40', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(r * math.cos(a), r * math.sin(a), h - 2) for a in np.linspace(math.pi, 3 * math.pi, 41)], 1.9, '#6e4526', 7, lump=0, ends=False, side=(0, 0, 1))
+    F.tube([(0, 0, 3), (0, 0, 20), (0, 0, 50), (0, 0, h - 3)], (7, 4.5, 5.5, 12), '#5a3620', 12, lump=.02, ends=False); [F.tube([(0, 0, 12), (18 * math.cos(a), 18 * math.sin(a), 6), (32 * math.cos(a), 32 * math.sin(a), 2)], (5, 4, 3), '#5a3620', 8, lump=.03, seed=i) for i, a in enumerate((.5, 2.07, 3.64, 5.21))]
 def fountain(F, HM, t, n=17, k=1.0, v=1.0, out=1.0):
     """cartoon fountains of tears out of both eyes of the hawk (cm); loose, two arcs a side"""
     for i, sg in enumerate((1, -1)):
