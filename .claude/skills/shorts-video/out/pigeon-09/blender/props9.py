@@ -132,7 +132,7 @@ def bonnet(F, HM, col='#ff4f9a', hoop=1):
 def helmet(F, HM, visor=1, col=APP, lift=0):
     """closed moped helmet over a pigeon's head (HM = o['head']); hides the whole head and beak. visor 0..1 = black glass (1) or see-through hole left out (0 = no glass). lift = head units up"""
     m = HM @ Tr(.42, 0, .10 + lift)
-    def c(v): a = np.abs(np.arctan2(v[:, 1], v[:, 0])); w = ss(1.10, 1.02, a) * ss(-.30, -.24, v[:, 2]) * ss(.44, .38, v[:, 2]); q = tone(col, '#ffffff', ss(.10, .06, np.abs(v[:, 1])) * (v[:, 2] > .3)); return lerp(q, L('#0d0e14'), w)
+    def c(v): a = np.abs(np.arctan2(v[:, 1], v[:, 0])); w = ss(1.10, 1.02, a) * ss(-.30, -.24, v[:, 2]) * ss(.44, .38, v[:, 2]); q = tone(col, '#ffffff', ss(.10, .06, np.abs(v[:, 1])) * (v[:, 2] > .3)); q = lerp(q, L('#0d0e14'), w); return lerp(q, L('#17171c'), ss(-.60, -.66, v[:, 2]))      # dark inside, seen from below
     F.blob((0, 0, 0), (2.02, 1.52, 1.56), c, 5, .003, m, seed=2, mat='horn'); F.tube([(1.62 * math.cos(a), 1.22 * math.sin(a), -1.02) for a in np.linspace(0, 2 * math.pi, 29)], .16, '#23242e', 8, M=m, lump=0, ends=False, side=(0, 0, 1)); return m
 # ------------------------------------------------------------------ the other matches
 def duck(F, s=.5, lie=1, head=(0, 0, 0), open=0, lid=.45, wink=0, kick=0, gaze=(0, 0)):
