@@ -18,7 +18,7 @@ def puffs(F, p, t, seed=0, k=1.0, n=7, h=34, col='#ffffff'):
     """steam: loose soft puffs, each its own size, speed and way"""
     for i in range(n):
         r = np.random.RandomState(seed * 57 + i); u = (t * r.uniform(.35, .8) + r.rand()) % 1; s = k * r.uniform(1.6, 4.6) * math.sin(math.pi * u ** .7) ** .8; a = r.uniform(0, 6.28)
-        s > .25 and F.blob(A3(p) + k * A3((3.5 * math.cos(a) + 3 * math.sin(4 * u + a), 7 * math.sin(a) + 4 * u * math.sin(5 * u + 2 * a), h * u * r.uniform(.7, 1.2))), (s, s * r.uniform(.9, 1.3), s * r.uniform(.8, 1.2)), col, 2, .07, seed=i)
+        s > .25 and F.blob(A3(p) + k * A3((3.5 * math.cos(a) + 3 * math.sin(4 * u + a), 7 * math.sin(a) + 4 * u * math.sin(5 * u + 2 * a), h * u * r.uniform(.7, 1.2))), (s, s * r.uniform(.9, 1.3), s * r.uniform(.8, 1.2)), col, 3, .035, seed=i, mat='hair')
 def kitchen(t, y=3.75, wall='#d9a24a', stripe='#c98c36', sx=-.62, sz=0):
     """her flat: striped wallpaper, wooden floor, stove with two pots that cook over (middle x = sx), a framed roast chicken. Closed box, so nothing of the photo shows"""
     def w(F):
@@ -44,12 +44,12 @@ def wing_to(F, B, q, tip, pole=(-.3, 0, -1), back=(-1, 0, -.1), seed=4, k=1.0, s
         u = j / 10; b_ = r0 + (r1 - r0) * min(1, u * 2) if u < .5 else r1 + (r2 - r1) * (u * 2 - 1); an = math.radians(178 - 66 * spread * u ** 1.6); l = (25 + 6 * u) * k; out = unit(r2 - r1 if u > .5 else r1 - r0); b2 = unit(bk - out * (bk @ out)); e = b_ + l * (b2 * abs(math.cos(an)) + out * abs(math.sin(an)))
         F.tube([b_, (b_ + e) / 2 + [0, 0, .8], e], (4.4, 5.2, 2.2), (d2, d, mix(d, '#ffffff', .15))[j % 3], 7, .34, B, seed=j, side=np.cross(out, b2))
     return r2
-def armhero(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, tie=1, folded=(0, 0), **k):
+def armhero(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, tie=1, folded=(0, 0), spread=1.0, **k):
     """hero whose open wings reach for points (body units). folded[i] = 1: that wing stays folded. Returns o with o['tips'] (body units)"""
     i0 = len(F.P); L_ = k.get('legs', True); o = hero(F, .5, **(k | dict(wings=None))); a = i0 + (10 if L_ else 0) + 7; keep = []
     for i in range(2):
         if folded[i]: keep += F.P[a + 4 * i:a + 4 * i + 4]
-    F.P[a:a + 8] = keep; o['tips'] = [None if folded[i] else wing_to(F, o['body'], 1 - 2 * i, tips[i], poles[i], backs[i]) for i in range(2)]; tie and bowtie(F, o); return o
+    F.P[a:a + 8] = keep; o['tips'] = [None if folded[i] else wing_to(F, o['body'], 1 - 2 * i, tips[i], poles[i], backs[i], spread=np.broadcast_to(spread, (2,))[i]) for i in range(2)]; tie and bowtie(F, o); return o
 def lights(F, a, b, sag, t, n=9, cols=('#ffd27a', '#ff8fc0', '#9fe0ff'), r=1.5):
     """string of little bulbs from a to b that breathe one after the other"""
     a, b = A3(a), A3(b); P = [a + (b - a) * u - [0, 0, sag * 4 * u * (1 - u)] for u in np.linspace(0, 1, 2 * n + 1)]; F.tube(P, .3, '#23242e', 5, lump=0); [F.blob(P[2 * i + 1] - [0, 0, 1.8], (r, r, r * 1.3), mix(cols[i % len(cols)], '#5a3a20', .35 + .3 * math.sin(3 * t + 2.3 * i)), 2, 0, mat='glow') for i in range(n)]
@@ -77,3 +77,53 @@ def leg_to(F, h, f, l=15, M=None, pole=(-1, 0, 0), toes=0, seed=0):
     """one pigeon leg (units of s=.5) from hip h to sole f; l = length of each half, toes = deg the foot points up"""
     K = Sc(.5) if M is None else M @ Sc(.5); h, f = A3(h), A3(f); k, f2 = ik(h, f + [0, 0, 2.0], l, l, pole); F.tube([h, k, f2], (4.0, 2.6, 2.3), '#e8697a', 7, M=K, seed=seed); m = K @ Tr(*f2) @ Ry(-toes)
     for a, L_ in ((-32, 12), (0, 14), (32, 12), (180, 7)): a = math.radians(a); F.tube([(0, 0, 0), (math.cos(a) * L_ * .6, math.sin(a) * L_ * .6, -.1), (math.cos(a) * L_, math.sin(a) * L_, -.8)], (2.0, 1.7, 1.0), '#e8697a', 6, M=m, seed=seed, lump=.08)
+def quilt(F, M, w, h, s=13, b=2.2, col='#e6e2dc', st=1.0):
+    """silver padded wall of the delivery bag, w along y, h along z, middle at the origin of M, faces +x"""
+    ny, nz = int(w / st), int(h / st); y, z = np.meshgrid(np.linspace(-w / 2, w / 2, ny + 1), np.linspace(-h / 2, h / 2, nz + 1)); x = b * np.sqrt(np.abs(np.sin(math.pi * (y + z) / s) * np.sin(math.pi * (y - z) / s))); V = np.stack([x, y, z], -1).reshape(-1, 3); i = np.arange(ny * (nz + 1)).reshape(nz + 1, ny)[:-1] ; i = (np.arange(nz)[:, None] * (ny + 1) + np.arange(ny)).ravel(); n = ny + 1
+    F.add(V, np.concatenate([np.stack([i, i + 1, i + n], 1), np.stack([i + 1, i + n + 1, i + n], 1)]), tone(mix(col, '#7a5a3a', .45), col, np.clip(x.ravel() / b * 1.25, 0, 1)), 'horn', M)
+def fry(F, p, d, l=9, w=1.15, seed=1):
+    m = basis(A3(p), d); bx(F, (0, 0, l / 2), (w, w, l), ('#ffcf4a', '#ffc02e', '#ffda6e')[seed % 3], m, seed=seed); bx(F, (0, 0, l), (w * .9, w * .9, .5), '#e89a2a', m, seed=seed)
+def friesbox(F, M=None, k=1.0, n=17, skip=()):
+    """red box of fries, striped, front +x, foot z 0, fries stick out to z 24"""
+    m = seg(M) @ Sc(k); P = lambda t_, s: [(4.2 * s, y * (1 + .22 * t_), 15 * t_ + (0 if t_ < 1 else (2.2 * (abs(y) / 6.5) ** 2 + (0 if s > 0 else 4)))) for y in np.linspace(-6.5, 6.5, 14)]
+    for s in (1, -1):
+        V = P(0, s) + P(1, s); T_ = [t for i in range(13) for t in ((i, i + 1, 14 + i), (i + 1, 15 + i, 14 + i))]
+        for i in range(13): a = [2 * i, 2 * i + 1]; F.add([V[i], V[i + 1], V[14 + i], V[15 + i]], [(0, 1, 2), (1, 3, 2), (0, 2, 1), (1, 2, 3)], RED if i % 2 == 0 else '#fff6ea', 'clay', m, seed=i, jit=.01)
+    [F.add([(-4.2, -6.5 * q, 0), (4.2, -6.5 * q, 0), (-4.2, -7.93 * q, 17), (4.2, -7.93 * q, 17)], [(0, 1, 2), (1, 3, 2), (0, 2, 1), (1, 2, 3)], RED, 'clay', m) for q in (1, -1)]
+    for i in range(n):
+        r = np.random.RandomState(300 + i); i in skip or fry(F, ap(m, (r.uniform(-2.8, 2.8), -5.6 + 11.2 * i / (n - 1), 5)), (r.uniform(-.12, .12), .028 * (i - n / 2) + r.uniform(-.1, .1), 1), k * r.uniform(12, 19), 1.25 * k, i)
+def soupcup(F, t, M=None, k=1.0):
+    """paper soup cup, lid pushed aside, orange soup with a noodle; steam"""
+    m = seg(M) @ Sc(k); F.tube([(0, 0, 0), (0, 0, 19)], (7.4, 9.2), '#fff3e0', 26, M=m, lump=0, ends=False); F.tube([(0, 0, 5), (0, 0, 13)], (8.05, 8.8), '#2f8f86', 26, M=m, lump=0, ends=False); ring(F, (0, 0, 19), 9.3, .8, '#ffffff', 'z', m, n=30); F.blob((0, 0, 18.6), (8.8, 8.8, .7), '#ff9a2e', 3, .02, m, mat='wet'); icon(F, m @ Tr(8.6, 0, 9), 3.4)
+    for i in range(4): r = np.random.RandomState(i); a = r.uniform(0, 6); F.tube([(5 * math.cos(a + q * .5), 5 * math.sin(a + q * .5), 19.2 + .5 * math.sin(q + 3 * t)) for q in range(4)], .7, '#ffe08a', 6, M=m, lump=.05)
+    [F.blob((4.5 * math.cos(a), 4.5 * math.sin(a), 19.2), (1.5, 1.5, .8), c, 2, .03, m) for a, c in ((1, '#ff6a1e'), (3.1, '#6cc448'), (5.2, '#ff6a1e'))]
+def pizzabox(F, M=None, k=1.0):
+    """closed pizza box standing on its edge: 34 wide (y) and high (z), 5 thick, front +x, foot at z 0; cheese runs out of the slit"""
+    m = seg(M) @ Sc(k); bx(F, (-1.4, 0, 17), (2.4, 34, 34), '#f3e6cf', m, seed=1); bx(F, (1.4, 0, 17), (2.6, 34.6, 34.6), '#fff6e6', m, seed=2); icon(F, m @ Tr(3.0, 0, 17), 9); [F.tube([(2.9, 14 * q, 3), (2.9, 14 * q, 31)], .7, RED, 5, .4, m, side=(1, 0, 0), lump=0) for q in (1, -1)]
+def tablelight(e=55, at=(0, 2.2, .8), frm=(.35, 1.5, 3.0), size=22, col=(1, .84, .60)):
+    """one warm lamp over the table (call it through props= of run, it stays for the whole shot)"""
+    from mathutils import Vector
+    l = bpy.data.lights.new('lamp', 'SPOT'); l.energy = e; l.spot_size = math.radians(size); l.spot_blend = .7; l.shadow_soft_size = .10; l.color = col; o = bpy.data.objects.new('lamp', l); bpy.context.scene.collection.objects.link(o); o.location = frm; o.rotation_euler = (Vector(at) - Vector(frm)).to_track_quat('-Z', 'Y').to_euler()
+def cloche9(F, k=1.0, M=None):
+    """polished silver cloche: mirrors the room, dark inside"""
+    m = seg(M) @ Sc(k); a = np.linspace(0, math.pi / 2, 15); n = 48
+    for r_, c, flip in ((17, '#aab2be', 0), (16.6, '#6a6f7a', 1)):
+        V = [(r_ * math.cos(b) ** .8 * math.cos(q), r_ * math.cos(b) ** .8 * math.sin(q), 16 * r_ / 17 * math.sin(b)) for b in a[:-1] for q in np.linspace(0, 2 * math.pi, n + 1)[:-1]] + [(0, 0, 16 * r_ / 17)]; T_ = []
+        for g in range(len(a) - 2):
+            for i in range(n): j = (i + 1) % n; T_ += [(g * n + i, g * n + j, (g + 1) * n + i), (g * n + j, (g + 1) * n + j, (g + 1) * n + i)]
+        g = (len(a) - 2) * n; T_ += [(g + i, g + (i + 1) % n, len(V) - 1) for i in range(n)]; F.add(V, T_ if not flip else [t[::-1] for t in T_], c, 'wet', m)
+    F.tube([(17 * math.cos(q), 17 * math.sin(q), .3) for q in np.linspace(0, 2 * math.pi, 49)], .8, GOLD, 8, M=m, lump=0, ends=False, side=(0, 0, 1), mat='horn'); F.tube([(0, 0, 15.6), (0, 0, 17)], 1.0, GOLD, 10, M=m, lump=0, mat='horn'); F.blob((0, 0, 18), (2.2, 2.2, 2.0), GOLD, 3, 0, m, mat='horn')
+def special(kind):
+    """'mist' = soft see-through steam (thin at the edge), 'metal' = polished silver; both keep the vertex colour"""
+    m = bpy.data.materials.get('r3_' + kind)
+    if m: return m
+    m = bpy.data.materials.new('r3_' + kind); m.use_fake_user = True; m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; p = N['Principled BSDF']; a = N.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; K.new(a.outputs[0], p.inputs['Base Color'])
+    if kind == 'metal': p.inputs['Metallic'].default_value = 1; p.inputs['Roughness'].default_value = .16
+    else:
+        p.inputs['Roughness'].default_value = 1; p.inputs['Specular IOR Level'].default_value = 0; w = N.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .5; q = N.new('ShaderNodeMath'); q.operation = 'SUBTRACT'; q.inputs[0].default_value = 1; K.new(w.outputs['Facing'], q.inputs[1]); r = N.new('ShaderNodeMath'); r.operation = 'POWER'; r.inputs[1].default_value = 2.2; K.new(q.outputs[0], r.inputs[0]); u = N.new('ShaderNodeMath'); u.operation = 'MULTIPLY'; u.inputs[1].default_value = .42; K.new(r.outputs[0], u.inputs[0]); K.new(u.outputs[0], p.inputs['Alpha'])
+    return m
+def putas(kind, src, name, f, *a, **k):
+    """put(), but every part made with material src ('hair', 'wet', ...) gets special(kind)"""
+    F = Fig(); f(F)
+    if not F.P: return
+    x, y, z, yaw = (list(a) + [0] * 4)[:4]; o = F.build(name, (x, y, z), .01, yaw); o.data.materials[[m.name for m in o.data.materials].index('clay_' + src)] = special(kind); return o
