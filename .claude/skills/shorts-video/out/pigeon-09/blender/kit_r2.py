@@ -39,9 +39,9 @@ def walnut(F, M=None, k=1.0, seed=1):
         w = 1 - .042 * g + .075 * sm_ - .03 * np.exp(-((y - .13) / .05) ** 2) + .13 * np.clip(v[:, 2], 0, 1) ** 14; c = lerp(tone('#d0995c', '#7a4a20', .95 * np.clip(g, 0, 1)), L('#e2b478'), .7 * sm_); _HC[key] = (v * w[:, None] * (5.2, 4.8, 5.4), t, c * (1 + .10 * noise(v, 3, 8))[:, None])
     v, t, c = _HC[key]; F.add(v, t, c, 'skin', seg(M) @ Sc(k))
 # ------------------------------------------------------------------ the bird
-def eyes(F, HM, pup=.6, gaze=(0, 0), only=None, iris='#ff7a12', k=1.0):
-    """bigger pupils: a new eyeball just over the old one; k > 1 = the eyes pop out"""
-    for s in ((1, -1) if only is None else (only,)): F.eyeball((.50 + .10 * (k - 1), s * (.60 + .16 * (k - 1)), .16 + .10 * (k - 1)), .3445 * k, (.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1]), iris, HM, ir=.80, pr=pup, white='#f3e6d8')
+def eyes(F, HM, pup=.6, gaze=(0, 0), only=None, iris='#ff7a12', k=1.0, r=.3445):
+    """bigger pupils: a new eyeball just over the old one; k > 1 = the eyes pop out; r .357 when the gaze is not the same as in hero()"""
+    for s in ((1, -1) if only is None else (only,)): F.eyeball((.50 + .10 * (k - 1), s * (.60 + .16 * (k - 1)), .16 + .10 * (k - 1)), r * k, (.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1]), iris, HM, ir=.80, pr=pup, white='#f3e6d8')
 def unwing(F, i0, i, legs=True):
     """takes folded wing i (0 = his left, 1 = right) away again; i0 = len(F.P) before pigeon()"""
     a = i0 + (10 if legs else 0) + 7 + 4 * i
@@ -79,10 +79,11 @@ def bow9(F, M, k=1.0, col='#ff4f9a'):
     m = seg(M) @ Sc(k); [F.tube([(0, .6 * s, 0), (.5, 3.4 * s, 1.0), (.3, 5.8 * s, 1.5)], (1.2, 2.7, 2.9), col, 9, .5, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; [F.tube([(-.2, .5 * s, -.6), (0, 2.0 * s, -3.2), (.2, 3.0 * s, -5.6)], (.7, 1.0, 1.2), mix(col, '#000000', .12), 7, .3, m, seed=4, lump=.03, side=(1, 0, 0)) for s in (1, -1)]; F.blob((.8, 0, 0), (1.3, 1.4, 1.5), mix(col, '#000000', .2), 2, .02, m)
 def miss_plank(F, M=None, k=.85):
     """the wooden match, dressed for the date: pink bow on one corner of her head, a string of pearls"""
-    m = seg(M) @ Sc(k); plank(F, m); bow9(F, m @ Tr(2.6, 12.5, 39.5) @ Rx(-18), 1.25)
+    m = seg(M) @ Sc(k); plank(F, m); F.blob((0, 4.6, 49.5), (2.25, 2.25, 2.0), '#c98f52', 2, .03, m); bow9(F, m @ Tr(2.6, 12.5, 39.5) @ Rx(-18), 1.25)
     for i in range(13): y = -15 + 2.5 * i; F.blob((3.0 + .2 * (i % 2), y, 6.2 + .021 * y * y), (1.15, 1.15, 1.15), '#fffaf2', 2, .01, m, seed=i, mat='horn')
 def ridge(F, w=420, n=8):
     """top of a tiled roof: the ridge runs along y at z 0 (its cap is 0 high), tiles fall towards +x"""
+    F.add([(-4, -w / 2, -12.5), (-4, w / 2, -12.5), (6 + 21 * n, w / 2, -12.5 - 7.2 * n * 2.08), (6 + 21 * n, -w / 2, -12.5 - 7.2 * n * 2.08)], [(0, 2, 1), (0, 3, 2), (0, 1, 2), (0, 2, 3)], '#2e1512', 'clay')
     for r in range(n):
         for c in range(int(w / 20)): y = -w / 2 + 10 + 20 * c + (r % 2) * 10; x0, z0 = 6 + 21 * r, -7 - 15 * r; F.tube([(x0 - 6, y, z0 + 5.2), (x0 + 22, y, z0 - 13.0)], (9.2, 10.2), ('#7d3a30', '#6c3029', '#8a4436', '#74362d')[(c * 5 + r * 3) % 4], 9, .5, seed=c + 7 * r, side=(.6, 0, .8), lump=.03)
     for c in range(int(w / 26)): y = -w / 2 + 13 + 26 * c; F.tube([(0, y - 13.5, -6.8), (0, y + 11, -7.4)], (8.0, 6.9), ('#8f4a3a', '#81402f')[c % 2], 12, seed=c, lump=.03, side=(1, 0, 0), ends=False)

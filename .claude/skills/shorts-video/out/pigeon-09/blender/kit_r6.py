@@ -21,13 +21,13 @@ def paw(F, B, q, to, dirn=(1, 0, .15), el=None, l=(30, 36), n=5, grip=.5, pole=N
     for j in range(n): v = (j - (n - 1) / 2); o = s * v * 3.1; F.tube([wr + o * .55, b + o + u * 2, b + o * (1.15 + fan * flat) + u * (9 - .9 * abs(v)) + g * 6 * grip], (3.2, 2.9, 1.1), (d2, d, mix(d, '#ffffff', .12))[j % 3], 7, .55, B, seed=j, side=np.cross(s, u))
     if pad: F.tube([wr + g * 1.2, b + g * 1.9, b + u * 4.5 + g * 1.6 - g * 2 * grip], (3.6, 5.2, 3.6), pad, 9, .30, B, seed=3, side=g, lump=.03)
 def bird(F, who='hero', s=.5, arms=(None, None), hair=None, f=None, **k):
-    """who = hero (with bow tie) | kevin (gold chain, brown) | denise (bonnet). arms[i] = dict for paw() (to=...) or None = folded or as wings= says. hair = 0..1 flat helmet hair (1 = the cowlick stands up). f(F, o) draws things before the tint"""
+    """who = hero (with bow tie) | kevin (gold chain, brown) | denise (bonnet). arms[i] = dict for paw() (to=...), or a function of o that returns it, or None = folded or as wings= says. hair = 0..1 flat helmet hair (1 = the cowlick stands up). f(F, o) draws things before the tint"""
     i0 = len(F.P); base_ = dict(hero=dict(lid=.36), kevin=dict(chain=True, puff=1.12, lid=.55), denise=dict(lid=.2))[who]; k = base_ | k; o = pigeon(F, s, **k); n0 = i0 + (10 if k.get('legs', True) else 0) + 7
     if hair is not None: del F.P[-4:]; flathair(F, o['head'], hair)
     for i in (1, 0):
         if arms[i] is not None: del F.P[n0 + 4 * i:n0 + 4 * i + 4]
     for i, q in enumerate((1, -1)):
-        if arms[i] is not None: paw(F, o['body'], q, **arms[i])
+        if arms[i] is not None: a = arms[i]; paw(F, o['body'], q, **(a(o) if callable(a) else a))
     f and f(F, o)
     if who == 'kevin': dye(F, i0, KEVIN)
     if who == 'denise': dye(F, i0, DENISE); bonnet(F, o['head'])
@@ -61,3 +61,23 @@ def bell(F, M, sw=0, k=1.0, col='#fff3d8'):
     """fat bell that faces +x, flat enough for a phone screen, 9 k high; sw = swing in deg"""
     m = seg(M) @ Sc(k) @ Tr(0, 0, 4) @ Rx(sw) @ Tr(0, 0, -4); F.tube([(0, 0, 3.4), (0, 0, 2.6), (0, 0, .6), (0, 0, -1.8), (0, 0, -3.2)], (1.0, 2.2, 2.7, 3.2, 4.5), col, 16, .34, m, side=(1, 0, 0), lump=0, mat='horn', ends=False); F.tube([(0, 0, 3.3), (0, 0, 4.2)], (1.0, .8), col, 10, .5, m, side=(1, 0, 0), lump=0, mat='horn')
     F.blob((0, 0, 0), (.1, .1, .1), col, 1, 0, m); F.blob((.3, .9 * math.sin(math.radians(sw * 2.5)), -4.2), (.7, 1.25, 1.2), '#ffd24a', 2, 0, m, mat='horn')
+def earM(HM, q, tilt=26, d=1.30, x=.22, z=-.42): return HM @ Tr(x, d * q, z) @ Rz(-90 * q) @ Rx(-tilt * q) @ Ry(-7)     # phone at his ear (q = side), screen to the head, lower end to the beak
+def earfone(F, o, q, k=.9, **a): fone(F, earM(o['head'], q, **a), k / 7.75 if o.get('u') is None else k / o['u'])
+def holdear(q, s=.5, **a):
+    """arm for bird(): the wing on side q holds the phone at his ear"""
+    def f(o): B = np.linalg.inv(o['body']); M = earM(o['head'], q, **a); p = ap(B, ap(M, (-.42, 0, -.30))); u = B[:3, :3] @ M[:3, :3] @ A3((.10, -.35 * q, 1)); return dict(to=tuple(p), dirn=tuple(unit(u)), l=(30, 34), n=4, grip=.35, pole=(-.35, 1.0 * q, -.7))
+    return f
+def efoot(F, k=1.0, lift=0, pitch=0, kind='eagle', leg=60):
+    """one giant eagle foot, sole at z 0, toes +x, brown trousers up to leg cm. pitch = toes down"""
+    m = Tr(0, 0, lift) @ Sc(k) @ Tr(0, 0, 4) @ Ry(pitch) @ Tr(0, 0, -4); a = A3((0, 0, 5)); C = KIND[kind]
+    F.tube([(-2, 0, leg / k), (-1, 0, 30), (0, 0, 21), (0, 0, 15.5)], (14, 11.5, 9, 5.4), C[0], 11, M=m, seed=3, lump=.05); F.tube([(0, 0, 18), a], (4.2, 3.8), '#f0b428', 9, M=m, seed=1)
+    for j in range(16): an = 2 * math.pi * j / 16; r = 8.6 if j % 2 else 7.2; p = A3((r * math.cos(an), r * math.sin(an), 23)); F.tube([p, p * (.95, .95, 1) - [0, 0, 6], p * (.78, .78, 1) - [0, 0, 11 + (j * 7 % 5) * .6]], (2.4, 2.4, .4), (C[0], C[1], C[3])[j % 3], 6, .45, m, seed=j, side=(math.cos(an), math.sin(an), 0))
+    for an, l in ((-32, 14), (0, 16), (32, 14), (180, 8)):
+        d = A3((math.cos(math.radians(an)), math.sin(math.radians(an)), 0)); F.tube([a - [0, 0, 1], d * l * .55 + [0, 0, 3.4], d * l + [0, 0, 1.9]], (3.6, 3.0, 2.2), '#f0b428', 8, M=m, seed=int(an) % 7, lump=.07); [F.tube([d * l * v + [0, 0, 3.4 - 1.2 * v + 1.9 * (1 - v)], d * (l * v + 1.6) + [0, 0, 3.4 - 1.2 * v + 1.9 * (1 - v)]], 2.5, '#d9981c', 8, .9, m, lump=.02, seed=2) for v in (.45, .68)]
+        F.tube([d * l + [0, 0, 2.2], d * (l + 4.4) + [0, 0, 2.3], d * (l + 7) + [0, 0, .1]], (1.8, 1.25, .1), INK, 7, M=m, mat='horn', lump=0)
+def clothring(F, rx, ry, z0, z1, n=150, folds=26, col='#ffffff', amp=2.6, blow=None):
+    """tablecloth from the inside: oval, hem at z0, folds. blow(a) = cm the hem is pushed out at angle a"""
+    V, T_ = [], []; a = np.linspace(0, 2 * math.pi, n + 1)[:-1]
+    for g, (z, w) in enumerate(((z1, .15), (z1 - 9, .5), ((z0 + z1) / 2, .8), (z0, 1.15))): V += [((rx + w * amp * math.sin(folds * q + .7 * math.sin(3 * q)) + (blow(q) * (g / 3) ** 2 if blow else 0) + 3 * g / 3) * math.cos(q), (ry + w * amp * math.sin(folds * q + .7 * math.sin(3 * q)) + (blow(q) * (g / 3) ** 2 if blow else 0) + 3 * g / 3) * math.sin(q), z + (.7 * math.sin(folds * q * .5) if g == 3 else 0)) for q in a]
+    for g in range(3): T_ += [t for i in range(n) for j in [(i + 1) % n] for t in ((g * n + i, (g + 1) * n + i, g * n + j), (g * n + j, (g + 1) * n + i, (g + 1) * n + j))]
+    F.add(V, T_ + [t[::-1] for t in T_], col, 'clay', jit=.02)
