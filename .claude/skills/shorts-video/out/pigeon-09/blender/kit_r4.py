@@ -72,7 +72,10 @@ def smirk(F, HM, u, col='#3a2c34'):
     """dirty smile: the corners of his beak run up into the cheeks, u 0..1"""
     if u < .03: return
     for s, k in ((1, 1.0), (-1, .75)):
-        P = [(1.06, .27 * s, -.17), (.98, .36 * s, -.19 + .05 * u * k), (.90, (.36 + .10 * u) * s, -.17 + .15 * u * k), (.86, (.38 + .13 * u) * s, -.12 + .26 * u * k)]; P = [on_head(p, .012)[0] for p in P]; F.tube(P, (.035, .045, .04, .012), col, 6, M=HM, lump=0, mat='skin'); c, n = on_head((.80, .56 * s, -.10 + .22 * u * k), .0); F.blob(c, (.13 * u, .15 * u, .10 * u), '#8a93b8', 2, .02, HM, mat='wet')
+        P = [(1.25, .17 * s, -.17), (1.12, .30 * s, -.19 + .02 * u * k), (1.0, (.38 + .08 * u) * s, -.17 + .12 * u * k), (.95, (.42 + .10 * u) * s, -.13 + .20 * u * k)]; P = [on_head(p, .03)[0] for p in P]; F.tube(P, (.03, .05, .045, .012), col, 7, M=HM, lump=0, mat='skin')
 def slab(F, M, w=5.2, l=5.2, h=1.5, col='#ffe04a', seed=2):
     """slice of butter with soft corners, lies in the xy plane of M"""
     V, T_ = ico(4); q = lambda a: np.sign(a) * np.abs(a) ** .32; F.add(np.stack([q(V[:, 0]) * w / 2, q(V[:, 1]) * l / 2, q(V[:, 2]) * h / 2], 1) * (1 + .03 * noise(V, 3, seed))[:, None], T_, col, 'wet', M)
+def bow_at(F, m, col='#e3172e'):
+    """the date bow tie on any matrix (x = front), body cm"""
+    [F.tube([(0, 1.0 * s, 0), (.6, 6.0 * s, .3), (.4, 10.4 * s, .3)], (2.2, 4.6, 5.6), col, 8, .42, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; F.blob((1.0, 0, 0), (2.4, 2.5, 3.0), mix(col, '#000000', .22), 2, .03, m)
