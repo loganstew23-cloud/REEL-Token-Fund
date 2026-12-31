@@ -39,9 +39,9 @@ def walnut(F, M=None, k=1.0, seed=1):
         w = 1 - .042 * g + .075 * sm_ - .03 * np.exp(-((y - .13) / .05) ** 2) + .13 * np.clip(v[:, 2], 0, 1) ** 14; c = lerp(tone('#d0995c', '#7a4a20', .95 * np.clip(g, 0, 1)), L('#e2b478'), .7 * sm_); _HC[key] = (v * w[:, None] * (5.2, 4.8, 5.4), t, c * (1 + .10 * noise(v, 3, 8))[:, None])
     v, t, c = _HC[key]; F.add(v, t, c, 'skin', seg(M) @ Sc(k))
 # ------------------------------------------------------------------ the bird
-def eyes(F, HM, pup=.6, gaze=(0, 0), only=None, iris='#ff7a12', k=1.0):
-    """bigger pupils: a new eyeball just over the old one; k > 1 = the eyes pop out"""
-    for s in ((1, -1) if only is None else (only,)): F.eyeball((.50 + .10 * (k - 1), s * (.60 + .16 * (k - 1)), .16 + .10 * (k - 1)), .3445 * k, (.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1]), iris, HM, ir=.80, pr=pup, white='#f3e6d8')
+def eyes(F, HM, pup=.6, gaze=(0, 0), only=None, iris='#ff7a12', k=1.0, r=.3445):
+    """bigger pupils: a new eyeball just over the old one; k > 1 = the eyes pop out; r .357 when the gaze is not the same as in hero()"""
+    for s in ((1, -1) if only is None else (only,)): F.eyeball((.50 + .10 * (k - 1), s * (.60 + .16 * (k - 1)), .16 + .10 * (k - 1)), r * k, (.62 + .1 * gaze[0] * s, s * .80 + .28 * gaze[0], .30 * gaze[1]), iris, HM, ir=.80, pr=pup, white='#f3e6d8')
 def unwing(F, i0, i, legs=True):
     """takes folded wing i (0 = his left, 1 = right) away again; i0 = len(F.P) before pigeon()"""
     a = i0 + (10 if legs else 0) + 7 + 4 * i
