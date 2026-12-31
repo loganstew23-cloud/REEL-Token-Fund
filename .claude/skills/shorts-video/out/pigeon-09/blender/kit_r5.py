@@ -84,3 +84,51 @@ def welled(F, HM, k, roll=(0, 0), r=.13):
     for i, sg in enumerate((1, -1)):
         if k < .05: continue
         u = roll[i]; F.blob((.93 - .02 * u, sg * (.60 + .10 * u), -.20 - .62 * u), (r * .8 * k, r * (1.25 - .35 * min(1, u * 4)) * k, r * (1 + .5 * min(1, u * 4)) * k), '#bfeaff', 3, .02, HM, seed=i, mat='wet'); F.blob((1.00 - .02 * u, sg * (.60 + .10 * u) - .05, -.15 - .62 * u), (.02 * k, .035 * k, .045 * k), '#ffffff', 2, 0, HM, mat='wet')
+import clay as _clay, claybody as _cb
+_clay.WHO['waiter'] = dict(_clay.WHO['cop'], skin='#d9a27e', hair='#1c1413', brow='#1c1413', beard='mous', nose=1.22, lips=.9, iris='#5a4630', w=.96, fat=.1, jaw=1.0); _cb.WEAR['waiter'] = dict(top='#1d1d26', st='#ffffff', pant='#1d1d26', shoe='#17171c', fat=-1)
+def livery(F, o):
+    """the waiter's white shirt front, black bow tie, long waxed moustache tips (o = what person() returned)"""
+    suit(F, o['torso'], fork=0, shirt='#fbf8f2', tie='#fbf8f2', lapel='#34343f'); m = o['torso'] @ Tr(14.6, 0, 43.5) @ Ry(-20); [F.tube([(0, 1.0 * s, 0), (.5, 5.2 * s, .3), (.4, 8.4 * s, .3)], (1.8, 3.6, 4.4), '#101015', 8, .45, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; F.blob((1.0, 0, 0), (2.0, 2.0, 2.4), '#2a2a33', 2, .03, m)
+    for s in (1, -1): F.tube([(11.2, .7 * s, -5.3), (11.1, 2.4 * s, -5.55), (10.0, 4.4 * s, -5.3), (9.3, 6.0 * s, -4.2), (9.5, 6.5 * s, -3.2)], (.55, .80, .55, .32, .10), '#1c1413', 8, M=o['head'], lump=.05, seed=2, mat='clay')
+def fallb(u, h, e=.42, g=9.8):
+    """height over the floor of a thing that falls from h at u = 0 and bounces; (z, bounces so far as a smooth 0..1 rest)"""
+    if u <= 0: return h, 0
+    T = math.sqrt(2 * h / g)
+    if u < T: return h - .5 * g * u * u, 0
+    v = g * T * e; u -= T
+    for n in range(5):
+        d = 2 * v / g
+        if u < d: return v * u - .5 * g * u * u, (n + u / d) / 3
+        u -= d; v *= e
+    return 0, 2
+def spaghetti(F, p, t, n=7, l=13, seed=1, amp=1.0):
+    """noodles that hang from p (cm) and swing"""
+    q = np.random.RandomState(seed); p = A3(p)
+    for i in range(n): a = q.uniform(0, 6.28); r = q.uniform(.4, 1.8); L_ = l * q.uniform(.55, 1.15); f = lambda u: p + [r * math.cos(a) + amp * (2.2 * u * u * math.sin(6.5 * t + i * .5 + 1.5 * u)), r * math.sin(a) + amp * 2.6 * u * u * math.sin(5.2 * t + i * .7 + 1.2 * u), -L_ * u]; F.tube([f(u) for u in (0, .3, .6, .85, 1)], .52, ('#f6d98a', '#f0c868')[i % 2], 6, lump=.02, seed=i, mat='horn')
+def bare(F, r=54, h=78):
+    """the same round table without its cloth: wood top, one leg"""
+    F.tube([(0, 0, h - 4), (0, 0, h)], r, '#8a5a34', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(0, 0, h - .1), (0, 0, h + .02)], (r - 5, r - 5), '#9c6a40', 40, lump=0, ends=False, side=(1, 0, 0)); F.tube([(r * math.cos(a), r * math.sin(a), h - 2) for a in np.linspace(math.pi, 3 * math.pi, 41)], 1.9, '#6e4526', 7, lump=0, ends=False, side=(0, 0, 1))
+    F.tube([(0, 0, 3), (0, 0, 20), (0, 0, 50), (0, 0, h - 3)], (7, 4.5, 5.5, 12), '#5a3620', 12, lump=.02, ends=False); [F.tube([(0, 0, 12), (18 * math.cos(a), 18 * math.sin(a), 6), (32 * math.cos(a), 32 * math.sin(a), 2)], (5, 4, 3), '#5a3620', 8, lump=.03, seed=i) for i, a in enumerate((.5, 2.07, 3.64, 5.21))]
+def fountain(F, HM, t, n=17, k=1.0, v=1.0, out=1.0):
+    """cartoon fountains of tears out of both eyes of the hawk (cm); loose, two arcs a side"""
+    for i, sg in enumerate((1, -1)):
+        R = HM[:3, :3] / np.linalg.norm(HM[:3, 0]); p0 = ap(HM, (.86, sg * .74, .06))
+        for a in range(2):
+            q = np.random.RandomState(3 + a + 10 * i); d = R @ A3((.35 + .3 * a, sg * (.95 - .35 * a) * out, 0)); f = lambda u: p0 + d * (78 * u * v) + A3((0, 0, (150 - 25 * a) * u * v - 270 * u * u))
+            F.tube([f(u) + [0, 0, .5 * math.sin(30 * t + 20 * u)] for u in np.linspace(0, .20, 6)], (1.5, 1.9, 1.9, 1.7, 1.4, .6), '#9fdcff', 8, lump=.10, seed=int(t * 24) % 7, mat='wet')
+            for j in range(n):
+                u = (t * q.uniform(1.25, 1.6) + q.rand()) % 1 * .78; s_ = q.uniform(.8, 1.9) * k * min(1, u * 9); p = f(u) + q.normal(0, 1, 3) * (2 + 9 * u); vv = unit(d * 78 * v + A3((0, 0, (150 - 25 * a) * v - 540 * u))); F.tube([p - vv * 1.3 * s_, p, p + vv * 1.1 * s_], (.25 * s_, .85 * s_, .7 * s_), ('#9fdcff', '#c4ecff')[j % 2], 6, lump=.03, seed=j, mat='wet')
+def sheet(F, P, w, amp=3.0, folds=5, n=26, m=17, col='#ffffff', side=None, t=0, over=None):
+    """long cloth through the points P (m, world): w = widths in m at the points, folds run along it. over = (x, y, r, z) in m: stays on top of that round table"""
+    P = np.array(P, float) * 100; w = np.array(w, float) * 100; x = np.linspace(0, 1, len(P)); u = np.linspace(0, 1, n); C = np.stack([np.interp(u, x, P[:, i]) for i in range(3)], 1)
+    for _ in range(3): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
+    W_ = np.interp(u, x, w); V = []
+    for i in range(n):
+        d = unit(C[min(i + 1, n - 1)] - C[max(i - 1, 0)]); s_ = unit(np.cross(d, (0, 0, 1)) + 1e-6) if side is None else unit(side); up = unit(np.cross(s_, d))
+        for j in range(m): v = 2 * j / (m - 1) - 1; V.append(C[i] + s_ * v * W_[i] / 2 + up * amp * math.sin(folds * v * 3 + 2.2 * u[i] * 3 + 5 * t) * (.4 + .6 * abs(math.sin(3 * u[i] + 1))) + up * amp * .5 * math.sin(9 * u[i] - 11 * t))
+    V = np.array(V)
+    if over: r = np.hypot(V[:, 0] - over[0] * 100, V[:, 1] - over[1] * 100); z0 = over[3] * 100 + .5 + .5 * (1 + np.sin(V[:, 1] * .31 + V[:, 0] * .17)); q_ = np.clip((over[2] * 100 + 14 - r) / 12, 0, 1); V[:, 2] = np.maximum(V[:, 2], z0 * (r < over[2] * 100 + 3)) * (1 - q_) + z0 * q_
+    F.add(V, [q for i in range(n - 1) for j in range(m - 1) for a in [i * m + j] for q in ((a, a + m, a + 1), (a + 1, a + m, a + m + 1))], col, 'clay', jit=.02)
+def shield(hip, lean, twist, roll, head, sob=0, off=(3.5, 1.5, 0)):
+    """hands= for the hawk (s any) so that both wing tips cover her eyes: the same maths as hawk()"""
+    B = Tr(*hip) @ Rz(twist) @ Rx(roll) @ Ry(lean); hc = ap(B, (9, 0, 97)); H = Tr(*hc) @ Rz(twist + head[0]) @ Ry(head[1]) @ Sc(22); return tuple(tuple(ap(H, (1.02 + off[0] / 22, sg * (.56 + off[1] / 22), .06 + .05 * sob * sg))) for sg in (1, -1))
