@@ -73,3 +73,7 @@ def rosebeak(F, HM, k=1.0):
     """a red rose across his beak (HM = o['head'])"""
     F.tube([(1.42, -.95, -.22), (1.46, -.3, -.12), (1.46, .4, -.13), (1.42, .95, -.02)], (.05, .06, .06, .06), '#2f8a3a', 7, M=HM, lump=.04); c = A3((1.42, 1.16, .02)); [F.blob(c + k * A3((.12 * math.cos(a), .12 * math.sin(a), .16 * math.sin(a))), (.24 * k, .24 * k, .22 * k), RED if j % 2 else '#ff4f63', 2, .07, HM, seed=j) for j, a in enumerate(np.linspace(0, 2 * math.pi, 7)[:-1])]; F.blob(c + (.08 * k, .06 * k, .10 * k), (.17 * k,) * 3, '#a80f22', 2, .06, HM)
     [F.tube([(1.44, y, -.13), (1.48, y - .16, .10 * s - .12), (1.46, y - .36, .16 * s - .10)], (.03, .12, .01), '#3fae4a', 6, .3, HM, side=(1, 0, 0), lump=.03) for y, s in ((-.55, 1), (-.7, -1))]
+def leg_to(F, h, f, l=15, M=None, pole=(-1, 0, 0), toes=0, seed=0):
+    """one pigeon leg (units of s=.5) from hip h to sole f; l = length of each half, toes = deg the foot points up"""
+    K = Sc(.5) if M is None else M @ Sc(.5); h, f = A3(h), A3(f); k, f2 = ik(h, f + [0, 0, 2.0], l, l, pole); F.tube([h, k, f2], (4.0, 2.6, 2.3), '#e8697a', 7, M=K, seed=seed); m = K @ Tr(*f2) @ Ry(-toes)
+    for a, L_ in ((-32, 12), (0, 14), (32, 12), (180, 7)): a = math.radians(a); F.tube([(0, 0, 0), (math.cos(a) * L_ * .6, math.sin(a) * L_ * .6, -.1), (math.cos(a) * L_, math.sin(a) * L_, -.8)], (2.0, 1.7, 1.0), '#e8697a', 6, M=m, seed=seed, lump=.08)
