@@ -100,3 +100,30 @@ def soupcup(F, t, M=None, k=1.0):
 def pizzabox(F, M=None, k=1.0):
     """closed pizza box standing on its edge: 34 wide (y) and high (z), 5 thick, front +x, foot at z 0; cheese runs out of the slit"""
     m = seg(M) @ Sc(k); bx(F, (-1.4, 0, 17), (2.4, 34, 34), '#f3e6cf', m, seed=1); bx(F, (1.4, 0, 17), (2.6, 34.6, 34.6), '#fff6e6', m, seed=2); icon(F, m @ Tr(3.0, 0, 17), 9); [F.tube([(2.9, 14 * q, 3), (2.9, 14 * q, 31)], .7, RED, 5, .4, m, side=(1, 0, 0), lump=0) for q in (1, -1)]
+def tablelight(e=55, at=(0, 2.2, .8), frm=(.35, 1.5, 3.0), size=22, col=(1, .84, .60)):
+    """one warm lamp over the table (call it through props= of run, it stays for the whole shot)"""
+    from mathutils import Vector
+    l = bpy.data.lights.new('lamp', 'SPOT'); l.energy = e; l.spot_size = math.radians(size); l.spot_blend = .7; l.shadow_soft_size = .10; l.color = col; o = bpy.data.objects.new('lamp', l); bpy.context.scene.collection.objects.link(o); o.location = frm; o.rotation_euler = (Vector(at) - Vector(frm)).to_track_quat('-Z', 'Y').to_euler()
+def cloche9(F, k=1.0, M=None):
+    """polished silver cloche: mirrors the room, dark inside"""
+    m = seg(M) @ Sc(k); a = np.linspace(0, math.pi / 2, 15); n = 48
+    for r_, c, flip in ((17, '#aab2be', 0), (16.6, '#6a6f7a', 1)):
+        V = [(r_ * math.cos(b) ** .8 * math.cos(q), r_ * math.cos(b) ** .8 * math.sin(q), 16 * r_ / 17 * math.sin(b)) for b in a[:-1] for q in np.linspace(0, 2 * math.pi, n + 1)[:-1]] + [(0, 0, 16 * r_ / 17)]; T_ = []
+        for g in range(len(a) - 2):
+            for i in range(n): j = (i + 1) % n; T_ += [(g * n + i, g * n + j, (g + 1) * n + i), (g * n + j, (g + 1) * n + j, (g + 1) * n + i)]
+        g = (len(a) - 2) * n; T_ += [(g + i, g + (i + 1) % n, len(V) - 1) for i in range(n)]; F.add(V, T_ if not flip else [t[::-1] for t in T_], c, 'wet', m)
+    F.tube([(17 * math.cos(q), 17 * math.sin(q), .3) for q in np.linspace(0, 2 * math.pi, 49)], .8, GOLD, 8, M=m, lump=0, ends=False, side=(0, 0, 1), mat='horn'); F.tube([(0, 0, 15.6), (0, 0, 17)], 1.0, GOLD, 10, M=m, lump=0, mat='horn'); F.blob((0, 0, 18), (2.2, 2.2, 2.0), GOLD, 3, 0, m, mat='horn')
+def special(kind):
+    """'mist' = soft see-through steam (thin at the edge), 'metal' = polished silver; both keep the vertex colour"""
+    m = bpy.data.materials.get('r3_' + kind)
+    if m: return m
+    m = bpy.data.materials.new('r3_' + kind); m.use_fake_user = True; m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; p = N['Principled BSDF']; a = N.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; K.new(a.outputs[0], p.inputs['Base Color'])
+    if kind == 'metal': p.inputs['Metallic'].default_value = 1; p.inputs['Roughness'].default_value = .16
+    else:
+        p.inputs['Roughness'].default_value = 1; p.inputs['Specular IOR Level'].default_value = 0; w = N.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .5; q = N.new('ShaderNodeMath'); q.operation = 'SUBTRACT'; q.inputs[0].default_value = 1; K.new(w.outputs['Facing'], q.inputs[1]); r = N.new('ShaderNodeMath'); r.operation = 'POWER'; r.inputs[1].default_value = 2.2; K.new(q.outputs[0], r.inputs[0]); u = N.new('ShaderNodeMath'); u.operation = 'MULTIPLY'; u.inputs[1].default_value = .42; K.new(r.outputs[0], u.inputs[0]); K.new(u.outputs[0], p.inputs['Alpha'])
+    return m
+def putas(kind, src, name, f, *a, **k):
+    """put(), but every part made with material src ('hair', 'wet', ...) gets special(kind)"""
+    F = Fig(); f(F)
+    if not F.P: return
+    x, y, z, yaw = (list(a) + [0] * 4)[:4]; o = F.build(name, (x, y, z), .01, yaw); o.data.materials[[m.name for m in o.data.materials].index('clay_' + src)] = special(kind); return o
