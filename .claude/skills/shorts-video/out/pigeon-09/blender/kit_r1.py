@@ -147,11 +147,11 @@ def boardhawk(F, sag=0, look=0):
 import clay as _C
 _mat0 = _C.material
 def _mat(kind):
-    """mat='water' = clear water, for add / tube / blob"""
+    """mat='water' = pale clear water, for add / tube / blob"""
     if kind != 'water': return _mat0(kind)
     m = bpy.data.materials.get('clay_water')
     if m: return m
-    m = bpy.data.materials.new('clay_water'); m.use_fake_user = True; m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.90, .96, 1, 1); p.inputs['Roughness'].default_value = .03; p.inputs['IOR'].default_value = 1.33; p.inputs['Transmission Weight'].default_value = 1; p.inputs['Specular IOR Level'].default_value = .8; return m
+    m = bpy.data.materials.new('clay_water'); m.use_fake_user = True; m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.80, .92, 1, 1); p.inputs['Emission Color'].default_value = (.45, .70, 1, 1); p.inputs['Emission Strength'].default_value = .10; p.inputs['Roughness'].default_value = .03; p.inputs['IOR'].default_value = 1.33; p.inputs['Transmission Weight'].default_value = .92; p.inputs['Specular IOR Level'].default_value = .8; return m
 if 'water' not in _C.MATS: _C.MATS.append('water'); _C.material = _mat
 def remat(F, i0, mat='water'):
     for j in range(i0, len(F.P)): v, tt, c, m, rest = F.P[j]; F.P[j] = (v, tt, c, _C.MATS.index(mat), rest)

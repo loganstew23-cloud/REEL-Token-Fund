@@ -79,3 +79,52 @@ def slab(F, M, w=5.2, l=5.2, h=1.5, col='#ffe04a', seed=2):
 def bow_at(F, m, col='#e3172e'):
     """the date bow tie on any matrix (x = front), body cm"""
     [F.tube([(0, 1.0 * s, 0), (.6, 6.0 * s, .3), (.4, 10.4 * s, .3)], (2.2, 4.6, 5.6), col, 8, .42, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; F.blob((1.0, 0, 0), (2.4, 2.5, 3.0), mix(col, '#000000', .22), 2, .03, m)
+def lemon(F, M, r=5.5, tilt=0):
+    """lemon slice, flat, faces +z of M (cm)"""
+    m = M @ Ry(-90); F.tube([(-.6, 0, 0), (.6, 0, 0)], r, '#ffd21e', 22, M=m, lump=0, ends=False, mat='horn'); F.tube([(.5, 0, 0), (.8, 0, 0)], r * .90, '#fff6d8', 22, M=m, lump=0, ends=False)
+    for i in range(8): a = i * math.pi / 4 + .2; b = lambda q, x: (1.05, r * q * math.cos(a + x), r * q * math.sin(a + x)); F.add([b(.10, 0), b(.74, -.30), b(.80, 0), b(.74, .30)], [(0, 1, 2), (0, 2, 3)], '#ffe75a', 'wet', m)
+def sprig(F, M, l=13, seed=1, col=('#2f7a34', '#4c9c3e')):
+    """twig of herbs along +x"""
+    q = np.random.RandomState(seed); P = [(0, 0, 0), (l * .5, .8, 1.0), (l, -.6, 1.8)]; F.tube(P, (.4, .3, .15), '#5a7a34', 5, M=M, lump=0)
+    for i in range(16): u = (i + 1) / 16; c = A3((l * u, .8 * math.sin(3 * u), 1.8 * u)); s = (-1) ** i; d = unit(A3((.5, s, q.uniform(-.2, .7)))); F.tube([c, c + d * 1.5, c + d * (2.8 - 1.2 * u)], (.35, .75, .1), col[i % 2], 5, .35, M, seed=i, side=(0, 0, 1), lump=.05)
+def tomato(F, p, r=2.6, spin=0, M=None):
+    m = (np.eye(4) if M is None else M) @ Tr(*p) @ Rx(spin); F.blob((0, 0, 0), (r, r, r * .94), '#e8261c', 3, .01, m, mat='wet'); [F.tube([(0, 0, r * .9), (.5 * r * math.cos(a), .5 * r * math.sin(a), r * .96), (.8 * r * math.cos(a), .8 * r * math.sin(a), r * .75)], (.25, .4, .06), '#3f9a38', 5, .4, m, side=(0, 0, 1), lump=0) for a in np.linspace(0, 6.28, 6)[:-1]]
+def cucumber(F, M, r=3.6): F.tube([(0, 0, -.35), (0, 0, .35)], r, '#2f7a34', 16, M=M, lump=.01, ends=False, mat='horn', side=(1, 0, 0)); F.tube([(0, 0, .3), (0, 0, .5)], r * .9, '#d8efa6', 16, M=M, lump=0, ends=False, mat='wet', side=(1, 0, 0)); [F.blob((r * .5 * math.cos(a), r * .5 * math.sin(a), .52), (.55, .22, .08), '#f3f6cf', 1, 0, M @ Rz(math.degrees(a)) @ Tr(0, 0, 0) if 0 else M, mat='wet') for a in np.linspace(0, 6.28, 8)[:-1]]
+def platter(t, x, y, z=TOP, r=27, seed=2, roll_=None):
+    """the big white plate with him as the dish: ring of lettuce, cucumber, tomatoes, herbs, sauce dots. roll_ = angle where one tomato has rolled to"""
+    def f(F):
+        dish(F, (0, 0, 0), r); M = F.M; F.M = M @ Tr(0, 0, 1.0); lettuce(F, r * .74, 13, seed); F.M = M
+        for i, a in enumerate((48, 74, 118, 155, 205, 250, 288, 313)): a = math.radians(a); rr = r * .72; cucumber(F, Tr(rr * math.cos(a), rr * math.sin(a), 6.2) @ Rz(math.degrees(a)) @ Ry(24 + 8 * (i % 3)))
+        for i, a in enumerate((2, 96, 176, 268)): a = math.radians(a); tomato(F, (r * .78 * math.cos(a), r * .78 * math.sin(a), 6.6), 2.7)
+        for i, a in enumerate((45, 140, 225, 312)): a_ = math.radians(a); sprig(F, Tr(r * .5 * math.cos(a_), r * .5 * math.sin(a_), 7.0) @ Rz(a + 25), 13, i)
+        q = np.random.RandomState(4)
+        for i in range(15): a = 2 * math.pi * (i + .5 * q.rand()) / 15; k = q.uniform(.5, 1.1); F.blob((r * .92 * math.cos(a), r * .92 * math.sin(a), 2.9), (k, k, .35), '#8a1a10', 2, .03, mat='wet')
+    put('platter', f, x, y, z)
+def pizza(F, M, r=5):
+    """round pizza, flat, faces +x"""
+    F.blob((0, 0, 0), (.9, r, r), '#d58a3c', 3, .03, M, mat='horn'); F.blob((.35, 0, 0), (.75, r * .86, r * .86), '#ffcf4a', 3, .03, M, mat='horn', seed=3); q = np.random.RandomState(3)
+    for y, z in ((.05, .5), (-.5, .22), (.48, .1), (-.15, -.1), (.3, -.5), (-.42, -.42)): F.blob((1.05, y * r, z * r), (.22, r * .17, r * .17), '#d2281e', 2, .04, M, mat='horn')
+    for i in range(9): a, k = q.uniform(0, 6.28), r * .72 * math.sqrt(q.rand()); F.blob((1.12, k * math.cos(a), k * math.sin(a)), (.15, .38, .22), '#3f8a34', 1, .1, M, seed=i)
+def burger(F, M, r=5):
+    """burger from the side, faces +x"""
+    s = lambda z, h, k, c, sd=1: F.blob((0, 0, z), (1.6, r * k, h), c, 3, .03, M, seed=sd, mat='horn'); s(-2.5, 1.2, .98, '#d9923e'); s(-1.1, 1.0, 1.04, '#5a2f1c', 2); F.blob((.2, 0, -.2), (1.7, r * 1.10, .5), '#ffc52e', 3, .04, M, mat='horn'); [F.blob((1.0, y * r, .35 + .25 * (i % 2)), (1.0, r * .22, .55), '#5fbf3a', 2, .10, M, seed=i) for i, y in enumerate(np.linspace(-.95, .95, 7))]; F.blob((.3, 0, .95), (1.6, r * .96, .55), '#e0342e', 3, .02, M, mat='horn'); F.blob((0, 0, 1.4), (1.8, r, 3.1), lambda v: tone('#c9782c', '#eba94e', v[:, 2] * 1.2), 3, .02, M, mat='horn'); q = np.random.RandomState(2)
+    for i in range(13): y, z = q.uniform(-.75, .75), q.uniform(.35, .85); (y * y + z * z < .85) and F.blob((1.8 * math.sqrt(max(0, 1 - y * y - z * z)), y * r, 1.4 + 3.1 * z), (.14, .20, .30), '#fff3d0', 1, 0, M, seed=i)
+def app_phone(F, t, pop=0, blinkk=0, w=25, h=47):
+    """the phone in her wing, big: middle at 0, screen +x. Column of three cards: pizza, HIS cardboard hawk picture, burger; the fork-and-knife badge on top, pop 0..1 = it jumps out of the screen, huge"""
+    bx(F, (0, 0, 0), (2.0, w, h), INK, mat='horn'); F.tube([(-1.02, 0, 0), (-1.1, 0, 0)], .1, INK, 5); bx(F, (.95, 0, 0), (.5, w - 1.8, h - 1.8), '#ffd9c2', mat='horn'); bx(F, (1.1, 0, h / 2 - 5.6), (.5, w - 1.9, 9.4), mix(APP, '#ffffff', .85 * blinkk), mat='horn')
+    zs, hs = (8.4, -4.6, -17.6), (9.2, 15.4, 9.0)
+    for i, (z, k) in enumerate(zip(zs, hs)): bx(F, (1.25, 0, z), (.45, w - 3.4, k), ('#ffffff', '#fff0a8', '#ffffff')[i], mat='horn')
+    pizza(F, Tr(1.6, 3.6, zs[0]) @ Rx(10 * t), 4.3); burger(F, Tr(1.6, 2.4, zs[2] - .3), 4.2)
+    for i in (0, 2): [F.tube([(1.55, -4.0, zs[i] + dz), (1.55, -4.0 - l, zs[i] + dz)], .55, '#c9ced8', 6, .5, side=(1, 0, 0), lump=0) for dz, l in ((1.8, 5.4), (-.2, 4.0))]
+    M = F.M; from kit_r1 import boardhawk; F.M = M @ Tr(1.85, 0, zs[1] - 7.2) @ Sc(.112); boardhawk(F); F.M = M @ Tr(1.55, 0, zs[1] - 7.2 + 80 * .112) @ Sc((.35, 1, 1)); pigeon_head(F, Tr(.2, 0, -.05) @ Sc(1.22), lid=.36, st=.09); F.M = M      # his own small serious face in the hole
+    r = 3.5 * (1 + .10 * blinkk) + 5.0 * pop; icon(F, Tr(1.9 + 3.5 * pop, 0, h / 2 - 5.6 + 1.5 * pop), r, RED)
+def grip_edge(F, y=12.5, z=0, n=4, col=('#4f2f1c', '#8a5530')):
+    """her feather fingers round the right edge (+y) of the phone, seen on its front"""
+    for j in range(n): zz = z + 3.6 * (n / 2 - .5 - j); F.tube([(-5, y + 1.5, zz - 1.5), (-1.0, y + 2.4, zz - .4), (2.3, y + .6, zz + .2), (2.9, y - 4.6 + .7 * abs(j - 1.3), zz + 1.0)], (2.2, 2.3, 2.0, .9), col[j % 2], 8, .7, seed=j, side=(1, 0, 0), lump=.04)
+def bristle(F, o, u, puff=1.0, seed=2):
+    """all his feathers stand on end, u 0..1.2: head and neck (long quills) and body"""
+    if u < .03: return
+    r = clay._SEED[('p', 'fe')] if ('p', 'fe') in clay._SEED else None
+    if r is not None:
+        q = np.random.RandomState(seed); r = r[q.permutation(len(r))]; r = r[(r[:, 0] < .52) & (r[:, 2] > -1.45)][:1500]; g = grad(_pf(), r, .02); g[:, 2] += .15; w = ss(-.35, -1.15, r[:, 2]); c = lerp(lerp(np.tile(L('#6f80b0'), (len(r), 1)), L('#4c5a88'), q.rand(len(r))), L('#27b08c'), w); F.strands(r - g * .05, g, (.34 + .22 * ss(.5, -.6, r[:, 0])) * u, .15, c, o['head'], bend=(-.18, 0, .05), jit=.16, seg=2, seed=seed, cj=.2)
+    q = np.random.RandomState(seed + 1); v = q.normal(0, 1, (520, 3)); v /= np.linalg.norm(v, axis=1, keepdims=True); p = v * (31, 18.5 * puff, 20 * puff); n = v / (31, 18.5 * puff, 20 * puff); n /= np.linalg.norm(n, axis=1, keepdims=True); F.strands(p, n, 10.5 * u, 4.6, lerp(np.tile(L('#9aa5c0'), (520, 1)), L('#78849f'), q.rand(520)), o['body'], bend=(-.2, 0, -.1), jit=.16, seg=2, seed=seed, cj=.12)
