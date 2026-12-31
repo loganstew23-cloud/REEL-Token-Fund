@@ -37,11 +37,11 @@ def kitchen(t, y=3.75, wall='#d9a24a', stripe='#c98c36', sx=-.62, sz=0):
 def aimhead(f, up):
     """(yaw, pitch, roll) for head= so the face looks along f with the crown towards up (body space)"""
     f = unit(f); l = unit(np.cross(up, f)); u = np.cross(f, l); return tuple(math.degrees(v) for v in (math.atan2(f[1], f[0]), math.asin(-max(-1, min(1, f[2]))), math.atan2(l[2], u[2])))
-def wing_to(F, B, q, tip, pole=(-.3, 0, -1), back=(-1, 0, -.1), seed=4, k=1.0):
+def wing_to(F, B, q, tip, pole=(-.3, 0, -1), back=(-1, 0, -.1), seed=4, k=1.0, spread=1.0):
     """one open wing of the pigeon whose tip reaches `tip` (body units, B = o['body']). q = 1 left, -1 right, pole = where the elbow goes, back = where the long feathers hang"""
     d, d2 = '#5d6884', '#454e68'; r0 = A3((9, 14 * q, 8)); r1, r2 = ik(r0, tip, 30, 34, (pole[0], pole[1] * q, pole[2])); F.tube([r0, r1, r2], (6.5, 5.5, 3), d, 8, .8, B, seed=seed); bk = A3((back[0], back[1] * q, back[2]))
     for j in range(11):
-        u = j / 10; b_ = r0 + (r1 - r0) * min(1, u * 2) if u < .5 else r1 + (r2 - r1) * (u * 2 - 1); an = math.radians(178 - 66 * u ** 1.6); l = (25 + 6 * u) * k; out = unit(r2 - r1 if u > .5 else r1 - r0); b2 = unit(bk - out * (bk @ out)); e = b_ + l * (b2 * abs(math.cos(an)) + out * abs(math.sin(an)))
+        u = j / 10; b_ = r0 + (r1 - r0) * min(1, u * 2) if u < .5 else r1 + (r2 - r1) * (u * 2 - 1); an = math.radians(178 - 66 * spread * u ** 1.6); l = (25 + 6 * u) * k; out = unit(r2 - r1 if u > .5 else r1 - r0); b2 = unit(bk - out * (bk @ out)); e = b_ + l * (b2 * abs(math.cos(an)) + out * abs(math.sin(an)))
         F.tube([b_, (b_ + e) / 2 + [0, 0, .8], e], (4.4, 5.2, 2.2), (d2, d, mix(d, '#ffffff', .15))[j % 3], 7, .34, B, seed=j, side=np.cross(out, b2))
     return r2
 def armhero(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, tie=1, folded=(0, 0), **k):
@@ -63,3 +63,13 @@ def face_m(p, x, z=(0, 0, 1)):
 def tie_at(F, M, col=RED, spin=0):
     """his bow tie anywhere: M = middle, x = to the front (units of M)"""
     m = M @ Rx(spin); [F.tube([(0, 1.0 * s, 0), (.6, 6.0 * s, .3), (.4, 10.4 * s, .3)], (2.2, 4.6, 5.6), col, 8, .42, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; F.blob((1.0, 0, 0), (2.4, 2.5, 3.0), mix(col, '#000000', .22), 2, .03, m)
+def armkev(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, helm=1, folded=(0, 0), spread=1.0, **k):
+    """Kevin (closed helmet) whose wings reach for points (body units), like armhero"""
+    i0 = len(F.P); o = pigeon(F, .5, **(dict(chain=True, puff=1.12, lid=.5) | k | dict(wings=None))); a = i0 + (10 if k.get('legs', True) else 0) + 7; keep = []
+    for i in range(2):
+        if folded[i]: keep += F.P[a + 4 * i:a + 4 * i + 4]
+    F.P[a:a + 8] = keep; o['tips'] = [None if folded[i] else wing_to(F, o['body'], 1 - 2 * i, tips[i], poles[i], backs[i], spread=spread) for i in range(2)]; dye(F, i0, KEVIN); helm and helmet(F, o['head']); return o
+def rosebeak(F, HM, k=1.0):
+    """a red rose across his beak (HM = o['head'])"""
+    F.tube([(1.42, -.95, -.22), (1.46, -.3, -.12), (1.46, .4, -.13), (1.42, .95, -.02)], (.05, .06, .06, .06), '#2f8a3a', 7, M=HM, lump=.04); c = A3((1.42, 1.16, .02)); [F.blob(c + k * A3((.12 * math.cos(a), .12 * math.sin(a), .16 * math.sin(a))), (.24 * k, .24 * k, .22 * k), RED if j % 2 else '#ff4f63', 2, .07, HM, seed=j) for j, a in enumerate(np.linspace(0, 2 * math.pi, 7)[:-1])]; F.blob(c + (.08 * k, .06 * k, .10 * k), (.17 * k,) * 3, '#a80f22', 2, .06, HM)
+    [F.tube([(1.44, y, -.13), (1.48, y - .16, .10 * s - .12), (1.46, y - .36, .16 * s - .10)], (.03, .12, .01), '#3fae4a', 6, .3, HM, side=(1, 0, 0), lump=.03) for y, s in ((-.55, 1), (-.7, -1))]
