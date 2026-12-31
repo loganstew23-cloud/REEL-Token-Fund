@@ -9,7 +9,7 @@ def bowl(F, t):
     for i in range(46): q = rnd(i + 200); a_ = 2.4 * i; r = 22 * math.sqrt((i + .5) / 46); peanut(F, Tr(r * math.cos(a_), r * math.sin(a_), 25.5 - .012 * r * r + 1.6 * abs(k) * q.rand()) @ Rz(q.uniform(0, 360)) @ Rx(q.uniform(60, 115)) @ Rz(q.uniform(0, 360)), .92 + .25 * q.rand(), i, ('#d9a45c', '#cf9650', '#e0b06a')[i % 3])
 def jump(t, d, h, l): u = (t - NUTS - d) / l; return h * hop(u) if u < 1 else .34 * h * hop((u - 1) / .55)
 def inside(F, t):
-    bx(F, (-17, 0, 40.4), (33, 91.4, 35), '#ffd9e6', seed=2); bx(F, (-16.4, 0, 58 - 1.4), (34, 91.6, 2.6), '#ffffff', seed=3)
+    bx(F, (-17.75, 0, 39.4), (34.5, 93, 33), '#ffd9e6', seed=2); bx(F, (-17.2, 0, 56.3), (35.6, 93, 3.2), '#ffffff', seed=3)
     _ = F.M; F.M = Tr(-15, 13, 57.6) @ Sc(1.05); bowl(F, t); F.M = _
     for s, h, d, l, w in ((1, 27, 0, .34, 300), (-1, 20, .06, .30, -250)):                      # THE two nuts
         z = jump(t, d, h, l); u = clamp((t - NUTS - d) / l); sq = -.16 * math.exp(-((t - NUTS - d + .04) / .035) ** 2) - .18 * math.exp(-((t - NUTS - d - l) / .03) ** 2)

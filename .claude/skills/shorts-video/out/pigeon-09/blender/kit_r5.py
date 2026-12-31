@@ -71,9 +71,11 @@ def cousin(F, M=None, w=36, h=42):
     for z in (-h / 2, h / 2): F.tube([(0, -w / 2, z), (0, w / 2, z)], 2.5, '#e8b030', 7, M=m, mat='horn', lump=.05, side=(1, 0, 0))
     q = np.random.RandomState(5)
     for i in range(16): F.blob((.4, q.uniform(-w / 2 + 3, w / 2 - 3), q.uniform(-2, h / 2 - 3)), (.25, 1.0, 1.0), (RED, '#ffd24a', '#5fbf34', '#ff4f9a', '#ffffff')[i % 5], 1, .1, m, seed=i)
-    o_ = F.M; F.M = o_ @ m @ Tr(1.2, 1.5, 0) @ Sc((.10, 1, 1)) @ Tr(-10, 0, -40) @ Rz(-8); S = .355
+    o_ = F.M; F.M = o_ @ m @ Tr(1.2, 1.5, 0) @ Sc((.10, 1, 1)) @ Tr(-10, 0, -41.2) @ Rz(-8); S = .315; i_ = len(F.P)
     o = hawk(F, S, hip=(0, 0, 50), gown=0, pearls=0, hoops=0, rose=0, legs=0, lash=0, st=.06, head=(-6, 4, 8), open=.75, lid=.02, brow=.8, pup=.42, hk=1.12, puff=.96)
-    HM = o['head'] @ Tr(-.05, 0, .82) @ Rx(-10); F.tube([(0, 0, 0), (0, 0, .5), (0, 0, 1.05), (0, 0, 1.6)], (.62, .43, .22, .03), lambda v: v, 12, M=HM) if False else [F.tube([(0, 0, z0), (0, 0, z1)], (r0, r1), c, 14, M=HM, lump=0, ends=False) for z0, z1, r0, r1, c in ((0, .4, .66, .50, '#ff4f9a'), (.4, .8, .50, .33, '#ffd24a'), (.8, 1.2, .33, .17, '#ff4f9a'), (1.2, 1.6, .17, .02, '#ffd24a'))]; F.blob((0, 0, 1.62), (.2, .2, .2), '#ffffff', 2, .1, HM)
+    HM = o['head'] @ Tr(-.05, 0, .82) @ Rx(-10); [F.tube([(0, 0, z0), (0, 0, z1)], (r0, r1), c, 14, M=HM, lump=0, ends=False) for z0, z1, r0, r1, c in ((0, .4, .66, .50, '#ff4f9a'), (.4, .8, .50, .33, '#ffd24a'), (.8, 1.2, .33, .17, '#ff4f9a'), (1.2, 1.6, .17, .02, '#ffd24a'))]; F.blob((0, 0, 1.62), (.2, .2, .2), '#ffffff', 2, .1, HM)
+    W_ = o_ @ m; WI = np.linalg.inv(W_)                                      # nothing of him leaves the picture
+    for j in range(i_, len(F.P)): v, *r_ = F.P[j]; v = ap(WI, v); v[:, 2] = np.clip(v[:, 2], -h / 2 + 1, h / 2 - 1.5); v[:, 1] = np.clip(v[:, 1], -w / 2 + 1, w / 2 - 1); F.P[j] = (ap(W_, v), *r_)
     F.M = o_ @ m @ Tr(1.6, 1.5, -h / 2 + 2.6) @ Sc((.14, 1, 1)); F.tube([(8, 0, 0), (8, 0, 6.5)], 9.5, '#fff3e0', 20, lump=0, ends=False); F.tube([(8, 0, 6.5), (8, 0, 10.5)], 6.5, '#ff9cc0', 20, lump=0, ends=False); F.tube([(8, 0, 4.4), (8, 0, 6.6)], 9.8, '#ff6fa8', 20, lump=0, ends=False)
     F.blob((8, 0, 6.6), (9.6, 9.6, .5), '#fff3e0', 2, 0); [F.tube([(12, y, 10.4), (12, y, 14)], .5, c, 6, lump=0) for y, c in ((-3.6, '#5fa8e8'), (0, '#ffd24a'), (3.6, '#5fbf34'))]; [F.tube([(12, y, 14.2), (12, y, 15), (12, y, 16.6)], (.4, .8, .1), '#ffb040', 6, lump=0, mat='glow') for y in (-3.6, 0, 3.6)]
     F.M = o_
@@ -81,4 +83,4 @@ def welled(F, HM, k, roll=(0, 0), r=.13):
     """hawk's wet eyes: a fat tear stands on each lower lid (k 0..1 = how full), roll 0..1 = how far it has run down the cheek (left, right)"""
     for i, sg in enumerate((1, -1)):
         if k < .05: continue
-        u = roll[i]; F.blob((.93 - .02 * u, sg * (.60 + .10 * u), -.20 - .62 * u), (r * .8 * k, r * (1.25 - .35 * min(1, u * 4)) * k, r * (1 + .5 * min(1, u * 4)) * k), '#a8e2ff', 3, .02, HM, seed=i, mat='wet')
+        u = roll[i]; F.blob((.93 - .02 * u, sg * (.60 + .10 * u), -.20 - .62 * u), (r * .8 * k, r * (1.25 - .35 * min(1, u * 4)) * k, r * (1 + .5 * min(1, u * 4)) * k), '#bfeaff', 3, .02, HM, seed=i, mat='wet'); F.blob((1.00 - .02 * u, sg * (.60 + .10 * u) - .05, -.15 - .62 * u), (.02 * k, .035 * k, .045 * k), '#ffffff', 2, 0, HM, mat='wet')
