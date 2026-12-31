@@ -1,3 +1,5 @@
+> **2026-12-31: Pigeon 09 "The Dating App" is delivered and merged (`V/out/pigeon-09/STATUS.md`). Nothing running.**
+
 > **2026-12-30: Pigeon 08 "God Quit" is delivered and merged (`V/out/pigeon-08/STATUS.md`). Nothing running.**
 
 > **2026-12-30: Pigeon 07 "The Job" is delivered and merged (`V/out/pigeon-07/STATUS.md`). Nothing running.**
