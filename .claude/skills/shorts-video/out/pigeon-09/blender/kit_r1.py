@@ -45,9 +45,9 @@ def poof(t, t0, p, r=7, n=7, seed=2, life=.45, spread=16, up=.4, col='#f4efe8', 
     a = (t - t0) / life
     if not 0 <= a < 1: return
     def g(F):
-        for i in range(n): q = np.random.RandomState(seed * 17 + i); b = q.uniform(0, 6.28); e = 1 - (1 - a) ** 3; d = spread * e * q.uniform(.6, 1.2); F.blob((d * math.cos(b), d * .5 * q.uniform(-1, 1), d * math.sin(b) * .8 + up * 14 * e), (r * q.uniform(.6, 1.2) * math.sin(math.pi * min(1, .18 + a * .82)) ** .7,) * 3, col, 2, .06, seed=i)
+        for i in range(n): q = np.random.RandomState(seed * 17 + i); b = q.uniform(0, 6.28); e = 1 - (1 - a) ** 3; d = spread * e * q.uniform(.6, 1.2); F.blob((d * math.cos(b), d * .5 * q.uniform(-1, 1), d * math.sin(b) * .8 + up * 14 * e), (r * q.uniform(.6, 1.2) * math.sin(math.pi * min(1, .18 + a * .82)) ** .7,) * 3, col, 3, .03, seed=i)
     put(name, g, *p)
-def butterfly(F, flap, k=1.0, col='#ff5fb0', col2='#ffd24a'):
+def butterfly(F, flap, k=1.0, col='#ff86c4', col2='#ffe07a'):
     """small butterfly, flies towards +x, flap = wing angle in degrees above level"""
     m = Sc(k); F.tube([(-2.4, 0, 0), (0, 0, .2), (1.8, 0, .3)], (.25, .5, .4), '#2a1c30', 7, M=m, lump=0); [F.tube([(1.8, .2 * s, .5), (3.4, 1.0 * s, 1.8)], (.12, .16), '#2a1c30', 5, M=m, lump=0) for s in (1, -1)]
     for s in (1, -1):
@@ -95,20 +95,63 @@ def pecks(t, t0, wind=.13, hit=.06, back=.16):
     if t < t0 - hit: return -ease((t - t0 + wind + hit) / wind)
     if t < t0: return -1 + 2 * ((t - t0 + hit) / hit) ** 1.6
     return 1 - ease((t - t0 - .04) / back)
-def boardhawk(F, sag=0, fold=0):
-    """flatpic() whose wing on the +y side comes loose: sag = degrees it drops, fold = degrees it bends towards us"""
-    i0 = len(F.P); flatpic(F); a, b = -math.radians(sag), math.radians(fold)
-    for j in range(i0, len(F.P)):
-        v, tt, c, m, rest = F.P[j]; v = np.array(v, float); w = np.clip((v[:, 1] - 24.5) / 12, 0, 1); w[v[:, 2] < 1] = 0; y, z = v[:, 1] - 27, v[:, 2] - 50; aa, bb = a * w, b * w; y2, z2 = y * np.cos(aa) - z * np.sin(aa), y * np.sin(aa) + z * np.cos(aa)
-        q = v.copy(); q[:, 0] = v[:, 0] + np.abs(y2) * np.sin(bb) * (y2 > 0); q[:, 1] = 27 + np.where(y2 > 0, y2 * np.cos(bb), y2); q[:, 2] = 50 + z2; v[w > 0] = q[w > 0]; F.P[j] = (v, tt, c, m, rest)
 def chili(F, M=None, l=60, col='#e3172e', flame=0, t=0, seed=0):
     """fat red chili that hangs from its green stem (top middle at 0), curved, l long; flame 0..1 = it burns at the tip"""
     m = seg(M) @ Sc(l / 60); P = [(0, 0, -1), (0, .6, -6), (0, 1.6, -18), (0, 1.0, -32), (0, -3.5, -46), (0, -11, -57), (0, -15, -60)]; F.tube(P, (6.0, 10.5, 11.5, 9.6, 6.6, 3.0, .5), col, 18, .92, m, side=(1, 0, 0), lump=.012, seed=seed, mat='horn'); F.tube([(0, 0, 1.6), (0, .2, -2), (0, .4, -6.5)], (3.2, 8.6, 9.6), '#3f9a38', 12, M=m, lump=.06, seed=seed); F.tube([(0, 0, 0), (0, -.8, 7), (0, -4.5, 13)], (2.4, 1.8, 2.3), '#4fae3a', 9, M=m, lump=.03)
     F.tube([(10.2, 4, -14), (10.6, 4.2, -22), (8.8, 3.4, -31)], (.4, 1.3, .3), '#ff8f96', 7, .4, m, side=(1, 0, 0), lump=0, mat='horn')
-    if flame > .02: fire(F, m @ Tr(2, -15, -62), t, 15 * flame, seed)
+    if flame > .02: fire(F, m @ Tr(2, -15, -62), t, 10.5 * flame, seed)
 def fire(F, M, t, r=8, seed=0, n=6, up=(0, 0, 1)):
     """licking flame, root at 0, about 3 r high along up"""
     u = A3(up)
     for i in range(n):
         q = np.random.RandomState(seed * 9 + i); w = 2 * math.pi * (t * q.uniform(2.2, 3.6) + q.rand()); a = q.uniform(0, 6.28); d = r * (.45 if i else 0) * A3((math.cos(a), math.sin(a), 0)); h = r * (3.0 if i == 0 else q.uniform(1.3, 2.3)) * (1 + .22 * math.sin(w)); s_ = r * .28 * A3((0, math.sin(w * .7), 0)); F.tube([d - u * r * .3, d + u * h * .22, d + u * h * .55 + s_ * .6, d + u * h + s_ * 1.6], (r * .35, r * (.72 if i == 0 else .46), r * .40, r * .03), ('#8a2a04', '#a85008', '#8a2a04')[i % 3], 8, .8, M, lump=.03, seed=i, mat='glow')
     F.tube([-u * r * .1, u * r * .5, u * r * 1.5], (r * .3, r * .46, r * .03), '#c8a040', 8, .8, M @ Tr(r * .5, 0, 0), lump=0, mat='glow')
+_LAMP = {}
+def lamp_setup(name, col, size=.4):
+    """soft area light that shots switch with lamp_set(); call inside props= of run"""
+    ld = bpy.data.lights.new(name, 'AREA'); ld.shape = 'RECTANGLE'; ld.size = size; ld.size_y = size * 1.6; ld.color = col; ld.energy = 0; o = bpy.data.objects.new(name, ld); bpy.context.scene.collection.objects.link(o); o.visible_camera = False; o.visible_glossy = False; _LAMP[name] = o
+def lamp_set(name, p, at, e):
+    from mathutils import Vector
+    o = _LAMP[name]; o.location = p; o.rotation_euler = (Vector(at) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); o.data.energy = e
+PUD = '#46505f'
+def puds(y, *q):
+    """dark street puddles: (x, dy, rx, ry) in cm"""
+    put('pud', lambda F: [F.blob((x, dy, -.05), (rx, ry, .32), PUD, 4, .05, mat='wet', seed=3 + i) for i, (x, dy, rx, ry) in enumerate(q)], 0, y)
+def cutout(F, g, m, col, x=0, th=1.2, edge='#d9b27c', back='#c99a5e', grow=0):
+    """thick cardboard from a shapely shape (y, z in cm), front at x, printed col on the front"""
+    import shapely
+    for part in getattr(g, 'geoms', [g]):
+        V, T_ = [], []
+        for tr in shapely.constrained_delaunay_triangles(part).geoms:
+            k = list(tr.exterior.coords)[:3]; a = (k[1][0] - k[0][0]) * (k[2][1] - k[0][1]) - (k[1][1] - k[0][1]) * (k[2][0] - k[0][0]); k = k if a > 0 else k[::-1]; n = len(V); V += [(x, y, z) for y, z in k]; T_.append((n, n + 1, n + 2))
+        F.add(V, T_, col, 'hair', m); F.add([(x - th, y, z) for _, y, z in V], [t[::-1] for t in T_], back, 'hair', m)
+        for r_ in [part.exterior] + list(part.interiors):
+            c = np.array(r_.coords)[:-1]; s_ = 1 if r_.is_ccw else -1; c = c[::s_] if r_ is part.exterior else c[::-s_]; n = len(c); V = [(x, *p) for p in c] + [(x - th, *p) for p in c]; F.add(V, [t for i in range(n) for j in [(i + 1) % n] for t in ((i, n + i, j), (j, n + i, n + j))], edge, 'hair', m)
+def boardhawk(F, sag=0, look=0):
+    """HIS PROFILE PICTURE, big version of flatpic(): cardboard hawk 129 high, 164 wide, faces +x, foot at z 0; hole for the face: middle (0, 0, 80), radius 13.5. Its left wing (+y) hangs on one rivet: sag = degrees it has dropped"""
+    from shapely.geometry import Polygon, Point
+    R_ = [(0, 0), (21, 0), (19, 9), (27, 26), (29, 48), (26, 68), (25.5, 90), (25, 101), (21, 110), (16, 113.5), (17, 120), (9.5, 116.5), (7.5, 125), (2.5, 118.5), (0, 129)]; body = Polygon(R_ + [(-y, z) for y, z in R_[::-1]]).buffer(1.2).buffer(-.4)
+    W_ = [(14, 46), (14, 74), (30, 88), (48, 102), (66, 112), (84, 114), (77, 101), (86, 95), (75, 86), (81, 77), (69, 73), (73, 63), (60, 62), (61, 52), (47, 54), (44, 45), (30, 48)]
+    eye = lambda p, r: Point(p).buffer(r); hole = Point(0, 80).buffer(13.5, 24); m = np.eye(4)
+    for s in (1, -1):                                                         # wings: separate pieces behind the body
+        w = m @ Tr(-1.6 - (.3 if s > 0 else 0), 0, 0) @ Tr(0, 22 * s, 66) @ Rx(-sag if s > 0 else 0) @ Tr(0, -22 * s, -66); g = Polygon([(y * s, z) for y, z in W_]); cutout(F, g.buffer(1.4), w, '#e2bd88'); cutout(F, g.buffer(-.8), w, '#5c3620', x=.25, th=.2)
+        for j, (a, b, c_) in enumerate((((26, 78), (46, 90), '#8a5530'), ((44, 88), (76, 108), '#7a4a2a'), ((44, 80), (76, 95), '#8a5530'), ((40, 72), (71, 78), '#7a4a2a'), ((34, 64), (63, 65), '#8a5530'), ((28, 56), (50, 55), '#7a4a2a'))): F.tube([(.5, s * a[0], a[1]), (.7, s * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1), (.5, s * b[0], b[1])], (1.8, 4.0, .8), c_, 8, .14, w, side=(1, 0, 0), lump=.04, seed=j, mat='hair')
+    cutout(F, body.buffer(1.4).difference(hole), m, '#e2bd88'); cutout(F, body.buffer(-.8).difference(Point(0, 80).buffer(14.6, 24)), m, '#8a5530', x=.25, th=.2)
+    bl = Polygon([(18 * math.cos(a), 35 + 27 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)[:-1]]).difference(Point(0, 80).buffer(17)); cutout(F, bl, m, CREAM, x=.55, th=.2); cutout(F, Point(0, 80).buffer(19.5, 24).difference(Point(0, 80).buffer(14.6, 24)), m, '#efd9ae', x=.5, th=.2)
+    [F.tube([(.8, y - 2.8, z), (1.0, y, z - 4), (.8, y + 2.8, z)], .9, '#8f4a24', 5, .5, m, side=(1, 0, 0), mat='hair', lump=0) for i, z in enumerate((55, 47, 39, 31, 23, 15)) for y in (np.arange(-8 if i % 2 == 0 else -4, 9, 8)) if abs(y) < 15 * math.sqrt(max(0, 1 - ((z - 37) / 27) ** 2)) - 1]
+    for s in (1, -1):                                                         # painted angry face over the hole, legs with claws
+        cutout(F, eye((12.5 * s, 103.6), 5.0), m, '#ffc400', x=.6, th=.2); cutout(F, eye((11.4 * s, 103.0), 2.3), m, '#120c0a', x=.85, th=.2); cutout(F, eye((10.6 * s, 104.2), .7), m, '#ffffff', x=1.05, th=.2); cutout(F, Polygon([(4.0 * s, 104.5), (21 * s, 112.5), (20.5 * s, 106.5), (6.5 * s, 102.8)][::s]), m, '#33190c', x=1.1, th=.3)
+        F.tube([(.6, 9 * s, 13), (.7, 10 * s, 3)], (3.6, 3.0), '#ffc21e', 7, .22, m, side=(1, 0, 0), lump=0, mat='hair'); [F.tube([(.8, (10 + d) * s, 3.4), (.9, (10 + 1.7 * d) * s, -.0)], (1.6, .3), '#2a1c16', 5, .4, m, side=(1, 0, 0), lump=0, mat='hair') for d in (-3.4, 0, 3.4)]
+    cutout(F, Polygon([(-6, 108), (6, 108), (6.4, 101), (4.4, 96), (1.2, 92.5), (.4, 88.5), (-1.6, 93), (-4.6, 96), (-6.4, 101)]), m, '#3a3540', x=1.3, th=.6); cutout(F, Polygon([(-5.6, 110.5), (5.6, 110.5), (7.2, 104.2), (3, 102.4), (-3, 102.4), (-7.2, 104.2)]), m, '#ffc21e', x=1.6, th=.3)
+    F.blob((.6, 22, 66), (.7, 1.7, 1.7), '#c9ced8', 2, 0, m, mat='horn'); F.blob((.6, -22, 66), (.7, 1.7, 1.7), '#c9ced8', 2, 0, m, mat='horn')
+import clay as _C
+_mat0 = _C.material
+def _mat(kind):
+    """mat='water' = clear water, for add / tube / blob"""
+    if kind != 'water': return _mat0(kind)
+    m = bpy.data.materials.get('clay_water')
+    if m: return m
+    m = bpy.data.materials.new('clay_water'); m.use_fake_user = True; m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.90, .96, 1, 1); p.inputs['Roughness'].default_value = .03; p.inputs['IOR'].default_value = 1.33; p.inputs['Transmission Weight'].default_value = 1; p.inputs['Specular IOR Level'].default_value = .8; return m
+if 'water' not in _C.MATS: _C.MATS.append('water'); _C.material = _mat
+def remat(F, i0, mat='water'):
+    for j in range(i0, len(F.P)): v, tt, c, m, rest = F.P[j]; F.P[j] = (v, tt, c, _C.MATS.index(mat), rest)
