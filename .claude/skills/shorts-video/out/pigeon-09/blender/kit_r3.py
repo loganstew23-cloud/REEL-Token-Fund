@@ -34,3 +34,46 @@ def kitchen(t, y=3.75, wall='#d9a24a', stripe='#c98c36', sx=-.62, sz=0):
     def pic(F):
         bx(F, (1, 0, 0), (3, 44, 36), GOLD, seed=1, mat='horn'); bx(F, (2.2, 0, 0), (2, 37, 29), '#bfe3ea', seed=2); F.blob((3.6, 0, -4), (1.2, 15, 3.5), '#ffffff', 3, 0); F.blob((4, 0, 0), (1.6, 10, 6.5), '#c8742c', 3, .03); [F.tube([(4.6, 7 * s, 1), (4.8, 11 * s, 6)], (3.2, 1.6), '#b86424', 8, .5, seed=3, side=(1, 0, 0)) for s in (1, -1)]; [F.blob((5, 12.5 * s, 8), (1.4, 1.8, 1.8), '#ffffff', 2, 0) for s in (1, -1)]
     put('kpic', pic, .66, y, 1.92, -90)
+def aimhead(f, up):
+    """(yaw, pitch, roll) for head= so the face looks along f with the crown towards up (body space)"""
+    f = unit(f); l = unit(np.cross(up, f)); u = np.cross(f, l); return tuple(math.degrees(v) for v in (math.atan2(f[1], f[0]), math.asin(-max(-1, min(1, f[2]))), math.atan2(l[2], u[2])))
+def wing_to(F, B, q, tip, pole=(-.3, 0, -1), back=(-1, 0, -.1), seed=4, k=1.0, spread=1.0):
+    """one open wing of the pigeon whose tip reaches `tip` (body units, B = o['body']). q = 1 left, -1 right, pole = where the elbow goes, back = where the long feathers hang"""
+    d, d2 = '#5d6884', '#454e68'; r0 = A3((9, 14 * q, 8)); r1, r2 = ik(r0, tip, 30, 34, (pole[0], pole[1] * q, pole[2])); F.tube([r0, r1, r2], (6.5, 5.5, 3), d, 8, .8, B, seed=seed); bk = A3((back[0], back[1] * q, back[2]))
+    for j in range(11):
+        u = j / 10; b_ = r0 + (r1 - r0) * min(1, u * 2) if u < .5 else r1 + (r2 - r1) * (u * 2 - 1); an = math.radians(178 - 66 * spread * u ** 1.6); l = (25 + 6 * u) * k; out = unit(r2 - r1 if u > .5 else r1 - r0); b2 = unit(bk - out * (bk @ out)); e = b_ + l * (b2 * abs(math.cos(an)) + out * abs(math.sin(an)))
+        F.tube([b_, (b_ + e) / 2 + [0, 0, .8], e], (4.4, 5.2, 2.2), (d2, d, mix(d, '#ffffff', .15))[j % 3], 7, .34, B, seed=j, side=np.cross(out, b2))
+    return r2
+def armhero(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, tie=1, folded=(0, 0), **k):
+    """hero whose open wings reach for points (body units). folded[i] = 1: that wing stays folded. Returns o with o['tips'] (body units)"""
+    i0 = len(F.P); L_ = k.get('legs', True); o = hero(F, .5, **(k | dict(wings=None))); a = i0 + (10 if L_ else 0) + 7; keep = []
+    for i in range(2):
+        if folded[i]: keep += F.P[a + 4 * i:a + 4 * i + 4]
+    F.P[a:a + 8] = keep; o['tips'] = [None if folded[i] else wing_to(F, o['body'], 1 - 2 * i, tips[i], poles[i], backs[i]) for i in range(2)]; tie and bowtie(F, o); return o
+def lights(F, a, b, sag, t, n=9, cols=('#ffd27a', '#ff8fc0', '#9fe0ff'), r=1.5):
+    """string of little bulbs from a to b that breathe one after the other"""
+    a, b = A3(a), A3(b); P = [a + (b - a) * u - [0, 0, sag * 4 * u * (1 - u)] for u in np.linspace(0, 1, 2 * n + 1)]; F.tube(P, .3, '#23242e', 5, lump=0); [F.blob(P[2 * i + 1] - [0, 0, 1.8], (r, r, r * 1.3), mix(cols[i % len(cols)], '#5a3a20', .35 + .3 * math.sin(3 * t + 2.3 * i)), 2, 0, mat='glow') for i in range(n)]
+def burst(F, p, t, n=9, seed=1, v=60, g=-40, r=(2, 4.5), col=('#ff3f6e', '#ff9cc0'), life=1.0, shape=heart, dirz=.6, diry=0):
+    """little hearts (or other shapes) that shoot out of p at t = 0, slow down and shrink. F faces the camera with +x"""
+    if not 0 < t < life: return
+    for i in range(n): q = np.random.RandomState(seed * 41 + i); d = unit((q.uniform(-.1, .7), diry + q.uniform(-1.1, 1.1), dirz + q.uniform(-1, 1))); s = v * q.uniform(.5, 1.1) * (1 - math.exp(-3 * t)) / 3; shape(F, Tr(*(A3(p) + d * s - [0, 0, .5 * g * t * t])) @ Rx(q.uniform(-35, 35)), q.uniform(*r) * min(1, t * 9) * (1 - (t / life) ** 3), col[i % len(col)])
+def face_m(p, x, z=(0, 0, 1)):
+    """matrix at p: x axis (screen side) along x, z near z"""
+    x = unit(x); z = unit(A3(z) - x * (A3(z) @ x)); m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = x, np.cross(z, x), z, p; return m
+def tie_at(F, M, col=RED, spin=0):
+    """his bow tie anywhere: M = middle, x = to the front (units of M)"""
+    m = M @ Rx(spin); [F.tube([(0, 1.0 * s, 0), (.6, 6.0 * s, .3), (.4, 10.4 * s, .3)], (2.2, 4.6, 5.6), col, 8, .42, m, seed=3, lump=.04, side=(1, 0, 0)) for s in (1, -1)]; F.blob((1.0, 0, 0), (2.4, 2.5, 3.0), mix(col, '#000000', .22), 2, .03, m)
+def armkev(F, tips=(None, None), poles=((-.3, 0, -1),) * 2, backs=((-1, 0, -.1),) * 2, helm=1, folded=(0, 0), spread=1.0, **k):
+    """Kevin (closed helmet) whose wings reach for points (body units), like armhero"""
+    i0 = len(F.P); o = pigeon(F, .5, **(dict(chain=True, puff=1.12, lid=.5) | k | dict(wings=None))); a = i0 + (10 if k.get('legs', True) else 0) + 7; keep = []
+    for i in range(2):
+        if folded[i]: keep += F.P[a + 4 * i:a + 4 * i + 4]
+    F.P[a:a + 8] = keep; o['tips'] = [None if folded[i] else wing_to(F, o['body'], 1 - 2 * i, tips[i], poles[i], backs[i], spread=spread) for i in range(2)]; dye(F, i0, KEVIN); helm and helmet(F, o['head']); return o
+def rosebeak(F, HM, k=1.0):
+    """a red rose across his beak (HM = o['head'])"""
+    F.tube([(1.42, -.95, -.22), (1.46, -.3, -.12), (1.46, .4, -.13), (1.42, .95, -.02)], (.05, .06, .06, .06), '#2f8a3a', 7, M=HM, lump=.04); c = A3((1.42, 1.16, .02)); [F.blob(c + k * A3((.12 * math.cos(a), .12 * math.sin(a), .16 * math.sin(a))), (.24 * k, .24 * k, .22 * k), RED if j % 2 else '#ff4f63', 2, .07, HM, seed=j) for j, a in enumerate(np.linspace(0, 2 * math.pi, 7)[:-1])]; F.blob(c + (.08 * k, .06 * k, .10 * k), (.17 * k,) * 3, '#a80f22', 2, .06, HM)
+    [F.tube([(1.44, y, -.13), (1.48, y - .16, .10 * s - .12), (1.46, y - .36, .16 * s - .10)], (.03, .12, .01), '#3fae4a', 6, .3, HM, side=(1, 0, 0), lump=.03) for y, s in ((-.55, 1), (-.7, -1))]
+def leg_to(F, h, f, l=15, M=None, pole=(-1, 0, 0), toes=0, seed=0):
+    """one pigeon leg (units of s=.5) from hip h to sole f; l = length of each half, toes = deg the foot points up"""
+    K = Sc(.5) if M is None else M @ Sc(.5); h, f = A3(h), A3(f); k, f2 = ik(h, f + [0, 0, 2.0], l, l, pole); F.tube([h, k, f2], (4.0, 2.6, 2.3), '#e8697a', 7, M=K, seed=seed); m = K @ Tr(*f2) @ Ry(-toes)
+    for a, L_ in ((-32, 12), (0, 14), (32, 12), (180, 7)): a = math.radians(a); F.tube([(0, 0, 0), (math.cos(a) * L_ * .6, math.sin(a) * L_ * .6, -.1), (math.cos(a) * L_, math.sin(a) * L_, -.8)], (2.0, 1.7, 1.0), '#e8697a', 6, M=m, seed=seed, lump=.08)
