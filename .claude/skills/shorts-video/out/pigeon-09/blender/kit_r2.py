@@ -69,7 +69,7 @@ def lamp(name, p, e, col, size=.3, at=None):
     if at: l.rotation_euler = (Vector(at) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
     return l
 from mathutils import Vector
-def moon(x, y, z, r=1.0): put('moon', lambda F: F.blob((0, 0, 0), (r * 100, r * 100, r * 100), lambda v: tone('#fff0c4', '#c9b27c', ss(.0, .55, noise(v + 3, 3.4, 3))) * .26, 5, 0, mat='glow'), x, y, z)
+def moon(x, y, z, r=1.0): put('moon', lambda F: F.blob((0, 0, 0), (r * 100, r * 100, r * 100), lambda v: tone('#fff0c4', '#c9b27c', .75 * ss(.12, .5, noise(v + 1, 8.5, 6))) * .26, 5, 0, mat='glow'), x, y, z)
 def stars_(t, n=60, y=60, w=26, z=(6, 60), seed=5):
     def f(F):
         for i in range(n): q = rnd(seed * 100 + i); r = q.uniform(4, 13) * (.75 + .35 * math.sin(t * q.uniform(2, 6) + 9 * q.rand())); F.blob((0, q.uniform(-w, w) * 100, q.uniform(*z) * 100), (r, r, r), '#fff4d8', 1, 0, mat='glow')
@@ -96,3 +96,13 @@ def bistro(F, col='#c8283a', wood='#2c2a33', w=15, seat=46.8, high=86):
     F.tube([(0, 0, seat - 3.4), (0, 0, seat - 1.0), (0, 0, seat)], (w * .97, w, w * .94), col, 22, lump=.0, seed=3, ends=False); ring(F, (0, 0, seat - 3.6), w * .95, 1.0, wood, 'z', n=26)
     for x, y in ((9, 10), (9, -10), (-10, 10), (-10, -10)): F.tube([(x, y, seat - 3), (x * 1.35, y * 1.3, 0)], (1.3, 1.0), wood, 8, lump=0, mat='horn')
     F.tube([(-10, 11, seat - 3), (-15, 13, seat + 14), (-18, 11, high - 8), (-19, 0, high), (-18, -11, high - 8), (-15, -13, seat + 14), (-10, -11, seat - 3)], 1.3, wood, 8, lump=0, mat='horn', side=(1, 0, 0)); [F.tube([(-12 - .1 * (z - seat), -12.4, z), (-14 - .1 * (z - seat), 0, z), (-12 - .1 * (z - seat), 12.4, z)], 2.4, col, 8, .35, side=(1, 0, 0), lump=0) for z in (seat + 12, seat + 20, seat + 28)]
+def heart2(F, M=None, r=8, col=RED, fat=.42):
+    """smooth pillow heart, faces +x, r = half its width (17)"""
+    if 'h2' not in _HC:
+        n, V, T_ = 48, [], []; a = np.linspace(0, 2 * math.pi, n + 1)[:-1]; Y = np.sin(a) ** 3; Z = (13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)) / 16 + .12; K_ = [1, .97, .88, .74, .55, .32, .12]
+        for s in (1, -1):
+            o = len(V); V += [(s * (1 - q ** 2.6) ** .5, q * y, q * z + .06 * (1 - q)) for q in K_ for y, z in zip(Y, Z)]; V.append((s, 0, .06)); c = len(V) - 1
+            for g in range(len(K_) - 1): T_ += [t for i in range(n) for j in [(i + 1) % n] for t in ((o + g * n + i, o + g * n + j, o + (g + 1) * n + i), (o + g * n + j, o + (g + 1) * n + j, o + (g + 1) * n + i))]
+            T_ += [(o + (len(K_) - 1) * n + i, o + (len(K_) - 1) * n + (i + 1) % n, c) for i in range(n)]
+        _HC['h2'] = np.array(V, float), np.array(T_)
+    v, t = _HC['h2']; F.add(v * (r * fat, r, r), t, col, 'horn', seg(M))
